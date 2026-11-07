@@ -13,6 +13,8 @@
 	import { userInfo, getPermissionsCtx } from '#lib/stores/user.js';
 	import Metadata from '#lib/Metadata.svelte';
 	import { COMMIT_SHA } from '#lib/const.js';
+	import { getCurrencyForCountry } from '#lib/currencies/country-currency.js';
+	import IconMdiInformation from '@iconify-svelte/mdi/information';
 
 	import IconMdiAccount from '@iconify-svelte/mdi/account';
 	import IconMaterialTranslate from '@iconify-svelte/material-symbols/translate';
@@ -71,11 +73,38 @@
 		void goto(`/${targetLocation}${path === '/' ? '' : path}${page.url.search}${page.url.hash}`);
 	}
 
+	// The suggestion remembers the country it was made for, so going Back to another
+	// country's settings URL (which reuses this component) does not show a stale hint.
+	let currencySuggestion = $state<{ country: string; currency: string } | null>(null);
+	let suggestedCurrency = $derived(
+		currencySuggestion?.country === (currentLocation?.country ?? 'world')
+			? currencySuggestion.currency
+			: null
+	);
+
 	function handleCountryChange(event: Event) {
 		const country = (event.currentTarget as HTMLSelectElement).value;
 		preferences.update((current) => ({ ...current, country }));
+
+		const currency = getCurrencyForCountry(country);
+		currencySuggestion =
+			currency != null && currency !== $preferences.currency && data.currencies.includes(currency)
+				? { country, currency }
+				: null;
+
 		const activeLanguage = currentLocation?.language ?? getLanguageCode(getLocale());
 		navigateToLocation(activeLanguage, country);
+	}
+
+	function acceptSuggestedCurrency() {
+		if (suggestedCurrency == null) return;
+		$preferences.currency = suggestedCurrency;
+		currencySuggestion = null;
+	}
+
+	function handleCurrencyChange(event: Event) {
+		$preferences.currency = (event.currentTarget as HTMLSelectElement).value;
+		currencySuggestion = null;
 	}
 </script>
 
@@ -301,7 +330,8 @@
 						<select
 							name="currency-select"
 							class="select-bordered select w-full"
-							bind:value={$preferences.currency}
+							value={$preferences.currency}
+							onchange={handleCurrencyChange}
 						>
 							{#each data.currencies as currency (currency)}
 								<option value={currency} selected={$preferences.currency === currency}>
@@ -309,6 +339,39 @@
 								</option>
 							{/each}
 						</select>
+						{#if suggestedCurrency}
+							<div class="mt-3 alert alert-info" role="alert" aria-live="polite">
+								<IconMdiInformation class="h-5 w-5 shrink-0" aria-hidden="true" />
+								<span class="text-sm">
+									{$_('settings.currency_suggestion', {
+										default: 'The official currency of this country is {currency}.',
+										values: { currency: suggestedCurrency }
+									})}
+								</span>
+								<div class="flex gap-2">
+									<button
+										type="button"
+										class="btn btn-primary btn-sm"
+										onclick={acceptSuggestedCurrency}
+									>
+										{$_('settings.currency_suggestion_accept', {
+											default: 'Switch to {currency}',
+											values: { currency: suggestedCurrency }
+										})}
+									</button>
+									<button
+										type="button"
+										class="btn btn-ghost btn-sm"
+										onclick={() => (currencySuggestion = null)}
+									>
+										{$_('settings.currency_suggestion_dismiss', {
+											default: 'Keep {currency}',
+											values: { currency: $preferences.currency }
+										})}
+									</button>
+								</div>
+							</div>
+						{/if}
 					</div>
 				</div>
 			</div>
