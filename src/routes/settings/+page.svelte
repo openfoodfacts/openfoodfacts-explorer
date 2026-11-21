@@ -1,9 +1,10 @@
 <script lang="ts">
 	import GitHubCommits from './GitHubCommits.svelte';
+	import ExternalSourcesSettings from './ExternalSourcesSettings.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { formatUrlLocation, parseUrlLocation, stripUrlLocation } from '#lib/url-location.js';
-	import { getLanguageCode, preferences } from '#lib/settings.js';
+	import { EXTERNAL_SOURCES_SETTINGS_ID, getLanguageCode, preferences } from '#lib/settings.js';
 	import { getLocaleLabel } from '#lib/languages.js';
 	import { _ } from '#lib/i18n/index.js';
 	import { availableLocales, getLocale, getLocaleForUrl, locale } from '#lib/i18n/index.js';
@@ -42,8 +43,9 @@
 	let { data }: PageProps = $props();
 	let { attributeGroups } = $derived(data);
 
+	// The product page links straight to the external sources card.
 	let activeTab = $state<'account' | 'general' | 'editing' | 'preferences' | 'developer'>(
-		'account'
+		page.url.hash === `#${EXTERNAL_SOURCES_SETTINGS_ID}` ? 'preferences' : 'account'
 	);
 	let permissions = $derived(getPermissionsCtx());
 	let currentLocation = $derived(parseUrlLocation(page.url.pathname));
@@ -345,39 +347,43 @@
 			role="tabpanel"
 			id="tabpanel-preferences"
 			aria-labelledby="tab-preferences"
-			class={['card bg-base-200 shadow-md', { hidden: activeTab !== 'preferences' }]}
+			class={['space-y-6', { hidden: activeTab !== 'preferences' }]}
 		>
-			<div class="card-body">
-				<h2 class="card-title flex items-center gap-2">
-					<IconMdiHeart class="h-6 w-6" aria-hidden="true" />
-					{$_('settings.food_preferences', { default: 'Food preferences' })}
-				</h2>
+			<div class="card bg-base-200 shadow-md">
+				<div class="card-body">
+					<h2 class="card-title flex items-center gap-2">
+						<IconMdiHeart class="h-6 w-6" aria-hidden="true" />
+						{$_('settings.food_preferences', { default: 'Food preferences' })}
+					</h2>
 
-				<div class="mt-6 rounded-box border border-base-300 bg-base-100 p-4">
-					<label class="flex cursor-pointer items-center justify-between gap-4">
-						<span class="font-semibold text-base-content">
-							{$_('preferences.classify_products', {
-								default: 'Classify products according to your preferences'
+					<div class="mt-6 rounded-box border border-base-300 bg-base-100 p-4">
+						<label class="flex cursor-pointer items-center justify-between gap-4">
+							<span class="font-semibold text-base-content">
+								{$_('preferences.classify_products', {
+									default: 'Classify products according to your preferences'
+								})}
+							</span>
+							<input
+								id="classify-products-toggle"
+								type="checkbox"
+								class="toggle toggle-primary"
+								bind:checked={$personalizedSearch.classifyProductsEnabled}
+							/>
+						</label>
+						<p class="mt-1 text-xs text-base-content/70">
+							{$_('preferences.classify_products_desc', {
+								default: 'Enable personalized product classification based on your preferences.'
 							})}
-						</span>
-						<input
-							id="classify-products-toggle"
-							type="checkbox"
-							class="toggle toggle-primary"
-							bind:checked={$personalizedSearch.classifyProductsEnabled}
-						/>
-					</label>
-					<p class="mt-1 text-xs text-base-content/70">
-						{$_('preferences.classify_products_desc', {
-							default: 'Enable personalized product classification based on your preferences.'
-						})}
-					</p>
-				</div>
+						</p>
+					</div>
 
-				<div class="mt-6">
-					<PreferencesForm groups={attributeGroups as AttributeGroup[]} />
+					<div class="mt-6">
+						<PreferencesForm groups={attributeGroups as AttributeGroup[]} />
+					</div>
 				</div>
 			</div>
+
+			<ExternalSourcesSettings />
 		</div>
 
 		<div

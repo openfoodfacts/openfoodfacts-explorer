@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import {
 	expandExternalSourceUrl,
 	getExternalKnowledgePanelRequests,
-	getExternalKnowledgePanels,
 	isExternalSourceEligible,
+	isExternalSourceInScope,
 	type ExternalSource
 } from './externalSources';
 
@@ -15,6 +15,39 @@ const source = (overrides: Partial<ExternalSource> = {}): ExternalSource => ({
 	scope: 'public',
 	...overrides
 });
+
+const productContext = {
+	code: '5000326011242',
+	lc: 'en',
+	cc: 'world',
+	productType: 'food',
+	categories: ['en:eggs']
+};
+
+/** Serves `sources` as the source list and answers every other URL as the provider would. */
+function fakeFetch(sources: ExternalSource[]) {
+	return vi.fn(async (input: RequestInfo | URL) => {
+		const url = input instanceof Request ? input.url : String(input);
+		if (url.includes('/api/v3/external_sources')) {
+			return Response.json({ external_sources: sources });
+		}
+
+		return Response.json({
+			panels: {
+				root: {
+					elements: [],
+					type: 'root'
+				}
+			}
+		});
+	});
+}
+
+function providerCalls(fetch: ReturnType<typeof fakeFetch>) {
+	return fetch.mock.calls
+		.map(([input]) => (input instanceof Request ? input.url : String(input)))
+		.filter((url) => url.startsWith('https://provider.example'));
+}
 
 describe('external knowledge panel sources', () => {
 	it.each(['fr', 'de'])('requests source metadata in %s', async (lc) => {
@@ -38,7 +71,8 @@ describe('external knowledge panel sources', () => {
 		);
 		expect(url.searchParams.get('lc')).toBe(lc);
 		expect(requests[0].source.name).toBe(`Source ${lc}`);
-		await Promise.all(requests.map(({ promise }) => promise));
+		// Only the metadata request: providers wait for load().
+		expect(fetch).toHaveBeenCalledTimes(1);
 	});
 
 	it('expands and encodes all documented URL variables', () => {
@@ -89,33 +123,35 @@ describe('external knowledge panel sources', () => {
 		).toBe(true);
 	});
 
+	it('only puts public sources and granted restricted sources in scope', () => {
+		expect(isExternalSourceInScope(source({ scope: undefined }))).toBe(true);
+		expect(isExternalSourceInScope(source({ scope: 'public' }))).toBe(true);
+		expect(isExternalSourceInScope(source({ scope: 'moderators' }))).toBe(false);
+		expect(isExternalSourceInScope(source({ scope: 'users', user_in_scope: true }))).toBe(true);
+	});
+
 	it('accepts the panels response returned by external providers', async () => {
-		const externalSource = source();
-		const fetch = vi.fn(async (input: RequestInfo | URL) => {
-			const url = input instanceof Request ? input.url : String(input);
-			if (url.includes('/api/v3/external_sources')) {
-				return Response.json({ external_sources: [externalSource] });
-			}
+		const { requests } = await getExternalKnowledgePanelRequests(
+			fakeFetch([source()]),
+			productContext
+		);
 
-			return Response.json({
-				panels: {
-					root: {
-						elements: [],
-						type: 'root'
-					}
-				}
-			});
-		});
+		expect(requests).toHaveLength(1);
+		const result = await requests[0].load();
+		expect(result?.knowledgePanels).toHaveProperty('root');
+	});
 
-		const results = await getExternalKnowledgePanels(fetch, {
-			code: '5000326011242',
-			lc: 'en',
-			cc: 'world',
-			productType: 'food',
-			categories: ['en:eggs']
-		});
+	it('does not contact the provider until load() is called', async () => {
+		const fetch = fakeFetch([source()]);
+		const { requests } = await getExternalKnowledgePanelRequests(fetch, productContext);
 
-		expect(results).toHaveLength(1);
-		expect(results[0].knowledgePanels).toHaveProperty('root');
+		expect(requests).toHaveLength(1);
+		expect(providerCalls(fetch)).toHaveLength(0);
+
+		const first = requests[0].load();
+		const second = requests[0].load();
+		expect(second).toBe(first);
+		await first;
+		expect(providerCalls(fetch)).toHaveLength(1);
 	});
 });

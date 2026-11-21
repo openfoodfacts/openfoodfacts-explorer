@@ -222,6 +222,14 @@
 		"roles": "Roles",
 		"section_general": "General",
 		"section_editing": "Editing",
+		"external_sources": {
+			"title": "External sources",
+			"beta": "Beta",
+			"description": "Organizations outside Open Food Facts can add their own information to product pages. Choose which ones you want to see.",
+			"privacy_note": "A source is only contacted while it is turned on. When you open a product it covers, your browser contacts the provider directly. The provider receives the barcode, your language and your country, and can see your IP address.",
+			"empty": "There are no external sources available to you yet.",
+			"moderators_only": "Moderators only"
+		},
 		"section_user": "User",
 		"section_moderation": "Moderation",
 		"enable_moderator_mode_help": "Show moderator-only tools when editing products, such as barcode correction, image management and product deletion.",
@@ -823,7 +831,14 @@
 			"reason_moderator": "Moderator access",
 			"reason_account": "Account access",
 			"provider_website": "Provider website",
-			"privacy_policy": "Privacy policy"
+			"privacy_policy": "Privacy policy",
+			"available_title": "Sources you can turn on",
+			"available_notice": "These sources are off. If you turn one on, your browser contacts its provider directly. The provider receives the product barcode, your language and your country, and can see your IP address.",
+			"enable": "Turn on",
+			"enable_label": "Turn on {name}",
+			"disable": "Turn off this source",
+			"disable_label": "Turn off this source: {name}",
+			"manage": "Manage external sources in Settings"
 		},
 		"moderator": {
 			"barcode_correction_title": "Correct Barcode",
