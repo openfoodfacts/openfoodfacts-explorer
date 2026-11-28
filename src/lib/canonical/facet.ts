@@ -13,7 +13,7 @@ function withPage(url: URL, page: number | undefined) {
 	return url.href;
 }
 
-/** Canonical on Product Opener, which serves the same `/facets/...` paths. */
+/** Canonical on the configured Product Opener site, which serves the same `/facets/...` paths. */
 export function facetOpenerCanonicalUrl(
 	{ facet, value }: Facet,
 	location: UrlLocation,

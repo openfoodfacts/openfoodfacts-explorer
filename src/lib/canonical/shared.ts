@@ -1,12 +1,11 @@
-import { ORIGIN, SEO_CANONICAL_TARGET } from '$app/env/public';
-import { WEBSITE_FLAVOR_METADATA } from '#lib/flavor.js';
+import { ORIGIN, PUBLIC_OFF_BASE_URL, SEO_CANONICAL_TARGET } from '$app/env/public';
 import { formatUrlLocation, parseUrlLocation, type UrlLocation } from '#lib/url-location.js';
 
-/** Base URL of the Product Opener (food) site for the country and language of a request. */
+/** Base URL of the configured Product Opener site for the request's country and language. */
 export function openerBaseUrl({ country, language }: UrlLocation) {
 	// Product Opener uses UK in its country taxonomy for the ISO country GB.
 	const subdomain = formatUrlLocation(country === 'GB' ? 'UK' : country, language);
-	const url = new URL(WEBSITE_FLAVOR_METADATA.food.apiBaseUrl);
+	const url = new URL(PUBLIC_OFF_BASE_URL || 'https://world.openfoodfacts.org');
 	url.hostname = url.hostname.replace(/^world\./, `${subdomain}.`);
 	return url;
 }

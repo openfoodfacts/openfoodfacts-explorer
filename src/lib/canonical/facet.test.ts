@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('$app/env/public', () => ({
 	ORIGIN: 'https://explorer.example.org',
+	PUBLIC_OFF_BASE_URL: 'https://world.openfoodfacts.net',
 	SEO_CANONICAL_TARGET: 'explorer'
 }));
 import { facetExplorerCanonicalUrl, facetOpenerCanonicalUrl, facetSeo } from './facet.js';
@@ -13,7 +14,7 @@ describe('Product Opener facet canonicals', () => {
 		['GB', 'en', 'uk-en']
 	])('maps %s and %s to the %s subdomain', (country, language, subdomain) => {
 		expect(facetOpenerCanonicalUrl({ facet: 'categories' }, { country, language })).toBe(
-			`https://${subdomain}.openfoodfacts.org/facets/categories`
+			`https://${subdomain}.openfoodfacts.net/facets/categories`
 		);
 	});
 
@@ -21,7 +22,7 @@ describe('Product Opener facet canonicals', () => {
 		const location = { country: 'world', language: 'en' };
 		const facet = { facet: 'categories', value: 'en:pizzas' };
 		expect(facetOpenerCanonicalUrl(facet, location)).toBe(
-			'https://world-en.openfoodfacts.org/facets/categories/en%3Apizzas'
+			'https://world-en.openfoodfacts.net/facets/categories/en%3Apizzas'
 		);
 		expect(facetOpenerCanonicalUrl(facet, location, 1)).not.toContain('page=');
 		expect(facetOpenerCanonicalUrl(facet, location, 3)).toContain('?page=3');
@@ -37,6 +38,9 @@ describe('Explorer facet canonicals', () => {
 		);
 		expect(facetExplorerCanonicalUrl({ facet: 'brands', value: 'nestle' }, url, 2)).toBe(
 			'https://explorer.example.org/world-fr/facets/brands/nestle?page=2'
+		);
+		expect(facetExplorerCanonicalUrl({ facet: 'categories', value: 'en:pizzas' }, url)).toBe(
+			'https://explorer.example.org/world-fr/facets/categories/en:pizzas'
 		);
 	});
 
