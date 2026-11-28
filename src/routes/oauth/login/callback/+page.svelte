@@ -33,7 +33,9 @@
 				<div class="mb-4 text-4xl font-bold text-red-600">Login Failed</div>
 				<p class="text-lg text-base-content">{error.message}</p>
 
-				<a class="btn mt-4 btn-outline btn-primary" href={resolve('oauth/login')}>Try Again</a>
+				<a rel="external" class="btn mt-4 btn-outline btn-primary" href={resolve('oauth/login')}
+					>Try Again</a
+				>
 			{/await}
 		{/if}
 	</div>

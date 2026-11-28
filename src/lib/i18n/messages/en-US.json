@@ -27,6 +27,10 @@
 		"dashboard": "Dashboard"
 	},
 	"oauth": {
+		"login": {
+			"in_progress": "Redirecting to login…",
+			"failed": "Login could not be started. Please try again."
+		},
 		"logout": {
 			"in_progress": "Logging out…",
 			"failed": "Logout could not be verified. Please try again.",
