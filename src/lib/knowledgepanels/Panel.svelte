@@ -102,7 +102,7 @@
 						<ul class="text-sm text-secondary">
 							{#each panel.title_element.subtitle.split('\n') as line, i (i)}
 								<li
-									class="ps-4 -indent-4 before:me-2 before:font-bold before:content-['•'] only:ps-0 only:indent-0 only:before:hidden sm:inline sm:ps-0 sm:indent-0 sm:first:before:hidden sm:not-first:before:ms-2"
+									class="ps-4 -indent-4 before:me-2 before:font-bold before:content-['•'] only:ps-0 only:indent-0 only:before:hidden sm:inline sm:ps-0 sm:not-first:before:ms-2 sm:first:before:hidden"
 								>
 									{line}
 								</li>
