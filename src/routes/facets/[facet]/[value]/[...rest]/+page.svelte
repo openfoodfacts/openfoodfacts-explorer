@@ -64,17 +64,32 @@
 		return facetPairsHref(otherPairs, page.url.pathname, { query });
 	}
 
-	// Nested pages link the first value back to its own page
-	const breadcrumbs = $derived([
-		{ name: $_('navigation.explore_by', { default: 'Explore by' }), href: resolve('facets') },
-		{
-			name: $_(`facets.names.${facet.name}`, { default: facet.name }),
-			href: resolve('/facets/[facet]', { facet: facet.name })
-		},
-		isNested
-			? { name: facetLabel, href: facetPairsHref([facetPairs[0]], page.url.pathname) }
-			: { name: facetLabel }
-	]);
+	// Nested pages add one crumb per later pair, each linking to the page up to that pair
+	const breadcrumbs = $derived.by(() => {
+		const crumbs: { name: string; href?: string }[] = [
+			{ name: $_('navigation.explore_by', { default: 'Explore by' }), href: resolve('facets') },
+			{
+				name: $_(`facets.names.${facet.name}`, { default: facet.name }),
+				href: resolve('/facets/[facet]', { facet: facet.name })
+			}
+		];
+		const lastIndex = facetPairs.length - 1;
+		for (let index = 0; index < facetPairs.length; index++) {
+			const pair = facetPairs[index];
+			let name = facetLabel;
+			if (index > 0) {
+				const pairFacetLabel = $_(`facets.names.${pair.facet}`, { default: pair.facet });
+				name = `${pairFacetLabel}: ${pair.value}`;
+			}
+			if (index === lastIndex) {
+				crumbs.push({ name });
+			} else {
+				const pairsUpToHere = facetPairs.slice(0, index + 1);
+				crumbs.push({ name, href: facetPairsHref(pairsUpToHere, page.url.pathname) });
+			}
+		}
+		return crumbs;
+	});
 
 	// untrack: refetch only on facet/value change, not on page or sort.
 	const facetName = $derived(data.facet.name);

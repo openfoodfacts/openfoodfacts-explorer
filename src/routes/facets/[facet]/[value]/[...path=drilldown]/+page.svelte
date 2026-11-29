@@ -61,7 +61,9 @@
 
 <h2 class="my-8 flex items-center gap-2 text-3xl font-bold">
 	<BackLink
-		href={facetPairsHref(drilldown.pairs, page.url.pathname)}
+		href={facetPairsHref(drilldown.pairs, page.url.pathname, {
+			query: searchWithoutPage(page.url.search)
+		})}
 		label={$_('facets.drilldown_back', {
 			values: { filters: filtersLabel },
 			default: 'Back to {filters}'
