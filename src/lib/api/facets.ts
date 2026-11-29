@@ -93,10 +93,12 @@ export async function getTagKnowledgePanels(
 	value: string,
 	lc: string
 ): Promise<KnowledgePanels> {
+	// The SDK's query type only lists lc and cc.
+	const query = { lc, activate_knowledge_panel_nova_unknown: 1 };
 	const { data, error } = await createProductsApi(fetch).apiv3.getTagKnowledgePanels(
 		facetTagType(facet),
 		value,
-		{ lc, activate_knowledge_panel_nova_unknown: 1 }
+		query
 	);
 	if (error) throw new Error(`Failed to fetch tag knowledge panels: ${JSON.stringify(error)}`);
 	return ((data as { tag?: { knowledge_panels?: KnowledgePanels } } | undefined)?.tag

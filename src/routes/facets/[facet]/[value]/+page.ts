@@ -1,10 +1,6 @@
 import type { FacetValueResponse } from '@openfoodfacts/openfoodfacts-nodejs';
 import type { PageLoad } from './$types';
-import {
-	getFacetKnowledgePanels,
-	getFacetValue,
-	getTagKnowledgePanels
-} from '#lib/api/facets.js';
+import { getFacetKnowledgePanels, getFacetValue, getTagKnowledgePanels } from '#lib/api/facets.js';
 import { getBulkProductAttributesAndImages } from '#lib/api/bulk-product-details.js';
 import { getTaxo } from '#lib/api/taxonomy/api.js';
 import { getOrDefault } from '#lib/api/taxonomy/types.js';
