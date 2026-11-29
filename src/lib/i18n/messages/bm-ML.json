@@ -271,6 +271,12 @@
 		"classify_products_desc": "Enable personalized product classification based on your preferences.",
 		"use_default": "Labɛn fɔlɔw kɛ",
 		"default_description": "Nutri-Score, Green-Score ani dumunifɛnw yɛlɛmacogo hakɛ (NOVA)",
+		"loading": "Loading preferences…",
+		"expand_all": "Expand all",
+		"collapse_all": "Collapse all",
+		"reset_confirm_title": "Use default preferences?",
+		"reset_confirm_body": "Your current choices will be replaced with the default preferences.",
+		"reset_confirm_action": "Use defaults",
 		"options": {
 			"not_important": "Nafama tɛ",
 			"important": "Nafama don",
@@ -635,6 +641,7 @@
 				"vitamin-d": "Vitamin D"
 			},
 			"additional_nutrients": "Balofɛn wɛrɛw",
+			"other_nutrients": "Others",
 			"nutrients_load_failed": "The complete nutrient list could not be loaded.",
 			"comment": "Comment",
 			"comment_placeholder": "Aw ye kuma dɔ fara nin sɛgɛsɛgɛli in kan",
@@ -648,6 +655,7 @@
 			"debug": "Debug (ɲɛnabɔli) kɛ",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
+			"swap_energy_units": "Swap units",
 			"si_grams": "g",
 			"si_milligrams": "mg",
 			"si_micrograms": "µg",
