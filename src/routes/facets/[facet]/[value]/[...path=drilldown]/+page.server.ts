@@ -21,15 +21,20 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
 	const filter = getQueryFilter(drilldown.pairs);
 	if (filter == null || !isKnownFacet(drilldown.listFacet)) error(404, 'Unknown facet');
 
-	// Without a Query URL this is null, and the page loads the list from Product Opener
-	const queryResults = await queryFacetCounts(
-		fetch,
-		PUBLIC_QUERY_BASE_URL,
-		drilldown.listFacet,
-		page,
-		pageSize,
-		filter
-	);
+	// Without a Query URL, or when Query fails, this is null and the page loads the list from Product Opener
+	let queryResults = null;
+	try {
+		queryResults = await queryFacetCounts(
+			fetch,
+			PUBLIC_QUERY_BASE_URL,
+			drilldown.listFacet,
+			page,
+			pageSize,
+			filter
+		);
+	} catch (e) {
+		console.error('Query failed for the drilldown list, using Product Opener:', e);
+	}
 
 	return { drilldown, page, pageSize, queryResults };
 };
