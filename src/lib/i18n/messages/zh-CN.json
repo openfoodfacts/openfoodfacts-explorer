@@ -271,6 +271,12 @@
 		"classify_products_desc": "根据您的偏好启用个性化产品分类。",
 		"use_default": "使用默认首选项",
 		"default_description": "营养评分（Nutri-Score）、生态评分（Green-Score）和食品加工水平 （NOVA）",
+		"loading": "Loading preferences…",
+		"expand_all": "Expand all",
+		"collapse_all": "Collapse all",
+		"reset_confirm_title": "Use default preferences?",
+		"reset_confirm_body": "Your current choices will be replaced with the default preferences.",
+		"reset_confirm_action": "Use defaults",
 		"options": {
 			"not_important": "不重要",
 			"important": "重要",
@@ -635,6 +641,7 @@
 				"vitamin-d": "维生素 D"
 			},
 			"additional_nutrients": "额外的营养素",
+			"other_nutrients": "Others",
 			"nutrients_load_failed": "无法加载完整的营养素列表。",
 			"comment": "Comment",
 			"comment_placeholder": "为本次编辑添加评论",
@@ -648,6 +655,7 @@
 			"debug": "调试",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
+			"swap_energy_units": "Swap units",
 			"si_grams": "g",
 			"si_milligrams": "mg",
 			"si_micrograms": "µg",
