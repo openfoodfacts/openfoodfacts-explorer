@@ -271,6 +271,12 @@
 		"classify_products_desc": "Enable personalized product classification based on your preferences.",
 		"use_default": "Volver a los ajustes iniciales",
 		"default_description": "Nutri-Score, Green-Score y nivel de procesamiento de alimentos (NOVA)",
+		"loading": "Loading preferences…",
+		"expand_all": "Expand all",
+		"collapse_all": "Collapse all",
+		"reset_confirm_title": "Use default preferences?",
+		"reset_confirm_body": "Your current choices will be replaced with the default preferences.",
+		"reset_confirm_action": "Use defaults",
 		"options": {
 			"not_important": "No es importante",
 			"important": "Importante",
@@ -635,6 +641,7 @@
 				"vitamin-d": "Vitamina D"
 			},
 			"additional_nutrients": "Nutrientes adicionales",
+			"other_nutrients": "Otros",
 			"nutrients_load_failed": "The complete nutrient list could not be loaded.",
 			"comment": "Comentario",
 			"comment_placeholder": "Añade un comentario a esta edición",
@@ -648,6 +655,7 @@
 			"debug": "Depurar",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
+			"swap_energy_units": "Swap units",
 			"si_grams": "g",
 			"si_milligrams": "mg",
 			"si_micrograms": "µg",
