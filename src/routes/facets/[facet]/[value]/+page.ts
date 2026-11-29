@@ -1,6 +1,10 @@
 import type { FacetValueResponse } from '@openfoodfacts/openfoodfacts-nodejs';
 import type { PageLoad } from './$types';
-import { getFacetKnowledgePanels, getFacetValue } from '#lib/api/facets.js';
+import {
+	getFacetKnowledgePanels,
+	getFacetValue,
+	getTagKnowledgePanels
+} from '#lib/api/facets.js';
 import { getBulkProductAttributesAndImages } from '#lib/api/bulk-product-details.js';
 import { getTaxo } from '#lib/api/taxonomy/api.js';
 import { getOrDefault } from '#lib/api/taxonomy/types.js';
@@ -56,6 +60,15 @@ export const load: PageLoad = async ({ fetch, params, data, url }) => {
 		}
 	})();
 
+	const tagKnowledgePanels = (async () => {
+		try {
+			return await getTagKnowledgePanels(fetch, facet, value, lang);
+		} catch (error) {
+			console.error('Tag knowledge panel fetch failed:', error);
+			return {};
+		}
+	})();
+
 	// Fetch scoring attributes and card images together for the product codes.
 	const productDetails = (async () => {
 		const { products } = await results;
@@ -79,10 +92,11 @@ export const load: PageLoad = async ({ fetch, params, data, url }) => {
 		return getFacetDistribution((await results).products, mapFacet.tagsField, taxo, lang);
 	})();
 
-	const [taxo, products, panels, details, distribution] = await Promise.all([
+	const [taxo, products, panels, tagPanels, details, distribution] = await Promise.all([
 		taxonomy,
 		results,
 		knowledgePanels,
+		tagKnowledgePanels,
 		productDetails,
 		distributionData
 	]);
@@ -97,6 +111,7 @@ export const load: PageLoad = async ({ fetch, params, data, url }) => {
 			})
 		},
 		knowledgePanels: panels,
+		tagKnowledgePanels: tagPanels,
 		productAttributes: details.attributesByCode,
 		distributionData: distribution,
 		mapIsPageLimited: !mapValues,
