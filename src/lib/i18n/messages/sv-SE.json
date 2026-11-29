@@ -271,6 +271,12 @@
 		"classify_products_desc": "Aktivera personlig produktklassificering baserat på dina preferenser.",
 		"use_default": "Använd standardinställningar",
 		"default_description": "Nutri-Score, Green-Score och livsmedelsförädlingsnivå (NOVA)",
+		"loading": "Loading preferences…",
+		"expand_all": "Expand all",
+		"collapse_all": "Collapse all",
+		"reset_confirm_title": "Use default preferences?",
+		"reset_confirm_body": "Your current choices will be replaced with the default preferences.",
+		"reset_confirm_action": "Use defaults",
 		"options": {
 			"not_important": "Inte viktigt",
 			"important": "Viktigt",
@@ -635,6 +641,7 @@
 				"vitamin-d": "Vitamin D"
 			},
 			"additional_nutrients": "Ytterligare näringsämnen",
+			"other_nutrients": "Övrigt",
 			"nutrients_load_failed": "Den fullständiga listan över näringsämnen kunde inte läsas in.",
 			"comment": "Kommentar",
 			"comment_placeholder": "Lägg till en kommentar till den här redigeringen",
@@ -648,6 +655,7 @@
 			"debug": "Felsök",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
+			"swap_energy_units": "Swap units",
 			"si_grams": "g",
 			"si_milligrams": "mg",
 			"si_micrograms": "µg",
