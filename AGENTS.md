@@ -101,7 +101,7 @@ src/
 ### Issues
 - **Always fill in the Issue template completely** — every section, including the LLM disclosure.
 - Preferably, propose a sketch of how the feature could look like before and after
-- In the LLM disclosure section, state your agent name, model version, and how it was used (agentic / autocomplete / review) with the prompt you used
+- In the LLM disclosure section, state your agent name, model version, and how it was used (agentic / autocomplete / review) with the prompt you used. Replace credentials, tokens, and private information in the prompt with a redacted summary.
 - **Always disclose that you are an AI agent** on the issue (when creating it or commenting it).
 
 ### Pull Requests
