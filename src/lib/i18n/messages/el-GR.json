@@ -271,6 +271,12 @@
 		"classify_products_desc": "Enable personalized product classification based on your preferences.",
 		"use_default": "Χρήση προεπιλεγμένων προτιμήσεων",
 		"default_description": "Nutri-Score, Green-Score και επίπεδο επεξεργασίας τροφίμων (NOVA)",
+		"loading": "Loading preferences…",
+		"expand_all": "Expand all",
+		"collapse_all": "Collapse all",
+		"reset_confirm_title": "Use default preferences?",
+		"reset_confirm_body": "Your current choices will be replaced with the default preferences.",
+		"reset_confirm_action": "Use defaults",
 		"options": {
 			"not_important": "Δεν είναι σημαντικό",
 			"important": "Σημαντικό",
@@ -635,6 +641,7 @@
 				"vitamin-d": "Βιταμίνη D"
 			},
 			"additional_nutrients": "Επιπλέον θρεπτικά συστατικά",
+			"other_nutrients": "Άλλα",
 			"nutrients_load_failed": "The complete nutrient list could not be loaded.",
 			"comment": "Σχόλιο",
 			"comment_placeholder": "Προσθήκη σχολίου σε αυτήν την επεξεργασία",
@@ -648,6 +655,7 @@
 			"debug": "Αποσφαλμάτωση",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
+			"swap_energy_units": "Swap units",
 			"si_grams": "g",
 			"si_milligrams": "mg",
 			"si_micrograms": "µg",
