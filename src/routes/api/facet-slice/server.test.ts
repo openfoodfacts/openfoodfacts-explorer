@@ -70,6 +70,12 @@ describe('GET /api/facet-slice', () => {
 		await expect(callGet('path=brands')).rejects.toMatchObject({ status: 400 });
 	});
 
+	it('rejects a path with an empty segment', async () => {
+		await expect(callGet('path=brands/')).rejects.toMatchObject({ status: 400 });
+		await expect(callGet('path=brands/ferrero/')).rejects.toMatchObject({ status: 400 });
+		await expect(callGet('path=brands//labels/en:organic')).rejects.toMatchObject({ status: 400 });
+	});
+
 	it('returns 404 for a facet that Query does not know', async () => {
 		await expect(callGet('path=contributors/example')).rejects.toMatchObject({ status: 404 });
 	});

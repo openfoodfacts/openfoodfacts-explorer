@@ -14,7 +14,9 @@ const VALUES_PER_FACET = 8;
  */
 export const GET: RequestHandler = async ({ fetch, url }) => {
 	const parts = (url.searchParams.get('path') ?? '').split('/');
-	if (parts.length < 2) error(400, 'Invalid facet path');
+	// Facet and value pairs, so an even number of segments and none of them empty
+	const hasEmptyPart = parts.some((part) => part === '');
+	if (parts.length % 2 !== 0 || hasEmptyPart) error(400, 'Invalid facet path');
 	const pairs = getFacetPairs(parts[0], parts[1], parts.slice(2).join('/'));
 	if (pairs == null) error(400, 'Invalid facet path');
 
