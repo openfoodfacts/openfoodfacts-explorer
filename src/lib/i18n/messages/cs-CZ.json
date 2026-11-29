@@ -271,6 +271,12 @@
 		"classify_products_desc": "Povolte personalizovanou klasifikaci produktů na základě vašich preferencí.",
 		"use_default": "Použít výchozí předvolby",
 		"default_description": "Nutri-Score, Green-Score a úroveň zpracování potravin (NOVA)",
+		"loading": "Loading preferences…",
+		"expand_all": "Expand all",
+		"collapse_all": "Collapse all",
+		"reset_confirm_title": "Use default preferences?",
+		"reset_confirm_body": "Your current choices will be replaced with the default preferences.",
+		"reset_confirm_action": "Use defaults",
 		"options": {
 			"not_important": "Není důležité",
 			"important": "Důležité",
@@ -635,6 +641,7 @@
 				"vitamin-d": "Vitamín D"
 			},
 			"additional_nutrients": "Další živiny",
+			"other_nutrients": "Ostatní",
 			"nutrients_load_failed": "Úplný seznam živin se nepodařilo načíst.",
 			"comment": "Komentář",
 			"comment_placeholder": "Přidat komentář k této úpravě",
@@ -648,6 +655,7 @@
 			"debug": "Ladit",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
+			"swap_energy_units": "Swap units",
 			"si_grams": "g",
 			"si_milligrams": "mg",
 			"si_micrograms": "µg",
