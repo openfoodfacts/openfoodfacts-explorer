@@ -271,6 +271,12 @@
 		"classify_products_desc": "Enable personalized product classification based on your preferences.",
 		"use_default": "Sử dụng tiêu chí mặc định",
 		"default_description": "Điểm dinh dưỡng, Điểm sinh thái và mức độ chế biến thực phẩm (NOVA)",
+		"loading": "Loading preferences…",
+		"expand_all": "Expand all",
+		"collapse_all": "Collapse all",
+		"reset_confirm_title": "Use default preferences?",
+		"reset_confirm_body": "Your current choices will be replaced with the default preferences.",
+		"reset_confirm_action": "Use defaults",
 		"options": {
 			"not_important": "Không quan trọng",
 			"important": "Quan trọng",
@@ -635,6 +641,7 @@
 				"vitamin-d": "Vitamin D"
 			},
 			"additional_nutrients": "Chất dinh dưỡng bổ sung",
+			"other_nutrients": "Others",
 			"nutrients_load_failed": "The complete nutrient list could not be loaded.",
 			"comment": "Comment",
 			"comment_placeholder": "Thêm bình luận vào bản chỉnh sửa này",
@@ -648,6 +655,7 @@
 			"debug": "Gỡ lỗi",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
+			"swap_energy_units": "Swap units",
 			"si_grams": "g",
 			"si_milligrams": "mg",
 			"si_micrograms": "µg",
