@@ -271,6 +271,12 @@
 		"classify_products_desc": "Enable personalized product classification based on your preferences.",
 		"use_default": "Varsayılan tercihleri kullan",
 		"default_description": "Nutri-Score, Green-Score ve gıda işleme seviyesi (NOVA)",
+		"loading": "Loading preferences…",
+		"expand_all": "Expand all",
+		"collapse_all": "Collapse all",
+		"reset_confirm_title": "Use default preferences?",
+		"reset_confirm_body": "Your current choices will be replaced with the default preferences.",
+		"reset_confirm_action": "Use defaults",
 		"options": {
 			"not_important": "Önemli değil",
 			"important": "Önemli",
@@ -635,6 +641,7 @@
 				"vitamin-d": "D vitamini"
 			},
 			"additional_nutrients": "Ek besinler",
+			"other_nutrients": "Diğerleri",
 			"nutrients_load_failed": "The complete nutrient list could not be loaded.",
 			"comment": "Yorum",
 			"comment_placeholder": "Bu düzenlemeye bir yorum ekleyin",
@@ -648,6 +655,7 @@
 			"debug": "Hata ayıklama",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
+			"swap_energy_units": "Swap units",
 			"si_grams": "g",
 			"si_milligrams": "mg",
 			"si_micrograms": "µg",
