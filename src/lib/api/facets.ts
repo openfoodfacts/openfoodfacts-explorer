@@ -101,6 +101,8 @@ export async function getTagKnowledgePanels(
 		query
 	);
 	if (error) throw new Error(`Failed to fetch tag knowledge panels: ${JSON.stringify(error)}`);
-	return ((data as { tag?: { knowledge_panels?: KnowledgePanels } } | undefined)?.tag
-		?.knowledge_panels ?? {}) as KnowledgePanels;
+	return (
+		(data as { tag?: { knowledge_panels?: KnowledgePanels } } | undefined)?.tag?.knowledge_panels ??
+		{}
+	);
 }
