@@ -271,6 +271,12 @@
 		"classify_products_desc": "Enable personalized product classification based on your preferences.",
 		"use_default": "기본 환경 설정 사용",
 		"default_description": "Nutri-Score, Green-Score 및 식품 가공 수준(NOVA)",
+		"loading": "Loading preferences…",
+		"expand_all": "Expand all",
+		"collapse_all": "Collapse all",
+		"reset_confirm_title": "Use default preferences?",
+		"reset_confirm_body": "Your current choices will be replaced with the default preferences.",
+		"reset_confirm_action": "Use defaults",
 		"options": {
 			"not_important": "중요하지 않음",
 			"important": "중요",
@@ -635,6 +641,7 @@
 				"vitamin-d": "비타민 D"
 			},
 			"additional_nutrients": "추가 영양소",
+			"other_nutrients": "Others",
 			"nutrients_load_failed": "The complete nutrient list could not be loaded.",
 			"comment": "Comment",
 			"comment_placeholder": "이 편집에 댓글을 추가하세요",
@@ -648,6 +655,7 @@
 			"debug": "디버그",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
+			"swap_energy_units": "Swap units",
 			"si_grams": "g",
 			"si_milligrams": "mg",
 			"si_micrograms": "µg",
