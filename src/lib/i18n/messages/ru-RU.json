@@ -271,6 +271,12 @@
 		"classify_products_desc": "Enable personalized product classification based on your preferences.",
 		"use_default": "Использовать стандартные предпочтения",
 		"default_description": "Nutri-Score, Green-Score и уровень обработки пищевых продуктов (NOVA)",
+		"loading": "Loading preferences…",
+		"expand_all": "Expand all",
+		"collapse_all": "Collapse all",
+		"reset_confirm_title": "Use default preferences?",
+		"reset_confirm_body": "Your current choices will be replaced with the default preferences.",
+		"reset_confirm_action": "Use defaults",
 		"options": {
 			"not_important": "Не важно",
 			"important": "Важно",
@@ -635,6 +641,7 @@
 				"vitamin-d": "Витамин D"
 			},
 			"additional_nutrients": "Дополнительные питательные вещества",
+			"other_nutrients": "Другие",
 			"nutrients_load_failed": "The complete nutrient list could not be loaded.",
 			"comment": "Комментарий",
 			"comment_placeholder": "Добавить комментарий к этому редактированию",
@@ -648,6 +655,7 @@
 			"debug": "Отлаживать",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
+			"swap_energy_units": "Swap units",
 			"si_grams": "g",
 			"si_milligrams": "mg",
 			"si_micrograms": "µg",
