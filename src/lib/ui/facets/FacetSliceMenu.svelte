@@ -94,15 +94,15 @@
 				{:then loadedGroups}
 					{#each loadedGroups as group (group.facet)}
 						{@const tags = group.tags.filter(matchesSearch)}
+						<div class="mt-3 mb-2 flex items-baseline justify-between">
+							<span class="text-xs font-semibold uppercase opacity-60">
+								{facetName(group.facet)}
+							</span>
+							<a class="link text-xs opacity-60" href={listHref(group.facet)}>
+								{$_('facets.slice_see_all', { default: 'See all' })}
+							</a>
+						</div>
 						{#if tags.length > 0}
-							<div class="mt-3 mb-2 flex items-baseline justify-between">
-								<span class="text-xs font-semibold uppercase opacity-60">
-									{facetName(group.facet)}
-								</span>
-								<a class="link text-xs opacity-60" href={listHref(group.facet)}>
-									{$_('facets.slice_see_all', { default: 'See all' })}
-								</a>
-							</div>
 							<div class="flex flex-wrap gap-2">
 								{#each tags as tag (tag.id)}
 									<a
