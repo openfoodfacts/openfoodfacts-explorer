@@ -1,5 +1,12 @@
 import { ORIGIN, PUBLIC_OFF_BASE_URL, SEO_CANONICAL_TARGET } from '$app/env/public';
-import { formatUrlLocation, parseUrlLocation, type UrlLocation } from '#lib/url-location.js';
+import ISO6391 from 'iso-639-1';
+import { availableLocales } from '#lib/i18n/locales.js';
+import {
+	formatUrlLocation,
+	parseUrlLocation,
+	stripUrlLocation,
+	type UrlLocation
+} from '#lib/url-location.js';
 
 /** Base URL of the configured Product Opener site for the request's country and language. */
 export function openerBaseUrl({ country, language }: UrlLocation) {
@@ -24,7 +31,7 @@ export function explorerUrl(path: string) {
 }
 
 /**
- * Pick the canonical URL following `SEO_CANONICAL_TARGET`.
+ * Pick the canonical URL, and in explorer mode its hreflang alternates, following `SEO_CANONICAL_TARGET`.
  *
  * Both strategies are lazy: `explorer` is only called (and so only needs a valid `ORIGIN`) when
  * that target is configured. Pages without a location segment get no canonical.
@@ -39,7 +46,31 @@ export function canonicalSeo(
 	const location = parseUrlLocation(url.pathname);
 	if (!location) return {};
 
-	const canonicalUrl =
-		SEO_CANONICAL_TARGET === 'product-opener' ? strategies.opener(location) : strategies.explorer();
-	return { canonicalUrl };
+	if (SEO_CANONICAL_TARGET === 'product-opener')
+		return { canonicalUrl: strategies.opener(location) };
+
+	const canonicalUrl = strategies.explorer();
+	return { canonicalUrl, alternates: alternateUrls(canonicalUrl, location) };
+}
+
+const HREFLANG_LANGUAGES = [
+	...new Set(availableLocales.map((locale) => locale.split('-')[0].toLowerCase()))
+].filter((language) => ISO6391.validate(language));
+
+export type Alternate = { hreflang: string; href: string };
+
+/** The same page in every UI language for the request's country, plus `x-default` in English. */
+export function alternateUrls(canonicalUrl: string, { country }: UrlLocation): Alternate[] {
+	const hrefFor = (language: string) => {
+		const url = new URL(canonicalUrl);
+		url.pathname = `/${formatUrlLocation(country, language)}${stripUrlLocation(url.pathname)}`;
+		return url.href;
+	};
+	return [
+		...HREFLANG_LANGUAGES.map((language) => ({
+			hreflang: country === 'world' ? language : `${language}-${country}`,
+			href: hrefFor(language)
+		})),
+		{ hreflang: 'x-default', href: hrefFor('en') }
+	];
 }

@@ -76,6 +76,7 @@
 		values: { facet: facet.name, value: facetLabel }
 	})}
 	canonicalUrl={data.canonicalUrl}
+	alternates={data.alternates}
 />
 
 <Breadcrumbs
