@@ -191,6 +191,42 @@ describe('extractQuery', () => {
 	it('returns empty string when query only contains facet filters', () => {
 		expect(extractQuery('brands:("Coca-Cola") AND -categories:("en:sodas")')).toBe('');
 	});
+
+	it('preserves literal AND inside quoted free-text phrases', () => {
+		expect(extractQuery('"salt AND pepper"')).toBe('"salt AND pepper"');
+		expect(extractQuery('"salt OR pepper"')).toBe('"salt OR pepper"');
+		expect(extractQuery('"salt and pepper"')).toBe('"salt and pepper"');
+		expect(extractQuery('salt and pepper')).toBe('salt and pepper');
+		expect(extractQuery('"salt AND pepper" AND brands:("xx:sainsbury-s")')).toBe(
+			'"salt AND pepper"'
+		);
+		expect(extractQuery('brands:("Salt AND Vinegar") AND "salt AND pepper"')).toBe(
+			'"salt AND pepper"'
+		);
+	});
+
+	it('preserves escaped quotes and colons inside quoted free-text phrases', () => {
+		expect(extractQuery('"bread \\"AND\\" butter" AND -categories:("en:breads")')).toBe(
+			'"bread \\"AND\\" butter"'
+		);
+		expect(extractQuery('"10:30 AND snack" AND brands:("Lindt")')).toBe('"10:30 AND snack"');
+		expect(extractQuery('brands:("Salt AND Vinegar")')).toBe('');
+	});
+
+	it('preserves quoted AND across facet updates via toLuceneString', () => {
+		const initial = '"salt AND pepper"';
+		const extracted = extractQuery(initial);
+		const updated = toLuceneString(extracted, {
+			brands: { include: ['xx:sainsbury-s'], exclude: [] }
+		});
+		expect(updated).toBe('"salt AND pepper" AND brands:("xx:sainsbury-s")');
+		expect(extractQuery(updated)).toBe('"salt AND pepper"');
+
+		const cleared = toLuceneString(extractQuery(updated), {
+			brands: { include: [], exclude: [] }
+		});
+		expect(cleared).toBe('"salt AND pepper"');
+	});
 });
 
 describe('add & remove facet helpers', () => {

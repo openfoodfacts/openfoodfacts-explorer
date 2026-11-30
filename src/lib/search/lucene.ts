@@ -25,15 +25,29 @@ export function toLuceneString(query: string, facets: FacetsSelection): string {
 	return parts.join(' AND ');
 }
 
+function hasUnquotedColon(str: string): boolean {
+	let inQuotes = false;
+	for (let i = 0; i < str.length; i++) {
+		const char = str[i];
+		if (char === '\\' && i + 1 < str.length) {
+			i++;
+		} else if (char === '"') {
+			inQuotes = !inQuotes;
+		} else if (char === ':' && !inQuotes) {
+			return true;
+		}
+	}
+	return false;
+}
+
 export function extractQuery(luceneQuery: string): string {
-	// split at first AND / OR / NOT
-	const queryParts = luceneQuery
-		.split(/ AND /)
+	// Split on top-level AND operators without breaking quoted phrases
+	const queryParts = splitOutsideQuotes(luceneQuery, /^\s+AND\s+/)
 		.map((part) => part.trim())
 		.filter((it) => it.length > 0 && ['AND', 'OR', 'NOT'].includes(it) === false);
 
 	// the main query is not in 'key:value' format
-	return queryParts.filter((part) => !part.includes(':')).join(' ');
+	return queryParts.filter((part) => !hasUnquotedColon(part)).join(' ');
 }
 
 function splitOutsideQuotes(str: string, delimiterPattern: RegExp): string[] {
