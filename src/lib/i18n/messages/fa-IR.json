@@ -1,6 +1,6 @@
 {
-	"nutriscore": "امتیاز تغذیه‌ای",
-	"ecoscore": "امتیاز سبز",
+	"nutriscore": "Nutri-Score",
+	"ecoscore": "Green-Score",
 	"nova": "نوا - سطوح فوق پردازشی",
 	"settings_link": "تنظیمات",
 	"folksonomy_link": "Folksonomy",
@@ -270,7 +270,7 @@
 		"classify_products": "محصولات را بر اساس سلیقه خود دسته‌بندی کنید",
 		"classify_products_desc": "Enable personalized product classification based on your preferences.",
 		"use_default": "استفاده از تنظیمات پیش‌فرض",
-		"default_description": "امتیاز تغذیه‌ای، امتیاز سبز و سطح فرآوری مواد غذایی (NOVA)",
+		"default_description": "Nutri-Score، Green-Score و سطح فرآوری مواد غذایی (NOVA)",
 		"loading": "Loading preferences…",
 		"expand_all": "Expand all",
 		"collapse_all": "Collapse all",
@@ -346,7 +346,7 @@
 		},
 		"image_attribution": "Attribution: Photo by {photographer} per Open Food Facts",
 		"app_strip": {
-			"text": "بارکدها را اسکن کنید تا امتیاز تغذیه‌ای، امتیاز سبز و موارد دیگر را دریافت کنید!",
+			"text": "بارکدها را اسکن کنید تا Nutri-Score، Green-Score و موارد دیگر را دریافت کنید!",
 			"get_app": "برنامه را دریافت کنید"
 		},
 		"barcode": {
@@ -895,8 +895,8 @@
 		"names": {
 			"countries": "Countries",
 			"nutrition-grades": "Nutrition grades",
-			"nova-groups": "گروه‌های نوا",
-			"environmental-score": "امتیاز سبز",
+			"nova-groups": "گروههای NOVA",
+			"environmental-score": "Green-Score",
 			"brands": "Brands",
 			"categories": "دسته‌‎بندی‎ها",
 			"labels": "Labels",
@@ -933,9 +933,9 @@
 		"brands_tags": "Brands",
 		"categories": "دسته‌‎بندی‎ها",
 		"categories_tags": "دسته‌‎بندی‎ها",
-		"nutrition_grades": "امتیاز تغذیه‌ای",
-		"environmental_score_grade": "امتیاز سبز",
-		"ecoscore_grade": "امتیاز سبز",
+		"nutrition_grades": "Nutri-Score",
+		"environmental_score_grade": "Green-Score",
+		"ecoscore_grade": "Green-Score",
 		"nova_group": "Ultra-processing level (NOVA)",
 		"nova_groups": "Ultra-processing level (NOVA)",
 		"labels": "Labels & Certifications",
