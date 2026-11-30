@@ -149,7 +149,7 @@
 		"open_x_facts": {
 			"open_food_facts": "Open Food Facts",
 			"open_beauty_facts": "Open Beauty Facts",
-			"open_pet_food_facts": "حقائق غذائية للحيوانات الأليفة",
+			"open_pet_food_facts": "Open Pet Food Facts",
 			"open_products_facts": "فتح منتجات الحقائق"
 		},
 		"tagline": "A collaborative, free and open database of food products",
@@ -270,7 +270,7 @@
 		"classify_products": "تصنيف المنتجات حسب تفضيلاتك",
 		"classify_products_desc": "Enable personalized product classification based on your preferences.",
 		"use_default": "استخدام التفضيلات الافتراضية",
-		"default_description": "درجة الجودة الغذائية و الدرجة البيئية ومستوى معالجة الأغذية (NOVA)",
+		"default_description": "Nutri-Score و Green-Score ومستوى معالجة الأغذية (NOVA)",
 		"loading": "Loading preferences…",
 		"expand_all": "Expand all",
 		"collapse_all": "Collapse all",
@@ -346,7 +346,7 @@
 		},
 		"image_attribution": "Attribution: Photo by {photographer} per Open Food Facts",
 		"app_strip": {
-			"text": "قم بمسح الباركود للحصول على درجة الجودة الغذائية و النتيجة البيئية والمزيد!",
+			"text": "قم بمسح الباركود للحصول على Nutri-Score وGreen-Score والمزيد!",
 			"get_app": "حمّل التطبيق"
 		},
 		"barcode": {
