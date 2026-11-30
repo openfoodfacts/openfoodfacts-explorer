@@ -31,16 +31,17 @@
 	};
 
 	// Score with the server defaults until the user saves preferences, like the product page.
-	let defaultPreferences = $state<UserPreference[]>([]);
+	// null until loaded, so an empty list from the server doesn't trigger another load.
+	let defaultPreferences = $state<UserPreference[] | null>(null);
 	let hasSavedPreferences = $derived($personalizedSearch.userPreferences.length > 0);
 	$effect(() => {
-		if (!sortByScore || hasSavedPreferences || defaultPreferences.length > 0) return;
+		if (!sortByScore || hasSavedPreferences || defaultPreferences !== null) return;
 		loadDefaultPreferences(fetch)
 			.then((prefs) => (defaultPreferences = prefs))
 			.catch((error) => console.error('Failed to load default preferences:', error));
 	});
 	let scoringPreferences = $derived(
-		hasSavedPreferences ? $personalizedSearch.userPreferences : defaultPreferences
+		hasSavedPreferences ? $personalizedSearch.userPreferences : (defaultPreferences ?? [])
 	);
 
 	let sortedProducts: ProductWithScore[] = $derived.by(() => {
