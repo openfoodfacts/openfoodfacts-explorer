@@ -82,3 +82,25 @@ export async function getFacetKnowledgePanels(
 	}
 	return (await response.json()) as FacetKnowledgePanelResponse;
 }
+
+// Product Opener names tag types like the product fields, e.g. packager-codes are emb_codes.
+const facetTagType = (facet: string) =>
+	facet === 'packager-codes' ? 'emb_codes' : facet.replaceAll('-', '_');
+
+export async function getTagKnowledgePanels(
+	fetch: typeof window.fetch,
+	facet: string,
+	value: string,
+	lc: string
+): Promise<KnowledgePanels> {
+	// The SDK's query type only lists lc and cc.
+	const query = { lc, activate_knowledge_panel_nova_unknown: 1 };
+	const { data, error } = await createProductsApi(fetch).apiv3.getTagKnowledgePanels(
+		facetTagType(facet),
+		value,
+		query
+	);
+	if (error) throw new Error(`Failed to fetch tag knowledge panels: ${JSON.stringify(error)}`);
+	const tagData = data as { tag?: { knowledge_panels?: KnowledgePanels } } | undefined;
+	return tagData?.tag?.knowledge_panels ?? {};
+}

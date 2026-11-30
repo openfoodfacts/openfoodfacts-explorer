@@ -29,6 +29,7 @@
 		facet,
 		results,
 		knowledgePanels,
+		tagKnowledgePanels,
 		searchOptions,
 		productAttributes,
 		distributionData,
@@ -176,9 +177,12 @@
 {/if}
 
 <div class="my-8 flex w-full flex-col gap-4">
-	{#if Object.entries(knowledgePanels).length > 0}
+	{#if 'root' in tagKnowledgePanels || Object.entries(knowledgePanels).length > 0}
 		<div class="w-full">
 			<h2 class="mb-2 grow text-2xl font-bold">Knowledge Panels</h2>
+			{#if 'root' in tagKnowledgePanels}
+				<KnowledgePanels panels={tagKnowledgePanels} roots={['root']} summary={false} />
+			{/if}
 			<KnowledgePanels panels={knowledgePanels} summary={false} />
 		</div>
 	{/if}
