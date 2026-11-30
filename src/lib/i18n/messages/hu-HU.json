@@ -264,7 +264,7 @@
 	},
 	"preferences": {
 		"title": "Saját preferenciák szerkesztése",
-		"subtitle": "A preferenciáit a böngészője tárolja, és soha nem küldi el az OpenFoodFacts vagy bárki más számára.",
+		"subtitle": "A preferenciáit a böngészője tárolja, és soha nem küldi el az Open Food Facts vagy bárki más számára.",
 		"edit_preferences": "Beállítások szerkesztése",
 		"close": "Bezárás",
 		"classify_products": "Osztályozza a termékeket az Ön igényei szerint",
