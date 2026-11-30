@@ -4,6 +4,7 @@ import { getFacet, getFacetKnowledgePanels } from '#lib/api/facets.js';
 import { requireInt } from '#lib/utils.js';
 import { getLocale } from '#lib/i18n/index.js';
 import type { FacetResponse, QueryFacetValue } from '@openfoodfacts/openfoodfacts-nodejs';
+import { facetSeo } from '#lib/canonical/facet.js';
 import { toFacetResults } from './facet-results';
 
 function toMapResults(values: QueryFacetValue[]): FacetResponse {
@@ -41,7 +42,8 @@ export const load: PageLoad = async ({ fetch, params, url, data }) => {
 			pages,
 			pageSize,
 			page,
-			knowledgePanels: (await kp).knowledge_panels
+			knowledgePanels: (await kp).knowledge_panels,
+			...facetSeo({ facet }, url, page)
 		};
 	} catch (e) {
 		throw error(500, 'An error occurred while fetching the facet data', {
