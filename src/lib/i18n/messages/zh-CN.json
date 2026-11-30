@@ -1,5 +1,5 @@
 {
-	"nutriscore": "营养价值评分",
+	"nutriscore": "Nutri-Score",
 	"ecoscore": "Green-Score",
 	"nova": "Nova - 超处理级别",
 	"settings_link": "设置",
@@ -933,7 +933,7 @@
 		"brands_tags": "品牌",
 		"categories": "类别",
 		"categories_tags": "类别",
-		"nutrition_grades": "营养价值评分",
+		"nutrition_grades": "Nutri-Score",
 		"environmental_score_grade": "Green-Score",
 		"ecoscore_grade": "Green-Score",
 		"nova_group": "Ultra-processing level (NOVA)",
