@@ -270,7 +270,7 @@
 		"classify_products": "Classifique os produtos de acordo com as sua preferências",
 		"classify_products_desc": "Enable personalized product classification based on your preferences.",
 		"use_default": "Use as preferências padrão",
-		"default_description": "Score nutricional. score ecológico e nível de processamento de alimento (NOVA)",
+		"default_description": "Nutri-Score. Green-Score e nível de processamento de alimento (NOVA)",
 		"loading": "Loading preferences…",
 		"expand_all": "Expand all",
 		"collapse_all": "Collapse all",
