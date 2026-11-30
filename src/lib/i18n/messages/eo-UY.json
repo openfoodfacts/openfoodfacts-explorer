@@ -1,6 +1,6 @@
 {
-	"nutriscore": "Nutri-Poentaro",
-	"ecoscore": "Verda-Poentaro",
+	"nutriscore": "Nutri-Score",
+	"ecoscore": "Green-Score",
 	"nova": "Nova - Ultra-prilaboraj niveloj",
 	"settings_link": "Agordoj",
 	"folksonomy_link": "Folksonomy",
@@ -346,7 +346,7 @@
 		},
 		"image_attribution": "Attribution: Photo by {photographer} per Open Food Facts",
 		"app_strip": {
-			"text": "Skanu strekkodojn por ricevi la Nutri-Poentaron, la Verdan-Poentaron kaj pli!",
+			"text": "Skanu strekkodojn por ricevi la Nutri-Score, la Green-Score kaj pli!",
 			"get_app": "Akiru la aplikaĵon"
 		},
 		"barcode": {
@@ -896,7 +896,7 @@
 			"countries": "Countries",
 			"nutrition-grades": "Nutrition grades",
 			"nova-groups": "NOVA-grupoj",
-			"environmental-score": "Verda-Poentaro",
+			"environmental-score": "Green-Score",
 			"brands": "Varomarkoj",
 			"categories": "Kategorioj",
 			"labels": "Labels",
@@ -933,9 +933,9 @@
 		"brands_tags": "Varomarkoj",
 		"categories": "Kategorioj",
 		"categories_tags": "Kategorioj",
-		"nutrition_grades": "Nutri-Poentaro",
-		"environmental_score_grade": "Verda-Poentaro",
-		"ecoscore_grade": "Verda-Poentaro",
+		"nutrition_grades": "Nutri-Score",
+		"environmental_score_grade": "Green-Score",
+		"ecoscore_grade": "Green-Score",
 		"nova_group": "Ultra-processing level (NOVA)",
 		"nova_groups": "Ultra-processing level (NOVA)",
 		"labels": "Labels & Certifications",
