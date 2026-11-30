@@ -346,7 +346,7 @@
 		},
 		"image_attribution": "Attribution: Photo by {photographer} per Open Food Facts",
 		"app_strip": {
-			"text": "Скануйте штрих-коди, щоб отримати показник харчової цінності, впливу на довкілля та багато іншого!",
+			"text": "Скануйте штрих-коди, щоб отримати Nutri-Score, Green-Score та багато іншого!",
 			"get_app": "Завантажити додаток"
 		},
 		"barcode": {
