@@ -1,6 +1,6 @@
 {
-	"nutriscore": "คะแนนโภชนาการ",
-	"ecoscore": "คะแนนสีเขียว",
+	"nutriscore": "Nutri-Score",
+	"ecoscore": "Green-Score",
 	"nova": "Nova - ระดับการประมวลผลขั้นสูง",
 	"settings_link": "ตั้งค่า",
 	"folksonomy_link": "โฟล์กโซโนมี",
@@ -346,7 +346,7 @@
 		},
 		"image_attribution": "Attribution: Photo by {photographer} per Open Food Facts",
 		"app_strip": {
-			"text": "สแกนบาร์โค้ดเพื่อดูคะแนนโภชนาการ คะแนนความเป็นมิตรต่อสิ่งแวดล้อม และอื่นๆ อีกมากมาย!",
+			"text": "สแกนบาร์โค้ดเพื่อดู Nutri-Score, Green-Score และอื่นๆ อีกมากมาย!",
 			"get_app": "ดาวน์โหลดแอป"
 		},
 		"barcode": {
@@ -896,7 +896,7 @@
 			"countries": "ประเทศ",
 			"nutrition-grades": "Nutrition grades",
 			"nova-groups": "NOVA groups",
-			"environmental-score": "คะแนนสีเขียว",
+			"environmental-score": "Green-Score",
 			"brands": "ยี่ห้อสินค้า",
 			"categories": "หมวดหมู่",
 			"labels": "Labels",
@@ -933,9 +933,9 @@
 		"brands_tags": "ยี่ห้อสินค้า",
 		"categories": "หมวดหมู่",
 		"categories_tags": "หมวดหมู่",
-		"nutrition_grades": "คะแนนโภชนาการ",
-		"environmental_score_grade": "คะแนนสีเขียว",
-		"ecoscore_grade": "คะแนนสีเขียว",
+		"nutrition_grades": "Nutri-Score",
+		"environmental_score_grade": "Green-Score",
+		"ecoscore_grade": "Green-Score",
 		"nova_group": "Ultra-processing level (NOVA)",
 		"nova_groups": "Ultra-processing level (NOVA)",
 		"labels": "ฉลากและใบรับรอง",
