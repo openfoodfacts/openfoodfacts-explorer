@@ -270,7 +270,7 @@
 		"classify_products": "Klassificér produkter jf. dine præferencer",
 		"classify_products_desc": "Enable personalized product classification based on your preferences.",
 		"use_default": "Brug standardpræferencer",
-		"default_description": "Nutri-Score, Øko-Score og fødevareforarbejdningsniveau (NOVA)",
+		"default_description": "Nutri-Score, Green-Score og fødevareforarbejdningsniveau (NOVA)",
 		"loading": "Loading preferences…",
 		"expand_all": "Expand all",
 		"collapse_all": "Collapse all",
@@ -895,7 +895,7 @@
 		"names": {
 			"countries": "Lande",
 			"nutrition-grades": "Ernæringskvalitet",
-			"nova-groups": "Nova-grupper",
+			"nova-groups": "NOVA-grupper",
 			"environmental-score": "Green-Score",
 			"brands": "Mærker",
 			"categories": "Kategorier",
