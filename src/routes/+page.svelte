@@ -171,7 +171,7 @@
 		<p class="text-base-content/70">{$_('landing.products_count')}</p>
 	</a>
 	<a
-		href={resolve('/facets/[facet]', { facet: 'contributors' })}
+		href={resolve('/facets/[...path=facetList]', { path: 'contributors' })}
 		class="flex flex-col items-center rounded-lg border border-secondary p-6 text-center transition outline-none hover:bg-base-200 focus:bg-base-200 focus:ring-2 focus:ring-primary"
 	>
 		<IconMdiAccountGroup class="mb-4 h-12 w-12 text-primary" />

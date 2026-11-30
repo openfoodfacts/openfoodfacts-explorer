@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-	getFacetDrilldown,
 	getFacetForPairs,
+	getFacetList,
 	getFacetPairs,
 	getFacetPairsPath,
 	getProductsForFacetFilter,
@@ -10,11 +10,11 @@ import {
 
 describe('getFacetPairs', () => {
 	it('returns one pair for a single facet page', () => {
-		expect(getFacetPairs('brands', 'ferrero', '')).toEqual([{ facet: 'brands', value: 'ferrero' }]);
+		expect(getFacetPairs('brands/ferrero')).toEqual([{ facet: 'brands', value: 'ferrero' }]);
 	});
 
-	it('adds a pair for each facet and value in the rest of the path', () => {
-		expect(getFacetPairs('brands', 'ferrero', 'categories/en:spreads/labels/en:organic')).toEqual([
+	it('returns a pair for each facet and value in the path', () => {
+		expect(getFacetPairs('brands/ferrero/categories/en:spreads/labels/en:organic')).toEqual([
 			{ facet: 'brands', value: 'ferrero' },
 			{ facet: 'categories', value: 'en:spreads' },
 			{ facet: 'labels', value: 'en:organic' }
@@ -22,25 +22,30 @@ describe('getFacetPairs', () => {
 	});
 
 	it.each([
-		['a facet without a value', 'categories'],
-		['an empty part', 'categories//labels/en:organic'],
-		['a trailing slash', 'categories/en:spreads/'],
-		['a repeated facet', 'brands/nutella']
-	])('rejects %s', (_, rest) => {
-		expect(getFacetPairs('brands', 'ferrero', rest)).toBeNull();
+		['an empty path', ''],
+		['a facet without a value', 'brands/ferrero/categories'],
+		['an empty part', 'brands/ferrero/categories//labels/en:organic'],
+		['a trailing slash', 'brands/ferrero/categories/en:spreads/'],
+		['a repeated facet', 'brands/ferrero/brands/nutella']
+	])('rejects %s', (_, path) => {
+		expect(getFacetPairs(path)).toBeNull();
 	});
 });
 
-describe('getFacetDrilldown', () => {
+describe('getFacetList', () => {
+	it('lists a facet for all products', () => {
+		expect(getFacetList('brands')).toEqual({ pairs: [], listFacet: 'brands' });
+	});
+
 	it('lists a facet for the products of one value', () => {
-		expect(getFacetDrilldown('brands', 'ferrero', 'categories')).toEqual({
+		expect(getFacetList('brands/ferrero/categories')).toEqual({
 			pairs: [{ facet: 'brands', value: 'ferrero' }],
 			listFacet: 'categories'
 		});
 	});
 
 	it('lists a facet for the products of several values', () => {
-		expect(getFacetDrilldown('brands', 'ferrero', 'labels/en:organic/categories')).toEqual({
+		expect(getFacetList('brands/ferrero/labels/en:organic/categories')).toEqual({
 			pairs: [
 				{ facet: 'brands', value: 'ferrero' },
 				{ facet: 'labels', value: 'en:organic' }
@@ -51,12 +56,12 @@ describe('getFacetDrilldown', () => {
 
 	it.each([
 		['an empty path', ''],
-		['an even path', 'categories/en:spreads'],
-		['an empty part', 'labels//categories'],
-		['a facet that is already filtered on', 'brands'],
-		['a facet that is filtered on later in the path', 'labels/en:organic/labels']
+		['an even path', 'brands/ferrero/categories/en:spreads'],
+		['an empty part', 'brands/ferrero/labels//categories'],
+		['a facet that is already filtered on', 'brands/ferrero/brands'],
+		['a facet that is filtered on later in the path', 'brands/ferrero/labels/en:organic/labels']
 	])('rejects %s', (_, path) => {
-		expect(getFacetDrilldown('brands', 'ferrero', path)).toBeNull();
+		expect(getFacetList(path)).toBeNull();
 	});
 });
 
@@ -65,7 +70,7 @@ describe('getFacetForPairs', () => {
 		const fetch = vi.fn(async (..._: [RequestInfo | URL, RequestInit?]) =>
 			Response.json({ count: 1, tags: [] })
 		);
-		const drilldown = {
+		const list = {
 			pairs: [
 				{ facet: 'brands', value: 'ferrero' },
 				{ facet: 'labels', value: 'en:organic' }
@@ -73,7 +78,7 @@ describe('getFacetForPairs', () => {
 			listFacet: 'categories'
 		};
 
-		const result = await getFacetForPairs(fetch, drilldown, { page: 2, pageSize: 10 });
+		const result = await getFacetForPairs(fetch, list, { page: 2, pageSize: 10 });
 
 		expect(result).toEqual({ count: 1, tags: [] });
 		expect(String(fetch.mock.calls[0][0])).toMatch(
@@ -83,9 +88,9 @@ describe('getFacetForPairs', () => {
 
 	it('throws when Product Opener fails', async () => {
 		const fetch = vi.fn(async () => new Response('', { status: 503 }));
-		const drilldown = { pairs: [{ facet: 'brands', value: 'ferrero' }], listFacet: 'categories' };
+		const list = { pairs: [{ facet: 'brands', value: 'ferrero' }], listFacet: 'categories' };
 
-		await expect(getFacetForPairs(fetch, drilldown, { page: 1, pageSize: 50 })).rejects.toThrow(
+		await expect(getFacetForPairs(fetch, list, { page: 1, pageSize: 50 })).rejects.toThrow(
 			'HTTP 503'
 		);
 	});

@@ -12,12 +12,14 @@ import { getOrDefault } from '#lib/api/taxonomy/types.js';
 import { getLocale } from '#lib/i18n/index.js';
 import { facetSeo } from '#lib/canonical/facet.js';
 import { parseUrlLocation } from '#lib/url-location.js';
-import { getFacetDistribution, queryValuesToDistribution } from '../map-facets';
-import { MAP_FACETS } from '../../map-facets';
+import { getFacetDistribution, queryValuesToDistribution } from '../facet-distribution';
+import { MAP_FACETS } from '../map-facets';
 
-export const load: PageLoad = async ({ fetch, params, data, url }) => {
-	const { facet, value } = params;
+export const load: PageLoad = async ({ fetch, data, url }) => {
 	const { searchOptions, queryProducts, mapValues, facetPairs, facetFilter } = data;
+	// The first facet and value of the path, like brands and ferrero in brands/ferrero
+	const facet = facetPairs[0].facet;
+	const value = facetPairs[0].value;
 	const isNested = facetPairs.length > 1;
 	const lang = parseUrlLocation(url.pathname)?.language ?? getLocale().split('-')[0].toLowerCase();
 	const mapFacet = Object.hasOwn(MAP_FACETS, facet) ? MAP_FACETS[facet] : undefined;

@@ -302,11 +302,7 @@
 							{#each product.emb_codes_tags as unknown as string[] as tag, i (i)}
 								<a
 									class="badge font-mono wrap-break-word"
-									href={resolve('/facets/[facet]/[value]/[...rest]', {
-										facet: 'packager-codes',
-										value: tag,
-										rest: ''
-									})}
+									href={resolve('/facets/[...path=facetValue]', { path: `packager-codes/${tag}` })}
 								>
 									{tag.toUpperCase()}
 								</a>
@@ -379,7 +375,7 @@
 				tags={tags.map((tag, idx) => ({
 					id: tag,
 					name: localizedTags && localizedTags[idx] ? localizedTags[idx] : tag,
-					href: resolve('/facets/[facet]/[value]/[...rest]', { facet, value: tag, rest: '' })
+					href: resolve('/facets/[...path=facetValue]', { path: `${facet}/${tag}` })
 				}))}
 			/>
 		</div>

@@ -71,7 +71,7 @@
 			{ name: $_('navigation.explore_by', { default: 'Explore by' }), href: resolve('facets') },
 			{
 				name: $_(`facets.names.${facet.name}`, { default: facet.name }),
-				href: resolve('/facets/[facet]', { facet: facet.name })
+				href: resolve('/facets/[...path=facetList]', { path: facet.name })
 			}
 		];
 		const lastIndex = facetPairs.length - 1;
@@ -95,7 +95,7 @@
 	// untrack: refetch only on facet/value change, not on page or sort.
 	const facetName = $derived(data.facet.name);
 	// The tag id, not data.facet.value, which is the display name on map facets.
-	const facetValue = $derived(page.params.value ?? '');
+	const facetValue = $derived(data.facetPairs[0].value);
 	const noHierarchy = { parents: [] as HierarchyItem[], children: [] as HierarchyItem[] };
 	// Parent and child links lead to single facet pages, so nested pages leave them out.
 	const hierarchy = $derived.by(() => {
@@ -116,9 +116,9 @@
 	const CHILDREN_SHOWN = 8;
 	let childrenExpandedFor: string | null = $state(null);
 
-	let MapComponent: typeof import('../../CountriesMap.svelte').default | null = $state(null);
+	let MapComponent: typeof import('../CountriesMap.svelte').default | null = $state(null);
 	onMount(async () => {
-		MapComponent = (await import('../../CountriesMap.svelte')).default;
+		MapComponent = (await import('../CountriesMap.svelte')).default;
 	});
 </script>
 
@@ -196,11 +196,7 @@
 	{#each items as item (item.id)}
 		<a
 			class="badge h-auto badge-outline py-1 hover:badge-secondary"
-			href={resolve('/facets/[facet]/[value]/[...rest]', {
-				facet: facet.name,
-				value: item.id,
-				rest: ''
-			})}
+			href={resolve('/facets/[...path=facetValue]', { path: `${facet.name}/${item.id}` })}
 		>
 			{item.name}
 			{#if counts?.has(item.name)}

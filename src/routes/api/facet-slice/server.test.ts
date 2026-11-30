@@ -13,7 +13,7 @@ vi.mock('#lib/server/query-facets.js', async (importOriginal) => {
 });
 
 // Names come from the taxonomy in the app, here they are the ids
-vi.mock('../../facets/[facet]/facet-results', () => ({
+vi.mock('../../facets/facet-results', () => ({
 	toFacetResults: vi.fn(async (_fetch, _facet, results) => ({
 		count: results.count,
 		tags: results.values.map((value: { _id: string; count: number }) => ({

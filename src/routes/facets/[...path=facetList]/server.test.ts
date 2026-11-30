@@ -14,11 +14,11 @@ vi.mock('#lib/server/query-facets.js', async (importOriginal) => {
 
 function callLoad() {
 	const url = new URL('http://localhost/facets/brands/ferrero/categories');
-	const params = { facet: 'brands', value: 'ferrero', path: 'categories' };
+	const params = { path: 'brands/ferrero/categories' };
 	return load({ fetch: vi.fn(), params, url } as unknown as Parameters<typeof load>[0]);
 }
 
-describe('drilldown page server load', () => {
+describe('facet list page server load', () => {
 	it('passes the Query results to the page', async () => {
 		const counts = { values: [{ _id: 'en:snacks', count: 31 }], count: 1 };
 		vi.mocked(queryFacetCounts).mockResolvedValue(counts);

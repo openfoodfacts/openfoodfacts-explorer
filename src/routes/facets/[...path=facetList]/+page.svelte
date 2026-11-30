@@ -1,0 +1,199 @@
+<script lang="ts">
+	import { MAP_FACETS } from '../map-facets';
+	import { resolve } from '#lib/paths.js';
+	import { goto } from '#lib/navigation.js';
+	import { page } from '$app/state';
+	import KnowledgePanels from '#lib/knowledgepanels/Panels.svelte';
+	import Pagination from '#lib/Pagination.svelte';
+	import { _ } from '#lib/i18n/index.js';
+	import Breadcrumbs from '#lib/ui/Breadcrumbs.svelte';
+	import BackLink from '#lib/ui/facets/BackLink.svelte';
+	import { facetPairsHref, searchWithoutPage } from '#lib/ui/facets/facet-links.js';
+
+	import type { PageProps } from './$types';
+	import { SvelteURLSearchParams } from 'svelte/reactivity';
+	import Metadata from '#lib/Metadata.svelte';
+
+	import CountriesMap from '../CountriesMap.svelte';
+
+	let { data }: PageProps = $props();
+
+	function formatNumber(n: number) {
+		return new Intl.NumberFormat().format(n);
+	}
+
+	function formatKnown(known: number) {
+		if (known === -1) {
+			return '—';
+		}
+		if (known === 1) {
+			return 'Yes';
+		}
+		return 'No';
+	}
+
+	const list = $derived(data.list);
+	const facet = $derived(list.listFacet);
+	const facetName = $derived($_(`facets.names.${facet}`, { default: facet }));
+
+	// Nested lists like /facets/brands/ferrero/categories only count the products of their filters
+	const isNested = $derived(list.pairs.length > 0);
+
+	// "Brands: ferrero › Labels: en:organic"
+	const filtersLabel = $derived.by(() => {
+		const labels: string[] = [];
+		for (const pair of list.pairs) {
+			const facetLabel = $_(`facets.names.${pair.facet}`, { default: pair.facet });
+			labels.push(`${facetLabel}: ${pair.value}`);
+		}
+		return labels.join(' › ');
+	});
+
+	/** Link to the products that have this value, keeping the search options. */
+	function valueHref(value: string) {
+		const pairs = [...list.pairs, { facet: facet, value: value }];
+		const query = searchWithoutPage(page.url.search);
+		return facetPairsHref(pairs, page.url.pathname, { query: query });
+	}
+
+	function pageHref(n: number) {
+		const params = new SvelteURLSearchParams(page.url.search);
+		params.set('page', n.toString());
+		return facetPairsHref(list.pairs, page.url.pathname, {
+			listFacet: facet,
+			query: `?${params}`
+		});
+	}
+</script>
+
+{#if isNested}
+	<Metadata
+		title={$_('facets.drilldown_website_title', {
+			values: { facet: facetName, filters: filtersLabel },
+			default: 'Exploring {facet} for {filters}'
+		})}
+		description={$_('facets.drilldown_website_description', {
+			values: { facet: facetName, filters: filtersLabel },
+			default: '{facet} of the products matching {filters} on Open Food Facts Explorer'
+		})}
+	/>
+
+	<h2 class="my-8 flex items-center gap-2 text-3xl font-bold">
+		<BackLink
+			href={facetPairsHref(list.pairs, page.url.pathname, {
+				query: searchWithoutPage(page.url.search)
+			})}
+			label={$_('facets.drilldown_back', {
+				values: { filters: filtersLabel },
+				default: 'Back to {filters}'
+			})}
+		/>
+		<span
+			>{$_('facets.drilldown_heading', {
+				values: { facet: facetName, filters: filtersLabel },
+				default: 'Exploring {facet} for {filters}'
+			})}</span
+		>
+	</h2>
+{:else}
+	<Metadata
+		title={$_('facets.facet_website_title', {
+			default: 'Exploring {facet}',
+			values: { facet: facetName }
+		})}
+		description={$_('facets.facet_website_description', {
+			default: 'Discover {facet} on Open Food Facts Explorer.',
+			values: { facet: facetName }
+		})}
+		canonicalUrl={data.canonicalUrl}
+	/>
+
+	<Breadcrumbs
+		breadcrumbs={[
+			{ name: $_('navigation.explore_by', { default: 'Explore by' }), href: resolve('facets') },
+			{ name: facetName }
+		]}
+	/>
+
+	<h2 class="mt-6 mb-8 flex items-center gap-2 text-3xl font-bold">
+		<span>{facetName}</span>
+	</h2>
+
+	{#if Object.hasOwn(MAP_FACETS, facet)}
+		<CountriesMap facet={data.mapResults} />
+		{#if data.mapIsPageLimited}
+			<p class="mt-2 text-sm text-base-content/70">
+				{$_('facets.map_page_limited', {
+					default: 'This map only includes data from the current page.'
+				})}
+			</p>
+		{/if}
+	{/if}
+{/if}
+
+<div class="my-8 flex gap-4 max-md:flex-col">
+	{#if Object.entries(data.knowledgePanels).length > 0}
+		<div class="grow">
+			<h2 class="my-3 grow text-2xl font-bold">
+				{$_('facets.knowledge_panels', { default: 'Knowledge panels' })}
+			</h2>
+			<KnowledgePanels panels={data.knowledgePanels} summary={false} />
+		</div>
+	{/if}
+
+	<div class="grow">
+		<h2 class="my-3 grow text-2xl font-bold">
+			{$_('facets.search_options', { default: 'Search options' })}
+		</h2>
+		<label class="select w-full">
+			<span class="label">{$_('facets.page_size', { default: 'Page size' })}</span>
+			<select
+				id="page_size"
+				value={`${data.pageSize}`}
+				oninput={(e) => {
+					const params = new SvelteURLSearchParams(page.url.search);
+					params.set('page_size', e.currentTarget.value);
+					goto(`?${params}`);
+				}}
+			>
+				<option value="10">10</option>
+				<option value="50">50</option>
+				<option value="100">100</option>
+				<option value="200">200</option>
+			</select>
+		</label>
+	</div>
+</div>
+
+<div>
+	<h2 class="text-2xl font-bold">{$_('facets.products', { default: 'Products' })}</h2>
+
+	<table class="table my-4 table-zebra">
+		<thead>
+			<tr>
+				<th>{$_('facets.name', { default: 'Name' })}</th>
+				<th>{$_('facets.known', { default: 'Known' })}</th>
+				<th class="text-end">{$_('facets.products', { default: 'Products' })}</th>
+			</tr>
+		</thead>
+		<tbody>
+			{#each data.results.tags as tag (tag.id)}
+				<tr>
+					<td>
+						<a href={valueHref(tag.id)} class="link">{tag.name}</a>
+					</td>
+					<td>{formatKnown(tag.known)}</td>
+					<td class="text-end">{formatNumber(tag.products)}</td>
+				</tr>
+			{:else}
+				<tr>
+					<td colspan="3">
+						{$_('facets.drilldown_empty', { default: 'No values found for these products.' })}
+					</td>
+				</tr>
+			{/each}
+		</tbody>
+	</table>
+
+	<Pagination page={data.page} totalPages={data.pages} pageUrl={pageHref} />
+</div>

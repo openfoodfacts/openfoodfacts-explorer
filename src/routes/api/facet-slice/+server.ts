@@ -3,7 +3,7 @@ import { PUBLIC_QUERY_BASE_URL } from '$app/env/public';
 import { getFacetPairs } from '#lib/api/facets.js';
 import { getQueryFilter, queryTopFacetValues } from '#lib/server/query-facets.js';
 import { SLICE_FACETS } from '#lib/ui/facets/facet-links.js';
-import { toFacetResults } from '../../facets/[facet]/facet-results';
+import { toFacetResults } from '../../facets/facet-results';
 import type { RequestHandler } from './$types';
 
 const VALUES_PER_FACET = 8;
@@ -13,11 +13,9 @@ const VALUES_PER_FACET = 8;
  * Takes the page's pairs as `path`, e.g. ?path=brands/ferrero/labels/en:organic&lang=en
  */
 export const GET: RequestHandler = async ({ fetch, url }) => {
-	const parts = (url.searchParams.get('path') ?? '').split('/');
-	// Facet and value pairs, so an even number of segments and none of them empty
-	const hasEmptyPart = parts.some((part) => part === '');
-	if (parts.length % 2 !== 0 || hasEmptyPart) error(400, 'Invalid facet path');
-	const pairs = getFacetPairs(parts[0], parts[1], parts.slice(2).join('/'));
+	// getFacetPairs rejects odd paths, empty parts and repeated facets
+	const path = url.searchParams.get('path') ?? '';
+	const pairs = getFacetPairs(path);
 	if (pairs == null) error(400, 'Invalid facet path');
 
 	const filter = getQueryFilter(pairs);
