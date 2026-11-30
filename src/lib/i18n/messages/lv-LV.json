@@ -1,6 +1,6 @@
 {
 	"nutriscore": "Nutri-Score",
-	"ecoscore": "Zaļais rādītājs",
+	"ecoscore": "Green-Score",
 	"nova": "Nova — īpaši augstas apstrādes pakāpes",
 	"settings_link": "Iestatījumi",
 	"folksonomy_link": "Folksonomija",
@@ -149,7 +149,7 @@
 		"open_x_facts": {
 			"open_food_facts": "Open Food Facts",
 			"open_beauty_facts": "Open Beauty Facts",
-			"open_pet_food_facts": "Open Food Facts",
+			"open_pet_food_facts": "Open Pet Food Facts",
 			"open_products_facts": "Open Products Facts"
 		},
 		"tagline": "A collaborative, free and open database of food products",
@@ -896,7 +896,7 @@
 			"countries": "Valstis",
 			"nutrition-grades": "Uztura pakāpes",
 			"nova-groups": "NOVA grupas",
-			"environmental-score": "Zaļais rādītājs",
+			"environmental-score": "Green-Score",
 			"brands": "Zīmoli",
 			"categories": "Kategorijas",
 			"labels": "Etiķetes",
@@ -934,8 +934,8 @@
 		"categories": "Kategorijas",
 		"categories_tags": "Kategorijas",
 		"nutrition_grades": "Nutri-Score",
-		"environmental_score_grade": "Zaļais rādītājs",
-		"ecoscore_grade": "Zaļais rādītājs",
+		"environmental_score_grade": "Green-Score",
+		"ecoscore_grade": "Green-Score",
 		"nova_group": "Ultra-processing level (NOVA)",
 		"nova_groups": "Ultra-processing level (NOVA)",
 		"labels": "Etiķetes un sertifikāti",
