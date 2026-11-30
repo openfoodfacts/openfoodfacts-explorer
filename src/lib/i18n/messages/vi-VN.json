@@ -1,6 +1,6 @@
 {
-	"nutriscore": "Điểm dinh dưỡng",
-	"ecoscore": "Điểm sinh thái",
+	"nutriscore": "Nutri-Score",
+	"ecoscore": "Green-Score",
 	"nova": "Nova - Mức độ xử lý siêu cao",
 	"settings_link": "Cài đặt",
 	"folksonomy_link": "Dân gian học",
@@ -270,7 +270,7 @@
 		"classify_products": "Phân loại sản phẩm theo tiêu chí của bạn",
 		"classify_products_desc": "Enable personalized product classification based on your preferences.",
 		"use_default": "Sử dụng tiêu chí mặc định",
-		"default_description": "Điểm dinh dưỡng, Điểm sinh thái và mức độ chế biến thực phẩm (NOVA)",
+		"default_description": "Nutri-Score, Green-Score và mức độ chế biến thực phẩm (NOVA)",
 		"loading": "Loading preferences…",
 		"expand_all": "Expand all",
 		"collapse_all": "Collapse all",
@@ -346,7 +346,7 @@
 		},
 		"image_attribution": "Attribution: Photo by {photographer} per Open Food Facts",
 		"app_strip": {
-			"text": "Quét mã vạch để nhận Điểm dinh dưỡng, Điểm sinh thái và hơn thế nữa!",
+			"text": "Quét mã vạch để nhận Nutri-Score, Green-Score và hơn thế nữa!",
 			"get_app": "Tải ứng dụng"
 		},
 		"barcode": {
@@ -896,7 +896,7 @@
 			"countries": "Quốc gia",
 			"nutrition-grades": "Các lớp dinh dưỡng",
 			"nova-groups": "Nhóm NOVA",
-			"environmental-score": "Điểm sinh thái",
+			"environmental-score": "Green-Score",
 			"brands": "Thương hiệu",
 			"categories": "Thể loại",
 			"labels": "Nhãn",
@@ -933,9 +933,9 @@
 		"brands_tags": "Thương hiệu",
 		"categories": "Thể loại",
 		"categories_tags": "Thể loại",
-		"nutrition_grades": "Điểm dinh dưỡng",
-		"environmental_score_grade": "Điểm sinh thái",
-		"ecoscore_grade": "Điểm sinh thái",
+		"nutrition_grades": "Nutri-Score",
+		"environmental_score_grade": "Green-Score",
+		"ecoscore_grade": "Green-Score",
 		"nova_group": "Ultra-processing level (NOVA)",
 		"nova_groups": "Ultra-processing level (NOVA)",
 		"labels": "Nhãn & Giấy chứng nhận",
