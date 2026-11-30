@@ -22,7 +22,16 @@ export const GET: RequestHandler = async ({ fetch, url }) => {
 	if (filter == null) error(404, 'Unknown facet');
 	const lang = url.searchParams.get('lang') ?? 'en';
 
-	const facets = SLICE_FACETS.filter((facet) => !pairs.some((pair) => pair.facet === facet));
+	// The slice facets that are not already in the path
+	const facets: string[] = [];
+	for (const facet of SLICE_FACETS) {
+		const isInPath = pairs.some((pair) => pair.facet === facet);
+		if (!isInPath) {
+			facets.push(facet);
+		}
+	}
+
+	// Every facet gets a group, even without values, so the menu still links to its full list
 	const groups = await Promise.all(
 		facets.map(async (facet) => {
 			try {
@@ -33,15 +42,18 @@ export const GET: RequestHandler = async ({ fetch, url }) => {
 					VALUES_PER_FACET,
 					filter
 				);
-				if (values == null) return null;
+				// No Query URL, so no values to show
+				if (values == null) {
+					return { facet: facet, tags: [] };
+				}
 				const results = await toFacetResults(fetch, facet, { count: values.length, values }, lang);
-				return { facet, tags: results.tags };
+				return { facet: facet, tags: results.tags };
 			} catch (e) {
 				console.error(`Slice values failed for ${facet}:`, e);
-				return null;
+				return { facet: facet, tags: [] };
 			}
 		})
 	);
 
-	return json({ groups: groups.filter((group) => group != null && group.tags.length > 0) });
+	return json({ groups: groups });
 };

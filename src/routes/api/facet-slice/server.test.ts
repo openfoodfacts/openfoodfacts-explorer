@@ -44,13 +44,18 @@ describe('GET /api/facet-slice', () => {
 		expect(askedFacets).not.toContain('brands');
 		expect(vi.mocked(queryTopFacetValues).mock.calls[0][4]).toEqual({ brands_tags: 'ferrero' });
 
-		// Facets without values are left out
+		// Facets without values stay, so the menu can link to their full list
 		expect(body).toEqual({
-			groups: [{ facet: 'countries', tags: [{ id: 'en:italy', name: 'en:italy', products: 9 }] }]
+			groups: [
+				{ facet: 'countries', tags: [{ id: 'en:italy', name: 'en:italy', products: 9 }] },
+				{ facet: 'labels', tags: [] },
+				{ facet: 'categories', tags: [] },
+				{ facet: 'packaging', tags: [] }
+			]
 		});
 	});
 
-	it('leaves out a facet whose request fails', async () => {
+	it('keeps a facet whose request fails, without values', async () => {
 		vi.mocked(queryTopFacetValues).mockImplementation(async (_fetch, _url, facet) => {
 			if (facet === 'labels') throw new Error('Query is down');
 			return [{ _id: 'en:example', count: 1 }];
@@ -58,12 +63,24 @@ describe('GET /api/facet-slice', () => {
 		const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
 		const response = await callGet('path=brands/ferrero');
-		const body: { groups: { facet: string }[] } = await response.json();
+		const body: { groups: { facet: string; tags: unknown[] }[] } = await response.json();
+
+		const labels = body.groups.find((group) => group.facet === 'labels');
+		expect(labels?.tags).toEqual([]);
+		consoleError.mockRestore();
+	});
+
+	it('keeps every facet without values when there is no Query URL', async () => {
+		vi.mocked(queryTopFacetValues).mockResolvedValue(null);
+
+		const response = await callGet('path=brands/ferrero');
+		const body: { groups: { facet: string; tags: unknown[] }[] } = await response.json();
 
 		const facets = body.groups.map((group) => group.facet);
-		expect(facets).not.toContain('labels');
-		expect(facets).toContain('countries');
-		consoleError.mockRestore();
+		expect(facets).toEqual(['countries', 'labels', 'categories', 'packaging']);
+		for (const group of body.groups) {
+			expect(group.tags).toEqual([]);
+		}
 	});
 
 	it('rejects a path without a value', async () => {
