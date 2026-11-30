@@ -34,7 +34,9 @@
 		"api": "pnpm run api:folksonomy && pnpm run api:prices",
 		"prepare": "if [ ! \"$HUSKY\" = \"0\" ]; then husky; fi",
 		"pre-commit": "pnpm format",
-		"test": "vitest run --passWithNoTests"
+		"test": "vitest run --passWithNoTests",
+		"test:e2e": "playwright test",
+		"test:e2e:ui": "playwright test --ui"
 	},
 	"devDependencies": {
 		"@crowdin/cli": "^5.6.0",
@@ -46,6 +48,7 @@
 		"@iconify-svelte/mdi": "^1.0.2",
 		"@iconify-svelte/simple-icons": "^1.0.44",
 		"@openfoodfacts/openfoodfacts-nodejs": "2.0.0-alpha.36",
+		"@playwright/test": "^1.65.1",
 		"@sentry/sveltekit": "^10.75.1",
 		"@sveltejs/adapter-node": "^6.0.5",
 		"@sveltejs/adapter-vercel": "^7.0.5",
