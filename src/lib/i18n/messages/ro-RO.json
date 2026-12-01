@@ -68,6 +68,8 @@
 		"page_size": "Page size",
 		"advanced_view": "Advanced view",
 		"export_csv": "Export în format CSV",
+		"share": "Distribuiți",
+		"share_text": "Check out these search results on Open Food Facts: {query}",
 		"export_csv_exporting": "Exporting…",
 		"export_csv_success": "Exported {count} products",
 		"export_csv_error": "Failed to export search results",
@@ -149,7 +151,7 @@
 		"open_x_facts": {
 			"open_food_facts": "Open Food Facts",
 			"open_beauty_facts": "Open Beauty Facts",
-			"open_pet_food_facts": "Deschideți Pet Food Facts",
+			"open_pet_food_facts": "Deschideți informații despre alimentele pentru animalele de companie",
 			"open_products_facts": "Open Products Facts"
 		},
 		"tagline": "A collaborative, free and open database of food products",
