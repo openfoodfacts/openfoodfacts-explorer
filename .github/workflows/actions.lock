@@ -10,6 +10,7 @@ workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/dependency-review-action@v5.0.1'
+        - 'actions/upload-artifact@v7.0.2'
         - 'pnpm/setup@v3.2.0'
     '.github/workflows/container-build.yml':
         - 'actions/attest-build-provenance@v4.2.2'
