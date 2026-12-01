@@ -38,7 +38,6 @@
 		MATOMO_HOST,
 		MATOMO_SITE_ID,
 		OPEN_PRICES_BASE_URL,
-		PRO_PLATFORM_URL,
 		ROBOTOFF_URL
 	} from '#lib/const.js';
 	import { userInfo } from '#lib/stores/user.js';
@@ -54,7 +53,20 @@
 	import { SvelteMap } from 'svelte/reactivity';
 	import { shouldBeContainer } from '#lib/layout.js';
 	import { resolve, resolveForUrl } from '#lib/paths.js';
-	import { formatUrlLocation, parseUrlLocation, stripUrlLocation } from '#lib/url-location.js';
+	import {
+		formatUrlLocation,
+		parseUrlLocation,
+		resolveProPlatformUrl,
+		stripUrlLocation
+	} from '#lib/url-location.js';
+
+	const proPlatformUrl = $derived(
+		resolveProPlatformUrl(
+			page.url.pathname,
+			$preferences.country,
+			$preferences.locale ?? $locale ?? getLocale()
+		)
+	);
 
 	// == Global website context setup ==
 	const websiteCtx = createWebsiteCtx();
@@ -463,7 +475,7 @@
 
 		<a
 			class="btn link btn-outline"
-			href={PRO_PLATFORM_URL}
+			href={proPlatformUrl}
 			target="_blank"
 			rel="noopener noreferrer"
 		>

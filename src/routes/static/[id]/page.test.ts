@@ -11,16 +11,21 @@ vi.mock('#lib/api/staticPages.js', () => ({
 }));
 
 describe('static page load', () => {
-	it('redirects producers to the Pro platform', async () => {
+	it.each([
+		['https://example.com/static/producers', PRO_PLATFORM_URL],
+		['https://example.com/be-fr/static/producers', 'https://be-fr.pro.openfoodfacts.org/'],
+		['https://example.com/fr-fr/static/producers', 'https://fr.pro.openfoodfacts.org/'],
+		['https://example.com/world-fr/static/producers', 'https://world-fr.pro.openfoodfacts.org/']
+	])('redirects producers for %s to %s', async (url, expectedLocation) => {
 		const event = {
 			fetch: vi.fn(),
 			params: { id: 'producers' },
-			url: new URL('https://example.com/static/producers')
+			url: new URL(url)
 		};
 
 		await expect(load(event as never)).rejects.toMatchObject({
 			status: 301,
-			location: PRO_PLATFORM_URL
+			location: expectedLocation
 		});
 	});
 

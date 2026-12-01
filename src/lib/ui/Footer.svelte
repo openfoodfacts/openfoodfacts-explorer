@@ -2,11 +2,12 @@
 	import { resolve } from '#lib/paths.js';
 	import footerTopLeft from '#lib/assets/footer-top-left.svg';
 	import footerBottomRight from '#lib/assets/footer-bottom-right.svg';
-	import { _ } from '#lib/i18n/index.js';
+	import { _, getLocale, locale } from '#lib/i18n/index.js';
 	import { page } from '$app/state';
 	import Logo from './Logo.svelte';
 	import { shouldBeContainer } from '#lib/layout.js';
-	import { PRO_PLATFORM_URL } from '#lib/const.js';
+	import { preferences } from '#lib/settings.js';
+	import { resolveProPlatformUrl } from '#lib/url-location.js';
 
 	import IconSimpleIconsX from '@iconify-svelte/simple-icons/x';
 	import IconSimpleIconsMastodon from '@iconify-svelte/simple-icons/mastodon';
@@ -71,9 +72,17 @@
 		}
 	];
 
+	const proPlatformUrl = $derived(
+		resolveProPlatformUrl(
+			page.url.pathname,
+			$preferences.country,
+			$preferences.locale ?? $locale ?? getLocale()
+		)
+	);
+
 	const LINKS_CONTRIBUTE = $derived([
 		{
-			url: PRO_PLATFORM_URL,
+			url: proPlatformUrl,
 			key: 'footer.links.producers',
 			default: 'Producers Platform'
 		},

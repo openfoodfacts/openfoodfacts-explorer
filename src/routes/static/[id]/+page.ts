@@ -1,10 +1,11 @@
 import { redirect } from '@sveltejs/kit';
+import { get } from 'svelte/store';
 import type { PageLoad } from './$types';
 import { getStaticPageContent, getStaticPageUrl } from '#lib/api/staticPages.js';
-import { PRO_PLATFORM_URL } from '#lib/const.js';
 import { getLocale } from '#lib/i18n/index.js';
+import { getProPlatformUrl } from '#lib/const.js';
 import { parseUrlLocation } from '#lib/url-location.js';
-import { getLanguageCode } from '#lib/settings.js';
+import { getLanguageCode, preferences } from '#lib/settings.js';
 
 // Text, headings and tables only, so they survive sanitizing intact
 const NATIVE_PAGES = new Set([
@@ -22,10 +23,12 @@ const NATIVE_PAGES = new Set([
 const MAIN_SITE_PAGES = new Set(['data', 'faq', 'partners', 'presskit']);
 
 export const load: PageLoad = async ({ fetch, params, url }) => {
+	const location = parseUrlLocation(url.pathname);
+	const language = getLanguageCode(location?.language ?? getLocale());
 	if (params.id === 'producers') {
-		redirect(301, PRO_PLATFORM_URL, { external: true });
+		const country = location?.country ?? get(preferences).country;
+		redirect(301, getProPlatformUrl(country, language), { external: true });
 	}
-	const language = getLanguageCode(parseUrlLocation(url.pathname)?.language ?? getLocale());
 	if (MAIN_SITE_PAGES.has(params.id)) {
 		redirect(307, getStaticPageUrl(params.id, language).href, { external: true });
 	}
