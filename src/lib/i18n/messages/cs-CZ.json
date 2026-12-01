@@ -68,6 +68,8 @@
 		"page_size": "Velikost stránky",
 		"advanced_view": "Rozšířené zobrazení",
 		"export_csv": "Exportovat CSV",
+		"share": "Sdílet",
+		"share_text": "Check out these search results on Open Food Facts: {query}",
 		"export_csv_exporting": "Exportuji…",
 		"export_csv_success": "Exportováno {count} produktů",
 		"export_csv_error": "Failed to export search results",
