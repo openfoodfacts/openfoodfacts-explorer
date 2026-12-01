@@ -68,6 +68,8 @@
 		"page_size": "Sidstorlek",
 		"advanced_view": "Avancerad vy",
 		"export_csv": "Exportera CSV",
+		"share": "Dela",
+		"share_text": "Check out these search results on Open Food Facts: {query}",
 		"export_csv_exporting": "Exporterar…",
 		"export_csv_success": "Exporterade {count} produkter",
 		"export_csv_error": "Kunde inte exportera sökresultaten",
