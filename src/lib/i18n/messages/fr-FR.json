@@ -68,6 +68,8 @@
 		"page_size": "Taille de la page",
 		"advanced_view": "Vue avancée",
 		"export_csv": "Exporter en CSV",
+		"share": "Partager",
+		"share_text": "Check out these search results on Open Food Facts: {query}",
 		"export_csv_exporting": "Export en cours…",
 		"export_csv_success": "{count} produits exportés",
 		"export_csv_error": "Échec de l'exportation des résultats de recherche",
