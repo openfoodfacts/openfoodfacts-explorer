@@ -9,6 +9,7 @@ Props:
 - `summary?: boolean` - Whether to show a summary of the panels at the top (default: true).
 - `roots?: string[]` - An array of root panel types to filter which panels to display.
   If not provided, all panels are displayed.
+- `headingLevel?: number` - Heading level used for the titles of the displayed panels (default: 3).
 -->
 <script lang="ts">
 	import type { KnowledgePanelElement, KnowledgePanels } from '#lib/api.js';
@@ -19,9 +20,10 @@ Props:
 		code?: string;
 		summary?: boolean;
 		roots?: string[];
+		headingLevel?: number;
 	};
 
-	let { panels, code, summary = true, roots }: Props = $props();
+	let { panels, code, summary = true, roots, headingLevel = 3 }: Props = $props();
 
 	const SUMMARY_ID = 'knowledge-panels';
 
@@ -74,6 +76,6 @@ Props:
 
 {#each Object.entries(panels) as [id, panel] (id)}
 	{#if roots == null || roots.includes(id) || (panel.type != null && roots.includes(panel.type))}
-		<Panel {panel} {panels} {id} link={'#' + SUMMARY_ID} productCode={code} inline />
+		<Panel {panel} {panels} {id} link={'#' + SUMMARY_ID} productCode={code} {headingLevel} inline />
 	{/if}
 {/each}
