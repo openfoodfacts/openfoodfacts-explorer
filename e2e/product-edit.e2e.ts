@@ -82,6 +82,10 @@ test.describe('edit product', () => {
 		await quantity.fill('500 g');
 		await page.getByRole('button', { name: /save/i }).click();
 		await saved;
+		// The request being sent does not mean the app has handled the 500 yet: wait for the error toast
+		await expect(
+			page.getByRole('alert').filter({ hasText: 'Failed to save product' })
+		).toBeVisible();
 
 		// Still on the edit page, with the user's input intact
 		await expect(page).toHaveURL(new RegExp(`${EDIT_URL}$`));

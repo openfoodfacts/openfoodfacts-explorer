@@ -47,7 +47,11 @@ const server = createServer((req, res) => {
 	}
 
 	const route = routes.find((r) => r.match(url));
-	if (!route) console.log(`[mock] unhandled ${req.method} ${url.pathname}${url.search}`);
+	if (!route) {
+		// Strip line breaks so a crafted request cannot forge log entries
+		const unhandled = `${req.method} ${url.pathname}${url.search}`.replace(/[\r\n]/g, '');
+		console.log(`[mock] unhandled ${unhandled}`);
+	}
 
 	res.setHeader('content-type', 'application/json');
 	res.writeHead(route?.status ?? 200).end(JSON.stringify(route ? route.body(url) : {}));
