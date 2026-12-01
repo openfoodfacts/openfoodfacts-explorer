@@ -5,12 +5,15 @@
 		isConfigured as isFolksonomyConfigured
 	} from '#lib/api/folksonomy.js';
 	import { _ } from '#lib/i18n/index.js';
-	import { getLanguageCode, preferences } from '#lib/settings.js';
+	import { page } from '$app/state';
+	import { parseUrlLocation } from '#lib/url-location.js';
+	import { preferences } from '#lib/settings.js';
 
 	import KnowledgePanelsComp from '#lib/knowledgepanels/Panels.svelte';
 	import ExternalPanels from '#lib/knowledgepanels/ExternalPanels.svelte';
 	import Card from '#lib/ui/Card.svelte';
 	import Metadata from '#lib/Metadata.svelte';
+	import JsonLd from '#lib/JsonLd.svelte';
 
 	import ProductAttributes from './ProductAttributes.svelte';
 	import ScoreTiles from './ScoreTiles.svelte';
@@ -18,6 +21,7 @@
 	import DataSources from './DataSources.svelte';
 
 	import ProductHeader from './ProductHeader.svelte';
+	import RevisionBanner from './RevisionBanner.svelte';
 	import BarcodeInfo from '#lib/ui/BarcodeInfo.svelte';
 	import Prices from './Prices.svelte';
 
@@ -53,8 +57,8 @@
 	} from '#lib/stores/preferencesStore.js';
 	import { PRODUCT_URL } from '#lib/const.js';
 	import { toWebsiteFlavor } from '#lib/flavor.js';
-	import { resolve } from '$app/paths';
-	import { goto } from '$app/navigation';
+	import { resolve } from '#lib/paths.js';
+	import { goto } from '#lib/navigation.js';
 	import { trackOffEvent } from '#lib/analytics.js';
 	import { browser } from '$app/env';
 	import {
@@ -85,6 +89,21 @@
 	let product = $derived(
 		productState.status === 'success' ? (productState.product as UiProduct) : ({} as UiProduct)
 	);
+	let isOldRev = $derived(data.rev != null && product.rev !== data.latestRev);
+
+	const productDescription = $derived(
+		$_('product.description', {
+			default: 'Product page for {productName} on Open Food Facts Explorer',
+			values: { productName: product.product_name }
+		})
+	);
+	const productStructuredData = $derived({
+		name: product.product_name || undefined,
+		image: product.image_front_url || product.image_front_small_url || undefined,
+		description: productDescription,
+		gtin: product.code || undefined,
+		brand: product.brands ? { '@type': 'Brand', name: product.brands } : undefined
+	});
 
 	async function loadPrices(code: string) {
 		const api = createPricesApi(fetch);
@@ -126,8 +145,8 @@
 
 		const requestContext = {
 			code: product.code,
-			lc: data.lc || getLanguageCode($preferences.locale),
-			cc: $preferences.country || 'world',
+			lc: data.lc,
+			cc: parseUrlLocation(page.url.pathname)?.country ?? 'world',
 			productType: product.product_type,
 			categories: product.categories_tags ?? []
 		};
@@ -290,6 +309,7 @@
 	$effect(() => {
 		// FIXME: Enable editing shortcuts for other Open Facts product types.
 		if (product.product_type && product.product_type !== 'food') return;
+		if (isOldRev) return;
 		shortcutCtx.set('E', {
 			description: $_('product.shortcuts.edit_same_window'),
 			action: () => {
@@ -326,11 +346,13 @@
 
 	async function getProductAttributes(
 		code: string,
-		unwanted: string | undefined
+		unwanted: string | undefined,
+		rev: number | undefined
 	): Promise<ProductGroupedAttributes[]> {
 		const offApi = createProductsApi(fetch);
 		const searchParams: Record<string, unknown> = { fields: ['attribute_groups_en'] };
 		if (unwanted !== undefined) searchParams.attribute_unwanted_ingredients_tags = unwanted;
+		if (rev !== undefined) searchParams.rev = rev;
 
 		const { data: prodData, error } = await offApi.apiv3.getProductV3(code, { ...searchParams });
 
@@ -350,7 +372,7 @@
 
 	let productAttributes = $derived.by(() => {
 		if (attributeProductCode && browser) {
-			return getProductAttributes(attributeProductCode, unwantedIngredients);
+			return getProductAttributes(attributeProductCode, unwantedIngredients, data.rev);
 		}
 		return new Promise<ProductGroupedAttributes[]>(() => {});
 	});
@@ -378,8 +400,9 @@
 </script>
 
 <Metadata
+	canonicalUrl={data.canonicalUrl}
 	title={$_('product.title', {
-		default: '{productName} - Open Food Facts Explorer',
+		default: '{productName}',
 		values: { productName: product.product_name }
 	})}
 	description={$_('product.description', {
@@ -389,25 +412,9 @@
 	imageUrl={product.image_front_small_url ?? product.image_front_url ?? undefined}
 />
 
-<div itemscope itemtype="https://schema.org/Product">
-	<meta itemprop="name" content={product.product_name || ''} />
+<JsonLd type="Product" data={productStructuredData} />
 
-	<meta itemprop="image" content={product.image_front_url || product.image_front_small_url || ''} />
-
-	<meta
-		itemprop="description"
-		content={$_('product.description', {
-			default: 'Product page for {productName} on Open Food Facts Explorer',
-			values: { productName: product.product_name }
-		})}
-	/>
-	<meta itemprop="gtin" content={product.code || ''} />
-	{#if product.brands}
-		<div itemprop="brand" itemscope itemtype="https://schema.org/Brand">
-			<meta itemprop="name" content={product.brands} />
-		</div>
-	{/if}
-
+<div>
 	<div
 		class={[
 			'relative mt-8 w-full pb-[4.5rem] transition-all duration-300 lg:grid lg:gap-8',
@@ -425,7 +432,23 @@
 
 		<div class="flex w-full min-w-0 flex-col gap-4 space-y-4">
 			<div id="overview" class="flex flex-col gap-4">
-				<ProductHeader {product} lc={data.lc} {score} {tiles} />
+				{#if isOldRev}
+					<RevisionBanner
+						code={product.code}
+						rev={product.rev}
+						latestRev={data.latestRev}
+						editor={product.last_editor ?? product.last_modified_by}
+						modifiedT={product.last_modified_t}
+					/>
+				{/if}
+				<ProductHeader
+					{product}
+					lc={data.lc}
+					{score}
+					{tiles}
+					oldRevision={isOldRev}
+					rev={data.rev}
+				/>
 			</div>
 
 			<div>
@@ -507,7 +530,12 @@
 			{/if}
 
 			<div id="data-sources">
-				<DataSources {product} canEdit={!product.product_type || product.product_type === 'food'} />
+				<DataSources
+					{product}
+					{panels}
+					barcode={product.code}
+					canEdit={!isOldRev && (!product.product_type || product.product_type === 'food')}
+				/>
 			</div>
 
 			{#if isFolksonomyConfigured()}
