@@ -190,8 +190,8 @@
 			...product,
 			nutriments: {
 				...product.nutriments,
-				[energyKjKey]: energyKcal,
-				[energyKcalKey]: energyKj
+				[energyKjKey]: energyKcal ?? '',
+				[energyKcalKey]: energyKj ?? ''
 			}
 		};
 	}
