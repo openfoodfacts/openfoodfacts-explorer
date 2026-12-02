@@ -15,7 +15,13 @@ export const FACETS_WITH_TAXONOMY = new Set([
 	'states'
 ]);
 
-export function getFacetLabel(id: string, taxonomy: Taxonomy | undefined, lang: string): string {
+export function getFacetLabel(
+	facet: string,
+	id: string,
+	taxonomy: Taxonomy | undefined,
+	lang: string
+): string {
+	if (!FACETS_WITH_TAXONOMY.has(facet)) return id;
 	return (
 		getOrDefault(taxonomy?.[id]?.name ?? {}, lang) ??
 		id.replace(/^[a-z]{2}:/, '').replaceAll('-', ' ')

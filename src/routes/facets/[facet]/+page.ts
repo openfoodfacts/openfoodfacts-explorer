@@ -30,7 +30,7 @@ async function toFacetResults(
 		tags: results.values.map(({ _id, count }) => ({
 			id: _id,
 			known: known(_id),
-			name: getFacetLabel(_id, taxonomy, lang),
+			name: getFacetLabel(facet, _id, taxonomy, lang),
 			products: count
 		}))
 	};

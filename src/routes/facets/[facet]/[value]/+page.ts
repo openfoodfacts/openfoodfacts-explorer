@@ -78,7 +78,7 @@ export const load: PageLoad = async ({ fetch, params, data }) => {
 	]);
 	return {
 		searchOptions,
-		facet: { name: facet, value: getFacetLabel(value, taxo, lang) },
+		facet: { name: facet, value: getFacetLabel(facet, value, taxo, lang) },
 		results: {
 			...products,
 			products: products.products.map((product) => {
