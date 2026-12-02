@@ -24,6 +24,7 @@
 	import { getLanguageCode } from '#lib/settings.js';
 	import EditProductForm from '#lib/ui/EditProductForm.svelte';
 	import AddProductForm from '#lib/ui/AddProductForm.svelte';
+	import { nutrimentsForSave } from '#lib/ui/edit-product-steps/nutrition.js';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
 	import { userInfo } from '#lib/stores/user.js';
 
@@ -327,6 +328,7 @@
 			console.debug('Submitting', product);
 			const submittedOk = await addOrEditProductV2(fetch, {
 				...product,
+				nutriments: nutrimentsForSave(product, createProductStore(data).nutriments),
 				comment: commentValue
 			});
 			console.debug('Submitted successfully: ', submittedOk);

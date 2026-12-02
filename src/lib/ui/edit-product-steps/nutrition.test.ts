@@ -1,6 +1,47 @@
 import { describe, expect, it } from 'vitest';
 
-import { getServingSizeValidationResult } from './nutrition';
+import type { Nutriments, Product } from '#lib/api.js';
+import { getNutritionIssues, getServingSizeValidationResult, nutrimentsForSave } from './nutrition';
+
+describe('getNutritionIssues', () => {
+	it('treats a cleared carbohydrate field as missing while preserving the check for zero', () => {
+		const product = { nutriments: { sugars: 10.6, carbohydrates: '' } } as unknown as Product;
+
+		expect(getNutritionIssues(product)).toEqual([]);
+		product.nutriments.carbohydrates = 0;
+		expect(getNutritionIssues(product)).toEqual([
+			expect.objectContaining({ field: 'sugars', severity: 'error' })
+		]);
+	});
+});
+
+describe('nutrimentsForSave', () => {
+	it('uses edited values per serving and preserves the declared unit of untouched values', () => {
+		const original = {
+			carbohydrates: 15,
+			carbohydrates_serving: 15,
+			carbohydrates_100g: 60,
+			carbohydrates_unit: 'g',
+			sodium: 0.2,
+			sodium_serving: 0.2,
+			sodium_100g: 0.8,
+			sodium_value: 200,
+			sodium_unit: 'mg'
+		} as Nutriments;
+		const product = {
+			nutrition_data_per: 'serving',
+			nutriments: { ...original, carbohydrates: 16, proteins: 0 }
+		} as Product;
+
+		expect(nutrimentsForSave(product, original)).toMatchObject({
+			carbohydrates_serving: 16,
+			proteins_serving: 0,
+			sodium_serving: 200,
+			sodium_unit: 'mg'
+		});
+		expect(nutrimentsForSave(product, original)).not.toHaveProperty('carbohydrates_100g');
+	});
+});
 
 const units = [
 	'g',

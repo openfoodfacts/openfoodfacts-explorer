@@ -180,6 +180,17 @@ describe('search field mappings', () => {
 });
 
 describe('extractQuery', () => {
+	it('preserves AND inside a quoted phrase when adding or removing a facet', () => {
+		const phrase = '"salt AND pepper"';
+		const query = extractQuery(`${phrase} AND brands:("Lindt")`);
+
+		expect(query).toBe(phrase);
+		expect(toLuceneString(query, { brands: { include: ['Lindt'], exclude: [] } })).toBe(
+			`${phrase} AND brands:("Lindt")`
+		);
+		expect(toLuceneString(query, {})).toBe(phrase);
+	});
+
 	it('extracts plain query text without facet terms', () => {
 		expect(extractQuery('organic juice')).toBe('organic juice');
 	});
