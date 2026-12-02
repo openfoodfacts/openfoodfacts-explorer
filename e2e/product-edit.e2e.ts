@@ -21,17 +21,7 @@ function interceptSave(page: Page, respond: (route: Route) => Promise<void>) {
 /** The form sections are accordions that start collapsed on small screens. */
 async function quantityField(page: Page) {
 	const quantity = page.locator('#quantity');
-	// The page renders client-side: wait for the form before deciding whether it is collapsed
-	await quantity.waitFor({ state: 'attached' });
-	if (!(await quantity.isVisible())) {
-		// DaisyUI draws the accordion's checkbox over its title, so toggle the checkbox itself
-		await page
-			.getByText('Basic Information', { exact: true })
-			.filter({ visible: true })
-			.first()
-			.locator('xpath=preceding-sibling::input[@type="checkbox"]')
-			.check();
-	}
+	await page.locator('#basic-info > input[type="checkbox"]').check();
 	return quantity;
 }
 
