@@ -58,5 +58,7 @@ export const variables = defineEnvVars({
 	PUBLIC_NUTRIPATROL_URL: { public: true, schema: (input) => input ?? '' },
 	PUBLIC_AUTH_BASE_URL: { public: true, schema: (input) => input ?? '' },
 	PUBLIC_AUTH_PKCE_ID: { public: true, schema: (input) => input ?? '' },
-	PUBLIC_KEYCLOAK_REALM: { public: true, schema: (input) => input ?? '' }
+	PUBLIC_KEYCLOAK_REALM: { public: true, schema: (input) => input ?? '' },
+	/** Comma-separated origins of the content editor allowed to call /contents/preview */
+	CONTENTS_PREVIEW_ORIGINS: { schema: (input) => input ?? '' }
 });
