@@ -57,12 +57,21 @@ test.describe('edit product', () => {
 		await expect(quantity).toHaveValue(product.quantity);
 		await quantity.fill('500 g');
 
+		const nutritionToggle = page.locator('#nutrition > input[type="checkbox"]');
+		await nutritionToggle.check();
+		const carbohydrates = page.locator('#carbohydrates-input');
+		await carbohydrates.fill('');
+		await expect(carbohydrates).toHaveValue('');
+		await carbohydrates.fill('58');
+
 		await page.getByRole('button', { name: /save/i }).click();
 
 		const { body, headers } = await saved;
 		const form = parseMultipart(body, headers['content-type']);
 		expect(form.code).toBe(BARCODE);
 		expect(form.quantity).toBe('500 g');
+		expect(form.nutriment_carbohydrates).toBe('58');
+		expect(form.nutriment_proteins).toBe(String(product.nutriments.proteins_value));
 		// Existing data must be sent back unchanged, not blanked
 		expect(form.product_name_en).toBe(product.product_name_en);
 
