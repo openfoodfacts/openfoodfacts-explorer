@@ -1,0 +1,84 @@
+import { render } from 'svelte/server';
+import ContentPage from '#lib/content/ContentPage.svelte';
+import { frontmatterTitle, splitFrontmatter } from '#lib/content/frontmatter.js';
+import { parseMarkdown, safeImageUrl } from '#lib/content/markdown.js';
+import {
+	collectImageUrls,
+	isInlineImage,
+	resolveAssetUrls,
+	type PreviewRequest
+} from '#lib/api/contents.js';
+
+const LOCAL_ORIGIN = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
+
+/**
+ * Origins allowed to call the preview. The CMS runs on another site, so the browser needs CORS
+ * headers. `CONTENTS_PREVIEW_ORIGINS` is a comma-separated list; in development any local
+ * address is allowed too.
+ */
+export function isAllowedPreviewOrigin(
+	origin: string,
+	configured: string | undefined,
+	dev: boolean
+): boolean {
+	const allowed = (configured ?? '')
+		.split(',')
+		.map((value) => value.trim())
+		.filter(Boolean);
+	return allowed.includes(origin) || (dev && LOCAL_ORIGIN.test(origin));
+}
+
+export function escapeHtml(value: string): string {
+	return value
+		.replaceAll('&', '&amp;')
+		.replaceAll('<', '&lt;')
+		.replaceAll('>', '&gt;')
+		.replaceAll('"', '&quot;');
+}
+
+/**
+ * Render a page sent by the CMS as a full HTML document, with the same component and styles as
+ * the live page.
+ */
+export async function renderPreviewDocument(
+	fetch: typeof globalThis.fetch,
+	request: PreviewRequest,
+	options: { css: string; base: string }
+): Promise<string> {
+	const { data, body } = splitFrontmatter(request.content);
+	const title = frontmatterTitle(data);
+
+	const assets = request.assets_context
+		? await resolveAssetUrls(fetch, collectImageUrls(parseMarkdown(body)), request.assets_context)
+		: new Map<string, string>();
+
+	const resolveImage = (url: string) =>
+		assets.get(url) ?? (isInlineImage(url) ? url : safeImageUrl(url, options.base));
+
+	const rendered = render(ContentPage, {
+		props: {
+			title,
+			body,
+			base: options.base,
+			resolveImage
+		}
+	});
+	// The preview is never hydrated, so drop Svelte's hydration markers.
+	// Text from the content is escaped, so every comment here comes from Svelte.
+	const markup = rendered.body.replace(/<!--[\s\S]*?-->/g, '');
+
+	return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>${escapeHtml(title ?? 'Preview')}</title>
+<style>${options.css}</style>
+${rendered.head}
+</head>
+<body class="bg-base-100 text-base-content">
+${markup}
+</body>
+</html>`;
+}

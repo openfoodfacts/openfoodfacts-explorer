@@ -1,0 +1,187 @@
+import type { Nodes } from 'mdast';
+import { collectDefinitions } from '#lib/content/markdown.js';
+
+/**
+ * Pages written in Markdown in openfoodfacts-contents and edited with Sveltia CMS.
+ * See https://github.com/openfoodfacts/openfoodfacts-contents/blob/main/docs/explain-rendering.md
+ */
+export const CONTENTS_REPO = 'openfoodfacts/openfoodfacts-contents';
+const RAW_BASE_URL = 'https://raw.githubusercontent.com';
+
+/** Repositories the preview may load images from, so it can't be used to proxy any repo */
+export const PREVIEW_ALLOWED_REPOS = new Set([CONTENTS_REPO]);
+
+/** The CMS sends the whole page, with unsaved images inlined as `data:` URLs */
+export const PREVIEW_MAX_BYTES = 2 * 1024 * 1024;
+const MAX_BRANCHES = 3;
+const MAX_PATH_MAP_ENTRIES = 10;
+const MAX_RESOLVED_IMAGES = 30;
+
+const BRANCH_PATTERN = /^[A-Za-z0-9._/-]+$/;
+/** A repository folder such as `static/uploads`: no `..` segment and no encoded characters */
+const FOLDER_PATTERN = /^(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9._/-]+$/;
+
+export type AssetsContext = {
+	repo: string;
+	branches: string[];
+	pathMap: Record<string, string>;
+};
+
+export type PreviewRequest = {
+	content: string;
+	assets_context?: AssetsContext;
+};
+
+export function isValidBranch(branch: string): boolean {
+	return BRANCH_PATTERN.test(branch) && !branch.includes('..') && !branch.startsWith('/');
+}
+
+export function rawFileUrl(repo: string, branch: string, path: string): string {
+	return `${RAW_BASE_URL}/${repo}/${branch}/${path.replace(/^\/+/, '')}`;
+}
+
+/**
+ * The raw URL of a file, or null if the path leaves the repository and branch once the URL is
+ * normalized (for example with `%2e%2e/`).
+ */
+export function confinedRawFileUrl(repo: string, branch: string, path: string): string | null {
+	let url: URL;
+	try {
+		url = new URL(rawFileUrl(repo, branch, path));
+	} catch {
+		return null;
+	}
+	const prefix = `/${repo}/${branch}/`;
+	return url.origin === RAW_BASE_URL && url.pathname.startsWith(prefix) && url.search === ''
+		? url.href
+		: null;
+}
+
+/**
+ * Check the body of a preview request. Returns the request, or a message saying what is wrong.
+ * `assets_context` is dropped when it names a repository that isn't allowed.
+ */
+export function parsePreviewRequest(value: unknown): PreviewRequest | string {
+	if (typeof value !== 'object' || value === null) return 'Expected a JSON object';
+	const { content, assets_context: context } = value as Record<string, unknown>;
+	if (typeof content !== 'string') return '`content` must be a string';
+
+	if (context === undefined) return { content };
+	if (typeof context !== 'object' || context === null) return '`assets_context` must be an object';
+
+	const { repo, branches, pathMap } = context as Record<string, unknown>;
+	if (typeof repo !== 'string' || !PREVIEW_ALLOWED_REPOS.has(repo)) return { content };
+	if (!Array.isArray(branches) || !branches.every((b) => typeof b === 'string' && isValidBranch(b)))
+		return '`assets_context.branches` must be a list of branch names';
+	if (typeof pathMap !== 'object' || pathMap === null) return '`assets_context.pathMap` is missing';
+
+	const safePathMap = Object.fromEntries(
+		Object.entries(pathMap)
+			.filter(
+				([from, to]) =>
+					from.startsWith('/') &&
+					typeof to === 'string' &&
+					!to.startsWith('/') &&
+					FOLDER_PATTERN.test(to)
+			)
+			.slice(0, MAX_PATH_MAP_ENTRIES)
+	) as Record<string, string>;
+
+	return {
+		content,
+		assets_context: {
+			repo,
+			branches: [...new Set(branches as string[])].slice(0, MAX_BRANCHES),
+			pathMap: safePathMap
+		}
+	};
+}
+
+/**
+ * Every image URL in a Markdown tree: direct images, and the definitions `![alt][id]` points
+ * to. Definitions used only by links are left out, so they don't count against the image limit.
+ */
+export function collectImageUrls(tree: Nodes): Set<string> {
+	const definitions = collectDefinitions(tree);
+	const urls = new Set<string>();
+	const visit = (node: Nodes) => {
+		if (node.type === 'image') urls.add(node.url);
+		if (node.type === 'imageReference') {
+			const definition = definitions.get(node.identifier);
+			if (definition) urls.add(definition.url);
+		}
+		if ('children' in node) for (const child of node.children) visit(child as Nodes);
+	};
+	visit(tree);
+	return urls;
+}
+
+/** The repository path for a public URL such as `/uploads/a.png`, using the CMS path map */
+export function mapAssetPath(
+	url: string,
+	pathMap: Record<string, string> | [string, string][]
+): string | null {
+	const entries = Array.isArray(pathMap) ? pathMap : Object.entries(pathMap);
+	for (const [from, to] of entries) {
+		if (url.startsWith(from)) {
+			const rest = url.slice(from.length);
+			if (/\.\.|%2e|\\|[?#]/i.test(rest)) return null;
+			return `${to.replace(/\/?$/, '/')}${rest.replace(/^\/+/, '')}`;
+		}
+	}
+	return null;
+}
+
+/**
+ * Turn CMS media paths into GitHub raw URLs. Each image uses the first branch that has it
+ * (the draft branch, then `main`), as described in the CMS docs.
+ */
+export async function resolveAssetUrls(
+	fetch: typeof globalThis.fetch,
+	urls: Iterable<string>,
+	context: AssetsContext
+): Promise<Map<string, string>> {
+	const resolved = new Map<string, string>();
+	const lastBranch = context.branches.at(-1);
+	if (!lastBranch) return resolved;
+
+	const entries = Object.entries(context.pathMap).slice(0, MAX_PATH_MAP_ENTRIES);
+	const paths: [string, string][] = [];
+	for (const url of urls) {
+		const path = mapAssetPath(url, entries);
+		if (path !== null && confinedRawFileUrl(context.repo, lastBranch, path))
+			paths.push([url, path]);
+		if (paths.length >= MAX_RESOLVED_IMAGES) break;
+	}
+
+	await Promise.all(
+		paths.map(async ([url, path]) => {
+			for (const branch of context.branches.slice(0, -1)) {
+				const candidate = confinedRawFileUrl(context.repo, branch, path);
+				if (!candidate) continue;
+				try {
+					const response = await fetch(candidate, {
+						method: 'HEAD',
+						signal: AbortSignal.timeout(3000)
+					});
+					if (response.ok) {
+						resolved.set(url, candidate);
+						return;
+					}
+				} catch {
+					// try the next branch
+				}
+			}
+			const fallback = confinedRawFileUrl(context.repo, lastBranch, path);
+			if (fallback) resolved.set(url, fallback);
+		})
+	);
+	return resolved;
+}
+
+const DATA_IMAGE = /^data:image\/(?:png|jpe?g|gif|webp|avif);base64,[A-Za-z0-9+/=\s]+$/;
+
+/** Unsaved images reach the preview inlined. SVG is left out because it can carry scripts. */
+export function isInlineImage(url: string): boolean {
+	return DATA_IMAGE.test(url);
+}
