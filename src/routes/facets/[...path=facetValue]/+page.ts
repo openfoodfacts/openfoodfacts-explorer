@@ -14,6 +14,7 @@ import { facetSeo } from '#lib/canonical/facet.js';
 import { parseUrlLocation } from '#lib/url-location.js';
 import { getFacetDistribution, queryValuesToDistribution } from '../facet-distribution';
 import { MAP_FACETS } from '../map-facets';
+import { getPairNames } from '../facet-results';
 
 export const load: PageLoad = async ({ fetch, data, url }) => {
 	const { searchOptions, queryProducts, mapValues, facetPairs, facetFilter } = data;
@@ -120,8 +121,15 @@ export const load: PageLoad = async ({ fetch, data, url }) => {
 		productDetails,
 		distributionData
 	]);
+
+	let pairNames: string[] = [];
+	if (isNested) {
+		pairNames = await getPairNames(fetch, facetPairs, lang);
+	}
+
 	return {
 		searchOptions,
+		pairNames,
 		facet: { name: facet, value: getOrDefault(taxo?.[value]?.name ?? {}, lang) ?? value },
 		facetPairs,
 		// The drilldown pages need a Query field for every facet in the path

@@ -36,7 +36,8 @@
 		productAttributes,
 		distributionData,
 		mapFacet,
-		facetPairs
+		facetPairs,
+		pairNames
 	} = $derived(data);
 
 	const facetLabel = $derived(
@@ -45,13 +46,12 @@
 
 	const isNested = $derived(facetPairs.length > 1);
 
-	// "Brands: Ferrero › Categories: en:spreads". The first value uses its display name.
+	// "Brands: ferrero › Categories: Spreads"
 	const filtersLabel = $derived(
 		facetPairs
 			.map((pair, index) => {
 				const facetLabel = $_(`facets.names.${pair.facet}`, { default: pair.facet });
-				const valueLabel = index === 0 ? facet.value : pair.value;
-				return `${facetLabel}: ${valueLabel}`;
+				return `${facetLabel}: ${pairNames[index]}`;
 			})
 			.join(' › ')
 	);
@@ -80,7 +80,7 @@
 			let name = facetLabel;
 			if (index > 0) {
 				const pairFacetLabel = $_(`facets.names.${pair.facet}`, { default: pair.facet });
-				name = `${pairFacetLabel}: ${pair.value}`;
+				name = `${pairFacetLabel}: ${pairNames[index]}`;
 			}
 			if (index === lastIndex) {
 				crumbs.push({ name });
@@ -121,6 +121,12 @@
 		MapComponent = (await import('../CountriesMap.svelte')).default;
 	});
 </script>
+
+<svelte:head>
+	{#if isNested}
+		<meta name="robots" content="noindex" />
+	{/if}
+</svelte:head>
 
 {#if isNested}
 	<Metadata
@@ -176,7 +182,7 @@
 	<div class="-mt-4 mb-8 flex flex-wrap gap-2">
 		{#each facetPairs as pair, index (pair.facet)}
 			{@const facetLabel = $_(`facets.names.${pair.facet}`, { default: pair.facet })}
-			{@const valueLabel = index === 0 ? facet.value : pair.value}
+			{@const valueLabel = pairNames[index]}
 			<a
 				class="badge h-auto gap-1 badge-outline py-1 hover:badge-secondary"
 				href={removeFilterHref(index)}

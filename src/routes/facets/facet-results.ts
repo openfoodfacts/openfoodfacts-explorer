@@ -18,6 +18,29 @@ const FACETS_WITH_TAXONOMY = new Set([
 
 export type QueryResults = { count: number; values: QueryFacetValue[] };
 
+/** The names of the values in some facet/value pairs, like "Italy" for en:italy. */
+export async function getPairNames(
+	fetch: typeof globalThis.fetch,
+	pairs: { facet: string; value: string }[],
+	lang: string
+): Promise<string[]> {
+	const names: string[] = [];
+	for (const pair of pairs) {
+		let taxonomy = undefined;
+		if (FACETS_WITH_TAXONOMY.has(pair.facet)) {
+			taxonomy = await getTaxo(pair.facet, fetch).catch(() => undefined);
+		}
+
+		const name = getOrDefault(taxonomy?.[pair.value]?.name ?? {}, lang);
+		if (name) {
+			names.push(name);
+		} else {
+			names.push(pair.value);
+		}
+	}
+	return names;
+}
+
 /** Turn Query facet counts into the tag list Product Opener returns, with taxonomy names. */
 export async function toFacetResults(
 	fetch: typeof globalThis.fetch,

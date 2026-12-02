@@ -4,7 +4,7 @@ import { getFacet, getFacetForPairs, getFacetKnowledgePanels } from '#lib/api/fa
 import { getLocale } from '#lib/i18n/index.js';
 import type { FacetResponse, QueryFacetValue } from '@openfoodfacts/openfoodfacts-nodejs';
 import { facetSeo } from '#lib/canonical/facet.js';
-import { toFacetResults } from '../facet-results';
+import { getPairNames, toFacetResults } from '../facet-results';
 
 function toMapResults(values: QueryFacetValue[]): FacetResponse {
 	return {
@@ -51,8 +51,14 @@ export const load: PageLoad = async ({ fetch, url, data }) => {
 			canonicalUrl = seo.canonicalUrl;
 		}
 
+		let pairNames: string[] = [];
+		if (isNested) {
+			pairNames = await getPairNames(fetch, list.pairs, getLocale());
+		}
+
 		return {
 			list,
+			pairNames,
 			results,
 			mapResults,
 			mapIsPageLimited: !data.mapValues,

@@ -39,12 +39,13 @@
 	// Nested lists like /facets/brands/ferrero/categories only count the products of their filters
 	const isNested = $derived(list.pairs.length > 0);
 
-	// "Brands: ferrero › Labels: en:organic"
+	// "Brands: ferrero › Labels: Organic"
 	const filtersLabel = $derived.by(() => {
 		const labels: string[] = [];
-		for (const pair of list.pairs) {
+		for (let index = 0; index < list.pairs.length; index++) {
+			const pair = list.pairs[index];
 			const facetLabel = $_(`facets.names.${pair.facet}`, { default: pair.facet });
-			labels.push(`${facetLabel}: ${pair.value}`);
+			labels.push(`${facetLabel}: ${data.pairNames[index]}`);
 		}
 		return labels.join(' › ');
 	});
@@ -65,6 +66,12 @@
 		});
 	}
 </script>
+
+<svelte:head>
+	{#if isNested}
+		<meta name="robots" content="noindex" />
+	{/if}
+</svelte:head>
 
 {#if isNested}
 	<Metadata
