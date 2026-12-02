@@ -51,10 +51,15 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
 		console.error('Query failed for the facet list, using Product Opener:', e);
 	}
 
-	// The map shows every value of a facet like countries, but only on the top facet list
+	// The map shows every value of a facet like countries, but only on the top facet list.
+	// When Query fails, this stays null and the map uses the products on the page.
 	let mapValues = null;
 	if (!isNested && Object.hasOwn(MAP_FACETS, list.listFacet)) {
-		mapValues = await queryAllFacetValues(fetch, PUBLIC_QUERY_BASE_URL, list.listFacet);
+		try {
+			mapValues = await queryAllFacetValues(fetch, PUBLIC_QUERY_BASE_URL, list.listFacet);
+		} catch (e) {
+			console.error('Query failed for the map values:', e);
+		}
 	}
 
 	return { list, page, pageSize, queryResults, mapValues };
