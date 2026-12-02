@@ -25,13 +25,31 @@ export function toLuceneString(query: string, facets: FacetsSelection): string {
 	return parts.join(' AND ');
 }
 
+const facetClause = /^\(*-?[\w.-]+\s*:/;
+
+function splitQueryClauses(query: string, delimiter: RegExp): string[] {
+	const quotes = query.match(/\\[\s\S]|"/g)?.filter((token) => token === '"').length ?? 0;
+	if (quotes % 2 !== 0) {
+		// Recover the generated facet suffix without splitting the unfinished phrase.
+		const facetStart = /\s+AND\s+(?=-?[\w.-]+:\(")/i.exec(query);
+		if (facetStart) {
+			return [
+				query.slice(0, facetStart.index).trim(),
+				...splitOutsideQuotes(query.slice(facetStart.index + facetStart[0].length), delimiter)
+			];
+		}
+		return [query.trim()];
+	}
+	return splitOutsideQuotes(query, delimiter);
+}
+
 export function extractQuery(luceneQuery: string): string {
-	const queryParts = splitOutsideQuotes(luceneQuery, /^ AND /).filter(
+	const queryParts = splitQueryClauses(luceneQuery, /^ AND /).filter(
 		(part) => !['AND', 'OR', 'NOT'].includes(part)
 	);
 
 	// the main query is not in 'key:value' format
-	return queryParts.filter((part) => !part.includes(':')).join(' ');
+	return queryParts.filter((part) => !facetClause.test(part)).join(' ');
 }
 
 function splitOutsideQuotes(str: string, delimiterPattern: RegExp): string[] {
@@ -77,7 +95,7 @@ export function parseLuceneFacets(luceneQuery: string): FacetsSelection {
 	const sel: FacetsSelection = {};
 	if (!luceneQuery) return sel;
 
-	const parts = splitOutsideQuotes(luceneQuery, /^\s+AND\s+/i);
+	const parts = splitQueryClauses(luceneQuery, /^\s+AND\s+/i);
 
 	for (const part of parts) {
 		let trimmed = part.trim();
@@ -87,7 +105,7 @@ export function parseLuceneFacets(luceneQuery: string): FacetsSelection {
 			trimmed = trimmed.slice(1, -1).trim();
 		}
 
-		const subParts = trimmed.includes(':') ? [trimmed] : [];
+		const subParts = facetClause.test(trimmed) ? [trimmed] : [];
 		for (const subPart of subParts) {
 			const cleanSub = subPart.trim().replace(/^\(+/, '');
 			const isExclude = cleanSub.startsWith('-');

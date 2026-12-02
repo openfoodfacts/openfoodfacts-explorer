@@ -32,8 +32,15 @@ export function nutrimentsForSave(product: Product, original?: Product['nutrimen
 
 	for (const [key, value] of Object.entries(product.nutriments)) {
 		if (!key.includes('_') && value !== original?.[key]) {
+			// The write endpoint treats an explicit blank as a clear and an omitted field as unchanged.
 			entries[`${key}${suffix}`] = value;
 		}
+	}
+
+	// The server maps the legacy energy field to the unit-specific field on write.
+	const legacyUnit = entries.energy_unit?.toLowerCase() ?? 'kj';
+	if (entries[`energy-${legacyUnit}${suffix}`] !== undefined) {
+		delete entries[`energy${suffix}`];
 	}
 
 	return entries;
@@ -45,8 +52,7 @@ function readAmount(value: string | number | undefined): number | undefined {
 	return Number.isFinite(amount) ? amount : undefined;
 }
 
-function readEnergy(product: Product) {
-	const basis = product.nutrition_data_per ?? '100g';
+function readEnergy(product: Product, basis = product.nutrition_data_per ?? '100g') {
 	return {
 		kj: readAmount(
 			product.nutriments?.[`energy-kj_${basis}`] ?? product.nutriments?.[`energy_${basis}`]
@@ -127,7 +133,13 @@ export function getServingSizeValidationResult(
 
 const energyMismatchAnalysis: AnalysisFunc = (product) => {
 	const kcalToKjFactor = 4.184;
-	const { kj: energyKj, kcal: energyKcal } = readEnergy(product);
+	const declared = readEnergy(product);
+	// Older serving products can lack serving energy. Check a per-100g pair
+	// in that case, without mixing amounts from different bases.
+	const { kj: energyKj, kcal: energyKcal } =
+		product.nutrition_data_per === 'serving' && declared.kj == null && declared.kcal == null
+			? readEnergy(product, '100g')
+			: declared;
 
 	if (energyKj != null && energyKcal != null) {
 		// Convert kJ to kcal: 1 kcal = 4.184 kJ

@@ -4,6 +4,17 @@ import type { Nutriments, Product } from '#lib/api.js';
 import { getNutritionIssues, getServingSizeValidationResult, nutrimentsForSave } from './nutrition';
 
 describe('getNutritionIssues', () => {
+	it('checks a per-100g energy pair when the serving pair is missing', () => {
+		const product = {
+			nutrition_data_per: 'serving',
+			nutriments: { 'energy-kj_100g': 100, 'energy-kcal_100g': 100 }
+		} as Product;
+
+		expect(getNutritionIssues(product)).toEqual([
+			expect.objectContaining({ field: 'energy', severity: 'warning' })
+		]);
+	});
+
 	it('treats a cleared carbohydrate field as missing while preserving the check for zero', () => {
 		const product = { nutriments: { sugars: 10.6, carbohydrates: '' } } as unknown as Product;
 
@@ -16,6 +27,32 @@ describe('getNutritionIssues', () => {
 });
 
 describe('nutrimentsForSave', () => {
+	it('retains explicit blanks and omits conflicting legacy energy', () => {
+		const original = {
+			carbohydrates: 12,
+			carbohydrates_100g: 12,
+			energy_100g: 180,
+			energy_unit: 'kJ',
+			'energy-kcal_100g': 43
+		} as Nutriments;
+		const product = {
+			nutriments: {
+				...original,
+				carbohydrates: '',
+				'energy-kj_100g': 43,
+				'energy-kcal_100g': 180
+			}
+		} as unknown as Product;
+		const result = nutrimentsForSave(product, original);
+
+		expect(result).toMatchObject({
+			carbohydrates_100g: '',
+			'energy-kj_100g': 43,
+			'energy-kcal_100g': 180
+		});
+		expect(result).not.toHaveProperty('energy_100g');
+	});
+
 	it('uses edited values per serving and preserves the declared unit of untouched values', () => {
 		const original = {
 			carbohydrates: 15,
