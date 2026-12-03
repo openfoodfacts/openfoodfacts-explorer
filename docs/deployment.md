@@ -1,4 +1,4 @@
-# Deployment, Configuration & Observability
+# Reference: Deployment, Configuration & Observability
 
 Explorer can be deployed either as a **Node.js server** (used in Docker / Open Food Facts infrastructure) or on **Vercel**.
 

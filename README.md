@@ -24,21 +24,22 @@ You can test it in the staging environment at [https://beta.openfoodfacts.net](h
 
 ## Documentation & Contributing
 
-Start with the **[Documentation Hub](docs/README.md)** for guides on how Explorer works, best practices, API integration, and deployment.
+Start with the **[Documentation Hub](docs/README.md)** (organized with [Diátaxis](https://diataxis.fr/): Tutorials, How-to Guides, Explanation, and Reference).
 
-| Guide                                                | Audience                                 |
-| ---------------------------------------------------- | ---------------------------------------- |
-| [Documentation Hub](docs/README.md)                  | Overview & learning paths                |
-| [Architecture Overview](docs/ARCHITECTURE.md)        | How Explorer works (lifecycle, routes)   |
-| [Engineering Best Practices](docs/BEST_PRACTICES.md) | Svelte 5, TypeScript, security & i18n    |
-| [Routing, Location & i18n](docs/ROUTING_AND_I18N.md) | `/{country}-{language}` URLs & Crowdin   |
-| [API Integration](docs/API_INTEGRATION.md)           | OFF SDK, Search, Folksonomy, Prices      |
-| [State & Auth](docs/STATE_AND_AUTH.md)               | Keycloak PKCE, stores & preferences      |
-| [Testing & Quality](docs/TESTING_AND_QUALITY.md)     | Vitest, linting & pre-PR validation      |
-| [Deployment & Observability](docs/DEPLOYMENT.md)     | Env vars, Docker, Vercel & Sentry        |
-| [CONTRIBUTING.md](docs/CONTRIBUTING.md)              | Humans contributing code                 |
-| [AGENTS.md](AGENTS.md)                               | AI agents (Claude, Copilot, Codex, etc.) |
-| [DESIGN.md](docs/DESIGN.md)                          | Anyone building or reviewing UI          |
+| Guide                                                                 | Diátaxis / Audience                      |
+| --------------------------------------------------------------------- | ---------------------------------------- |
+| [Documentation Hub](docs/README.md)                                   | Overview & full index                    |
+| [Tutorial: Your First Contribution](docs/tutorial-getting-started.md) | Tutorial — local setup & first PR        |
+| [How-to: Engineering Best Practices](docs/best-practices.md)          | How-to — Svelte 5, security & i18n       |
+| [How-to: Testing & Quality Gates](docs/testing-and-quality.md)        | How-to — Vitest, linting & pre-PR checks |
+| [Explanation: Architecture Overview](docs/architecture.md)            | Explanation — lifecycle & subsystems     |
+| [Explanation: Routing, Location & i18n](docs/routing-and-i18n.md)     | Explanation — `/{country}-{language}`    |
+| [Explanation: State & Auth](docs/state-and-auth.md)                   | Explanation — Keycloak PKCE & stores     |
+| [Reference: API Integration](docs/api-integration.md)                 | Reference — OFF SDK, Search, Prices      |
+| [Reference: Deployment & Observability](docs/deployment.md)           | Reference — Env vars, Docker & Sentry    |
+| [CONTRIBUTING.md](docs/CONTRIBUTING.md)                               | Humans contributing code                 |
+| [AGENTS.md](AGENTS.md)                                                | AI agents (Claude, Copilot, Codex, etc.) |
+| [DESIGN.md](docs/DESIGN.md)                                           | Anyone building or reviewing UI          |
 
 ## Design
 

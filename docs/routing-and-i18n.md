@@ -1,4 +1,4 @@
-# Routing, Location Prefixes, SEO & Internationalization
+# Explanation: Routing, Location Prefixes, SEO & Internationalization
 
 Explorer uses a **location-prefixed URL architecture** so every page encodes both the user's country and language without duplicating SvelteKit route files.
 

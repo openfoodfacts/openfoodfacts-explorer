@@ -1,4 +1,4 @@
-# Engineering Best Practices
+# How-to: Engineering Best Practices
 
 This guide collects the day-to-day coding conventions, Svelte 5 patterns, security rules, and architectural guardrails used across Open Food Facts Explorer.
 

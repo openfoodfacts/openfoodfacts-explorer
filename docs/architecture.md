@@ -1,4 +1,4 @@
-# Architecture Overview
+# Explanation: Architecture Overview
 
 This guide explains how **Open Food Facts Explorer** is structured, how requests flow through SvelteKit on the server and in the browser, and how major features fit together.
 

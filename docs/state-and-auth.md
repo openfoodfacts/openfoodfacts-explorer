@@ -1,4 +1,4 @@
-# State Management, Preferences & Authentication
+# Explanation: State Management, Preferences & Authentication
 
 Explorer manages client state with Svelte stores (`src/lib/stores/`), `localStorage`-persisted preferences (`src/lib/settings.ts`), and Keycloak OAuth 2.0 with PKCE.
 

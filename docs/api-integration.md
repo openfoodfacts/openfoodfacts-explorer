@@ -1,4 +1,4 @@
-# API Integration & Data Layer
+# Reference: API Integration & Data Layer
 
 Explorer is a thin, responsive frontend over the Open Food Facts ecosystem. It does not maintain its own product database; instead, it aggregates data from multiple Open Food Facts microservices.
 

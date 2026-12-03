@@ -1,4 +1,4 @@
-# Testing & Quality Gates
+# How-to: Testing & Quality Gates
 
 Explorer enforces strict formatting, linting, type-checking, and build checks before any Pull Request is merged.
 
