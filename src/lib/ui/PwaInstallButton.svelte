@@ -11,26 +11,6 @@
 
 	let installing = $state(false);
 
-	// Handle `appinstalled` to update UI if the browser reports success
-	function handleAppInstalled() {
-		pwaInstallStore.clear();
-		installing = false;
-		toastCtx.success($_('pwa.install_success', { default: 'App installed successfully!' }));
-	}
-
-	$effect(() => {
-		if (typeof window === 'undefined') return;
-
-		function onInstalled() {
-			handleAppInstalled();
-		}
-
-		window.addEventListener('appinstalled', onInstalled);
-		return () => {
-			window.removeEventListener('appinstalled', onInstalled);
-		};
-	});
-
 	async function handleInstall() {
 		if (!prompt || installing) return;
 
@@ -38,11 +18,7 @@
 
 		try {
 			await prompt.prompt();
-			const { outcome } = await prompt.userChoice;
-
-			if (outcome === 'accepted') {
-				toastCtx.success($_('pwa.install_success', { default: 'App installed successfully!' }));
-			}
+			await prompt.userChoice;
 			// Whether accepted or dismissed, clear the stored prompt
 			// — the browser won't fire `beforeinstallprompt` again.
 			pwaInstallStore.clear();

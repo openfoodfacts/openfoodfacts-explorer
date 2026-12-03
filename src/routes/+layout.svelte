@@ -161,16 +161,25 @@
 	// considered installable (manifest + service worker present). We must
 	// intercept it here (root layout) rather than inside the Settings page,
 	// because the user may not visit Settings until much later.
+	// Similarly, `appinstalled` must be handled here so installing via the
+	// browser menu on any page clears the stored prompt and shows feedback.
 	onMount(() => {
 		function handleBeforeInstallPrompt(e: Event) {
 			e.preventDefault(); // prevent the browser's default mini-infobar
 			pwaInstallStore.capture(e as BeforeInstallPromptEvent);
 		}
 
+		function handleAppInstalled() {
+			pwaInstallStore.clear();
+			toastCtx.success($_('pwa.install_success', { default: 'App installed successfully!' }));
+		}
+
 		window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+		window.addEventListener('appinstalled', handleAppInstalled);
 
 		return () => {
 			window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+			window.removeEventListener('appinstalled', handleAppInstalled);
 		};
 	});
 
