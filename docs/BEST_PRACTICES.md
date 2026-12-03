@@ -1,0 +1,84 @@
+# Engineering Best Practices
+
+This guide collects the day-to-day coding conventions, Svelte 5 patterns, security rules, and architectural guardrails used across Open Food Facts Explorer.
+
+---
+
+## 1. Svelte 5 Runes & Reactivity
+
+Explorer uses **Svelte 5** in runes mode (`$state`, `$derived`, `$effect`, `$props`, `$bindable`).
+
+### Avoiding `binding_property_non_reactive`
+
+In Svelte 5, `bind:` on a child component **cannot** target a sub-property of a `$bindable()` prop (e.g., `bind:packagings={product.packagings}` emits `binding_property_non_reactive` because `product` is a `$bindable()` proxy).
+
+**Preferred Fix Patterns:**
+
+1. **Pass the whole object** as `$bindable()` when a child needs multiple sub-properties, and reassign on mutation:
+   ```ts
+   product = { ...product, packagings: newPackagings };
+   ```
+2. **Controlled `value` + `oninput`** for native elements or dynamic keys:
+   ```svelte
+   <textarea
+   	value={product[`key_${dynamic}`] ?? ''}
+   	oninput={(e) => {
+   		product = { ...product, [`key_${dynamic}`]: e.currentTarget.value };
+   	}}></textarea>
+   ```
+
+> [!NOTE]
+> Properties of a component-local `$state({...})` object _are_ deeply reactive and can be used with `bind:` directly.
+
+### Prefer `$derived` Over `$effect` for Derived State
+
+Use `$derived` / `$derived.by` for computed values instead of synchronizing state with `$effect`. Reserve `$effect` for genuine side effects (DOM measurements, logging, third-party widget updates).
+
+---
+
+## 2. Imports & TypeScript
+
+- **Use `#lib/*` subpath imports**: `package.json` defines `#lib` → `./src/lib/index.js` and `#lib/*` → `./src/lib/*`. Prefer `#lib/...` over deep relative paths (`../../../lib/...`).
+- **Always use `#lib/paths.js` for navigation**: Import `resolve` and `resolveForUrl` from `#lib/paths.js` so `/{country}-{language}` prefixes are preserved. Never import `resolve` from `$app/paths` (enforced by ESLint `no-restricted-imports`), except for fixed OAuth callback URLs.
+- **No `any`**: `@typescript-eslint/no-explicit-any` is set to `'error'` in `eslint.config.mjs`. Use `unknown` with type narrowing or proper interfaces.
+- **Unused variables**: Prefix intentionally unused parameters or variables with `_` (`varsIgnorePattern: '^_$'`, `argsIgnorePattern: '^_$'`).
+
+---
+
+## 3. SSR Safety & Isolation
+
+Because the Node adapter serves concurrent users from a single process:
+
+- **Never store per-request state in module-level variables** on the server.
+  - Per-request locale is isolated with `AsyncLocalStorage` (`src/lib/server/request-locale.ts`) and read via `serverStore()` in `src/lib/i18n/index.ts`.
+  - Per-request timing is attached to `event.locals.timing` (`src/lib/server/timing.ts`).
+- **Guard browser-only APIs** (`window`, `localStorage`, `document`) with `browser` from `$app/env` or place them inside `onMount()`.
+- **Lazy-load heavy client-only libraries**: `@openfoodfacts/openfoodfacts-webcomponents` and `#lib/matomo/index.js` are dynamically imported inside `onMount()` in `src/routes/+layout.svelte` so they do not bloat SSR or initial JS bundles.
+
+---
+
+## 4. Security & Sanitization
+
+- **Content Security Policy (CSP)**: Configured in `vite.config.ts` (`object-src: none`, `frame-ancestors: none`, explicit `img-src` allowlist for OFF domains, OpenStreetMap tiles, etc.). If you add a new external image host or script, update `vite.config.ts` intentionally and document why.
+- **HTML Sanitization (`isomorphic-dompurify`)**: Always sanitize untrusted HTML (e.g., external knowledge panels, user-generated markdown/HTML). Note that `src/hooks.server.ts` calls `clearWindow()` after every SSR render to prevent `jsdom` memory leaks.
+- **Open Redirect Protection**: Validate redirect targets with `getSafeRedirectUrl()` (`src/lib/utils.js`) before calling `goto()` or `redirect()`.
+- **HTTP Basic Auth URLs**: Use `wrapFetchWithCredentials()` (`src/lib/api/utils.ts`) rather than passing `https://user:pass@...` directly to `fetch()`.
+
+---
+
+## 5. UI, Design System & Accessibility
+
+See **[DESIGN.md](DESIGN.md)** for full component patterns. Key rules:
+
+- **Semantic Tokens Only**: Use DaisyUI semantic classes (`bg-base-100`, `text-base-content`, `btn-primary`) — never hardcode hex colors, so light and dark themes work automatically.
+- **Button Hierarchy**: Use the lowest-emphasis button that fits (`btn-primary` > `btn-secondary` > `btn-outline` > `btn-soft` > `btn-ghost`).
+- **Accessible Icon Buttons**: Always include `aria-label` on icon-only buttons (`btn-circle`, `btn-square`) and `aria-hidden="true"` on decorative icons.
+- **Modals & Alerts**: Use `role="alert"` and `aria-live="polite"` on dynamic toast/alert banners.
+
+---
+
+## 6. Internationalization (i18n) Hygiene
+
+- Every user-facing string must go through `$_('key', { default: 'Fallback text' })`.
+- Always add new keys to `src/lib/i18n/messages/en-US.json` first.
+- Never concatenate translated fragments; use ICU interpolation (`{count}`, `{name}`) so translators can reorder words naturally across languages.

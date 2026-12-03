@@ -22,13 +22,23 @@ You can test it in the staging environment at [https://beta.openfoodfacts.net](h
 >
 > For more information, see the [Contribution Guidelines](docs/CONTRIBUTING.md).
 
-## Contributing
+## Documentation & Contributing
 
-| Guide                                   | Audience                                 |
-| --------------------------------------- | ---------------------------------------- |
-| [CONTRIBUTING.md](docs/CONTRIBUTING.md) | Humans contributing code                 |
-| [AGENTS.md](AGENTS.md)                  | AI agents (Claude, Copilot, Codex, etc.) |
-| [DESIGN.md](docs/DESIGN.md)             | Anyone building or reviewing UI          |
+Start with the **[Documentation Hub](docs/README.md)** for guides on how Explorer works, best practices, API integration, and deployment.
+
+| Guide                                                | Audience                                 |
+| ---------------------------------------------------- | ---------------------------------------- |
+| [Documentation Hub](docs/README.md)                  | Overview & learning paths                |
+| [Architecture Overview](docs/ARCHITECTURE.md)        | How Explorer works (lifecycle, routes)   |
+| [Engineering Best Practices](docs/BEST_PRACTICES.md) | Svelte 5, TypeScript, security & i18n    |
+| [Routing, Location & i18n](docs/ROUTING_AND_I18N.md) | `/{country}-{language}` URLs & Crowdin   |
+| [API Integration](docs/API_INTEGRATION.md)           | OFF SDK, Search, Folksonomy, Prices      |
+| [State & Auth](docs/STATE_AND_AUTH.md)               | Keycloak PKCE, stores & preferences      |
+| [Testing & Quality](docs/TESTING_AND_QUALITY.md)     | Vitest, linting & pre-PR validation      |
+| [Deployment & Observability](docs/DEPLOYMENT.md)     | Env vars, Docker, Vercel & Sentry        |
+| [CONTRIBUTING.md](docs/CONTRIBUTING.md)              | Humans contributing code                 |
+| [AGENTS.md](AGENTS.md)                               | AI agents (Claude, Copilot, Codex, etc.) |
+| [DESIGN.md](docs/DESIGN.md)                          | Anyone building or reviewing UI          |
 
 ## Design
 
