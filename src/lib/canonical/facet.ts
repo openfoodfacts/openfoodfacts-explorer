@@ -29,8 +29,8 @@ export function facetOpenerCanonicalUrl(
 /** Canonical on this website, keeping the location segment of the request. */
 export function facetExplorerCanonicalUrl({ facet, value }: Facet, url: URL, page?: number) {
 	const path = value
-		? resolveForUrl(url, '/facets/[facet]/[value]', { facet, value })
-		: resolveForUrl(url, '/facets/[facet]', { facet });
+		? resolveForUrl(url, '/facets/[...path=facetValue]', { path: `${facet}/${value}` })
+		: resolveForUrl(url, '/facets/[...path=facetList]', { path: facet });
 	return withPage(explorerUrl(path), page);
 }
 
