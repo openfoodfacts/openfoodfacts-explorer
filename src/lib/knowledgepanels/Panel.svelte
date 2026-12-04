@@ -87,6 +87,32 @@
 		{#if panel.elements != null}
 			<div>{@render elementList(panel.elements)}</div>
 		{/if}
+	{:else if panel.type === 'card' && panel.title_element != null && panel.elements != null && panel.expanded === false}
+		<div class="collapse-arrow collapse rounded-2xl bg-white shadow-md dark:bg-base-200">
+			<input type="checkbox" aria-labelledby="{id}-title" />
+			<div class="collapse-title flex min-h-0 items-start gap-4 py-3 ps-6 sm:items-center">
+				{#if panel.title_element.icon_url != null}
+					<img class="mt-1 h-10 w-auto sm:mt-0" src={panel.title_element.icon_url} alt="" />
+				{/if}
+				<div>
+					<h2 id="{id}-title" class="text-lg font-bold">
+						{panel.title_element.title}
+					</h2>
+					{#if panel.title_element.subtitle != null}
+						<ul class="text-sm text-secondary">
+							{#each panel.title_element.subtitle.split('\n') as line, i (i)}
+								<li
+									class="ps-4 -indent-4 before:me-2 before:font-bold before:content-['•'] only:ps-0 only:indent-0 only:before:hidden sm:inline sm:ps-0 sm:not-first:before:ms-2 sm:first:before:hidden"
+								>
+									{line}
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</div>
+			</div>
+			<div class="collapse-content px-6">{@render elementList(panel.elements)}</div>
+		</div>
 	{:else if panel.type === 'card' && panel.title_element != null && panel.elements != null}
 		<Card>
 			<div class="flex items-center">
