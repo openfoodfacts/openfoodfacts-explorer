@@ -267,7 +267,7 @@
 	}
 
 	function formatBrandAndQuantity(product: Product): string {
-		return [product.brands, product.quantity].filter(Boolean).join(' · ');
+		return [product.brands?.trim(), product.quantity?.trim()].filter(Boolean).join(' · ');
 	}
 
 	function getProductDisplayName(product: Product): string {
