@@ -82,6 +82,7 @@
 				oninput={(e) => {
 					const params = new SvelteURLSearchParams(page.url.search);
 					params.set('page_size', e.currentTarget.value);
+					params.set('page', '1');
 					goto(`?${params}`);
 				}}
 			>
