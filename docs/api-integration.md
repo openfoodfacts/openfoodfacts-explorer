@@ -50,7 +50,10 @@ Most backend communication uses [`@openfoodfacts/openfoodfacts-nodejs`](https://
 Always pass the `fetch` function provided by SvelteKit's `load({ fetch })` into API factories rather than global `window.fetch`:
 
 ```ts
-// In +page.ts or +page.server.ts
+// In +page.ts
+import type { PageLoad } from './$types';
+import { createProductsApi } from '#lib/api.js';
+
 export const load: PageLoad = async ({ params, fetch }) => {
 	const productsApi = createProductsApi(fetch);
 	const { data, error: apiError } = await productsApi.getProductV3(params.barcode, {
@@ -88,7 +91,7 @@ pnpm run api
 ## Credential & Token Wrappers
 
 1. **`wrapFetchWithCredentials(fetch, url)` (`src/lib/api/utils.ts`)**:
-   Staging environments (`*.openfoodfacts.net`) sometimes require HTTP Basic Auth embedded in the env URL (e.g., `https://off:off@search.openfoodfacts.net`). Because browsers forbid credentials in `fetch()` URLs, this helper strips `username`/`password` from the URL and injects an `Authorization: Basic ...` header (ASCII-only, validated by `ALLOWED_CREDENTIALS_REGEX`).
+   Staging environments (`*.openfoodfacts.net`) sometimes require HTTP Basic Auth embedded in the env URL (e.g., `https://off:off@search.openfoodfacts.net`). Because browsers forbid credentials in `fetch()` URLs, this helper strips `username`/`password` from the URL and injects an `Authorization: Basic ...` header. The staging username and password must contain only ASCII letters (`A–Z`, `a–z`); `ALLOWED_CREDENTIALS_REGEX` rejects digits and punctuation.
 2. **`wrapFetchWithAuth(fetch)` (`src/lib/stores/auth.ts`)**:
    When a user is logged in, automatically ensures a valid access token via `ensureValidToken()` (refreshing if needed) and attaches `Authorization: Bearer <token>`.
 

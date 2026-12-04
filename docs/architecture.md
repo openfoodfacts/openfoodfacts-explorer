@@ -71,22 +71,26 @@ Every HTTP request to Explorer passes through a well-defined SvelteKit pipeline 
 ```mermaid
 sequenceDiagram
     participant Browser
+    participant Kit as SvelteKit
     participant HooksTS as src/hooks.ts (reroute)
     participant HooksServer as src/hooks.server.ts (handle)
     participant Layout as +layout.ts / +layout.svelte
     participant Page as Route (+page.ts / +page.server.ts)
 
-    Browser->>HooksServer: GET /fr-fr/products/3017620422003
+    Browser->>Kit: GET /fr-fr/products/3017620422003
+    Kit->>HooksTS: reroute({ url })
+    HooksTS-->>Kit: Strip /fr-fr -> /products/3017620422003
+    Kit->>Kit: Match route using the stripped path
+    Kit->>HooksServer: Invoke handle
     HooksServer->>HooksServer: Sentry handle + locationRedirect check
     Note over HooksServer: Unprefixed paths (except allowlist)<br/>307 redirect to /world-{lang}/...
-    HooksServer->>HooksTS: reroute({ url })
-    HooksTS-->>HooksServer: Strip /fr-fr -> /products/3017620422003
     HooksServer->>HooksServer: withRequestLocale(lang) via AsyncLocalStorage
     HooksServer->>Page: Run load() with handleFetch (Server-Timing)
     Page-->>HooksServer: Page data
     HooksServer->>Layout: Render +layout.svelte + +page.svelte
     HooksServer->>HooksServer: Replace %lang%, set security headers, clearWindow()
-    HooksServer-->>Browser: SSR HTML response
+    HooksServer-->>Kit: SSR HTML response
+    Kit-->>Browser: SSR HTML response
     Browser->>Layout: Hydrate + onMount (Matomo, webcomponents, prefs migration)
 ```
 
@@ -148,7 +152,7 @@ The root layout (`src/routes/+layout.svelte`) reads the `?flavor=` query paramet
 
 Product pages render structured server-driven UI cards called **Knowledge Panels** returned by the Open Food Facts v3 API:
 
-- `Panels.svelte` filters root panels, runs `validatePanelTree()` to reject malformed or cyclic panel trees before rendering, and builds section navigation.
+- `Panels.svelte` filters root panels and builds section navigation. Before rendering, it uses `validatePanelTree()` to reject cycles and trees that exceed the panel count limit. Missing panel references are logged and do not invalidate the tree on their own.
 - `Panel.svelte`, `PanelGroup.svelte`, `Element.svelte`, `TextElement.svelte`, `Table.svelte`, `Map.svelte`, and `Action.svelte` recursively render panel elements.
 - `ExternalPanels.svelte` integrates third-party knowledge panels from `src/lib/api/externalSources.ts`.
 
@@ -158,4 +162,4 @@ Product editing is broken into modular step components (`BasicInfoStep`, `Produc
 
 ### Service Worker & PWA (`src/service-worker/index.ts`)
 
-Explorer ships a SvelteKit service worker using a versioned cache (`cache-${version}`), automatic cleanup of old caches on `activate`, and a 3-second network timeout (`NETWORK_TIMEOUT_MS = 3000`) for resilient mobile browsing. Web app metadata is served dynamically from `src/routes/site.webmanifest/+server.ts`.
+Explorer ships a SvelteKit service worker that uses a versioned cache (`cache-${version}`) and clears old caches on `activate`. Only network-first build asset requests use the three-second timeout (`NETWORK_TIMEOUT_MS = 3000`) and fall back to a cached response if the fetch fails and a cached copy exists. Requests to `static.openfoodfacts.org` use cache-first fetching without the timeout. Page navigations and API requests are not handled by these caching strategies. Web app metadata is served dynamically from `src/routes/site.webmanifest/+server.ts`.

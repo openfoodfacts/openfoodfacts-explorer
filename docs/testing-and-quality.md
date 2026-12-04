@@ -25,7 +25,7 @@ pnpm build
 | `pnpm build`  | `vite build`                                                       | Production SSR + client bundle compilation                       |
 
 > [!NOTE]
-> Husky runs `pnpm format` automatically as a `pre-commit` hook (`package.json`). Set `HUSKY=0` in CI/Docker installs when git hooks are not needed.
+> The Husky hook (`.husky/pre-commit`) runs `pnpm run format:changed` on staged files only. Set `HUSKY=0` in CI/Docker installs when git hooks are not needed.
 
 ---
 

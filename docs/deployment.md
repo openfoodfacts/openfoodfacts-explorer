@@ -31,8 +31,10 @@ Copy `.env.example` to `.env` for local development. All `PUBLIC_*` variables ar
 `vite.config.ts` injects three build-time constants via `define`:
 
 - `import.meta.env.PACKAGE_VERSION` (from `package.json`)
-- `import.meta.env.BUILD_VERSION` (`GIT_DESCRIBE` env var or `git describe --tags`)
-- `import.meta.env.BUILD_COMMIT_SHA` (`GIT_COMMIT_SHA`, `VERCEL_GIT_COMMIT_SHA`, or `git rev-parse HEAD`)
+- `import.meta.env.BUILD_VERSION` (`GIT_DESCRIBE` env var, then `git describe --tags`; falls back to the package version)
+- `import.meta.env.BUILD_COMMIT_SHA` (`GIT_COMMIT_SHA`, then `VERCEL_GIT_COMMIT_SHA`, then `git rev-parse HEAD`; falls back to `unknown`)
+
+Docker builds use these fallbacks when the build arguments are unset and Git metadata is unavailable.
 
 ---
 

@@ -39,22 +39,22 @@ sequenceDiagram
 
 - Tokens (`access_token`, `refresh_token`, `id_token`) are persisted in `localStorage` via `userAuthTokens`.
 - `isTokenExpired()` checks JWT expiration (`decodeJwt` from `jose`) with a safety buffer (`CLOCK_SKEW_SECONDS = 30` / default 60s buffer).
-- **`ensureValidToken(url)`** implements **promise deduplication** using a module-level `refreshPromise`: if multiple API requests fire concurrently when a token is expired, only one `refreshTokens()` call is sent to Keycloak and all callers await the same promise, preventing race conditions and token revocation.
+- **`ensureValidToken(url)`** implements **promise deduplication** using a module-level `refreshPromise`: when concurrent API requests in the same browser context need a refresh, they share one `refreshTokens()` call and await the same promise. Separate tabs may refresh independently and can still race.
 
 ---
 
 ## Svelte Stores (`src/lib/stores/`)
 
-| Store / Module        | Persistence      | Purpose                                                                   |
-| --------------------- | ---------------- | ------------------------------------------------------------------------- |
-| `auth.ts`             | `localStorage`   | `userAuthTokens`, `ensureValidToken`, `wrapFetchWithAuth`                 |
-| `user.ts`             | Derived / Memory | `userInfo` decoded from ID/access token                                   |
-| `preferencesStore.ts` | `localStorage`   | `personalizedSearch` (food attribute weights & `classifyProductsEnabled`) |
-| `compareStore.ts`     | `localStorage`   | List of barcodes selected for `/compare`                                  |
-| `calculatorStore.ts`  | Memory           | State for the floating nutrition calculator                               |
-| `toasts.ts`           | Svelte Context   | Global toast notifications (`setToastCtx` in `+layout.svelte`)            |
-| `shortcuts.ts`        | Svelte Context   | Keyboard shortcut registry (`Shortcuts.svelte`)                           |
-| `website.ts`          | Svelte Context   | Active `WebsiteFlavor` (`food`, `beauty`, `petfood`, `product`)           |
+| Store / Module        | Persistence             | Purpose                                                                                                |
+| --------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------ |
+| `auth.ts`             | `localStorage`          | `userAuthTokens`, `ensureValidToken`, `wrapFetchWithAuth`                                              |
+| `user.ts`             | Derived / Memory        | `userInfo` decoded from ID/access token                                                                |
+| `preferencesStore.ts` | `localStorage`          | `personalizedSearch` (food attribute weights & `classifyProductsEnabled`)                              |
+| `compareStore.ts`     | `localStorage`          | List of barcodes selected for `/compare`                                                               |
+| `calculatorStore.ts`  | `localStorage` / Memory | `calculatorItems` persist under `nutritionCalculatorItems`; only `isCalculatorOpen` is held in memory. |
+| `toasts.ts`           | Svelte Context          | Global toast notifications (`setToastCtx` in `+layout.svelte`)                                         |
+| `shortcuts.ts`        | Svelte Context          | Keyboard shortcut registry (`Shortcuts.svelte`)                                                        |
+| `website.ts`          | Svelte Context          | Active `WebsiteFlavor` (`food`, `beauty`, `petfood`, `product`)                                        |
 
 ---
 

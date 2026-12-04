@@ -10,9 +10,9 @@ Explorer uses **Svelte 5** in runes mode (`$state`, `$derived`, `$effect`, `$pro
 
 ### Avoiding `binding_property_non_reactive`
 
-In Svelte 5, `bind:` on a child component **cannot** target a sub-property of a `$bindable()` prop (e.g., `bind:packagings={product.packagings}` emits `binding_property_non_reactive` because `product` is a `$bindable()` proxy).
+In Svelte 5, a child binding like `bind:packagings={product.packagings}` works when the passed object has reactive properties, such as a plain object created with `$state()`. Binding to a property of a non-reactive object can emit `binding_property_non_reactive`. Declaring the prop with `$bindable()` allows the prop itself to be bound; it does not change whether the object’s properties are reactive.
 
-**Preferred Fix Patterns:**
+**Fix patterns for non-reactive objects:**
 
 1. **Pass the whole object** as `$bindable()` when a child needs multiple sub-properties, and reassign on mutation:
    ```ts
@@ -27,9 +27,6 @@ In Svelte 5, `bind:` on a child component **cannot** target a sub-property of a 
    	}}></textarea>
    ```
 
-> [!NOTE]
-> Properties of a component-local `$state({...})` object _are_ deeply reactive and can be used with `bind:` directly.
-
 ### Prefer `$derived` Over `$effect` for Derived State
 
 Use `$derived` / `$derived.by` for computed values instead of synchronizing state with `$effect`. Reserve `$effect` for genuine side effects (DOM measurements, logging, third-party widget updates).
@@ -39,9 +36,9 @@ Use `$derived` / `$derived.by` for computed values instead of synchronizing stat
 ## 2. Imports & TypeScript
 
 - **Use `#lib/*` subpath imports**: `package.json` defines `#lib` → `./src/lib/index.js` and `#lib/*` → `./src/lib/*`. Prefer `#lib/...` over deep relative paths (`../../../lib/...`).
-- **Always use `#lib/paths.js` for navigation**: Import `resolve` and `resolveForUrl` from `#lib/paths.js` so `/{country}-{language}` prefixes are preserved. Never import `resolve` from `$app/paths` (enforced by ESLint `no-restricted-imports`), except for fixed OAuth callback URLs.
+- **Always use `#lib/paths.js` for navigation**: Import `resolve` and `resolveForUrl` from `#lib/paths.js` so `/{country}-{language}` prefixes are preserved. ESLint’s `no-restricted-imports` rule also applies to fixed OAuth callback URLs. When those callbacks need `resolve` from `$app/paths` to keep their registered URLs unprefixed, use a scoped suppression as shown in [`src/lib/const.ts`](../src/lib/const.ts).
 - **No `any`**: `@typescript-eslint/no-explicit-any` is set to `'error'` in `eslint.config.mjs`. Use `unknown` with type narrowing or proper interfaces.
-- **Unused variables**: Prefix intentionally unused parameters or variables with `_` (`varsIgnorePattern: '^_$'`, `argsIgnorePattern: '^_$'`).
+- **Unused variables**: Name intentionally unused parameters or variables exactly `_` (`varsIgnorePattern: '^_$'`, `argsIgnorePattern: '^_$'`). Names such as `_value` are still checked.
 
 ---
 

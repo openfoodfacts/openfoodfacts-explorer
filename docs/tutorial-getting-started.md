@@ -14,9 +14,12 @@ In this hands-on tutorial, you will set up **Open Food Facts Explorer** locally,
 
 ## 1. Clone & Bootstrap the Project
 
+Fork the repository on GitHub, then replace `YOUR_GITHUB_USERNAME` with the account that owns your fork so `origin` points to a repository you can push to.
+
 ```bash
-git clone https://github.com/openfoodfacts/openfoodfacts-explorer.git
+git clone https://github.com/YOUR_GITHUB_USERNAME/openfoodfacts-explorer.git
 cd openfoodfacts-explorer
+git checkout -b my-feature-branch
 cp .env.example .env
 pnpm install --frozen-lockfile
 ```
@@ -38,7 +41,7 @@ Open <http://localhost:5173> in your browser:
 
 1. Notice that navigating to <http://localhost:5173/search> redirects to a location-prefixed URL such as `/world-en/search`.
 2. Open a product page — for example, `/world-en/products/3017620422003` — and inspect the scores, Knowledge Panels, and responsive layout.
-3. Open **Settings** (`/world-en/settings`) and toggle the Light/Dark theme to see DaisyUI semantic tokens in action.
+3. Switch your system color preference between light and dark mode while viewing the page to see DaisyUI semantic tokens in action.
 
 ---
 
@@ -65,6 +68,8 @@ When adding or editing any feature, keep these three rules in mind:
 1. **Internal Links**: Import `resolve` from `#lib/paths.js` (never from `$app/paths`) so `/{country}-{language}` prefixes are preserved.
 2. **User-Facing Strings**: Add new keys to `src/lib/i18n/messages/en-US.json` first and use `$_('your.key', { default: 'Fallback' })`.
 3. **Styling**: Use DaisyUI semantic classes (`bg-base-100`, `btn-primary`, `text-base-content`) instead of hardcoded hex colors.
+
+For a small i18n exercise, edit `src/lib/i18n/messages/en-US.json` and change `landing.discover_project` from “Discover the Project” to “Learn About the Project”. In **Settings → General**, select **English (United States)**, then return to the home page. The button should display “Learn About the Project” and still open the same page.
 
 ---
 
