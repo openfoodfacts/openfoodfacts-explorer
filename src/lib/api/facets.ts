@@ -1,6 +1,7 @@
 import type { KnowledgePanels } from './knowledgepanels';
 import type { FacetSortOption as ProductFacetsSortOption } from '@openfoodfacts/openfoodfacts-nodejs';
 import { createProductsApi } from './product';
+import { wrapFetchWithAuth } from '#lib/stores/auth.js';
 import { API_HOST } from '#lib/const.js';
 
 export type FacetSortOption = ProductFacetsSortOption;
@@ -13,12 +14,35 @@ export const FACETS_SORT_OPTIONS = [
 	'nutriscore_score'
 ] as const satisfies readonly FacetSortOption[];
 
+export class FacetHttpError extends Error {
+	readonly status: number;
+
+	constructor(status: number, statusText: string) {
+		super(`Facet request failed: ${status} ${statusText}`);
+		this.name = 'FacetHttpError';
+		this.status = status;
+	}
+}
+
+function createFacetProductsApi(fetch: typeof window.fetch) {
+	const authenticatedFetch = wrapFetchWithAuth(fetch);
+	const checkedFetch: typeof window.fetch = async (input, init) => {
+		const response = await authenticatedFetch(input, init);
+		if (!response.ok) {
+			throw new FacetHttpError(response.status, response.statusText);
+		}
+		return response;
+	};
+
+	return createProductsApi(checkedFetch, { wrapAuth: false });
+}
+
 export async function getFacet(
 	fetch: typeof window.fetch,
 	facet: string,
 	opts?: { page?: number; pageSize?: number; sortBy?: FacetSortOption }
 ) {
-	const client = createProductsApi(fetch);
+	const client = createFacetProductsApi(fetch);
 	return client.getFacet(facet, opts);
 }
 
@@ -28,7 +52,7 @@ export async function getFacetValue(
 	value: string,
 	opts: { page?: number; pageSize?: number; sortBy?: FacetSortOption }
 ) {
-	const client = createProductsApi(fetch);
+	const client = createFacetProductsApi(fetch);
 	return client.getFacetValue(facet, value, opts);
 }
 
