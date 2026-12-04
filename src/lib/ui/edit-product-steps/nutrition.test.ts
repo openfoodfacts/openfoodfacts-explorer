@@ -1,6 +1,84 @@
 import { describe, expect, it } from 'vitest';
 
-import { getServingSizeValidationResult } from './nutrition';
+import type { Nutriments, Product } from '#lib/api.js';
+import { getNutritionIssues, getServingSizeValidationResult, nutrimentsForSave } from './nutrition';
+
+describe('getNutritionIssues', () => {
+	it('checks a per-100g energy pair when the serving pair is missing', () => {
+		const product = {
+			nutrition_data_per: 'serving',
+			nutriments: { 'energy-kj_100g': 100, 'energy-kcal_100g': 100 }
+		} as Product;
+
+		expect(getNutritionIssues(product)).toEqual([
+			expect.objectContaining({ field: 'energy', severity: 'warning' })
+		]);
+	});
+
+	it('treats a cleared carbohydrate field as missing while preserving the check for zero', () => {
+		const product = { nutriments: { sugars: 10.6, carbohydrates: '' } } as unknown as Product;
+
+		expect(getNutritionIssues(product)).toEqual([]);
+		product.nutriments.carbohydrates = 0;
+		expect(getNutritionIssues(product)).toEqual([
+			expect.objectContaining({ field: 'sugars', severity: 'error' })
+		]);
+	});
+});
+
+describe('nutrimentsForSave', () => {
+	it('retains explicit blanks and omits conflicting legacy energy', () => {
+		const original = {
+			carbohydrates: 12,
+			carbohydrates_100g: 12,
+			energy_100g: 180,
+			energy_unit: 'kJ',
+			'energy-kcal_100g': 43
+		} as Nutriments;
+		const product = {
+			nutriments: {
+				...original,
+				carbohydrates: '',
+				'energy-kj_100g': 43,
+				'energy-kcal_100g': 180
+			}
+		} as unknown as Product;
+		const result = nutrimentsForSave(product, original);
+
+		expect(result).toMatchObject({
+			carbohydrates_100g: '',
+			'energy-kj_100g': 43,
+			'energy-kcal_100g': 180
+		});
+		expect(result).not.toHaveProperty('energy_100g');
+	});
+
+	it('uses edited values per serving and preserves the declared unit of untouched values', () => {
+		const original = {
+			carbohydrates: 15,
+			carbohydrates_serving: 15,
+			carbohydrates_100g: 60,
+			carbohydrates_unit: 'g',
+			sodium: 0.2,
+			sodium_serving: 0.2,
+			sodium_100g: 0.8,
+			sodium_value: 200,
+			sodium_unit: 'mg'
+		} as Nutriments;
+		const product = {
+			nutrition_data_per: 'serving',
+			nutriments: { ...original, carbohydrates: 16, proteins: 0 }
+		} as Product;
+
+		expect(nutrimentsForSave(product, original)).toMatchObject({
+			carbohydrates_serving: 16,
+			proteins_serving: 0,
+			sodium_serving: 200,
+			sodium_unit: 'mg'
+		});
+		expect(nutrimentsForSave(product, original)).not.toHaveProperty('carbohydrates_100g');
+	});
+});
 
 const units = [
 	'g',

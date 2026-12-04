@@ -713,6 +713,7 @@ export type Product = ProductDataSection & {
 	traces_tags: string[];
 
 	nutriments: Nutriments;
+	nutrition_data_per?: '100g' | 'serving';
 
 	no_nutrition_data?: boolean;
 	obsolete?: string;

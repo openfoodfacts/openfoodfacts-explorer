@@ -177,16 +177,21 @@
 		};
 	}
 
-	function switchKjAndKcal() {
-		const energyKj = product.nutriments?.['energy-kj_100g'] ?? product.nutriments?.['energy_100g'];
-		const energyKcal = product.nutriments?.['energy-kcal_100g'];
+	let nutritionBasis = $derived(product.nutrition_data_per ?? '100g');
+	let energyKjKey = $derived(`energy-kj_${nutritionBasis}`);
+	let energyKcalKey = $derived(`energy-kcal_${nutritionBasis}`);
+	let energyKj = $derived(
+		product.nutriments?.[energyKjKey] ?? product.nutriments?.[`energy_${nutritionBasis}`]
+	);
+	let energyKcal = $derived(product.nutriments?.[energyKcalKey]);
 
+	function switchKjAndKcal() {
 		product = {
 			...product,
 			nutriments: {
 				...product.nutriments,
-				'energy-kj_100g': energyKcal,
-				'energy-kcal_100g': energyKj
+				[energyKjKey]: energyKcal ?? '',
+				[energyKcalKey]: energyKj ?? ''
 			}
 		};
 	}
@@ -448,10 +453,8 @@
 						<input
 							id="energy-kj-input"
 							type="number"
-							value={product.nutriments?.['energy-kj_100g'] ??
-								product.nutriments?.['energy_100g'] ??
-								''}
-							oninput={(e) => handleNutrimentInput(e, 'energy-kj_100g')}
+							value={energyKj ?? ''}
+							oninput={(e) => handleNutrimentInput(e, energyKjKey)}
 							placeholder="2100"
 							step="1"
 							min="0"
@@ -479,8 +482,8 @@
 						<input
 							id="energy-kcal-input"
 							type="number"
-							value={product.nutriments?.['energy-kcal_100g'] ?? ''}
-							oninput={(e) => handleNutrimentInput(e, 'energy-kcal_100g')}
+							value={energyKcal ?? ''}
+							oninput={(e) => handleNutrimentInput(e, energyKcalKey)}
 							placeholder="500"
 							step="1"
 							min="0"
