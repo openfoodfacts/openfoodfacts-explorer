@@ -10,7 +10,8 @@
 		getBestValue,
 		getDirection,
 		getNutrientValue,
-		getRank
+		getRank,
+		getScoreComparison
 	} from './comparison';
 
 	import IconMdiClose from '@iconify-svelte/mdi/close';
@@ -218,33 +219,6 @@
 		maximumFractionDigits: 0,
 		signDisplay: 'exceptZero'
 	});
-
-	// Get score comparison
-	function getScoreComparison(
-		grade: string | undefined,
-		products: Product[],
-		scoreType: 'nutriscore' | 'ecoscore'
-	): { isBest: boolean; isWorst: boolean } {
-		if (!grade) return { isBest: false, isWorst: false };
-
-		const grades = products
-			.map((p) => (scoreType === 'nutriscore' ? p.nutriscore_grade : p.ecoscore_grade))
-			.filter((g): g is string => g != null);
-
-		if (grades.length <= 1) return { isBest: false, isWorst: false };
-
-		const gradeOrder = ['a', 'b', 'c', 'd', 'e'];
-		const currentIndex = gradeOrder.indexOf(grade.toLowerCase());
-		const indices = grades.map((g) => gradeOrder.indexOf(g.toLowerCase()));
-
-		const bestIndex = Math.min(...indices);
-		const worstIndex = Math.max(...indices);
-
-		return {
-			isBest: currentIndex === bestIndex && currentIndex !== -1,
-			isWorst: currentIndex === worstIndex && currentIndex !== -1 && grades.length > 1
-		};
-	}
 
 	// Get Nova score comparison (lower is better)
 	function getNovaComparison(

@@ -7,6 +7,7 @@ import {
 	getDirection,
 	getNutrientValue,
 	getRank,
+	getScoreComparison,
 	getWorstValue
 } from './comparison';
 
@@ -138,5 +139,124 @@ describe('getRank', () => {
 		const products = [productWith({ salt_100g: 0 }), productWith({ salt_100g: 0 })];
 
 		expect(getRank(products, 'salt_100g', 0)).toEqual({ isBest: false, isWorst: false });
+	});
+});
+
+function productWithScore(scores: { nutriscore_grade?: string; ecoscore_grade?: string }): Product {
+	return scores as unknown as Product;
+}
+
+describe('getScoreComparison', () => {
+	it('ranks Green-Score a-plus as best over standard grades', () => {
+		const products = [
+			productWithScore({ ecoscore_grade: 'a-plus' }),
+			productWithScore({ ecoscore_grade: 'a' }),
+			productWithScore({ ecoscore_grade: 'c' })
+		];
+
+		expect(getScoreComparison('a-plus', products, 'ecoscore')).toEqual({
+			isBest: true,
+			isWorst: false
+		});
+		expect(getScoreComparison('a', products, 'ecoscore')).toEqual({
+			isBest: false,
+			isWorst: false
+		});
+		expect(getScoreComparison('c', products, 'ecoscore')).toEqual({
+			isBest: false,
+			isWorst: true
+		});
+	});
+
+	it('ranks Green-Score when a product has grade f', () => {
+		const products = [
+			productWithScore({ ecoscore_grade: 'c' }),
+			productWithScore({ ecoscore_grade: 'f' })
+		];
+
+		expect(getScoreComparison('c', products, 'ecoscore')).toEqual({
+			isBest: true,
+			isWorst: false
+		});
+		expect(getScoreComparison('f', products, 'ecoscore')).toEqual({
+			isBest: false,
+			isWorst: true
+		});
+	});
+
+	it('excludes not-applicable and unknown Green-Score grades from ranking', () => {
+		const products = [
+			productWithScore({ ecoscore_grade: 'not-applicable' }),
+			productWithScore({ ecoscore_grade: 'unknown' }),
+			productWithScore({ ecoscore_grade: 'c' }),
+			productWithScore({ ecoscore_grade: 'a' })
+		];
+
+		expect(getScoreComparison('not-applicable', products, 'ecoscore')).toEqual({
+			isBest: false,
+			isWorst: false
+		});
+		expect(getScoreComparison('unknown', products, 'ecoscore')).toEqual({
+			isBest: false,
+			isWorst: false
+		});
+		expect(getScoreComparison('a', products, 'ecoscore')).toEqual({
+			isBest: true,
+			isWorst: false
+		});
+		expect(getScoreComparison('c', products, 'ecoscore')).toEqual({
+			isBest: false,
+			isWorst: true
+		});
+	});
+
+	it('excludes unknown and not-applicable Nutri-Score grades from ranking', () => {
+		const products = [
+			productWithScore({ nutriscore_grade: 'unknown' }),
+			productWithScore({ nutriscore_grade: 'not-applicable' }),
+			productWithScore({ nutriscore_grade: 'd' }),
+			productWithScore({ nutriscore_grade: 'b' })
+		];
+
+		expect(getScoreComparison('unknown', products, 'nutriscore')).toEqual({
+			isBest: false,
+			isWorst: false
+		});
+		expect(getScoreComparison('b', products, 'nutriscore')).toEqual({
+			isBest: true,
+			isWorst: false
+		});
+		expect(getScoreComparison('d', products, 'nutriscore')).toEqual({
+			isBest: false,
+			isWorst: true
+		});
+	});
+
+	it('returns false when fewer than two ranked grades exist', () => {
+		const products = [
+			productWithScore({ ecoscore_grade: 'a' }),
+			productWithScore({ ecoscore_grade: 'not-applicable' })
+		];
+
+		expect(getScoreComparison('a', products, 'ecoscore')).toEqual({
+			isBest: false,
+			isWorst: false
+		});
+		expect(getScoreComparison('not-applicable', products, 'ecoscore')).toEqual({
+			isBest: false,
+			isWorst: false
+		});
+	});
+
+	it('handles grades case-insensitively', () => {
+		const products = [
+			productWithScore({ ecoscore_grade: 'A-PLUS' }),
+			productWithScore({ ecoscore_grade: 'B' })
+		];
+
+		expect(getScoreComparison('A-PLUS', products, 'ecoscore')).toEqual({
+			isBest: true,
+			isWorst: false
+		});
 	});
 });

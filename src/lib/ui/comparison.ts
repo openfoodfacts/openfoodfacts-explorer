@@ -146,3 +146,42 @@ export function calculatePercentageDiff(value: number, reference: number): numbe
 	const difference = value - reference;
 	return (difference / reference) * 100;
 }
+
+const GRADE_ORDER: Record<'nutriscore' | 'ecoscore', readonly string[]> = {
+	nutriscore: ['a', 'b', 'c', 'd', 'e'],
+	ecoscore: ['a-plus', 'a', 'b', 'c', 'd', 'e', 'f']
+};
+
+/**
+ * Rank a product's Nutri-Score or Green-Score against the compared products.
+ * Unranked values (such as `not-applicable` or `unknown`) are excluded so they
+ * do not distort the ranking of valid grades.
+ */
+export function getScoreComparison(
+	grade: string | undefined,
+	products: Product[],
+	scoreType: 'nutriscore' | 'ecoscore'
+): Rank {
+	const noRank: Rank = { isBest: false, isWorst: false };
+	if (!grade) return noRank;
+
+	const gradeOrder = GRADE_ORDER[scoreType];
+	const currentIndex = gradeOrder.indexOf(grade.toLowerCase());
+	if (currentIndex === -1) return noRank;
+
+	const rankedIndices = products
+		.map((p) => (scoreType === 'nutriscore' ? p.nutriscore_grade : p.ecoscore_grade))
+		.filter((g): g is string => g != null)
+		.map((g) => gradeOrder.indexOf(g.toLowerCase()))
+		.filter((index) => index !== -1);
+
+	if (rankedIndices.length <= 1) return noRank;
+
+	const bestIndex = Math.min(...rankedIndices);
+	const worstIndex = Math.max(...rankedIndices);
+
+	return {
+		isBest: currentIndex === bestIndex,
+		isWorst: currentIndex === worstIndex
+	};
+}
