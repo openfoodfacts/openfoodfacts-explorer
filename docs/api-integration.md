@@ -90,10 +90,16 @@ pnpm run api
 
 ## Credential & Token Wrappers
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:0afc2a140e1b10e5d21c49e64dce988a50074386b6b15e8a63116e16486e988c -->
+
 1. **`wrapFetchWithCredentials(fetch, url)` (`src/lib/api/utils.ts`)**:
-   Staging environments (`*.openfoodfacts.net`) sometimes require HTTP Basic Auth embedded in the env URL (e.g., `https://off:off@search.openfoodfacts.net`). Because browsers forbid credentials in `fetch()` URLs, this helper strips `username`/`password` from the URL and injects an `Authorization: Basic ...` header. The staging username and password must contain only ASCII letters (`A–Z`, `a–z`); `ALLOWED_CREDENTIALS_REGEX` rejects digits and punctuation.
+   Staging environments (`*.openfoodfacts.net`) sometimes require HTTP Basic Auth embedded in the env URL (e.g., `https://off:off@search.openfoodfacts.net`). Because browsers forbid credentials in `fetch()` URLs, this helper strips `username`/`password` from the URL and injects an `Authorization: Basic ...` header. The helper adds the header only when both the username and password are nonempty. Each must contain only ASCII letters (`A–Z`, `a–z`), as checked by `ALLOWED_CREDENTIALS_REGEX`.
 2. **`wrapFetchWithAuth(fetch)` (`src/lib/stores/auth.ts`)**:
-   When a user is logged in, automatically ensures a valid access token via `ensureValidToken()` (refreshing if needed) and attaches `Authorization: Bearer <token>`.
+   When a user is logged in, automatically ensures a valid access token via `ensureValidToken()` (refreshing if needed) and attaches `Authorization: Bearer <token>`. Tokens are stored in the browser’s `localStorage`, which the server cannot access, so requests during the initial server render cannot attach the user’s Bearer token. Fetch data that requires the user’s token in the browser unless server-side authentication is added.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ---
 

@@ -59,7 +59,14 @@ Because the Node adapter serves concurrent users from a single process:
 - **Content Security Policy (CSP)**: Configured in `vite.config.ts` (`object-src: none`, `frame-ancestors: none`, explicit `img-src` allowlist for OFF domains, OpenStreetMap tiles, etc.). If you add a new external image host or script, update `vite.config.ts` intentionally and document why.
 - **HTML Sanitization (`isomorphic-dompurify`)**: Always sanitize untrusted HTML (e.g., external knowledge panels, user-generated markdown/HTML). Note that `src/hooks.server.ts` calls `clearWindow()` after every SSR render to prevent `jsdom` memory leaks.
 - **Open Redirect Protection**: Validate redirect targets with `getSafeRedirectUrl()` (`src/lib/utils.js`) before calling `goto()` or `redirect()`.
-- **HTTP Basic Auth URLs**: Use `wrapFetchWithCredentials()` (`src/lib/api/utils.ts`) rather than passing `https://user:pass@...` directly to `fetch()`.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:1dcfba511d6ef029ac63252ddb0e5fef4955d7930e95ba7f7309b1dc77d47cad -->
+
+- **HTTP Basic Auth URLs**: Use `wrapFetchWithCredentials()` (`src/lib/api/utils.ts`) only when both the username and password are nonempty and contain only ASCII letters (`A–Z`, `a–z`). For credentials outside that restriction, make the request on the server with a credential-free URL and an explicit `Authorization: Basic …` header passed to `fetch()`. Keep those credentials in server-only configuration.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ---
 
