@@ -1,6 +1,8 @@
 /**
  * Read the product code and revision from a Product Opener revision link,
  * like https://world.openfoodfacts.org/product/3017620422003/nutella?rev=12
+ * The word "product" is translated in other languages (e.g. /produit/ in French),
+ * so only the barcode after it is checked.
  */
 export function getRevisionFromUrl(url: string): { code: string; rev: string } | null {
 	let parsed: URL;
@@ -14,10 +16,7 @@ export function getRevisionFromUrl(url: string): { code: string; rev: string } |
 	const code = parts[2];
 	const rev = parsed.searchParams.get('rev');
 
-	if (parts[1] !== 'product') {
-		return null;
-	}
-	if (code == null || code === '') {
+	if (code == null || !/^\d+$/.test(code)) {
 		return null;
 	}
 	if (rev == null || rev === '') {

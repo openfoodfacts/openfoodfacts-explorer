@@ -12,6 +12,11 @@ describe('getRevisionFromUrl', () => {
 		expect(getRevisionFromUrl(url)).toEqual({ code: '3017620422003', rev: '3' });
 	});
 
+	it('works with a translated product path', () => {
+		const url = 'https://fr.openfoodfacts.org/produit/3017620422003/nutella?rev=12';
+		expect(getRevisionFromUrl(url)).toEqual({ code: '3017620422003', rev: '12' });
+	});
+
 	it('returns null for a link without a revision', () => {
 		const url = 'https://world.openfoodfacts.org/product/3017620422003/nutella-ferrero';
 		expect(getRevisionFromUrl(url)).toBeNull();
