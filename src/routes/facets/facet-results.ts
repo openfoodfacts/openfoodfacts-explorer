@@ -24,12 +24,21 @@ export async function getPairNames(
 	pairs: { facet: string; value: string }[],
 	lang: string
 ): Promise<string[]> {
-	const names: string[] = [];
+	// Start every taxonomy download first, so they load at the same time
+	const downloads = [];
 	for (const pair of pairs) {
-		let taxonomy = undefined;
 		if (FACETS_WITH_TAXONOMY.has(pair.facet)) {
-			taxonomy = await getTaxo(pair.facet, fetch).catch(() => undefined);
+			downloads.push(getTaxo(pair.facet, fetch).catch(() => undefined));
+		} else {
+			downloads.push(undefined);
 		}
+	}
+	const taxonomies = await Promise.all(downloads);
+
+	const names: string[] = [];
+	for (let i = 0; i < pairs.length; i++) {
+		const pair = pairs[i];
+		const taxonomy = taxonomies[i];
 
 		const name = getOrDefault(taxonomy?.[pair.value]?.name ?? {}, lang);
 		if (name) {
