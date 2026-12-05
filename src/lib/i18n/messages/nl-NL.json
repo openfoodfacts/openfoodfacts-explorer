@@ -28,9 +28,9 @@
 	},
 	"oauth": {
 		"logout": {
-			"in_progress": "Logging out…",
+			"in_progress": "Uitloggen…",
 			"failed": "Logout could not be verified. Please try again.",
-			"return_home": "Return home"
+			"return_home": "Ga terug naar de startpagina"
 		}
 	},
 	"search": {
@@ -44,8 +44,8 @@
 		"add_product": "Nieuw product toevoegen",
 		"description": "Zoek op Open Food Facts Explorer naar {query}",
 		"charts_title": "Zoekanalyse",
-		"results_for": "Search results for \"{term}\"",
-		"searching_for": "Searching for \"{term}\"",
+		"results_for": "Zoekresultaten voor \"{term}\"",
+		"searching_for": "Zoeken naar \"{term}\"",
 		"results_summary": "{total, plural, one {1 result - showing {displayed} on this page ({time} seconds)} other {# results - showing {displayed} on this page ({time} seconds)}}",
 		"results_summary_inexact": "{total, plural, one {More than 1 result - showing {displayed} on this page ({time} seconds)} other {More than # results - showing {displayed} on this page ({time} seconds)}}",
 		"classic_tools": "Classic Tools:",
@@ -91,15 +91,15 @@
 		"no_facets_available": "No filters available",
 		"no_matching_items": "No matching items",
 		"show_less": "Show less",
-		"see_all": "See all",
+		"see_all": "Alles weergeven",
 		"filter_placeholder": "Filter...",
-		"include_item": "Include {name}",
+		"include_item": "Inclusief {name}",
 		"exclude_item": "Exclude (NOT) {name}",
 		"remove_include": "Remove include filter",
 		"remove_exclude": "Remove exclude filter",
 		"remove_include_name": "Remove {name} filter",
 		"remove_exclude_name": "Remove exclude {name} filter",
-		"see_all_count": "See all ({count})"
+		"see_all_count": "Alles bekijken ({count})"
 	},
 	"auth": {
 		"username": "Gebruikersnaam",
