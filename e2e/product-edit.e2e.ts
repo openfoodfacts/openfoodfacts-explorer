@@ -69,6 +69,52 @@ test.describe('edit product', () => {
 		await expect(page).toHaveURL(new RegExp(`/products/${BARCODE}$`));
 	});
 
+	test('saves a unit-only edit, a clear, zero, and swapped energy', async ({ page }) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+
+		const fixture = loadFixture('product-rich');
+		fixture.product.nutriments.sodium_unit = 'mg';
+		fixture.product.nutriments.sodium_value = 42.8;
+		delete fixture.product.nutriments['energy-kj_100g'];
+		await page.route(
+			(url) => url.pathname === '/api/v3/product/' + BARCODE,
+			(route) => route.fulfill({ json: fixture })
+		);
+
+		const saved = interceptSave(page, (route) =>
+			route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } })
+		);
+		await page.goto(EDIT_URL);
+		await page.locator('#nutrition > input[type="checkbox"]').check();
+
+		const sodium = page.locator('#sodium-input');
+		const sodiumUnit = page.locator('label').filter({ has: sodium }).getByRole('combobox');
+		await expect(sodium).toHaveValue('0.0428');
+		await expect(sodiumUnit).toHaveValue('mg');
+		await sodiumUnit.selectOption('g');
+		await expect(sodium).toHaveValue('0.0428');
+		await page.locator('#carbohydrates-input').fill('');
+		await page.locator('#sugars-input').fill('0');
+		await page.getByRole('button', { name: 'Swap units' }).click();
+		await page.getByRole('button', { name: /save/i }).click();
+
+		const { body, headers } = await saved;
+		const form = parseMultipart(body, headers['content-type']);
+		expect(form).toMatchObject({
+			nutrition_data_per: '100g',
+			nutriment_sodium: '0.0428',
+			nutriment_sodium_unit: 'g',
+			nutriment_carbohydrates: '',
+			nutriment_sugars: '0',
+			nutriment_proteins: String(product.nutriments.proteins_value),
+			nutriment_proteins_unit: product.nutriments.proteins_unit,
+			'nutriment_energy-kj': String(product.nutriments['energy-kcal_100g']),
+			'nutriment_energy-kcal': String(product.nutriments.energy_100g)
+		});
+		expect(form).not.toHaveProperty('nutriment_energy');
+	});
+
 	test('keeps the user on the form when saving fails', async ({ page }) => {
 		await loginAs(page);
 		await blockExternalHosts(page);

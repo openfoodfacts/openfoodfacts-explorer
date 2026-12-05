@@ -15,6 +15,21 @@ describe('getNutritionIssues', () => {
 		]);
 	});
 
+	it('never compares per-100g energy with per-serving energy or macronutrients', () => {
+		const product = {
+			nutrition_data_per: 'serving',
+			nutriments: { 'energy-kj_100g': 1674, 'energy-kcal_100g': 400, carbohydrates: 25 }
+		} as Product;
+
+		expect(getNutritionIssues(product)).toEqual([]);
+		product.nutriments['energy-kcal_serving'] = 100;
+		expect(getNutritionIssues(product)).toEqual([]);
+		product.nutriments['energy-kcal_serving'] = 250;
+		expect(getNutritionIssues(product)).toEqual([
+			expect.objectContaining({ field: 'all', severity: 'warning' })
+		]);
+	});
+
 	it('treats a cleared carbohydrate field as missing while preserving the check for zero', () => {
 		const product = { nutriments: { sugars: 10.6, carbohydrates: '' } } as unknown as Product;
 
@@ -27,6 +42,27 @@ describe('getNutritionIssues', () => {
 });
 
 describe('nutrimentsForSave', () => {
+	it.each(['100g', 'serving'] as const)(
+		'keeps the displayed amount for a unit-only edit per %s',
+		(basis) => {
+			const original = {
+				sodium: 0.2,
+				['sodium_' + basis]: 0.2,
+				sodium_value: 200,
+				sodium_unit: 'mg'
+			} as Nutriments;
+			const product = {
+				nutrition_data_per: basis,
+				nutriments: { ...original, sodium_unit: 'g' }
+			} as Product;
+
+			expect(nutrimentsForSave(product, original)).toMatchObject({
+				['sodium_' + basis]: 0.2,
+				sodium_unit: 'g'
+			});
+		}
+	);
+
 	it('retains explicit blanks and omits conflicting legacy energy', () => {
 		const original = {
 			carbohydrates: 12,

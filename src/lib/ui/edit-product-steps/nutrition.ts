@@ -18,13 +18,14 @@ export function nutrimentsForSave(product: Product, original?: Product['nutrimen
 	const entries: Product['nutriments'] = { ...product.nutriments };
 
 	// The v2 SDK infers the serving basis from suffixed keys and pairs those
-	// values with the declared units. Use the original label value where available.
+	// values with the declared units. Restore the label amount only if the amount and unit are unchanged.
 	for (const [key, value] of Object.entries(product.nutriments)) {
 		if ((key.endsWith('_100g') || key.endsWith('_serving')) && !key.endsWith(suffix)) {
 			delete entries[key];
 		} else if (key.endsWith(suffix)) {
 			const nutrient = key.slice(0, -suffix.length);
-			if (value === original?.[key]) {
+			const unitKey = `${nutrient}_unit`;
+			if (value === original?.[key] && product.nutriments[unitKey] === original?.[unitKey]) {
 				entries[key] = product.nutriments[`${nutrient}_value`] ?? value;
 			}
 		}

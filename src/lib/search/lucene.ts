@@ -26,19 +26,31 @@ export function toLuceneString(query: string, facets: FacetsSelection): string {
 }
 
 const facetClause = /^\(*-?[\w.-]+\s*:/;
+const facetSeparator = /^\s+AND\s+/i;
+
+const generatedFacetSuffix =
+	/(?:\s+AND\s+-?[\w.-]+:\("(?:\\[\s\S]|[^"\\])*"(?:\s+OR\s+"(?:\\[\s\S]|[^"\\])*")*\))+$/i;
+
+function hasUnclosedQuote(query: string): boolean {
+	const quotes = query.match(/\\[\s\S]|"/g)?.filter((token) => token === '"').length ?? 0;
+	return quotes % 2 !== 0;
+}
+
+function isFacetClause(clause: string): boolean {
+	return facetClause.test(clause) && !hasUnclosedQuote(clause);
+}
 
 function splitQueryClauses(query: string, delimiter: RegExp): string[] {
-	const quotes = query.match(/\\[\s\S]|"/g)?.filter((token) => token === '"').length ?? 0;
-	if (quotes % 2 !== 0) {
-		// Recover the generated facet suffix without splitting the unfinished phrase.
-		const facetStart = /\s+AND\s+(?=-?[\w.-]+:\(")/i.exec(query);
-		if (facetStart) {
+	if (hasUnclosedQuote(query)) {
+		// The unmatched quote can hide appended facets from the normal splitter.
+		// Recover only complete generated facets at the end of the query.
+		const suffix = generatedFacetSuffix.exec(query.trimEnd());
+		if (suffix) {
 			return [
-				query.slice(0, facetStart.index).trim(),
-				...splitOutsideQuotes(query.slice(facetStart.index + facetStart[0].length), delimiter)
+				...splitOutsideQuotes(query.slice(0, suffix.index), delimiter),
+				...splitOutsideQuotes(suffix[0].replace(facetSeparator, ''), facetSeparator)
 			];
 		}
-		return [query.trim()];
 	}
 	return splitOutsideQuotes(query, delimiter);
 }
@@ -48,8 +60,8 @@ export function extractQuery(luceneQuery: string): string {
 		(part) => !['AND', 'OR', 'NOT'].includes(part)
 	);
 
-	// the main query is not in 'key:value' format
-	return queryParts.filter((part) => !facetClause.test(part)).join(' ');
+	// Remove complete facet clauses from the search text.
+	return queryParts.filter((part) => !isFacetClause(part)).join(' ');
 }
 
 function splitOutsideQuotes(str: string, delimiterPattern: RegExp): string[] {
@@ -95,7 +107,7 @@ export function parseLuceneFacets(luceneQuery: string): FacetsSelection {
 	const sel: FacetsSelection = {};
 	if (!luceneQuery) return sel;
 
-	const parts = splitQueryClauses(luceneQuery, /^\s+AND\s+/i);
+	const parts = splitQueryClauses(luceneQuery, facetSeparator);
 
 	for (const part of parts) {
 		let trimmed = part.trim();
@@ -105,7 +117,7 @@ export function parseLuceneFacets(luceneQuery: string): FacetsSelection {
 			trimmed = trimmed.slice(1, -1).trim();
 		}
 
-		const subParts = facetClause.test(trimmed) ? [trimmed] : [];
+		const subParts = isFacetClause(trimmed) ? [trimmed] : [];
 		for (const subPart of subParts) {
 			const cleanSub = subPart.trim().replace(/^\(+/, '');
 			const isExclude = cleanSub.startsWith('-');
