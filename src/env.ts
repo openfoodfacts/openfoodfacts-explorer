@@ -17,6 +17,14 @@ export const variables = defineEnvVars({
 			if (url && [url.origin, url.origin + '/'].includes(input)) return url.origin;
 		}
 	},
+	FORCE_ROLE: {
+		public: true,
+		schema: (input) => {
+			if (!input) return undefined;
+			if (input === 'moderator') return 'moderator' as const;
+			throw new Error('Expected moderator');
+		}
+	},
 	PUBLIC_QUERY_BASE_URL: { public: true, schema: (input) => input ?? '' },
 	CLIENT_IP_ALLOWED_ORIGINS: {
 		public: false,
@@ -49,7 +57,6 @@ export const variables = defineEnvVars({
 	},
 	PUBLIC_OFF_BASE_URL: { public: true, schema: (input) => input ?? '' },
 	PUBLIC_ENVIRONMENT: { public: true, schema: (input) => input ?? '' },
-	FORCE_ROLE: { public: true, schema: (input) => input ?? '' },
 	PUBLIC_SENTRY_DSN: { public: true, schema: (input) => input ?? '' },
 	PUBLIC_FOLKSONOMY_API_URL: { public: true, schema: (input) => input ?? '' },
 	PUBLIC_PRICES_API_URL: { public: true, schema: (input) => input ?? '' },

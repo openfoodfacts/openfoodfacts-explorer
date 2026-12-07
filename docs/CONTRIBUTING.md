@@ -68,9 +68,7 @@ Some features, such as Moderator Mode in the settings and the moderation tools i
 FORCE_ROLE=moderator
 ```
 
-- It only works with the dev server. Production builds ignore it.
-- It only changes what the interface shows. Your account keeps its real permissions on the Open Food Facts server.
-- `moderator` is the only supported value. Roles have no hierarchy: admins do not get moderator features automatically, and forcing `moderator` does not enable admin-only features.
+It only works with the dev server; production builds ignore it. It only changes what the interface shows, not your permissions on the server. `moderator` is the only accepted value.
 
 ## Design & UX Guidelines
 

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const env = vi.hoisted(() => ({ dev: false, FORCE_ROLE: '' }));
+const env = vi.hoisted(() => ({ dev: false, FORCE_ROLE: undefined as 'moderator' | undefined }));
 
 vi.mock('$app/env', async (importOriginal) => ({
 	...(await importOriginal<typeof import('$app/env')>()),
@@ -28,7 +28,7 @@ const user = (admin: 0 | 1, moderator: 0 | 1) => ({
 describe('toPermissions', () => {
 	beforeEach(() => {
 		env.dev = false;
-		env.FORCE_ROLE = '';
+		env.FORCE_ROLE = undefined;
 	});
 
 	it('maps the roles returned by the API', () => {
@@ -41,16 +41,12 @@ describe('toPermissions', () => {
 		env.dev = true;
 		env.FORCE_ROLE = 'moderator';
 		expect(toPermissions()).toEqual({ isAdmin: false, isModerator: true });
+		expect(toPermissions(user(0, 0))).toEqual({ isAdmin: false, isModerator: true });
+		expect(toPermissions(user(1, 0))).toEqual({ isAdmin: true, isModerator: true });
 	});
 
 	it('ignores FORCE_ROLE outside development', () => {
 		env.FORCE_ROLE = 'moderator';
-		expect(toPermissions()).toEqual({ isAdmin: false, isModerator: false });
-	});
-
-	it('ignores FORCE_ROLE values other than moderator', () => {
-		env.dev = true;
-		env.FORCE_ROLE = 'admin';
 		expect(toPermissions()).toEqual({ isAdmin: false, isModerator: false });
 	});
 });
