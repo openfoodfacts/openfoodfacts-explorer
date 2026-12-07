@@ -1,17 +1,19 @@
 import type { FacetValueResponse } from '@openfoodfacts/openfoodfacts-nodejs';
 import type { PageLoad } from './$types';
-import { getFacetKnowledgePanels, getFacetValue } from '#lib/api/facets.js';
+import { getFacetKnowledgePanels, getFacetValue, getTagKnowledgePanels } from '#lib/api/facets.js';
 import { getBulkProductAttributesAndImages } from '#lib/api/bulk-product-details.js';
 import { getTaxo } from '#lib/api/taxonomy/api.js';
 import { getOrDefault } from '#lib/api/taxonomy/types.js';
 import { getLocale } from '#lib/i18n/index.js';
+import { facetSeo } from '#lib/canonical/facet.js';
+import { parseUrlLocation } from '#lib/url-location.js';
 import { getFacetDistribution, queryValuesToDistribution } from './map-facets';
 import { MAP_FACETS } from '../map-facets';
 
-export const load: PageLoad = async ({ fetch, params, data }) => {
+export const load: PageLoad = async ({ fetch, params, data, url }) => {
 	const { facet, value } = params;
 	const { searchOptions, queryProducts, mapValues } = data;
-	const lang = getLocale().split('-')[0]?.toLowerCase() || 'en';
+	const lang = parseUrlLocation(url.pathname)?.language ?? getLocale().split('-')[0].toLowerCase();
 	const mapFacet = Object.hasOwn(MAP_FACETS, facet) ? MAP_FACETS[facet] : undefined;
 
 	// Geographic taxonomy supplies localized names for the facet and map.
@@ -27,11 +29,21 @@ export const load: PageLoad = async ({ fetch, params, data }) => {
 
 	// Use Query products when configured, or fall back to Product Opener.
 	const results = (async (): Promise<FacetValueResponse> => {
+		const empty = {
+			products: [],
+			count: 0,
+			page: 1,
+			page_count: 0,
+			page_size: searchOptions.pageSize
+		};
 		try {
-			return queryProducts ?? (await getFacetValue(fetch, facet, value, searchOptions));
+			const response = queryProducts ?? (await getFacetValue(fetch, facet, value, searchOptions));
+			// Product Opener answers some values it doesn't know (e.g. /facets/nova-groups/4)
+			// with the facet's tag list, `{ count, tags }`, instead of a product list.
+			return Array.isArray(response.products) ? response : empty;
 		} catch (error) {
 			console.error('Product fetch failed:', error);
-			return { products: [], count: 0, page: 1, page_count: 0, page_size: searchOptions.pageSize };
+			return empty;
 		}
 	})();
 
@@ -41,6 +53,15 @@ export const load: PageLoad = async ({ fetch, params, data }) => {
 			return (await getFacetKnowledgePanels(fetch, facet, value)).knowledge_panels || {};
 		} catch (error) {
 			console.error('Knowledge panel fetch failed:', error);
+			return {};
+		}
+	})();
+
+	const tagKnowledgePanels = (async () => {
+		try {
+			return await getTagKnowledgePanels(fetch, facet, value, lang);
+		} catch (error) {
+			console.error('Tag knowledge panel fetch failed:', error);
 			return {};
 		}
 	})();
@@ -68,10 +89,11 @@ export const load: PageLoad = async ({ fetch, params, data }) => {
 		return getFacetDistribution((await results).products, mapFacet.tagsField, taxo, lang);
 	})();
 
-	const [taxo, products, panels, details, distribution] = await Promise.all([
+	const [taxo, products, panels, tagPanels, details, distribution] = await Promise.all([
 		taxonomy,
 		results,
 		knowledgePanels,
+		tagKnowledgePanels,
 		productDetails,
 		distributionData
 	]);
@@ -86,9 +108,11 @@ export const load: PageLoad = async ({ fetch, params, data }) => {
 			})
 		},
 		knowledgePanels: panels,
+		tagKnowledgePanels: tagPanels,
 		productAttributes: details.attributesByCode,
 		distributionData: distribution,
 		mapIsPageLimited: !mapValues,
-		mapFacet: mapFacet ?? null
+		mapFacet: mapFacet ?? null,
+		...facetSeo({ facet, value }, url, searchOptions.page)
 	};
 };
