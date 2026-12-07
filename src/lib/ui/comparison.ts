@@ -180,6 +180,9 @@ export function getScoreComparison(
 	const bestIndex = Math.min(...rankedIndices);
 	const worstIndex = Math.max(...rankedIndices);
 
+	// Nothing to rank when every product has the same grade
+	if (bestIndex === worstIndex) return noRank;
+
 	return {
 		isBest: currentIndex === bestIndex,
 		isWorst: currentIndex === worstIndex

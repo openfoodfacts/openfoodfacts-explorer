@@ -259,4 +259,25 @@ describe('getScoreComparison', () => {
 			isWorst: false
 		});
 	});
+
+	it('does not rank when all ranked grades are equal', () => {
+		const nutriscoreProducts = [
+			productWithScore({ nutriscore_grade: 'e' }),
+			productWithScore({ nutriscore_grade: 'e' })
+		];
+		const ecoscoreProducts = [
+			productWithScore({ ecoscore_grade: 'c' }),
+			productWithScore({ ecoscore_grade: 'c' }),
+			productWithScore({ ecoscore_grade: 'not-applicable' })
+		];
+
+		expect(getScoreComparison('e', nutriscoreProducts, 'nutriscore')).toEqual({
+			isBest: false,
+			isWorst: false
+		});
+		expect(getScoreComparison('c', ecoscoreProducts, 'ecoscore')).toEqual({
+			isBest: false,
+			isWorst: false
+		});
+	});
 });
