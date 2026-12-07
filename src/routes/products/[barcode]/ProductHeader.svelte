@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '#lib/paths.js';
 	import type { Product } from '@openfoodfacts/openfoodfacts-nodejs';
 	import type { Snippet } from 'svelte';
 	import { _ } from '#lib/i18n/index.js';
@@ -18,14 +19,15 @@
 	import IconMdiPencil from '@iconify-svelte/mdi/pencil';
 	import IconMdiShareVariant from '@iconify-svelte/mdi/share-variant';
 	import IconMdiCameraOutline from '@iconify-svelte/mdi/camera-outline';
-	import { resolve } from '$app/paths';
 	type Props = {
 		product: Product;
 		lc?: string;
 		tiles?: Snippet;
 		score?: Snippet;
+		oldRevision?: boolean;
+		rev?: number;
 	};
-	let { product, lc, tiles, score }: Props = $props();
+	let { product, lc, tiles, score, oldRevision = false, rev }: Props = $props();
 
 	let { locale: preferredLocale } = $derived($preferences);
 
@@ -52,7 +54,7 @@
 	async function sharePage() {
 		await shareContent(
 			{
-				url: `${window.location.origin}${window.location.pathname}`,
+				url: `${window.location.origin}${window.location.pathname}${rev != null ? `?rev=${rev}` : ''}`,
 				title: product.product_name || product.code,
 				text: $_('product.share_text', {
 					default: 'Check out this product on Open Food Facts: {productName}',
@@ -193,9 +195,9 @@
 			<div
 				class="col-span-2 mt-4 flex flex-wrap items-center gap-2 md:col-span-1 md:col-start-2 md:mt-2 md:self-start"
 			>
-				{#if !product.product_type || product.product_type === 'food'}
+				{#if !oldRevision && (!product.product_type || product.product_type === 'food')}
 					<a
-						href={`/products/${product.code}/edit`}
+						href={resolve('/products/[barcode]/edit', { barcode: `${product.code}` })}
 						class={[
 							'btn rounded-full btn-sm',
 							product.product_name ? 'btn-outline' : 'btn-primary'
@@ -207,7 +209,7 @@
 							? $_('product.buttons.edit', { default: 'Edit' })
 							: $_('product.edit.edit_product_title', { default: 'Edit product' })}
 					</a>
-				{:else}
+				{:else if !oldRevision}
 					<div
 						class="tooltip tooltip-top"
 						data-tip={$_('product.edit.food_only', {
@@ -298,7 +300,10 @@
 
 						<div class="flex flex-wrap items-center justify-center gap-2 md:justify-start">
 							{#each product.emb_codes_tags as unknown as string[] as tag, i (i)}
-								<a class="badge font-mono wrap-break-word" href="/facets/packager-codes/{tag}">
+								<a
+									class="badge font-mono wrap-break-word"
+									href={resolve('/facets/[facet]/[value]', { facet: 'packager-codes', value: tag })}
+								>
 									{tag.toUpperCase()}
 								</a>
 							{/each}

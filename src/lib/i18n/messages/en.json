@@ -18,7 +18,7 @@
 		"welcome": "User Menu"
 	},
 	"search": {
-		"title": "Search - {query} - Open Food Facts Explorer",
+		"title": "Search - {query}",
 		"placeholder": "Query or barcode",
 		"go": "Go",
 		"scan": "Scan a barcode",
@@ -267,6 +267,12 @@
 		"classify_products_desc": "Enable personalized product classification based on your preferences.",
 		"use_default": "Use default preferences",
 		"default_description": "Nutri-Score, Green-Score and food processing level (NOVA)",
+		"loading": "Loading preferences…",
+		"expand_all": "Expand all",
+		"collapse_all": "Collapse all",
+		"reset_confirm_title": "Use default preferences?",
+		"reset_confirm_body": "Your current choices will be replaced with the default preferences.",
+		"reset_confirm_action": "Use defaults",
 		"options": {
 			"not_important": "Not important",
 			"important": "Important",
@@ -275,7 +281,7 @@
 		}
 	},
 	"product": {
-		"title": "{productName} - Open Food Facts Explorer",
+		"title": "{productName}",
 		"description": "Product page for {productName} on Open Food Facts Explorer",
 		"app_strip": {
 			"text": "Scan barcodes to get the Nutri-Score, the Green-Score and more!",
@@ -587,6 +593,7 @@
 				"vitamin-d": "Vitamin D"
 			},
 			"additional_nutrients": "Additional nutrients",
+			"other_nutrients": "Others",
 			"nutrients_load_failed": "The complete nutrient list could not be loaded.",
 			"comment": "Comment",
 			"comment_placeholder": "Add a comment to this edit",
@@ -600,6 +607,7 @@
 			"debug": "Debug",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
+			"swap_energy_units": "Swap units",
 			"si_grams": "g",
 			"si_milligrams": "mg",
 			"si_micrograms": "µg",
@@ -962,9 +970,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet} - Open Food Facts Explorer",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Discover the {facet} category on Open Food Facts Explorer.",
-		"facet_value_website_title": "Exploring {facet}: {value} - Open Food Facts Explorer",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Discover the {value} category on Open Food Facts Explorer.",
 		"facet_back_to_list": "Back to facets",
 		"facet_back_to_overview": "Back to {facet} overview"
@@ -987,7 +995,7 @@
 	"dashboard": {
 		"products_created": "Products created",
 		"products_edited": "Products edited",
-		"html_title": "User Profile - {user} - Open Food Facts Explorer",
+		"html_title": "User Profile - {user}",
 		"title": "User Profile of {user}",
 		"has_created": "Has Created",
 		"has_edited": "Has Edited",
