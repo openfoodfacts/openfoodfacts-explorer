@@ -196,8 +196,8 @@ importers:
   .:
     dependencies:
       '@openfoodfacts/openfoodfacts-webcomponents':
-        specifier: ^1.19.0
-        version: 1.19.0
+        specifier: ^1.20.0
+        version: 1.20.0
       '@opentelemetry/api':
         specifier: ^1.10.0
         version: 1.10.0
@@ -904,8 +904,8 @@ packages:
   '@openfoodfacts/openfoodfacts-nodejs@2.0.0-alpha.36':
     resolution: {integrity: sha512-ICemsDmLdm2LqBGaRcaSLkSw9roxSjGxEE4LO/+a0/mpXymYZUj0iXHfcF1KhwZalO3OA7TQBhqsNujJ4l76iQ==}
 
-  '@openfoodfacts/openfoodfacts-webcomponents@1.19.0':
-    resolution: {integrity: sha512-rWw57JM4wY6mwWIYBZiAQllOx0/b159Qa+17QdHPD8c2dvj6gG5l3HJSPHEL1Ac00ayT/48h57w1XGcJ/RIaug==}
+  '@openfoodfacts/openfoodfacts-webcomponents@1.20.0':
+    resolution: {integrity: sha512-mwx64dYQHXBcEJ8o88f775SbRlKc26XBkUmPjYZLQt+9/jWAhORvBZXhj9YBtEkbq+3Z9TD9+Mf13nUuGYMuzA==}
 
   '@opentelemetry/api-logs@0.220.0':
     resolution: {integrity: sha512-CmVa4ImJ+ynfrPMNaAXHET6Bhb44SwzmfyVJFq9ni2jgXJR/l7C6gfVFddNmHP+ZOkP9cf4f9DBe68qVLTHc9w==}
@@ -3906,7 +3906,7 @@ snapshots:
       jwt-decode: 4.0.0
       openapi-fetch: 0.17.0
 
-  '@openfoodfacts/openfoodfacts-webcomponents@1.19.0':
+  '@openfoodfacts/openfoodfacts-webcomponents@1.20.0':
     dependencies:
       '@lit-labs/signals': 0.3.0
       '@lit/localize': 0.12.2
