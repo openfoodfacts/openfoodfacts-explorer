@@ -3,6 +3,7 @@ import {
 	addHistoryPanel,
 	getBulkProductAttributes,
 	getBulkProductCards,
+	getBulkProductCardsByCode,
 	getProductHistoryPanels
 } from './product';
 import type { KnowledgePanels } from './knowledgepanels';
@@ -71,6 +72,21 @@ describe('bulk product requests', () => {
 			expect(url.searchParams.get('page_size')).toBe('46');
 		}
 		expect(fetch).toHaveBeenCalledTimes(2);
+	});
+});
+
+describe('getBulkProductCardsByCode', () => {
+	it('indexes cards by their returned barcode and skips products without one', async () => {
+		const first = { code: '01234567', product_name: 'Oats', brands: 'Test Farm' };
+		const second = { code: '76543210', product_name: 'Tea' };
+		const fetch = vi.fn(async () =>
+			Response.json({ products: [second, { product_name: 'No barcode' }, first] })
+		);
+
+		await expect(getBulkProductCardsByCode(fetch, [first.code, second.code])).resolves.toEqual({
+			[first.code]: first,
+			[second.code]: second
+		});
 	});
 });
 
