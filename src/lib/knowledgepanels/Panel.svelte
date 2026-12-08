@@ -90,9 +90,9 @@
 	{:else if panel.type === 'card' && panel.title_element != null && panel.elements != null && panel.expanded === false}
 		<div class="collapse-arrow collapse rounded-2xl bg-white shadow-md dark:bg-base-200">
 			<input type="checkbox" aria-labelledby="{id}-title" />
-			<div class="collapse-title flex min-h-0 items-start gap-4 py-3 ps-6 sm:items-center">
+			<div class="collapse-title flex min-h-0 items-start gap-4 py-3 ps-6">
 				{#if panel.title_element.icon_url != null}
-					<img class="mt-1 h-10 w-auto sm:mt-0" src={panel.title_element.icon_url} alt="" />
+					<img class="mt-1 h-10 w-auto" src={panel.title_element.icon_url} alt="" />
 				{/if}
 				<div>
 					<h2 id="{id}-title" class="text-lg font-bold">
