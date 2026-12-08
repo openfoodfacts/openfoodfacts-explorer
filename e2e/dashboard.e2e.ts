@@ -6,7 +6,7 @@ const FEED_URL =
 
 test.use({ locale: 'en-US' });
 
-test('dashboard news follows the selected interface language', async ({ page }) => {
+test.beforeEach(async ({ page }) => {
 	await loginAs(page);
 	await blockExternalHosts(page);
 	await page.route(/\/facets\/(contributors|editors|photographers)\/[^/]+\.json\?/, (route) =>
@@ -20,9 +20,12 @@ test('dashboard news follows the selected interface language', async ({ page }) 
 			json: {
 				news: {
 					community_update: {
+						start_date: '2000-01-01',
+						end_date: '2099-12-31',
 						translations: {
 							default: { title: 'Community news' },
-							fr: { title: 'Nouvelles de la communauté' }
+							fr: { title: 'Nouvelles de la communauté' },
+							fr_CA: { title: 'Nouvelles du Canada' }
 						}
 					}
 				},
@@ -30,8 +33,20 @@ test('dashboard news follows the selected interface language', async ({ page }) 
 			}
 		})
 	);
+});
 
+test('dashboard news follows the selected interface language', async ({ page }) => {
 	await page.goto('/world-fr/dashboard');
 	const news = page.locator('news-feed');
 	await expect(news.getByRole('heading', { level: 3 })).toHaveText('Nouvelles de la communauté');
+});
+
+test.describe('French Canadian browser', () => {
+	test.use({ locale: 'fr-CA' });
+
+	test('dashboard news keeps the regional translation', async ({ page }) => {
+		await page.goto('/world-fr/dashboard');
+		const news = page.locator('news-feed');
+		await expect(news.getByRole('heading', { level: 3 })).toHaveText('Nouvelles du Canada');
+	});
 });
