@@ -49,4 +49,20 @@ test.describe('French Canadian browser', () => {
 		const news = page.locator('news-feed');
 		await expect(news.getByRole('heading', { level: 3 })).toHaveText('Nouvelles du Canada');
 	});
+
+	test('dashboard news keeps the regional translation after client-side navigation', async ({
+		page
+	}) => {
+		await page.goto('/world-fr/dashboard');
+		const news = page.locator('news-feed').getByRole('heading', { level: 3 });
+		await expect(news).toHaveText('Nouvelles du Canada');
+		const timeOrigin = await page.evaluate(() => performance.timeOrigin);
+
+		await page.getByRole('link', { name: 'OpenFoodFacts Explorer' }).click();
+		await expect(page).toHaveURL(/\/world-fr\/?$/);
+		await page.goBack();
+		await expect(page).toHaveURL(/\/world-fr\/dashboard$/);
+		expect(await page.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
+		await expect(news).toHaveText('Nouvelles du Canada');
+	});
 });
