@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { userInfo } from '#lib/stores/user.js';
 	import { getEditorDataQualityErrors, getFacetValue } from '#lib/api/facets.js';
 	import { QueryApi } from '@openfoodfacts/openfoodfacts-nodejs';
@@ -8,8 +9,9 @@
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { getLeaderboardPosition } from '#lib/leaderboard.js';
 	import { createCertificateBlob, downloadBlob, type CertificateRow } from '#lib/certificate.js';
-	import { _, getNumberFormatter } from '#lib/i18n/index.js';
+	import { _, getLocaleForUrl, getNumberFormatter } from '#lib/i18n/index.js';
 	import { resolve } from '#lib/paths.js';
+	import { getLanguageCode } from '#lib/settings.js';
 	import OpenPrices from './OpenPrices.svelte';
 	import QualityErrors from './QualityErrors.svelte';
 	import { getOpenPricesChallenges, getOpenPricesUserBadges } from '#lib/api/prices.js';
@@ -568,6 +570,7 @@
 			<div class="mt-4">
 				<news-feed
 					url="https://raw.githubusercontent.com/openfoodfacts/smooth-app_assets/refs/heads/main/prod/tagline/web/main.json"
+					lang={getLanguageCode(getLocaleForUrl(page.url))}
 				></news-feed>
 			</div>
 		</div>
