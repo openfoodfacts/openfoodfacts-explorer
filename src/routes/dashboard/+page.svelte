@@ -92,6 +92,11 @@
 	let searchQuery = $state('');
 	let barcode = $state('');
 	let barcodeInvalid = $state(false);
+	const newsLanguage = $derived.by(() => {
+		const language = getLanguageCode(getLocaleForUrl(page.url));
+		// The feed can use the browser's regional translation when its language already matches.
+		return language === getLanguageCode(navigator.language) ? undefined : language;
+	});
 
 	const username = $derived($userInfo?.preferred_username);
 
@@ -570,7 +575,7 @@
 			<div class="mt-4">
 				<news-feed
 					url="https://raw.githubusercontent.com/openfoodfacts/smooth-app_assets/refs/heads/main/prod/tagline/web/main.json"
-					lang={getLanguageCode(getLocaleForUrl(page.url))}
+					lang={newsLanguage}
 				></news-feed>
 			</div>
 		</div>
