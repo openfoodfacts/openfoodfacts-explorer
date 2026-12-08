@@ -3,7 +3,8 @@
 	import type { KnowledgePanels } from '#lib/api/knowledgepanels.js';
 	import { getEditActionHref } from '#lib/knowledgepanels/actions.js';
 	import { getWebsiteCtx } from '#lib/stores/website.js';
-	import { SCORE_TILE_IDS } from './scoreTiles.js';
+	import { getScoreTiles, SCORE_TILE_IDS } from './scoreTiles.js';
+	import { personalizedSearch } from '#lib/stores/preferencesStore.js';
 	import type { ProductGroupedAttributes } from './types';
 	let {
 		groups,
@@ -12,9 +13,8 @@
 	}: { groups: ProductGroupedAttributes[]; panels: KnowledgePanels; code: string } = $props();
 	const websiteCtx = getWebsiteCtx();
 	let tileAttributeIds = $derived(SCORE_TILE_IDS[$websiteCtx.flavor]);
-	let allAttributes = $derived(groups.flatMap((group) => group.attributes));
 	let tiles = $derived(
-		tileAttributeIds.flatMap((id) => allAttributes.filter((attr) => attr.id === id))
+		getScoreTiles(groups, tileAttributeIds, $personalizedSearch.userPreferences)
 	);
 	const GRADE_BACKGROUNDS: Record<string, string> = {
 		a: 'bg-success/20',
