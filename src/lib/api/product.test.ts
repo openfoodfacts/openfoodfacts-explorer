@@ -1,9 +1,13 @@
+import { get } from 'svelte/store';
 import { describe, expect, it, vi } from 'vitest';
+import { preferences } from '#lib/settings.js';
 import {
 	addHistoryPanel,
 	getBulkProductAttributes,
 	getBulkProductCards,
-	getProductHistoryPanels
+	getChangedPackagingTexts,
+	getProductHistoryPanels,
+	updatePackagingsV3
 } from './product';
 import type { KnowledgePanels } from './knowledgepanels';
 
@@ -108,5 +112,132 @@ describe('addHistoryPanel', () => {
 
 	it('leaves the page panels unchanged without history', () => {
 		expect(addHistoryPanel(page, {})).toBe(page);
+	});
+});
+
+describe('getChangedPackagingTexts', () => {
+	it('returns only changed language keys', () => {
+		const initial = {
+			languages_codes: { en: 1, fr: 1 },
+			packaging_text_en: 'Plastic bottle',
+			packaging_text_fr: 'Bouteille plastique'
+		};
+		const current = {
+			languages_codes: { en: 1, fr: 1 },
+			packaging_text_en: 'Plastic bottle',
+			packaging_text_fr: 'Bouteille en verre'
+		};
+
+		expect(getChangedPackagingTexts(initial, current)).toEqual({
+			fr: 'Bouteille en verre'
+		});
+	});
+
+	it('includes cleared language tabs as empty strings', () => {
+		const initial = {
+			languages_codes: { en: 1, fr: 1 },
+			packaging_text_en: 'Box',
+			packaging_text_fr: 'Boîte'
+		};
+		const current = {
+			languages_codes: { en: 1, fr: 1 },
+			packaging_text_en: 'Box',
+			packaging_text_fr: ''
+		};
+
+		expect(getChangedPackagingTexts(initial, current)).toEqual({ fr: '' });
+	});
+
+	it('clears packaging text when a language tab is deleted', () => {
+		const initial = {
+			languages_codes: { en: 1, fr: 1 },
+			packaging_text_en: 'Box',
+			packaging_text_fr: 'Boîte'
+		};
+		const current = {
+			languages_codes: { en: 1 },
+			packaging_text_en: 'Box'
+		};
+
+		expect(getChangedPackagingTexts(initial, current)).toEqual({ fr: '' });
+	});
+
+	it('handles null or undefined initialProduct', () => {
+		const current = {
+			languages_codes: { en: 1, fr: 0 },
+			packaging_text_en: '',
+			packaging_text_fr: 'Bouteille'
+		};
+
+		expect(getChangedPackagingTexts(undefined, current)).toEqual({ fr: 'Bouteille' });
+		expect(getChangedPackagingTexts(null, current)).toEqual({ fr: 'Bouteille' });
+	});
+});
+
+describe('updatePackagingsV3', () => {
+	const mockPatchFetch = () =>
+		vi.fn(
+			async () =>
+				new Response(JSON.stringify({ status: 'success' }), {
+					status: 200,
+					headers: { 'Content-Type': 'application/json' }
+				})
+		);
+
+	const getBody = async (fetchMock: ReturnType<typeof mockPatchFetch>) => {
+		const call = fetchMock.mock.calls[0] as unknown[];
+		const input = call[0];
+		return input instanceof Request
+			? await input.clone().json()
+			: JSON.parse(String((call[1] as RequestInit | undefined)?.body ?? '{}'));
+	};
+
+	it('sends each packaging_text_<lang> key regardless of the UI locale', async () => {
+		const previousPreferences = get(preferences);
+		preferences.set({ ...previousPreferences, locale: 'en' });
+
+		try {
+			const fetch = mockPatchFetch();
+			await updatePackagingsV3(fetch as unknown as typeof window.fetch, '5449000214911', [], 1, {
+				fr: 'Bac de tri',
+				de: 'Gelber Sack'
+			});
+
+			const body = await getBody(fetch);
+			expect(body.lc).toBe('en');
+			expect(body.product).toEqual({
+				packagings: [],
+				packagings_complete: 1,
+				packaging_text_fr: 'Bac de tri',
+				packaging_text_de: 'Gelber Sack'
+			});
+		} finally {
+			preferences.set(previousPreferences);
+		}
+	});
+
+	it('preserves empty string values so cleared language tabs are saved', async () => {
+		const fetch = mockPatchFetch();
+		await updatePackagingsV3(
+			fetch as unknown as typeof window.fetch,
+			'5449000214911',
+			[],
+			undefined,
+			{ fr: '' }
+		);
+
+		const body = await getBody(fetch);
+		expect(body.product).toEqual({
+			packagings: [],
+			packaging_text_fr: ''
+		});
+	});
+
+	it('omits packaging_text_* keys when packagingTexts is undefined', async () => {
+		const fetch = mockPatchFetch();
+		await updatePackagingsV3(fetch as unknown as typeof window.fetch, '5449000214911', []);
+
+		const body = await getBody(fetch);
+		expect(body.product).toEqual({ packagings: [] });
 	});
 });

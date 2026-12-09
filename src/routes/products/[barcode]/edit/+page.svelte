@@ -20,6 +20,7 @@
 		deleteProduct,
 		updateObsoleteStatusV3
 	} from '#lib/api.js';
+	import { getChangedPackagingTexts } from '#lib/api/product.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { getLanguageCode } from '#lib/settings.js';
 	import EditProductForm from '#lib/ui/EditProductForm.svelte';
@@ -339,9 +340,13 @@
 			}
 
 			// Submit packaging data via V3 API
-			const packagingTextField = `packaging_text_${product.lang || 'en'}` as keyof Product;
-			const packagingText = product[packagingTextField] as unknown as string;
-			if ((product.packagings && product.packagings.length > 0) || packagingText) {
+			const initialProduct = 'product' in data.state ? data.state.product : undefined;
+			const packagingTexts = getChangedPackagingTexts(initialProduct, product);
+
+			if (
+				(product.packagings && product.packagings.length > 0) ||
+				Object.keys(packagingTexts).length > 0
+			) {
 				console.group('Packaging update (V3)');
 				console.debug('Submitting packaging data');
 				const packResult = await updatePackagingsV3(
@@ -349,7 +354,7 @@
 					product.code,
 					product.packagings || [],
 					product.packagings_complete,
-					packagingText
+					packagingTexts
 				);
 				if (packResult.error) {
 					trackOffEvent('contribution', 'edit_failed');
