@@ -4,13 +4,11 @@ type Attribute = { id?: string; status?: string; match?: number };
 
 /** Select preferred non-tile attributes, putting mandatory and mismatching attributes first.
  * Unknown attributes follow known attributes of the same preference priority.
- * Mismatching tile attributes are listed too when `listMismatchingTiles` is set.
  */
 export function getVisibleAttributes<T extends Attribute>(
 	groups: { id: string; attributes: T[] }[],
 	preferences: UserPreference[],
-	excludedIds: readonly string[],
-	listMismatchingTiles = false
+	excludedIds: readonly string[]
 ): T[] {
 	function preferenceFor(attribute: T) {
 		const group = groups.find((item) => item.attributes.includes(attribute));
@@ -19,17 +17,7 @@ export function getVisibleAttributes<T extends Attribute>(
 
 	const attributes = groups.flatMap((group) =>
 		group.attributes.filter((attribute) => {
-			if (!attribute.id) return false;
-			if (
-				excludedIds.includes(attribute.id) &&
-				!(
-					listMismatchingTiles &&
-					attribute.status === 'known' &&
-					attribute.match != null &&
-					attribute.match <= 10
-				)
-			)
-				return false;
+			if (!attribute.id || excludedIds.includes(attribute.id)) return false;
 			const preference = getPreference(preferences, group.id, attribute.id);
 			return preference?.type === 'attribute' && preference.value !== 'not_important';
 		})
