@@ -267,6 +267,12 @@
 <svelte:head>
 	<title>Open Food Facts</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<link
+		rel="search"
+		type="application/opensearchdescription+xml"
+		title="Open Food Facts"
+		href={resolve('/opensearch.xml')}
+	/>
 </svelte:head>
 
 {#if MatomoComponent}
