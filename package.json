@@ -84,7 +84,7 @@
 		"openapi-fetch": "^0.17.0",
 		"openapi-typescript": "^7.13.0",
 		"prettier": "^3.10.2",
-		"prettier-plugin-svelte": "^4.1.1",
+		"prettier-plugin-svelte": "^4.2.0",
 		"prettier-plugin-tailwindcss": "^0.8.1",
 		"pretty-quick": "^4.2.2",
 		"svelte": "^5.60.2",
