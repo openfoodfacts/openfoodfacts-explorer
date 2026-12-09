@@ -20,6 +20,7 @@
 		deleteProduct,
 		updateObsoleteStatusV3
 	} from '#lib/api.js';
+	import { getChangedPackagingTexts } from '#lib/api/product.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { getLanguageCode } from '#lib/settings.js';
 	import EditProductForm from '#lib/ui/EditProductForm.svelte';
@@ -340,19 +341,7 @@
 
 			// Submit packaging data via V3 API
 			const initialProduct = 'product' in data.state ? data.state.product : undefined;
-			const packagingTexts: Record<string, string> = {};
-			const languageCodes = new Set([
-				...Object.keys(initialProduct?.languages_codes ?? {}),
-				...Object.keys(product.languages_codes ?? {})
-			]);
-			for (const code of languageCodes) {
-				const field = `packaging_text_${code}` as keyof Product;
-				const currentVal = (product[field] as unknown as string | undefined) ?? '';
-				const initialVal = (initialProduct?.[field] as unknown as string | undefined) ?? '';
-				if (currentVal !== initialVal) {
-					packagingTexts[code] = currentVal;
-				}
-			}
+			const packagingTexts = getChangedPackagingTexts(initialProduct, product);
 
 			if (
 				(product.packagings && product.packagings.length > 0) ||

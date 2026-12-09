@@ -275,13 +275,47 @@ export function cleanPackagingComponent(
 	return cleaned;
 }
 
+export type PackagingTextProduct = {
+	languages_codes?: Record<string, unknown> | null;
+};
+
+/**
+ * Computes changed `packaging_text_<lang>` fields between initial and current product states,
+ * including cleared tabs and deleted languages as empty strings.
+ */
+export function getChangedPackagingTexts(
+	initialProduct: PackagingTextProduct | null | undefined,
+	currentProduct: PackagingTextProduct
+): Record<string, string> {
+	const packagingTexts: Record<string, string> = {};
+	const initialRecord = (initialProduct ?? undefined) as Record<string, unknown> | undefined;
+	const currentRecord = currentProduct as Record<string, unknown>;
+	const langCodes = new Set([
+		...Object.keys(initialProduct?.languages_codes ?? {}),
+		...Object.keys(currentProduct.languages_codes ?? {})
+	]);
+
+	for (const code of langCodes) {
+		const key = `packaging_text_${code}`;
+		const currentVal = currentRecord[key];
+		const initialVal = initialRecord?.[key];
+		const currentText = typeof currentVal === 'string' ? currentVal : '';
+		const initialText = typeof initialVal === 'string' ? initialVal : '';
+		if (currentText !== initialText) {
+			packagingTexts[code] = currentText;
+		}
+	}
+
+	return packagingTexts;
+}
+
 /**
  * Update packaging data for a product using the V3 PATCH API
  * @param fetch - The fetch function
  * @param code - Product barcode
  * @param packagings - Array of packaging components
  * @param packagingsComplete - Whether all packaging components have been listed (0 or 1)
- * @param packagingText - Localized packaging text (string)
+ * @param packagingTexts - Map of language codes to packaging text
  * @returns Object with data/error
  */
 export async function updatePackagingsV3(
