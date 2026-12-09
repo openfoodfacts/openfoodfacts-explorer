@@ -50,8 +50,11 @@
 	import { onMount } from 'svelte';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
 	import type { ProductGroupedAttributes } from './types';
-	import { personalizedSearch, type AttributePreference } from '#lib/stores/preferencesStore.js';
-	import { loadDefaultPreferences } from '#lib/defaultPreferences.js';
+	import {
+		attributesToDefaultPreferences,
+		personalizedSearch,
+		type AttributeGroup
+	} from '#lib/stores/preferencesStore.js';
 	import { PRODUCT_URL } from '#lib/const.js';
 	import { toWebsiteFlavor } from '#lib/flavor.js';
 	import { resolve } from '#lib/paths.js';
@@ -374,10 +377,17 @@
 		return new Promise<ProductGroupedAttributes[]>(() => {});
 	});
 
+	async function getDefaultPreferences() {
+		const { data, error } = await createProductsApi(fetch).getAttributeGroups();
+		if (error || !data) throw new Error('Failed to load default attribute preferences');
+		// FIXME: Remove cast when SDK fixes ids type being string | undefined
+		return attributesToDefaultPreferences(data as AttributeGroup[]);
+	}
+
 	let hasSavedPreferences = $derived($personalizedSearch.userPreferences.length > 0);
 	let defaultPreferences = $derived.by(() => {
-		if (!browser) return new Promise<AttributePreference[]>(() => {});
-		return hasSavedPreferences ? Promise.resolve([]) : loadDefaultPreferences(fetch);
+		if (!browser) return new Promise<ReturnType<typeof attributesToDefaultPreferences>>(() => {});
+		return hasSavedPreferences ? Promise.resolve([]) : getDefaultPreferences();
 	});
 	let scoreAttributes = $derived(Promise.all([productAttributes, defaultPreferences]));
 

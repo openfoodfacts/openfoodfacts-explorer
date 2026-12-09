@@ -4,8 +4,7 @@
 	import type { ProductAttributeForScoringGroup, ProductReduced } from '#lib/api.js';
 	import type { ScoreData } from '#lib/scoring.js';
 	import { personalizeSearchResults, type ProductWithAttributes } from '#lib/productScoring.js';
-	import { personalizedSearch, type UserPreference } from '#lib/stores/preferencesStore.js';
-	import { loadDefaultPreferences } from '#lib/defaultPreferences.js';
+	import { personalizedSearch } from '#lib/stores/preferencesStore.js';
 
 	import WcProductCard from './WcProductCard.svelte';
 
@@ -30,20 +29,6 @@
 		totalWeightedScore: 0
 	};
 
-	// Score with the server defaults until the user saves preferences, like the product page.
-	// null until loaded, so an empty list from the server doesn't trigger another load.
-	let defaultPreferences = $state<UserPreference[] | null>(null);
-	let hasSavedPreferences = $derived($personalizedSearch.userPreferences.length > 0);
-	$effect(() => {
-		if (!sortByScore || hasSavedPreferences || defaultPreferences !== null) return;
-		loadDefaultPreferences(fetch)
-			.then((prefs) => (defaultPreferences = prefs))
-			.catch((error) => console.error('Failed to load default preferences:', error));
-	});
-	let scoringPreferences = $derived(
-		hasSavedPreferences ? $personalizedSearch.userPreferences : (defaultPreferences ?? [])
-	);
-
 	let sortedProducts: ProductWithScore[] = $derived.by(() => {
 		if (!sortByScore || !attributes) {
 			return products.map((p) => ({ product: p, scoreData: UNKNOWN_SCORE_DATA }));
@@ -56,7 +41,7 @@
 
 		const personalizedSearchResults = personalizeSearchResults(
 			productsWithAttributes,
-			scoringPreferences,
+			$personalizedSearch.userPreferences,
 			sortByScore
 		);
 
