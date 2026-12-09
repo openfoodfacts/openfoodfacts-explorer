@@ -590,7 +590,8 @@
 				"iron": "Iron",
 				"potassium": "Potassium",
 				"trans-fat": "Trans fat",
-				"vitamin-d": "Vitamin D"
+				"vitamin-d": "Vitamin D",
+				"nova-group": "NOVA group"
 			},
 			"additional_nutrients": "Additional nutrients",
 			"other_nutrients": "Others",
