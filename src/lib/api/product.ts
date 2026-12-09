@@ -275,8 +275,9 @@ export function cleanPackagingComponent(
 	return cleaned;
 }
 
-export type PackagingTextProduct = {
+type PackagingTextProduct = {
 	languages_codes?: Record<string, unknown> | null;
+	[key: `packaging_text_${string}`]: unknown;
 };
 
 /**
@@ -288,17 +289,15 @@ export function getChangedPackagingTexts(
 	currentProduct: PackagingTextProduct
 ): Record<string, string> {
 	const packagingTexts: Record<string, string> = {};
-	const initialRecord = (initialProduct ?? undefined) as Record<string, unknown> | undefined;
-	const currentRecord = currentProduct as Record<string, unknown>;
 	const langCodes = new Set([
 		...Object.keys(initialProduct?.languages_codes ?? {}),
 		...Object.keys(currentProduct.languages_codes ?? {})
 	]);
 
 	for (const code of langCodes) {
-		const key = `packaging_text_${code}`;
-		const currentVal = currentRecord[key];
-		const initialVal = initialRecord?.[key];
+		const key: `packaging_text_${string}` = `packaging_text_${code}`;
+		const currentVal = currentProduct[key];
+		const initialVal = initialProduct?.[key];
 		const currentText = typeof currentVal === 'string' ? currentVal : '';
 		const initialText = typeof initialVal === 'string' ? initialVal : '';
 		if (currentText !== initialText) {
