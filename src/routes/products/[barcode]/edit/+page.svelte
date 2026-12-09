@@ -341,7 +341,11 @@
 			// Submit packaging data via V3 API
 			const initialProduct = 'product' in data.state ? data.state.product : undefined;
 			const packagingTexts: Record<string, string> = {};
-			for (const code of Object.keys(product.languages_codes ?? {})) {
+			const languageCodes = new Set([
+				...Object.keys(initialProduct?.languages_codes ?? {}),
+				...Object.keys(product.languages_codes ?? {})
+			]);
+			for (const code of languageCodes) {
 				const field = `packaging_text_${code}` as keyof Product;
 				const currentVal = (product[field] as unknown as string | undefined) ?? '';
 				const initialVal = (initialProduct?.[field] as unknown as string | undefined) ?? '';
