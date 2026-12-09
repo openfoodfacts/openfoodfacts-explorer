@@ -339,9 +339,21 @@
 			}
 
 			// Submit packaging data via V3 API
-			const packagingTextField = `packaging_text_${product.lang || 'en'}` as keyof Product;
-			const packagingText = product[packagingTextField] as unknown as string;
-			if ((product.packagings && product.packagings.length > 0) || packagingText) {
+			const initialProduct = 'product' in data.state ? data.state.product : undefined;
+			const packagingTexts: Record<string, string> = {};
+			for (const code of Object.keys(product.languages_codes ?? {})) {
+				const field = `packaging_text_${code}` as keyof Product;
+				const currentVal = (product[field] as unknown as string | undefined) ?? '';
+				const initialVal = (initialProduct?.[field] as unknown as string | undefined) ?? '';
+				if (currentVal !== initialVal) {
+					packagingTexts[code] = currentVal;
+				}
+			}
+
+			if (
+				(product.packagings && product.packagings.length > 0) ||
+				Object.keys(packagingTexts).length > 0
+			) {
 				console.group('Packaging update (V3)');
 				console.debug('Submitting packaging data');
 				const packResult = await updatePackagingsV3(
@@ -349,7 +361,7 @@
 					product.code,
 					product.packagings || [],
 					product.packagings_complete,
-					packagingText
+					packagingTexts
 				);
 				if (packResult.error) {
 					trackOffEvent('contribution', 'edit_failed');

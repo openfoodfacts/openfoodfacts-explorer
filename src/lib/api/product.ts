@@ -289,7 +289,7 @@ export async function updatePackagingsV3(
 	code: string,
 	packagings: PackagingComponent[],
 	packagingsComplete?: number,
-	packagingText?: string
+	packagingTexts?: Record<string, string>
 ): Promise<{ data?: unknown; error?: string }> {
 	const off = createProductsApi(fetch);
 	const lc = getLanguageCode(get(preferences).locale);
@@ -306,8 +306,10 @@ export async function updatePackagingsV3(
 		productBody.packagings_complete = packagingsComplete;
 	}
 
-	if (packagingText != null) {
-		productBody[`packaging_text_${lc}`] = packagingText;
+	if (packagingTexts != null) {
+		for (const [lang, text] of Object.entries(packagingTexts)) {
+			productBody[`packaging_text_${lang}`] = text;
+		}
 	}
 
 	const { data, error } = await off.apiv3.client.PATCH('/api/v3/product/{code}', {
