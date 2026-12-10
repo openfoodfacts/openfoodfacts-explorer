@@ -1,4 +1,3 @@
-import { createProductsApi } from '#lib/api.js';
 import { API_HOST } from '#lib/const.js';
 import { fetchRequired } from '#lib/promises.js';
 import type { PageLoad } from './$types';
@@ -19,17 +18,9 @@ async function getNumberOfProducts(fetch: typeof window.fetch): Promise<number> 
 	return data.count;
 }
 
-async function getNumberOfContributors(fetch: typeof window.fetch): Promise<number> {
-	const api = createProductsApi(fetch);
-	const data = await api.getFacet('contributors');
-	return data.count;
-}
-
-export const load: PageLoad = async ({ fetch }) => {
-	const productCount = getNumberOfProducts(fetch);
-	const contributorCount = getNumberOfContributors(fetch);
+export const load: PageLoad = ({ fetch, data }) => {
 	return {
-		productCount,
-		contributorCount
+		...data,
+		productCount: getNumberOfProducts(fetch)
 	};
 };

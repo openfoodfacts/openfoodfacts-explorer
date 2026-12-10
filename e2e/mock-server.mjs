@@ -15,6 +15,10 @@ const fixture = (name) =>
 // Route table: first match wins. Barcodes select the fixture.
 const routes = [
 	{
+		match: (url) => url.pathname === '/facets/contributors.json',
+		body: () => ({ count: 742, tags: [] })
+	},
+	{
 		match: (url) => url.pathname === '/api/v3/product/3017620422003',
 		body: () => fixture('product-rich')
 	},
