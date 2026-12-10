@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Nutriments, Product } from '#lib/api.js';
-import { getNutritionIssues, getServingSizeValidationResult, nutrimentsForSave } from './nutrition';
+import {
+	getNutritionIssues,
+	getServingSizeValidationResult,
+	nutrimentsForSave,
+	nutrientAmountForDisplay,
+	nutrientAmountInGrams,
+	isMacronutrientEnergyCheckSkipped
+} from './nutrition';
 
 describe('getNutritionIssues', () => {
 	it('checks a per-100g energy pair when the serving pair is missing', () => {
@@ -176,5 +183,52 @@ describe('getServingSizeValidationResult', () => {
 		const issue = getServingSizeValidationResult('', units);
 
 		expect(issue).toBe('valid');
+	});
+});
+
+describe('nutrient units in the editor', () => {
+	it.each([
+		['g', 0.0428],
+		['mg', 42.8],
+		['µg', 42800]
+	] as const)(
+		'displays 0.0428 grams in %s and converts typed amounts back to grams',
+		(unit, amount) => {
+			expect(nutrientAmountForDisplay(0.0428, unit)).toBe(amount);
+			expect(nutrientAmountInGrams(amount, unit)).toBe(0.0428);
+		}
+	);
+
+	it('keeps a cleared amount empty and accepts zero', () => {
+		expect(nutrientAmountForDisplay('', 'mg')).toBe('');
+		expect(nutrientAmountInGrams('', 'mg')).toBe('');
+		expect(nutrientAmountForDisplay(0, 'mg')).toBe(0);
+	});
+
+	it.each(['100g', 'serving'] as const)('saves an edited mg amount per %s', (basis) => {
+		const original = {
+			sodium: 0.0428,
+			[`sodium_${basis}`]: 0.0428,
+			sodium_value: 42.8,
+			sodium_unit: 'mg'
+		} as Nutriments;
+		const product = {
+			nutrition_data_per: basis,
+			nutriments: { ...original, sodium: 0.05 }
+		} as Product;
+		expect(nutrimentsForSave(product, original)).toMatchObject({
+			[`sodium_${basis}`]: 50,
+			sodium_unit: 'mg'
+		});
+	});
+
+	it('reports when serving energy is missing without using per-100g energy', () => {
+		const product = {
+			nutrition_data_per: 'serving',
+			nutriments: { carbohydrates: 25, 'energy-kcal_100g': 400 }
+		} as Product;
+		expect(isMacronutrientEnergyCheckSkipped(product)).toBe(true);
+		product.nutriments['energy-kcal_serving'] = 100;
+		expect(isMacronutrientEnergyCheckSkipped(product)).toBe(false);
 	});
 });

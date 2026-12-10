@@ -90,7 +90,7 @@ test.describe('edit product', () => {
 
 		const sodium = page.locator('#sodium-input');
 		const sodiumUnit = page.locator('label').filter({ has: sodium }).getByRole('combobox');
-		await expect(sodium).toHaveValue('0.0428');
+		await expect(sodium).toHaveValue('42.8');
 		await expect(sodiumUnit).toHaveValue('mg');
 		await sodiumUnit.selectOption('g');
 		await expect(sodium).toHaveValue('0.0428');
@@ -113,6 +113,41 @@ test.describe('edit product', () => {
 			'nutriment_energy-kcal': String(product.nutriments.energy_100g)
 		});
 		expect(form).not.toHaveProperty('nutriment_energy');
+	});
+
+	test('displays and saves milligrams per serving', async ({ page }) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+		const fixture = loadFixture('product-rich');
+		fixture.product.nutrition_data_per = 'serving';
+		fixture.product.nutriments.sodium = 0.0428;
+		fixture.product.nutriments.sodium_serving = 0.0428;
+		fixture.product.nutriments.sodium_value = 42.8;
+		fixture.product.nutriments.sodium_unit = 'mg';
+		delete fixture.product.nutriments['energy-kj_serving'];
+		delete fixture.product.nutriments['energy-kcal_serving'];
+		delete fixture.product.nutriments.energy_serving;
+		await page.route(
+			(url) => url.pathname === '/api/v3/product/' + BARCODE,
+			(route) => route.fulfill({ json: fixture })
+		);
+		const saved = interceptSave(page, (route) =>
+			route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } })
+		);
+		await page.goto(EDIT_URL);
+		await page.locator('#nutrition > input[type="checkbox"]').check();
+		await expect(page.locator('#sodium-input')).toHaveValue('42.8');
+		await expect(
+			page.getByRole('status').filter({ hasText: 'Enter energy per serving' })
+		).toBeVisible();
+		await page.locator('#sodium-input').fill('50');
+		await page.getByRole('button', { name: /save/i }).click();
+		const { body, headers } = await saved;
+		expect(parseMultipart(body, headers['content-type'])).toMatchObject({
+			nutrition_data_per: 'serving',
+			nutriment_sodium: '50',
+			nutriment_sodium_unit: 'mg'
+		});
 	});
 
 	test('keeps the user on the form when saving fails', async ({ page }) => {

@@ -30,6 +30,8 @@
 	import {
 		getServingSizeValidationResult,
 		getNutritionIssues,
+		nutrientAmountForDisplay,
+		isMacronutrientEnergyCheckSkipped,
 		type Issue,
 		type IssueSeverity
 	} from './nutrition';
@@ -526,7 +528,10 @@
 						<input
 							id={`${nutrient}-input`}
 							type="number"
-							value={product.nutriments?.[nutrient] ?? ''}
+							value={nutrientAmountForDisplay(
+								product.nutriments?.[nutrient],
+								product.nutriments?.[`${nutrient}_unit`]
+							)}
 							oninput={(e) => handleNutrimentInput(e, nutrient)}
 							placeholder="0.0"
 							step="0.1"
@@ -537,7 +542,10 @@
 								class=""
 								onchange={(e) => {
 									const unit = e.currentTarget.value;
-									product.nutriments[`${nutrient}_unit`] = unit;
+									product = {
+										...product,
+										nutriments: { ...product.nutriments, [`${nutrient}_unit`]: unit }
+									};
 								}}
 								value={product.nutriments?.[`${nutrient}_unit`] ?? 'g'}
 							>
@@ -570,7 +578,10 @@
 							<input
 								id={`${nutrient}-input`}
 								type="number"
-								value={product.nutriments?.[nutrient] ?? ''}
+								value={nutrientAmountForDisplay(
+									product.nutriments?.[nutrient],
+									product.nutriments?.[`${nutrient}_unit`]
+								)}
 								oninput={(e) => handleNutrimentInput(e, nutrient)}
 								placeholder="0.0"
 								step="0.1"
@@ -626,6 +637,14 @@
 					</p>
 				{/if}
 			</fieldset>
+
+			{#if isMacronutrientEnergyCheckSkipped(product)}
+				<p class="text-sm text-base-content/80" role="status">
+					{$_('product.edit.energy_check_skipped', {
+						default: 'Enter energy per serving to check it against the macronutrients.'
+					})}
+				</p>
+			{/if}
 
 			{#if nutritionIssues.length > 0}
 				<div class="divider"></div>

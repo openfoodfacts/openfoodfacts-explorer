@@ -13,6 +13,24 @@ type ServingSizeValidationResult = 'valid' | 'missing-number' | 'missing-unit' |
 
 type AnalysisFunc = (product: Product) => Issue[];
 
+const GRAMS_PER_UNIT: Record<string, number> = { g: 1, mg: 0.001, µg: 0.000001 };
+
+export function nutrientAmountInGrams(
+	value: number | string,
+	unit: string | number = 'g'
+): number | string {
+	if (value === '') return '';
+	return Number((Number(value) * (GRAMS_PER_UNIT[unit] ?? 1)).toPrecision(15));
+}
+
+export function nutrientAmountForDisplay(
+	value: number | string | undefined,
+	unit: string | number = 'g'
+) {
+	if (value == null || value === '') return '';
+	return Number((Number(value) / (GRAMS_PER_UNIT[unit] ?? 1)).toPrecision(15));
+}
+
 export function nutrimentsForSave(product: Product, original?: Product['nutriments']) {
 	const suffix = `_${product.nutrition_data_per ?? '100g'}`;
 	const entries: Product['nutriments'] = { ...product.nutriments };
@@ -27,6 +45,8 @@ export function nutrimentsForSave(product: Product, original?: Product['nutrimen
 			const unitKey = `${nutrient}_unit`;
 			if (value === original?.[key] && product.nutriments[unitKey] === original?.[unitKey]) {
 				entries[key] = product.nutriments[`${nutrient}_value`] ?? value;
+			} else if (!nutrient.startsWith('energy')) {
+				entries[key] = nutrientAmountForDisplay(value, product.nutriments[unitKey]);
 			}
 		}
 	}
@@ -34,7 +54,10 @@ export function nutrimentsForSave(product: Product, original?: Product['nutrimen
 	for (const [key, value] of Object.entries(product.nutriments)) {
 		if (!key.includes('_') && value !== original?.[key]) {
 			// The write endpoint treats an explicit blank as a clear and an omitted field as unchanged.
-			entries[`${key}${suffix}`] = value;
+			entries[`${key}${suffix}`] = nutrientAmountForDisplay(
+				value,
+				product.nutriments[`${key}_unit`]
+			);
 		}
 	}
 
@@ -60,6 +83,18 @@ function readEnergy(product: Product, basis = product.nutrition_data_per ?? '100
 		),
 		kcal: readAmount(product.nutriments?.[`energy-kcal_${basis}`])
 	};
+}
+
+export function isMacronutrientEnergyCheckSkipped(product: Product): boolean {
+	const { kj, kcal } = readEnergy(product);
+	return (
+		product.nutrition_data_per === 'serving' &&
+		kj == null &&
+		kcal == null &&
+		['proteins', 'carbohydrates', 'fat', 'fibers', 'alcohol'].some(
+			(key) => (readAmount(product.nutriments?.[key]) ?? 0) > 0
+		)
+	);
 }
 
 // Match numeric tokens so we can inspect the surrounding text for units.
