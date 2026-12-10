@@ -12,6 +12,13 @@ const PORT = Number(process.env.MOCK_PORT ?? 4010);
 const fixture = (name) =>
 	JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
 
+const BULK_QUERY = 'bulk-e2e';
+const BULK_PRODUCTS = [
+	{ code: '1000000000016', product_name: 'Bulk test tea' },
+	{ code: '1000000000023', product_name: 'Bulk test coffee' },
+	{ code: '1000000000030', product_name: 'Bulk test cocoa' }
+];
+
 // Route table: first match wins. Barcodes select the fixture.
 const routes = [
 	{
@@ -29,13 +36,27 @@ const routes = [
 		body: () => fixture('product-not-found')
 	},
 	{
+		// The bulk actions test searches for "bulk-e2e" and needs a few products to select
+		match: (url, body) =>
+			url.pathname.startsWith('/search') && (body + url.search).includes(BULK_QUERY),
+		body: () => ({
+			hits: BULK_PRODUCTS,
+			count: BULK_PRODUCTS.length,
+			page: 1,
+			page_count: 1,
+			page_size: 24
+		})
+	},
+	{
 		match: (url) => url.pathname.startsWith('/search') || url.pathname.startsWith('/cgi/search'),
 		body: () => ({ hits: [], count: 0, page: 1, page_count: 0, page_size: 24 })
 	}
 ];
 
-const server = createServer((req, res) => {
+const server = createServer(async (req, res) => {
 	const url = new URL(req.url ?? '/', `http://localhost:${PORT}`);
+	let body = '';
+	for await (const chunk of req) body += chunk;
 
 	// Allow the browser to call the mock directly (cross-origin from the app).
 	res.setHeader('access-control-allow-origin', '*');
@@ -46,7 +67,7 @@ const server = createServer((req, res) => {
 		return;
 	}
 
-	const route = routes.find((r) => r.match(url));
+	const route = routes.find((r) => r.match(url, body));
 	if (!route) {
 		// Strip line breaks so a crafted request cannot forge log entries
 		const unhandled = `${req.method} ${url.pathname}${url.search}`.replace(/[\r\n]/g, '');

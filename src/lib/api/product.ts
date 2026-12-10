@@ -360,6 +360,61 @@ export async function updateObsoleteStatusV3(
 }
 
 /**
+ * Add categories to a product without touching anything else.
+ *
+ * Uses the v3 `categories_tags_add` field, which keeps the existing categories.
+ * Do not use `addOrEditProductV2` for this: it sends every main field, and empty
+ * values in those fields would erase the product's data.
+ * @param fetch - The fetch function
+ * @param code - The barcode of the product
+ * @param categories - Category entries, e.g. "en:green-teas" or "Green teas" in the `tagsLc` language
+ * @param tagsLc - The language of entries that have no language prefix
+ * @param comment - The edit comment saved in the product history
+ * @returns An object with `error` set when the server did not apply the change
+ */
+export async function addCategoriesV3(
+	fetch: typeof window.fetch,
+	code: string,
+	categories: string[],
+	tagsLc: string,
+	comment: string
+): Promise<{ error?: string }> {
+	if (categories.length === 0) {
+		return { error: 'No categories to add' };
+	}
+
+	const off = createProductsApi(fetch);
+	// `comment` is read by the server but missing from the SDK request type.
+	const body = {
+		lc: tagsLc,
+		tags_lc: tagsLc,
+		fields: 'none',
+		comment,
+		product: { categories_tags_add: categories }
+	};
+
+	const { data, error } = await off.apiv3.client.PATCH('/api/v3/product/{code}', {
+		params: { path: { code } },
+		body
+	});
+
+	if (error) {
+		return { error: `Failed to add categories: ${JSON.stringify(error)}` };
+	}
+
+	// The server answers 200 with `success_with_errors` when it ignored a field.
+	const status = (data as { status?: string } | undefined)?.status;
+	if (status !== 'success' && status !== 'success_with_warnings') {
+		const errors = (data as { errors?: unknown } | undefined)?.errors;
+		return {
+			error: `Failed to add categories (${status ?? 'no status'}): ${JSON.stringify(errors)}`
+		};
+	}
+
+	return {};
+}
+
+/**
  * Upload image using API v3.3 with base64 encoded data
  * @param barcode Product barcode
  * @param imageDataBase64 Base64 encoded image data

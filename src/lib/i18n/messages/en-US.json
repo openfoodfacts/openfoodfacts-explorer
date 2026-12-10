@@ -237,7 +237,9 @@
 		},
 		"moderator_mode": "Moderator Mode",
 		"dev_access_denied": "Access Denied",
-		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator."
+		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator.",
+		"bulk_actions": "Bulk actions",
+		"bulk_actions_help": "Select several products in product lists and add categories to all of them at once. Bulk edits change many products: use with care."
 	},
 	"folksonomy": {
 		"title": "Folksonomy Engine",
@@ -1237,5 +1239,35 @@
 	},
 	"static_iframe": {
 		"load_failed": "Failed to load content."
+	},
+	"bulk": {
+		"toolbar_label": "Bulk actions",
+		"select_product": "Select {productName} ({productCode}) for bulk actions",
+		"select_product_no_name": "Select product {productCode} for bulk actions",
+		"selected_count": "{count, plural, =0 {No product selected} one {# product selected} other {# products selected}}",
+		"select_page": "Select this page",
+		"unselect_page": "Unselect this page",
+		"clear": "Clear selection",
+		"add_categories": "Add categories",
+		"add_categories_title": "Add categories to selected products",
+		"add_categories_desc": "The categories will be added to {count, plural, one {# product} other {# products}}. Existing categories are kept.",
+		"categories_label": "Categories to add",
+		"categories_placeholder": "e.g. en:green-teas, Herbal teas",
+		"categories_help": "Separate categories with commas or new lines. Names without a language prefix are read as \"{lang}\".",
+		"comment_label": "Edit comment (optional)",
+		"default_comment": "Bulk add categories: {categories}",
+		"review": "Review changes",
+		"confirm_warning": "You are about to edit {count, plural, one {# product} other {# products}}. Requests are sent one per second.",
+		"categories_preview": "Categories to add",
+		"products_preview": "Products",
+		"confirm": "Add to {count, plural, one {# product} other {# products}}",
+		"progress_label": "Bulk edit progress",
+		"progress": "{done} / {total} done: {succeeded} succeeded, {failed} failed",
+		"rate_limit_note": "One request every {seconds} s. Keep this dialog open until it ends.",
+		"result_ok": "Succeeded:",
+		"result_failed": "Failed:",
+		"stop": "Stop after the current product",
+		"unselect_succeeded": "Unselect updated products",
+		"close": "Close"
 	}
 }

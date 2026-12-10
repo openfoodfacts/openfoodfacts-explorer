@@ -11,6 +11,7 @@
 	import Tabs from '#lib/ui/Tabs.svelte';
 	import { personalizedSearch, type AttributeGroup } from '#lib/stores/preferencesStore.js';
 	import { userInfo, getPermissionsCtx } from '#lib/stores/user.js';
+	import { bulkSelection } from '#lib/stores/bulkSelectionStore.js';
 	import Metadata from '#lib/Metadata.svelte';
 	import { COMMIT_SHA } from '#lib/const.js';
 
@@ -173,6 +174,30 @@
 									{$_('settings.enable_moderator_mode_help', {
 										default:
 											'Show moderator-only tools when editing products, such as barcode correction, image management and product deletion.'
+									})}
+								</p>
+							</div>
+
+							<div class="form-control">
+								<label class="label cursor-pointer">
+									<span class="label-text font-semibold">
+										{$_('settings.bulk_actions', { default: 'Bulk actions' })}
+									</span>
+									<input
+										id="bulk-actions-toggle"
+										type="checkbox"
+										class="toggle toggle-primary"
+										checked={$preferences.bulkActions}
+										onchange={(e) => {
+											$preferences.bulkActions = e.currentTarget.checked;
+											if (!e.currentTarget.checked) bulkSelection.clear();
+										}}
+									/>
+								</label>
+								<p class="mt-1 text-xs text-base-content/70">
+									{$_('settings.bulk_actions_help', {
+										default:
+											'Select several products in product lists and add categories to all of them at once. Bulk edits change many products: use with care.'
 									})}
 								</p>
 							</div>

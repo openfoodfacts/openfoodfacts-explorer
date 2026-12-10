@@ -2,7 +2,7 @@ import { persisted } from 'svelte-local-storage-store';
 import { get } from 'svelte/store';
 
 const DEFAULT_PREFERENCES = {
-	version: 8,
+	version: 9,
 	locale: undefined as string | undefined,
 	country: 'world',
 	currency: 'USD',
@@ -21,7 +21,10 @@ const DEFAULT_PREFERENCES = {
 	displayPricesInSearch: true,
 	productSidebarVisible: true,
 
-	hideModeratorTools: false
+	hideModeratorTools: false,
+
+	/** Opt-in moderator tool to select products in lists and edit them in bulk. */
+	bulkActions: false
 };
 
 type Preferences = typeof DEFAULT_PREFERENCES;
@@ -33,7 +36,16 @@ export function getLanguageCode(locale: string | undefined): string {
 export const preferences = persisted('preferences', DEFAULT_PREFERENCES);
 
 export function runPreferencesMigrations() {
-	let prefs = get(preferences);
+	// Update the store with migrated preferences
+	preferences.set(migratePreferences(get(preferences)));
+}
+
+/**
+ * Apply every migration newer than the stored version, in order.
+ * @param prefs - the stored preferences, possibly from an older version
+ * @returns the migrated preferences
+ */
+export function migratePreferences(prefs: Preferences): Preferences {
 	const currentVersion = prefs.version || 0;
 
 	// Apply migrations sequentially
@@ -50,8 +62,7 @@ export function runPreferencesMigrations() {
 	// Ensure the version is set to the latest after all migrations
 	prefs.version = maxVersion;
 
-	// Update the store with migrated preferences
-	preferences.set(prefs);
+	return prefs;
 }
 
 const MIGRATIONS: {
@@ -147,6 +158,14 @@ const MIGRATIONS: {
 			const legacyPreferences = preferences as Preferences & { moderator?: boolean };
 			delete legacyPreferences.moderator;
 			legacyPreferences.hideModeratorTools = false;
+			return preferences;
+		}
+	},
+	{
+		// 2026-12-06: Add the opt-in `bulkActions` flag, off for everyone (#1978).
+		version: 9,
+		upgrade: (preferences) => {
+			preferences.bulkActions = false;
 			return preferences;
 		}
 	}

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+	addCategoriesV3,
 	addHistoryPanel,
 	getBulkProductAttributes,
 	getBulkProductCards,
@@ -108,5 +109,68 @@ describe('addHistoryPanel', () => {
 
 	it('leaves the page panels unchanged without history', () => {
 		expect(addHistoryPanel(page, {})).toBe(page);
+	});
+});
+
+describe('addCategoriesV3', () => {
+	const requestOf = async (fetch: ReturnType<typeof vi.fn>) => {
+		const [input, init] = fetch.mock.calls[0] as [RequestInfo | URL, RequestInit | undefined];
+		const request = input instanceof Request ? input : new Request(String(input), init);
+		return { request, body: await request.clone().json() };
+	};
+
+	it('sends only categories_tags_add, so no other field is replaced', async () => {
+		const fetch = vi.fn(async () => Response.json({ status: 'success' }));
+
+		const result = await addCategoriesV3(
+			fetch,
+			'3017620422003',
+			['en:spreads', 'Hazelnut spreads'],
+			'en',
+			'[Explorer bulk] test'
+		);
+
+		expect(result).toEqual({});
+		const { request, body } = await requestOf(fetch);
+		expect(request.method).toBe('PATCH');
+		expect(new URL(request.url).pathname).toBe('/api/v3/product/3017620422003');
+		expect(body).toEqual({
+			lc: 'en',
+			tags_lc: 'en',
+			fields: 'none',
+			comment: '[Explorer bulk] test',
+			product: { categories_tags_add: ['en:spreads', 'Hazelnut spreads'] }
+		});
+	});
+
+	it('reports a failure when the server ignored the field', async () => {
+		const fetch = vi.fn(async () =>
+			Response.json({
+				status: 'success_with_errors',
+				errors: [{ message: { id: 'invalid_field' } }]
+			})
+		);
+
+		const result = await addCategoriesV3(fetch, '1', ['en:teas'], 'en', 'test');
+
+		expect(result.error).toContain('success_with_errors');
+		expect(result.error).toContain('invalid_field');
+	});
+
+	it('reports an HTTP error', async () => {
+		const fetch = vi.fn(async () => Response.json({ status: 'failure' }, { status: 403 }));
+
+		const result = await addCategoriesV3(fetch, '1', ['en:teas'], 'en', 'test');
+
+		expect(result.error).toBeDefined();
+	});
+
+	it('sends nothing when there is no category', async () => {
+		const fetch = vi.fn();
+
+		const result = await addCategoriesV3(fetch, '1', [], 'en', 'test');
+
+		expect(result.error).toBeDefined();
+		expect(fetch).not.toHaveBeenCalled();
 	});
 });

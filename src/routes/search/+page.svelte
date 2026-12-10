@@ -41,6 +41,10 @@
 	import SearchSidebar from './SearchSidebar.svelte';
 	import ActiveFiltersBar from './ActiveFiltersBar.svelte';
 	import WcProductCard from '#lib/ui/WcProductCard.svelte';
+	import BulkActionsBar from '#lib/ui/bulk/BulkActionsBar.svelte';
+	import BulkSelectCheckbox from '#lib/ui/bulk/BulkSelectCheckbox.svelte';
+	import { canUseBulkActions } from '#lib/bulkActions.js';
+	import { getPermissionsCtx } from '#lib/stores/user.js';
 	import type { SearchResult } from '#lib/api/search.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { exportSearchResultsCsv } from '#lib/utils/searchCsvExport.js';
@@ -75,6 +79,9 @@
 	});
 
 	let visibleProducts = $derived(sortedProducts.filter(({ product }) => product.code != null));
+
+	const permissions = getPermissionsCtx();
+	const bulkEnabled = $derived(canUseBulkActions(permissions, $preferences));
 
 	// State for showing/hiding graphs
 	let showGraphs = $state(false);
@@ -642,6 +649,17 @@
 				</div>
 			</div>
 
+			{#if bulkEnabled}
+				<div class="mb-4 max-md:me-4">
+					<BulkActionsBar
+						products={visibleProducts.map(({ product }) => ({
+							code: product.code,
+							name: product.product_name
+						}))}
+					/>
+				</div>
+			{/if}
+
 			<div class="max-md:me-4">
 				<div
 					class={[
@@ -662,6 +680,9 @@
 								product={data.productCardsByCode[product.code] ?? product}
 								personalScore={$personalizedSearch.classifyProductsEnabled ? scoreData : undefined}
 							/>
+							{#if bulkEnabled}
+								<BulkSelectCheckbox code={product.code} name={product.product_name} />
+							{/if}
 						</div>
 					{/each}
 				</div>
