@@ -50,6 +50,55 @@ describe('getNutritionIssues', () => {
 
 describe('nutrimentsForSave', () => {
 	describe.each(['100g', 'serving'] as const)('per %s', (basis) => {
+		it.each([
+			['fat', 'g', 10, 10],
+			['fat', 'g', 0, 0],
+			['calcium', 'mg', 0.003, 3],
+			['calcium', 'mg', 0, 0],
+			['vitamin-d', 'µg', 0.000005, 5],
+			['vitamin-d', 'µg', 0, 0]
+		] as const)(
+			'saves re-entered %s in %s after wiping an original amount of %s grams',
+			(nutrient, unit, grams, labelAmount) => {
+				const original = {
+					[nutrient]: grams,
+					[`${nutrient}_100g`]: grams,
+					[`${nutrient}_serving`]: grams,
+					[`${nutrient}_unit`]: unit,
+					[`${nutrient}_value`]: labelAmount
+				} as Nutriments;
+				const product = {
+					nutrition_data_per: basis,
+					nutriments: {
+						...Object.fromEntries(Object.keys(original).map((key) => [key, ''])),
+						[nutrient]: grams,
+						[`${nutrient}_unit`]: unit
+					}
+				} as Product;
+
+				const result = nutrimentsForSave(product, original);
+
+				expect(result[`${nutrient}_${basis}`]).toBe(labelAmount);
+				expect(result[`${nutrient}_unit`]).toBe(unit);
+				expect(result).not.toHaveProperty(`${nutrient}_${basis === '100g' ? 'serving' : '100g'}`);
+			}
+		);
+
+		it('saves the original mass re-entered after wiping its unit', () => {
+			const original = {
+				fat: 10,
+				[`fat_${basis}`]: 10,
+				fat_unit: 'g',
+				fat_value: 10
+			} as Nutriments;
+			const product = {
+				nutrition_data_per: basis,
+				nutriments: { fat: 10, [`fat_${basis}`]: '', fat_unit: '', fat_value: '' }
+			} as unknown as Product;
+
+			expect(nutrimentsForSave(product, original)[`fat_${basis}`]).toBe(10);
+		});
+
 		it.each([100, 0, ''])('preserves replacement energy %s after wiping all values', (amount) => {
 			const original = {
 				energy: 100,

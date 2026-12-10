@@ -53,7 +53,12 @@ export function nutrimentsForSave(product: Product, original?: Product['nutrimen
 	}
 
 	for (const [key, value] of Object.entries(product.nutriments)) {
-		if (!key.includes('_') && !key.startsWith('energy') && value !== original?.[key]) {
+		if (
+			!key.includes('_') &&
+			!key.startsWith('energy') &&
+			(value !== original?.[key] ||
+				product.nutriments[`${key}${suffix}`] !== original?.[`${key}${suffix}`])
+		) {
 			// The write endpoint treats an explicit blank as a clear and an omitted field as unchanged.
 			entries[`${key}${suffix}`] = nutrientAmountForDisplay(
 				value,
