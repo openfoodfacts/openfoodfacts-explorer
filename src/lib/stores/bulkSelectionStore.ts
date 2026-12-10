@@ -57,3 +57,6 @@ function createBulkSelectionStore() {
 }
 
 export const bulkSelection = createBulkSelectionStore();
+
+/** The product whose ingredients are shown to help decide whether it belongs in the selection. */
+export const ingredientsPeek = writable<BulkSelectionItem | null>(null);

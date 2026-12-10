@@ -1,18 +1,21 @@
 <!--
 @component
 Toolbar for bulk actions on a product list: selection count, select or unselect the
-products of this page, clear the selection, and open the bulk actions.
+products of this page, clear the selection, copy the selected barcodes, and open the bulk edit.
 Only render it when `canUseBulkActions` is true.
 -->
 <script lang="ts">
 	import { _ } from '#lib/i18n/index.js';
 	import { bulkSelection, type BulkSelectionItem } from '#lib/stores/bulkSelectionStore.js';
-	import BulkAddCategoriesDialog from './BulkAddCategoriesDialog.svelte';
+	import { formatBarcodesForCopy } from '#lib/bulkActions.js';
+	import BulkEditDialog from './BulkEditDialog.svelte';
+	import BulkIngredientsDialog from './BulkIngredientsDialog.svelte';
 
 	import IconMdiCheckboxMultipleMarked from '@iconify-svelte/mdi/checkbox-multiple-marked';
 	import IconMdiCheckboxMultipleBlankOutline from '@iconify-svelte/mdi/checkbox-multiple-blank-outline';
 	import IconMdiClose from '@iconify-svelte/mdi/close';
-	import IconMdiTagPlus from '@iconify-svelte/mdi/tag-plus';
+	import IconMdiContentCopy from '@iconify-svelte/mdi/content-copy';
+	import IconMdiPencilPlus from '@iconify-svelte/mdi/pencil-plus';
 
 	type Props = {
 		/** The products shown on the current page. */
@@ -20,13 +23,31 @@ Only render it when `canUseBulkActions` is true.
 	};
 	let { products }: Props = $props();
 
-	let addCategoriesDialog: BulkAddCategoriesDialog | null = $state(null);
+	let editDialog: BulkEditDialog | null = $state(null);
+	let copyStatus = $state<'idle' | 'copied' | 'failed'>('idle');
+	let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
 	const selectedCodes = $derived(new Set($bulkSelection.map((item) => item.code)));
 	const allPageSelected = $derived(
 		products.length > 0 && products.every((product) => selectedCodes.has(product.code))
 	);
 	const count = $derived($bulkSelection.length);
+
+	/** Copy the selected barcodes, one per line, like the extension's "Copy" button. */
+	async function copyBarcodes() {
+		clearTimeout(copyTimer);
+		try {
+			await navigator.clipboard.writeText(
+				formatBarcodesForCopy($bulkSelection.map((item) => item.code))
+			);
+			copyStatus = 'copied';
+		} catch {
+			copyStatus = 'failed';
+		}
+		copyTimer = setTimeout(() => (copyStatus = 'idle'), 2000);
+	}
+
+	$effect(() => () => clearTimeout(copyTimer));
 </script>
 
 <div
@@ -75,13 +96,28 @@ Only render it when `canUseBulkActions` is true.
 
 	<button
 		type="button"
-		class="btn gap-2 btn-secondary btn-sm"
-		onclick={() => addCategoriesDialog?.open()}
+		class="btn gap-2 btn-ghost btn-sm"
+		onclick={copyBarcodes}
 		disabled={count === 0}
 	>
-		<IconMdiTagPlus class="h-4 w-4" aria-hidden="true" />
-		{$_('bulk.add_categories', { default: 'Add categories' })}
+		<IconMdiContentCopy class="h-4 w-4" aria-hidden="true" />
+		{copyStatus === 'copied'
+			? $_('bulk.copied', { default: 'Copied' })
+			: copyStatus === 'failed'
+				? $_('bulk.copy_failed', { default: 'Copy failed' })
+				: $_('bulk.copy_barcodes', { default: 'Copy barcodes' })}
+	</button>
+
+	<button
+		type="button"
+		class="btn gap-2 btn-secondary btn-sm"
+		onclick={() => editDialog?.open()}
+		disabled={count === 0}
+	>
+		<IconMdiPencilPlus class="h-4 w-4" aria-hidden="true" />
+		{$_('bulk.edit', { default: 'Edit selected' })}
 	</button>
 </div>
 
-<BulkAddCategoriesDialog bind:this={addCategoriesDialog} />
+<BulkEditDialog bind:this={editDialog} />
+<BulkIngredientsDialog />

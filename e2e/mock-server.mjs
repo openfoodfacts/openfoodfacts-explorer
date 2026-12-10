@@ -36,6 +36,13 @@ const routes = [
 		body: () => fixture('product-not-found')
 	},
 	{
+		// The home page reads the total number of products from the first page of results.
+		// Without this route it gets `{}` and its loader fails, which the smoke test reports
+		// as a page error whenever the failure lands before the test ends.
+		match: (url) => url.pathname === '/.json',
+		body: () => ({ count: 0, page: 1, page_size: 24, products: [] })
+	},
+	{
 		// The bulk actions test searches for "bulk-e2e" and needs a few products to select
 		match: (url, body) =>
 			url.pathname.startsWith('/search') && (body + url.search).includes(BULK_QUERY),

@@ -38,6 +38,41 @@ export function parseTagEntries(input: string): string[] {
 	return entries;
 }
 
+/**
+ * Tag fields a moderator can add values to, in the order of the OFFMassUpdate extension's menu.
+ * Each one only adds values: the existing ones are kept.
+ * The extension's two fields that replace a value (quantity, product type) are left out on purpose.
+ */
+export const BULK_TAG_FIELDS = [
+	'packaging',
+	'brands',
+	'categories',
+	'labels',
+	'origins',
+	'manufacturing_places',
+	'purchase_places',
+	'stores',
+	'countries'
+] as const;
+
+export type BulkTagField = (typeof BULK_TAG_FIELDS)[number];
+
+/** Everything the bulk edit dialog can do: add values to a tag field, or add a Folksonomy property. */
+export type BulkField = BulkTagField | 'folksonomy';
+
+export const BULK_FIELDS: readonly BulkField[] = [...BULK_TAG_FIELDS, 'folksonomy'];
+
+export const DEFAULT_BULK_FIELD: BulkField = 'categories';
+
+export function isBulkField(value: unknown): value is BulkField {
+	return typeof value === 'string' && (BULK_FIELDS as readonly string[]).includes(value);
+}
+
+/** One barcode per line, the format the extension's "Copy" button writes to the clipboard. */
+export function formatBarcodesForCopy(codes: readonly string[]): string {
+	return codes.join('\n');
+}
+
 export type BulkItemResult =
 	{ code: string; ok: true } | { code: string; ok: false; error: string };
 

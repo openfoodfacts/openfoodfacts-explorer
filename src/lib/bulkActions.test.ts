@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+	BULK_FIELDS,
 	BULK_REQUEST_DELAY_MS,
 	canUseBulkActions,
+	formatBarcodesForCopy,
+	isBulkField,
 	parseTagEntries,
 	runSequentially
 } from './bulkActions';
@@ -112,5 +115,38 @@ describe('runSequentially', () => {
 
 		expect(task).toHaveBeenCalledTimes(2);
 		expect(results.map((result) => result.code)).toEqual(['1', '2']);
+	});
+});
+
+describe('bulk fields', () => {
+	it('offers every additive field of the extension, and none that replaces a value', () => {
+		expect(BULK_FIELDS).toEqual([
+			'packaging',
+			'brands',
+			'categories',
+			'labels',
+			'origins',
+			'manufacturing_places',
+			'purchase_places',
+			'stores',
+			'countries',
+			'folksonomy'
+		]);
+		expect(BULK_FIELDS).not.toContain('quantity');
+		expect(BULK_FIELDS).not.toContain('product_type');
+	});
+
+	it('recognizes only known fields', () => {
+		expect(isBulkField('labels')).toBe(true);
+		expect(isBulkField('folksonomy')).toBe(true);
+		expect(isBulkField('quantity')).toBe(false);
+		expect(isBulkField(undefined)).toBe(false);
+	});
+});
+
+describe('formatBarcodesForCopy', () => {
+	it('writes one barcode per line', () => {
+		expect(formatBarcodesForCopy(['1', '2', '3'])).toBe('1\n2\n3');
+		expect(formatBarcodesForCopy([])).toBe('');
 	});
 });
