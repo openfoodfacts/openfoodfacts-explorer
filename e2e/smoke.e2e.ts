@@ -12,13 +12,18 @@ test('home page loads without page errors', async ({ page }) => {
 });
 
 test('anonymous visitors see the number of distinct product creators', async ({ page }) => {
+	let browserAggregateRequests = 0;
 	await page.route(
 		(url) => url.pathname === '/aggregate',
-		(route) => route.abort()
+		(route) => {
+			browserAggregateRequests++;
+			return route.abort();
+		}
 	);
 	await page.goto('/');
 
 	const count = page.locator('a[href$="/facets/contributors"] h2');
 	await count.scrollIntoViewIfNeeded();
 	await expect(count).toHaveText('742');
+	expect(browserAggregateRequests).toBe(0);
 });
