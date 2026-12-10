@@ -7,9 +7,11 @@
 	import BlurredImageDisplay from '#lib/ui/BlurredImageDisplay.svelte';
 	import {
 		calculatePercentageDiff,
+		formatBrandAndQuantity,
 		getBestValue,
 		getDirection,
 		getNutrientValue,
+		getProductDisplayName,
 		getRank
 	} from './comparison';
 
@@ -264,14 +266,6 @@
 			isBest: novaGroup === bestGroup,
 			isWorst: novaGroup === worstGroup
 		};
-	}
-
-	function formatBrandAndQuantity(product: Product): string {
-		return [product.brands?.trim(), product.quantity?.trim()].filter(Boolean).join(' · ');
-	}
-
-	function getProductDisplayName(product: Product): string {
-		return product.product_name?.trim() || product.code;
 	}
 
 	let dragSrcIndex: { code: string; idx: number } | null = null;

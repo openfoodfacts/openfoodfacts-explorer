@@ -3,9 +3,11 @@ import type { Product } from '@openfoodfacts/openfoodfacts-nodejs';
 
 import {
 	calculatePercentageDiff,
+	formatBrandAndQuantity,
 	getBestValue,
 	getDirection,
 	getNutrientValue,
+	getProductDisplayName,
 	getRank,
 	getWorstValue
 } from './comparison';
@@ -138,5 +140,54 @@ describe('getRank', () => {
 		const products = [productWith({ salt_100g: 0 }), productWith({ salt_100g: 0 })];
 
 		expect(getRank(products, 'salt_100g', 0)).toEqual({ isBest: false, isWorst: false });
+	});
+});
+
+describe('formatBrandAndQuantity', () => {
+	it('joins brand and quantity with a middle dot', () => {
+		const product = { brands: 'Ferrero', quantity: '400 g' } as unknown as Product;
+
+		expect(formatBrandAndQuantity(product)).toBe('Ferrero · 400 g');
+	});
+
+	it('trims whitespace around brand and quantity', () => {
+		const product = { brands: '  Ferrero  ', quantity: ' 400 g ' } as unknown as Product;
+
+		expect(formatBrandAndQuantity(product)).toBe('Ferrero · 400 g');
+	});
+
+	it('returns only brand when quantity is missing or blank', () => {
+		expect(formatBrandAndQuantity({ brands: 'Ferrero' } as unknown as Product)).toBe('Ferrero');
+		expect(
+			formatBrandAndQuantity({ brands: 'Ferrero', quantity: '   ' } as unknown as Product)
+		).toBe('Ferrero');
+	});
+
+	it('returns only quantity when brand is missing or blank', () => {
+		expect(formatBrandAndQuantity({ quantity: '400 g' } as unknown as Product)).toBe('400 g');
+		expect(formatBrandAndQuantity({ brands: '   ', quantity: '400 g' } as unknown as Product)).toBe(
+			'400 g'
+		);
+	});
+
+	it('returns an empty string when both are missing', () => {
+		expect(formatBrandAndQuantity({} as unknown as Product)).toBe('');
+	});
+});
+
+describe('getProductDisplayName', () => {
+	it('returns the trimmed product name when present', () => {
+		const product = { code: '3017620422003', product_name: '  Nutella  ' } as unknown as Product;
+
+		expect(getProductDisplayName(product)).toBe('Nutella');
+	});
+
+	it('falls back to the barcode when product_name is missing or blank', () => {
+		expect(getProductDisplayName({ code: '3017620422003' } as unknown as Product)).toBe(
+			'3017620422003'
+		);
+		expect(
+			getProductDisplayName({ code: '3017620422003', product_name: '   ' } as unknown as Product)
+		).toBe('3017620422003');
 	});
 });
