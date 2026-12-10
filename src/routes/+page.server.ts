@@ -1,8 +1,12 @@
-import { getFacet } from '#lib/api/facets.js';
+import { QueryApi } from '@openfoodfacts/openfoodfacts-nodejs';
+import { PUBLIC_QUERY_BASE_URL } from '$app/env/public';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = ({ fetch }) => ({
-	contributorCount: getFacet(fetch, 'contributors', { pageSize: 1 })
-		.then(({ count }) => count)
-		.catch(() => null)
+	// The contributors facet groups products by their creator.
+	contributorCount: PUBLIC_QUERY_BASE_URL
+		? new QueryApi(fetch, { baseUrl: PUBLIC_QUERY_BASE_URL })
+				.countFacetValues('creator')
+				.catch(() => null)
+		: null
 });
