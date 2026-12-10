@@ -99,7 +99,10 @@
 		"remove_exclude": "הסרת מסנן החרגה",
 		"remove_include_name": "הסרת מסנן {name}",
 		"remove_exclude_name": "Remove exclude {name} filter",
-		"see_all_count": "See all ({count})"
+		"see_all_count": "See all ({count})",
+		"sort_popularity": "פופולריות",
+		"off": "Off",
+		"on": "On"
 	},
 	"auth": {
 		"username": "שם משתמש",
@@ -918,6 +921,8 @@
 			"misc": "שונות",
 			"languages": "שפות",
 			"contributors": "תורמים",
+			"editors": "Editors",
+			"photographers": "צלמים",
 			"states": "מדינות",
 			"data-sources": "מקורות נתונים",
 			"entry-dates": "תאריכי הוספה",
@@ -1012,7 +1017,12 @@
 		"map_heading_origins": "Origins of the ingredients",
 		"map_heading_countries": "Where these products are sold",
 		"map_page_limited": "This map only includes data from the current page.",
-		"map_sqrt_legend": "מוצרים (בקנה מידה של שורש ריבועי)"
+		"map_sqrt_legend": "מוצרים (בקנה מידה של שורש ריבועי)",
+		"knowledge_panels": "Knowledge panels",
+		"search_options": "Search options",
+		"products": "מוצרים",
+		"name": "שם",
+		"code": "קוד"
 	},
 	"landing": {
 		"contributor_home": "Your contributor space",
