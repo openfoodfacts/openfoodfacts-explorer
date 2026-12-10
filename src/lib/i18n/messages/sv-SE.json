@@ -99,7 +99,10 @@
 		"remove_exclude": "Ta bort exkluderingsfilter",
 		"remove_include_name": "Ta bort filter {name}",
 		"remove_exclude_name": "Ta bort exkludera {name} filter",
-		"see_all_count": "Se alla ({count})"
+		"see_all_count": "Se alla ({count})",
+		"sort_popularity": "Popularitet",
+		"off": "Off",
+		"on": "On"
 	},
 	"auth": {
 		"username": "Användarnamn",
@@ -918,6 +921,8 @@
 			"misc": "Diverse",
 			"languages": "Språk",
 			"contributors": "Bidragsgivare",
+			"editors": "Editors",
+			"photographers": "Fotografer",
 			"states": "Tillstånd",
 			"data-sources": "Datakällor",
 			"entry-dates": "Datum för inlägget",
@@ -1012,7 +1017,12 @@
 		"map_heading_origins": "Origins of the ingredients",
 		"map_heading_countries": "Where these products are sold",
 		"map_page_limited": "This map only includes data from the current page.",
-		"map_sqrt_legend": "Products (square-root scale)"
+		"map_sqrt_legend": "Products (square-root scale)",
+		"knowledge_panels": "Knowledge panels",
+		"search_options": "Search options",
+		"products": "Produkter",
+		"name": "Namn",
+		"code": "Kod"
 	},
 	"landing": {
 		"contributor_home": "Your contributor space",
