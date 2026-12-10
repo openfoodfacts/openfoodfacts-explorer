@@ -9,6 +9,7 @@
 	import { getLanguageName } from '#lib/languages.js';
 	import InfoTooltip from '../InfoTooltip.svelte';
 	import IconMdiClose from '@iconify-svelte/mdi/close';
+	import IconMdiHelpCircleOutline from '@iconify-svelte/mdi/help-circle-outline';
 	import IconMdiInformationOutline from '@iconify-svelte/mdi/information';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
 	import { onMount } from 'svelte';
@@ -125,6 +126,11 @@
 		class="mb-6 items-center justify-center gap-2 text-center text-base font-bold text-primary md:text-lg lg:text-xl xl:text-2xl"
 	>
 		{$_('product.edit.sections.basic_info', { default: 'Basic Information' })}
+		<button type="button" class="ml-2 align-middle" aria-label="Info" onclick={toggleInfo}>
+			<IconMdiHelpCircleOutline
+				class="ml-4 h-6 w-6 text-primary hover:cursor-pointer hover:text-primary/70"
+			/>
+		</button>
 	</h2>
 	{#if showInfo}
 		<div
@@ -355,6 +361,11 @@
 		class="mb-6 items-center justify-center gap-2 text-center text-base font-bold text-primary md:text-lg lg:text-xl xl:text-2xl"
 	>
 		{$_('product.edit.sections.basic_info', { default: 'Basic Information' })}
+		<button type="button" class="ml-2 align-middle" aria-label="Info" onclick={toggleInfo}>
+			<IconMdiHelpCircleOutline
+				class="ml-4 h-6 w-6 text-primary hover:cursor-pointer hover:text-primary/70"
+			/>
+		</button>
 	</h2>
 	{#if showInfo}
 		<div
