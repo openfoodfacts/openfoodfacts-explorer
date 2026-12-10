@@ -99,7 +99,10 @@
 		"remove_exclude": "Supprimer le filtre d'exclusion",
 		"remove_include_name": "Supprimer le filtre {name}",
 		"remove_exclude_name": "Supprimer le filtre d'exclusion {name}",
-		"see_all_count": "Tout voir ({count})"
+		"see_all_count": "Tout voir ({count})",
+		"sort_popularity": "Popularité",
+		"off": "Off",
+		"on": "On"
 	},
 	"auth": {
 		"username": "Identifiant",
@@ -918,6 +921,8 @@
 			"misc": "Divers",
 			"languages": "Langues",
 			"contributors": "Contributeurs",
+			"editors": "Editors",
+			"photographers": "Photographes",
 			"states": "États",
 			"data-sources": "Sources de données",
 			"entry-dates": "Dates d'ajout",
@@ -1012,7 +1017,12 @@
 		"map_heading_origins": "Origines des ingrédients",
 		"map_heading_countries": "Où ces produits sont vendus",
 		"map_page_limited": "Cette carte n'inclut que les données de la page actuelle.",
-		"map_sqrt_legend": "Produits (échelle de racine carrée)"
+		"map_sqrt_legend": "Produits (échelle de racine carrée)",
+		"knowledge_panels": "Knowledge panels",
+		"search_options": "Search options",
+		"products": "Produits",
+		"name": "Nom",
+		"code": "Code"
 	},
 	"landing": {
 		"contributor_home": "Votre espace contributeur",
