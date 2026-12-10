@@ -50,6 +50,26 @@ describe('getNutritionIssues', () => {
 
 describe('nutrimentsForSave', () => {
 	describe.each(['100g', 'serving'] as const)('per %s', (basis) => {
+		it.each([90, 0, ''] as const)('saves an additional energy-from-fat amount of %s', (amount) => {
+			const original = {
+				'energy-from-fat': 45,
+				'energy-from-fat_100g': 45,
+				'energy-from-fat_serving': 15,
+				'energy-from-fat_value': 45,
+				'energy-from-fat_unit': 'kcal'
+			} as Partial<Nutriments>;
+			const product = {
+				nutrition_data_per: basis,
+				nutriments: { ...original, 'energy-from-fat': amount }
+			} as unknown as Product;
+
+			const result = nutrimentsForSave(product, original as Nutriments);
+
+			expect(result[`energy-from-fat_${basis}`]).toBe(amount);
+			expect(result['energy-from-fat_unit']).toBe('kcal');
+			expect(result).not.toHaveProperty(`energy-from-fat_${basis === '100g' ? 'serving' : '100g'}`);
+		});
+
 		it.each([
 			['fat', 'g', 10, 10],
 			['fat', 'g', 0, 0],

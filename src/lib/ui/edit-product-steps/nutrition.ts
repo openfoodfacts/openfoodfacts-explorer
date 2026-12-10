@@ -55,7 +55,7 @@ export function nutrimentsForSave(product: Product, original?: Product['nutrimen
 	for (const [key, value] of Object.entries(product.nutriments)) {
 		if (
 			!key.includes('_') &&
-			!key.startsWith('energy') &&
+			!['energy', 'energy-kj', 'energy-kcal'].includes(key) &&
 			(value !== original?.[key] ||
 				product.nutriments[`${key}${suffix}`] !== original?.[`${key}${suffix}`])
 		) {

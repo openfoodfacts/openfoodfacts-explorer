@@ -51,7 +51,9 @@ async function save(page: Page, info: TestInfo) {
 // re-entering a label must save that label. 1 g = 1000 mg; 10 g fat = 90 kcal.
 for (const basis of ['100g', 'serving']) {
 	for (const initial of [10, 0]) {
-		test(`wipe and restore original mass values and replacement energy per ${basis}, original ${initial}`, async ({ page }, info) => {
+		test(`wipe and restore original mass values and replacement energy per ${basis}, original ${initial}`, async ({
+			page
+		}, info) => {
 			const fixture = loadFixture('product-rich');
 			fixture.product.nutrition_data_per = basis;
 			Object.assign(fixture.product.nutriments, {
@@ -96,7 +98,9 @@ for (const basis of ['100g', 'serving']) {
 	}
 }
 
-test('mass validation uses grams while displaying and saving mg and micrograms', async ({ page }, info) => {
+test('mass validation uses grams while displaying and saving mg and micrograms', async ({
+	page
+}, info) => {
 	const fixture = loadFixture('product-rich');
 	Object.assign(fixture.product.nutriments, {
 		carbohydrates: 1,
@@ -129,7 +133,9 @@ test('mass validation uses grams while displaying and saving mg and micrograms',
 	});
 });
 
-test('missing serving energy note disappears when comparable serving energy is entered', async ({ page }, info) => {
+test('missing serving energy note disappears when comparable serving energy is entered', async ({
+	page
+}, info) => {
 	const fixture = loadFixture('product-rich');
 	fixture.product.nutrition_data_per = 'serving';
 	Object.assign(fixture.product.nutriments, {
@@ -137,7 +143,16 @@ test('missing serving energy note disappears when comparable serving energy is e
 		'energy-kcal_100g': 900,
 		energy_100g: 3765.6
 	});
-	for (const nutrient of ['fat', 'carbohydrates', 'proteins', 'fiber', 'fibers', 'alcohol', 'salt', 'sugars']) {
+	for (const nutrient of [
+		'fat',
+		'carbohydrates',
+		'proteins',
+		'fiber',
+		'fibers',
+		'alcohol',
+		'salt',
+		'sugars'
+	]) {
 		const value = nutrient === 'fat' ? 10 : 0;
 		Object.assign(fixture.product.nutriments, {
 			[nutrient]: value,
@@ -180,7 +195,11 @@ for (const phrase of ['"salt AND pepper"', '"salt: AND pepper']) {
 			requests.push(route.request().postDataJSON());
 			await route.fulfill({
 				json: {
-					hits: [], count: 0, page: 1, page_count: 0, page_size: 24,
+					hits: [],
+					count: 0,
+					page: 1,
+					page_count: 0,
+					page_size: 24,
 					facets: {
 						brands: { name: 'brands', items: [{ key: 'Lindt', name: 'Lindt', count: 1 }] }
 					}
@@ -222,7 +241,9 @@ for (const phrase of ['"salt AND pepper"', '"salt: AND pepper']) {
 			.filter({ visible: true })
 			.first()
 			.click();
-		await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe(phrase + ' AND brands:("Lindt")');
+		await expect
+			.poll(() => new URL(page.url()).searchParams.get('q'))
+			.toBe(phrase + ' AND brands:("Lindt")');
 		await expect.poll(() => requests.at(-1)?.q).toBe(phrase + ' AND brands:("Lindt")');
 		await capture(page, info, 'quoted-search-with-filter');
 		const path = info.outputPath('search-requests.json');
