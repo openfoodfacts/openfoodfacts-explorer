@@ -79,7 +79,7 @@
 		"search_available_facets": "Filter available facets...",
 		"no_matching_facets": "No matching facets",
 		"remove_filter_section": "Hide this filter",
-		"close": "關閉",
+		"close": "关闭",
 		"close_facet_picker": "Close available facets",
 		"close_filters": "Close filters",
 		"clear_search": "Clear search",
@@ -99,7 +99,10 @@
 		"remove_exclude": "Remove exclude filter",
 		"remove_include_name": "Remove {name} filter",
 		"remove_exclude_name": "Remove exclude {name} filter",
-		"see_all_count": "See all ({count})"
+		"see_all_count": "See all ({count})",
+		"sort_popularity": "受欢迎度",
+		"off": "Off",
+		"on": "On"
 	},
 	"auth": {
 		"username": "用户名",
@@ -180,7 +183,7 @@
 			"terms_of_use": "使用条款"
 		},
 		"discover": {
-			"who_we_are": "我們是誰",
+			"who_we_are": "我们是谁",
 			"blog": "博客",
 			"code_of_conduct": "行为守则",
 			"vision_mission_values_and_programs": "希望、任务、价值和项目",
@@ -268,7 +271,7 @@
 		"title": "编辑您的偏好",
 		"subtitle": "您的偏好设置将保存在您的浏览器中，不会发送给 Open Food Facts 或任何其他人（但这可能意味着你从另一个设备登入时，你可能需要重新设置偏好）。",
 		"edit_preferences": "编辑首选项",
-		"close": "關閉",
+		"close": "关闭",
 		"classify_products": "根据您的喜好对产品进行分类",
 		"classify_products_desc": "根据您的偏好启用个性化产品分类。",
 		"use_default": "使用默认首选项",
@@ -880,7 +883,7 @@
 		}
 	},
 	"common": {
-		"next": "下一個",
+		"next": "下一个",
 		"back": "返回",
 		"skip": "跳过",
 		"step": "步",
@@ -918,6 +921,8 @@
 			"misc": "其他",
 			"languages": "语言",
 			"contributors": "贡献者",
+			"editors": "Editors",
+			"photographers": "Photographers",
 			"states": "州",
 			"data-sources": "Data sources",
 			"entry-dates": "加入日期",
@@ -1012,7 +1017,12 @@
 		"map_heading_origins": "Origins of the ingredients",
 		"map_heading_countries": "Where these products are sold",
 		"map_page_limited": "This map only includes data from the current page.",
-		"map_sqrt_legend": "Products (square-root scale)"
+		"map_sqrt_legend": "Products (square-root scale)",
+		"knowledge_panels": "Knowledge panels",
+		"search_options": "Search options",
+		"products": "产品",
+		"name": "名称",
+		"code": "代码"
 	},
 	"landing": {
 		"contributor_home": "Your contributor space",
