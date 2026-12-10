@@ -42,17 +42,18 @@ export function nutrimentsForSave(product: Product, original?: Product['nutrimen
 			delete entries[key];
 		} else if (key.endsWith(suffix)) {
 			const nutrient = key.slice(0, -suffix.length);
+			if (nutrient === 'energy-kj' || nutrient === 'energy-kcal') continue;
 			const unitKey = `${nutrient}_unit`;
 			if (value === original?.[key] && product.nutriments[unitKey] === original?.[unitKey]) {
 				entries[key] = product.nutriments[`${nutrient}_value`] ?? value;
-			} else if (!nutrient.startsWith('energy')) {
+			} else {
 				entries[key] = nutrientAmountForDisplay(value, product.nutriments[unitKey]);
 			}
 		}
 	}
 
 	for (const [key, value] of Object.entries(product.nutriments)) {
-		if (!key.includes('_') && value !== original?.[key]) {
+		if (!key.includes('_') && !key.startsWith('energy') && value !== original?.[key]) {
 			// The write endpoint treats an explicit blank as a clear and an omitted field as unchanged.
 			entries[`${key}${suffix}`] = nutrientAmountForDisplay(
 				value,
@@ -62,7 +63,7 @@ export function nutrimentsForSave(product: Product, original?: Product['nutrimen
 	}
 
 	// The server maps the legacy energy field to the unit-specific field on write.
-	const legacyUnit = entries.energy_unit?.toLowerCase() ?? 'kj';
+	const legacyUnit = entries.energy_unit?.toLowerCase() || 'kj';
 	if (entries[`energy-${legacyUnit}${suffix}`] !== undefined) {
 		delete entries[`energy${suffix}`];
 	}

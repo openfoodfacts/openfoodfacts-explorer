@@ -112,7 +112,10 @@
 	function syncExistingNutrients() {
 		const existingNutrients = nutrientCatalog
 			.filter((nutrient) => !DEFAULT_NUTRIENT_IDS.has(nutrient.id))
-			.filter((nutrient) => product.nutriments?.[nutrient.id] != null)
+			.filter((nutrient) => {
+				const value = product.nutriments?.[nutrient.id];
+				return value != null && value !== '';
+			})
 			.map((nutrient) => nutrient.id);
 
 		additionalNutrients = [...new Set([...additionalNutrients, ...existingNutrients])];
@@ -171,11 +174,7 @@
 		additionalNutrients = additionalNutrients.filter((nutrient) => nutrient !== id);
 		product = {
 			...product,
-			nutriments: Object.fromEntries(
-				Object.entries(product.nutriments ?? {}).filter(
-					([key]) => key !== id && key !== `${id}_unit`
-				)
-			) as Nutriments
+			nutriments: { ...product.nutriments, [id]: '' }
 		};
 	}
 

@@ -49,6 +49,84 @@ describe('getNutritionIssues', () => {
 });
 
 describe('nutrimentsForSave', () => {
+	describe.each(['100g', 'serving'] as const)('per %s', (basis) => {
+		it.each([100, 0, ''])('preserves replacement energy %s after wiping all values', (amount) => {
+			const original = {
+				energy: 100,
+				[`energy_${basis}`]: 100,
+				energy_unit: 'kJ',
+				energy_value: 100,
+				'energy-kj': 100,
+				[`energy-kj_${basis}`]: 100,
+				'energy-kj_value': 100,
+				'energy-kcal': 24,
+				[`energy-kcal_${basis}`]: 24,
+				'energy-kcal_value': 24
+			} as Nutriments;
+			const product = {
+				nutrition_data_per: basis,
+				nutriments: {
+					...Object.fromEntries(Object.keys(original).map((key) => [key, ''])),
+					[`energy-kj_${basis}`]: amount,
+					[`energy-kcal_${basis}`]: amount
+				}
+			} as Product;
+			const result = nutrimentsForSave(product, original);
+
+			expect(result[`energy-kj_${basis}`]).toBe(amount);
+			expect(result[`energy-kcal_${basis}`]).toBe(amount);
+			expect(result).not.toHaveProperty(`energy_${basis}`);
+		});
+
+		it('keeps energy edits authoritative over unsuffixed and label values', () => {
+			const original = {
+				energy: 100,
+				[`energy_${basis}`]: 100,
+				'energy-kj': 100,
+				[`energy-kj_${basis}`]: 100,
+				'energy-kj_value': 100,
+				'energy-kcal': 24,
+				[`energy-kcal_${basis}`]: 24,
+				'energy-kcal_value': 24
+			} as Nutriments;
+			const product = {
+				nutrition_data_per: basis,
+				nutriments: {
+					...original,
+					energy: '',
+					'energy-kj': '',
+					'energy-kj_value': '',
+					'energy-kcal': '',
+					'energy-kcal_value': ''
+				}
+			} as unknown as Product;
+			const result = nutrimentsForSave(product, original);
+
+			expect(result[`energy-kj_${basis}`]).toBe(100);
+			expect(result[`energy-kcal_${basis}`]).toBe(24);
+			expect(result).not.toHaveProperty(`energy_${basis}`);
+		});
+
+		it('clears removed additional nutrients without resending their old mass', () => {
+			const original = {
+				calcium: 0.003,
+				calcium_100g: 0.003,
+				calcium_serving: 0.0009,
+				calcium_value: 3,
+				calcium_unit: 'mg'
+			} as Nutriments;
+			const product = {
+				nutrition_data_per: basis,
+				nutriments: { ...original, calcium: '' }
+			} as Product;
+			const result = nutrimentsForSave(product, original);
+
+			expect(result[`calcium_${basis}`]).toBe('');
+			expect(result.calcium_unit).toBe('mg');
+			expect(result).not.toHaveProperty(`calcium_${basis === '100g' ? 'serving' : '100g'}`);
+		});
+	});
+
 	it.each(['100g', 'serving'] as const)(
 		'keeps the displayed amount for a unit-only edit per %s',
 		(basis) => {

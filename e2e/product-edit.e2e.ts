@@ -26,6 +26,52 @@ async function quantityField(page: Page) {
 }
 
 test.describe('edit product', () => {
+	for (const basis of ['100g', 'serving']) {
+		test(`clears a removed additional nutrient per ${basis}`, async ({ page }) => {
+			await loginAs(page);
+			await blockExternalHosts(page);
+			const fixture = loadFixture('product-rich');
+			fixture.product.nutrition_data_per = basis;
+			Object.assign(fixture.product.nutriments, {
+				calcium: 0.003,
+				calcium_100g: 0.003,
+				calcium_serving: 0.003,
+				calcium_value: 3,
+				calcium_unit: 'mg'
+			});
+			await page.route(
+				(url) => url.pathname === '/api/v3/product/' + BARCODE,
+				(route) => route.fulfill({ json: fixture })
+			);
+			await page.route('**/cgi/nutrients.pl*', (route) =>
+				route.fulfill({ json: { nutrients: [{ id: 'calcium', name: 'Calcium', unit: 'mg' }] } })
+			);
+			const saved = interceptSave(page, (route) =>
+				route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } })
+			);
+			await page.goto(EDIT_URL);
+			await page.locator('#nutrition > input[type="checkbox"]').check();
+			const calcium = page.locator('#calcium-input');
+			await expect(calcium).toHaveValue('3');
+			await calcium.fill('');
+			await page
+				.locator('.join')
+				.filter({ has: calcium })
+				.getByRole('button', {
+					name: 'Remove nutrient'
+				})
+				.click();
+			await expect(calcium).toHaveCount(0);
+			await page.getByRole('button', { name: /save/i }).click();
+			const { body, headers } = await saved;
+			expect(parseMultipart(body, headers['content-type'])).toMatchObject({
+				nutrition_data_per: basis,
+				nutriment_calcium: '',
+				nutriment_calcium_unit: 'mg'
+			});
+		});
+	}
+
 	test('redirects visitors who are not logged in', async ({ page }) => {
 		await blockExternalHosts(page);
 		await page.goto(EDIT_URL);
