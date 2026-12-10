@@ -1,7 +1,7 @@
 import { getOrDefault } from '#lib/api/taxonomy/types.js';
 import type { getTaxo } from '#lib/api/taxonomy/api.js';
 
-import type { MapFacet } from '../map-facets';
+import type { MapFacet } from './map-facets';
 
 type Products = Array<Partial<Record<MapFacet['tagsField'], unknown>>>;
 type Taxonomy = Awaited<ReturnType<typeof getTaxo>>;
