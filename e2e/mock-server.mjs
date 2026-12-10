@@ -15,6 +15,15 @@ const fixture = (name) =>
 // Route table: first match wins. Barcodes select the fixture.
 const routes = [
 	{
+		match: (url) => url.pathname === '/facets/contributors.json',
+		status: 503,
+		body: () => 'Page accessible to users with an Open Food Facts account'
+	},
+	{
+		match: (url) => url.pathname === '/aggregate',
+		body: () => ({ creator: 742 })
+	},
+	{
 		match: (url) => url.pathname === '/api/v3/product/3017620422003',
 		body: () => fixture('product-rich')
 	},
