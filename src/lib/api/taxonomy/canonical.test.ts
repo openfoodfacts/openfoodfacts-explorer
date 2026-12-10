@@ -1,0 +1,74 @@
+import { describe, expect, it, vi } from 'vitest';
+import { getCanonicalTagId } from './canonical';
+
+const canonicalFetch = (body: unknown) => vi.fn<typeof fetch>(async () => Response.json(body));
+
+const answer = (tag: string, exists = true) => ({
+	canonical_tags: [{ tag, exists_in_taxonomy: exists }],
+	canonical_tags_list: tag,
+	status: 'success'
+});
+
+const requestUrl = (fetch: ReturnType<typeof canonicalFetch>) => {
+	const input = fetch.mock.calls[0][0];
+	return new URL(input instanceof Request ? input.url : String(input));
+};
+
+describe('getCanonicalTagId', () => {
+	it('returns the tag id of a known unprefixed value', async () => {
+		const fetch = canonicalFetch(answer('en:breakfast-cereals'));
+
+		expect(await getCanonicalTagId(fetch, 'categories', 'breakfast-cereals', 'en')).toBe(
+			'en:breakfast-cereals'
+		);
+		const url = requestUrl(fetch);
+		expect(url.pathname).toBe('/api/v3/taxonomy_canonicalize_tags');
+		expect(url.searchParams.get('tagtype')).toBe('categories');
+		expect(url.searchParams.get('local_tags_list')).toBe('breakfast-cereals');
+		expect(url.searchParams.get('lc')).toBe('en');
+	});
+
+	it('asks with the taxonomy name of a hyphenated facet', async () => {
+		const fetch = canonicalFetch(answer('en:4-ultra-processed-food-and-drink-products'));
+
+		await getCanonicalTagId(fetch, 'nova-groups', '4', 'en');
+
+		expect(requestUrl(fetch).searchParams.get('tagtype')).toBe('nova_groups');
+	});
+
+	it('does not ask for a value that already has a prefix or lists several values', async () => {
+		const fetch = canonicalFetch(answer('en:breakfast-cereals'));
+
+		expect(await getCanonicalTagId(fetch, 'categories', 'en:breakfast-cereals', 'en')).toBe(
+			undefined
+		);
+		expect(await getCanonicalTagId(fetch, 'categories', 'a,b', 'en')).toBe(undefined);
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('returns nothing for an unknown value, a language-less id or an unchanged value', async () => {
+		expect(
+			await getCanonicalTagId(canonicalFetch(answer('fr:zzqq', false)), 'categories', 'zzqq', 'fr')
+		).toBe(undefined);
+		expect(
+			await getCanonicalTagId(canonicalFetch(answer('xx:coca-cola')), 'brands', 'coca-cola', 'en')
+		).toBe(undefined);
+		expect(
+			await getCanonicalTagId(canonicalFetch(answer('2024-01')), 'entry-dates', '2024-01', 'en')
+		).toBe(undefined);
+	});
+
+	it('returns nothing when the facet has no taxonomy or the request fails', async () => {
+		const failure = { status: 'failure', errors: [{ message: { id: 'unrecognized_value' } }] };
+		expect(await getCanonicalTagId(canonicalFetch(failure), 'nutrition-grades', 'a', 'en')).toBe(
+			undefined
+		);
+
+		const offline = vi.fn(async () => {
+			throw new TypeError('fetch failed');
+		});
+		expect(await getCanonicalTagId(offline, 'categories', 'breakfast-cereals', 'en')).toBe(
+			undefined
+		);
+	});
+});
