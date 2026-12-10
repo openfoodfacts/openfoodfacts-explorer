@@ -77,6 +77,9 @@
 		"remove_include_name": "Remove {name} filter",
 		"remove_exclude_name": "Remove exclude {name} filter",
 		"see_all_count": "See all ({count})",
+		"sort_popularity": "Popularity",
+		"off": "Off",
+		"on": "On",
 		"barcode_placeholder": "Barcode (e.g. 1234567890123)",
 		"barcode_validation_title": "Barcode must contain digits only",
 		"enter_barcode_below": "Enter the barcode below.",
@@ -888,6 +891,8 @@
 			"misc": "Miscellaneous",
 			"languages": "Languages",
 			"contributors": "Contributors",
+			"editors": "Editors",
+			"photographers": "Photographers",
 			"states": "States",
 			"data-sources": "Data sources",
 			"entry-dates": "Entry dates",
@@ -975,7 +980,12 @@
 		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Discover the {value} category on Open Food Facts Explorer.",
 		"facet_back_to_list": "Back to facets",
-		"facet_back_to_overview": "Back to {facet} overview"
+		"facet_back_to_overview": "Back to {facet} overview",
+		"knowledge_panels": "Knowledge panels",
+		"search_options": "Search options",
+		"products": "Products",
+		"name": "Name",
+		"code": "Code"
 	},
 	"landing": {
 		"title": "Open Food Facts Explorer",
