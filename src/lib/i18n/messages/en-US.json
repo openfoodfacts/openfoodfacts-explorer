@@ -68,6 +68,8 @@
 		"page_size": "Page size",
 		"advanced_view": "Advanced view",
 		"export_csv": "Export CSV",
+		"share": "Share",
+		"share_text": "Check out these search results on Open Food Facts: {query}",
 		"export_csv_exporting": "Exporting…",
 		"export_csv_success": "Exported {count} products",
 		"export_csv_error": "Failed to export search results",
@@ -97,7 +99,10 @@
 		"remove_exclude": "Remove exclude filter",
 		"remove_include_name": "Remove {name} filter",
 		"remove_exclude_name": "Remove exclude {name} filter",
-		"see_all_count": "See all ({count})"
+		"see_all_count": "See all ({count})",
+		"sort_popularity": "Popularity",
+		"off": "Off",
+		"on": "On"
 	},
 	"auth": {
 		"username": "Username",
@@ -916,6 +921,8 @@
 			"misc": "Miscellaneous",
 			"languages": "Languages",
 			"contributors": "Contributors",
+			"editors": "Editors",
+			"photographers": "Photographers",
 			"states": "States",
 			"data-sources": "Data sources",
 			"entry-dates": "Entry dates",
@@ -1025,7 +1032,12 @@
 		"map_heading_origins": "Origins of the ingredients",
 		"map_heading_countries": "Where these products are sold",
 		"map_page_limited": "This map only includes data from the current page.",
-		"map_sqrt_legend": "Products (square-root scale)"
+		"map_sqrt_legend": "Products (square-root scale)",
+		"knowledge_panels": "Knowledge panels",
+		"search_options": "Search options",
+		"products": "Products",
+		"name": "Name",
+		"code": "Code"
 	},
 	"landing": {
 		"contributor_home": "Your contributor space",

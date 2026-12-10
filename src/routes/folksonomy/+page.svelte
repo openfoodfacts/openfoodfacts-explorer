@@ -17,7 +17,7 @@
 
 	// Ensure data.keys exists and has a default empty array if undefined
 	let sortedTags = $derived.by(() => {
-		return data.keys != null ? [...data.keys].sort((a, b) => a.k.localeCompare(b.k)) : [];
+		return data.keys != null ? data.keys.toSorted((a, b) => a.k.localeCompare(b.k)) : [];
 	});
 
 	// Search functionality
@@ -37,18 +37,10 @@
 
 	// Create a function to get the grouped tags to use in derived
 	function getGroupedTags(tags: FolksonomyKey[]): [string, FolksonomyKey[]][] {
-		const groups: Record<string, FolksonomyKey[]> = {};
-
-		tags.forEach((key) => {
-			const prefix = getKeyPrefix(key.k);
-			if (groups[prefix] == null) {
-				groups[prefix] = [];
-			}
-			groups[prefix].push(key);
-		});
+		const groups = Map.groupBy(tags, (key) => getKeyPrefix(key.k));
 
 		// Sort groups by name
-		return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
+		return [...groups].sort(([a], [b]) => a.localeCompare(b));
 	}
 
 	// Fix the typing for groupedTags to be the actual grouped array
