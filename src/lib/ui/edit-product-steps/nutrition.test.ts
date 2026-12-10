@@ -163,12 +163,12 @@ describe('nutrimentsForSave', () => {
 				calcium_serving: 0.0009,
 				calcium_value: 3,
 				calcium_unit: 'mg'
-			} as Nutriments;
+			} as Partial<Nutriments>;
 			const product = {
 				nutrition_data_per: basis,
 				nutriments: { ...original, calcium: '' }
-			} as Product;
-			const result = nutrimentsForSave(product, original);
+			} as unknown as Product;
+			const result = nutrimentsForSave(product, original as Nutriments);
 
 			expect(result[`calcium_${basis}`]).toBe('');
 			expect(result.calcium_unit).toBe('mg');
