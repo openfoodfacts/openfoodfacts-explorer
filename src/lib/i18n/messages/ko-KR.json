@@ -99,7 +99,10 @@
 		"remove_exclude": "Remove exclude filter",
 		"remove_include_name": "Remove {name} filter",
 		"remove_exclude_name": "Remove exclude {name} filter",
-		"see_all_count": "See all ({count})"
+		"see_all_count": "See all ({count})",
+		"sort_popularity": "인기도",
+		"off": "Off",
+		"on": "On"
 	},
 	"auth": {
 		"username": "Username",
@@ -918,6 +921,8 @@
 			"misc": "기타",
 			"languages": "언어",
 			"contributors": "기여자",
+			"editors": "Editors",
+			"photographers": "Photographers",
 			"states": "주",
 			"data-sources": "Data sources",
 			"entry-dates": "입국 날짜",
@@ -1012,7 +1017,12 @@
 		"map_heading_origins": "Origins of the ingredients",
 		"map_heading_countries": "Where these products are sold",
 		"map_page_limited": "This map only includes data from the current page.",
-		"map_sqrt_legend": "Products (square-root scale)"
+		"map_sqrt_legend": "Products (square-root scale)",
+		"knowledge_panels": "Knowledge panels",
+		"search_options": "Search options",
+		"products": "제품",
+		"name": "이름",
+		"code": "코드"
 	},
 	"landing": {
 		"contributor_home": "Your contributor space",
