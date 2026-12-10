@@ -467,6 +467,7 @@
 			"source_link": "GS1"
 		},
 		"edit": {
+			"energy_check_skipped": "Enter energy per serving to check it against the macronutrients.",
 			"food_only": "Editing is currently available only for food products.",
 			"sidebar_navigation": "Product edit sections",
 			"sidebar": {

@@ -30,6 +30,8 @@
 	import {
 		getServingSizeValidationResult,
 		getNutritionIssues,
+		nutrientAmountForDisplay,
+		isMacronutrientEnergyCheckSkipped,
 		type Issue,
 		type IssueSeverity
 	} from './nutrition';
@@ -110,7 +112,10 @@
 	function syncExistingNutrients() {
 		const existingNutrients = nutrientCatalog
 			.filter((nutrient) => !DEFAULT_NUTRIENT_IDS.has(nutrient.id))
-			.filter((nutrient) => product.nutriments?.[nutrient.id] != null)
+			.filter((nutrient) => {
+				const value = product.nutriments?.[nutrient.id];
+				return value != null && value !== '';
+			})
 			.map((nutrient) => nutrient.id);
 
 		additionalNutrients = [...new Set([...additionalNutrients, ...existingNutrients])];
@@ -169,24 +174,25 @@
 		additionalNutrients = additionalNutrients.filter((nutrient) => nutrient !== id);
 		product = {
 			...product,
-			nutriments: Object.fromEntries(
-				Object.entries(product.nutriments ?? {}).filter(
-					([key]) => key !== id && key !== `${id}_unit`
-				)
-			) as Nutriments
+			nutriments: { ...product.nutriments, [id]: '' }
 		};
 	}
 
-	function switchKjAndKcal() {
-		const energyKj = product.nutriments?.['energy-kj_100g'] ?? product.nutriments?.['energy_100g'];
-		const energyKcal = product.nutriments?.['energy-kcal_100g'];
+	let nutritionBasis = $derived(product.nutrition_data_per ?? '100g');
+	let energyKjKey = $derived(`energy-kj_${nutritionBasis}`);
+	let energyKcalKey = $derived(`energy-kcal_${nutritionBasis}`);
+	let energyKj = $derived(
+		product.nutriments?.[energyKjKey] ?? product.nutriments?.[`energy_${nutritionBasis}`]
+	);
+	let energyKcal = $derived(product.nutriments?.[energyKcalKey]);
 
+	function switchKjAndKcal() {
 		product = {
 			...product,
 			nutriments: {
 				...product.nutriments,
-				'energy-kj_100g': energyKcal,
-				'energy-kcal_100g': energyKj
+				[energyKjKey]: energyKcal ?? '',
+				[energyKcalKey]: energyKj ?? ''
 			}
 		};
 	}
@@ -448,10 +454,8 @@
 						<input
 							id="energy-kj-input"
 							type="number"
-							value={product.nutriments?.['energy-kj_100g'] ??
-								product.nutriments?.['energy_100g'] ??
-								''}
-							oninput={(e) => handleNutrimentInput(e, 'energy-kj_100g')}
+							value={energyKj ?? ''}
+							oninput={(e) => handleNutrimentInput(e, energyKjKey)}
 							placeholder="2100"
 							step="1"
 							min="0"
@@ -479,8 +483,8 @@
 						<input
 							id="energy-kcal-input"
 							type="number"
-							value={product.nutriments?.['energy-kcal_100g'] ?? ''}
-							oninput={(e) => handleNutrimentInput(e, 'energy-kcal_100g')}
+							value={energyKcal ?? ''}
+							oninput={(e) => handleNutrimentInput(e, energyKcalKey)}
 							placeholder="500"
 							step="1"
 							min="0"
@@ -523,7 +527,10 @@
 						<input
 							id={`${nutrient}-input`}
 							type="number"
-							value={product.nutriments?.[nutrient] ?? ''}
+							value={nutrientAmountForDisplay(
+								product.nutriments?.[nutrient],
+								product.nutriments?.[`${nutrient}_unit`]
+							)}
 							oninput={(e) => handleNutrimentInput(e, nutrient)}
 							placeholder="0.0"
 							step="0.1"
@@ -534,7 +541,10 @@
 								class=""
 								onchange={(e) => {
 									const unit = e.currentTarget.value;
-									product.nutriments[`${nutrient}_unit`] = unit;
+									product = {
+										...product,
+										nutriments: { ...product.nutriments, [`${nutrient}_unit`]: unit }
+									};
 								}}
 								value={product.nutriments?.[`${nutrient}_unit`] ?? 'g'}
 							>
@@ -567,7 +577,10 @@
 							<input
 								id={`${nutrient}-input`}
 								type="number"
-								value={product.nutriments?.[nutrient] ?? ''}
+								value={nutrientAmountForDisplay(
+									product.nutriments?.[nutrient],
+									product.nutriments?.[`${nutrient}_unit`]
+								)}
 								oninput={(e) => handleNutrimentInput(e, nutrient)}
 								placeholder="0.0"
 								step="0.1"
@@ -623,6 +636,14 @@
 					</p>
 				{/if}
 			</fieldset>
+
+			{#if isMacronutrientEnergyCheckSkipped(product)}
+				<p class="text-sm text-base-content/80" role="status">
+					{$_('product.edit.energy_check_skipped', {
+						default: 'Enter energy per serving to check it against the macronutrients.'
+					})}
+				</p>
+			{/if}
 
 			{#if nutritionIssues.length > 0}
 				<div class="divider"></div>

@@ -180,6 +180,60 @@ describe('search field mappings', () => {
 });
 
 describe('extractQuery', () => {
+	it('keeps search text after a leading facet when the quote is unfinished', () => {
+		const query = 'brands:("Lindt") AND "unfinished';
+
+		expect(extractQuery(query)).toBe('"unfinished');
+		expect(parseLuceneFacets(query)).toEqual({ brands: { include: ['Lindt'], exclude: [] } });
+	});
+
+	it('preserves escaped facet values on both sides of an unfinished phrase', () => {
+		const phrase = '"unfinished AND pepper';
+		const query =
+			'brands:("Salt AND \\"Pepper\\"") AND ' + phrase + ' AND -categories:("en:sodas")';
+
+		expect(extractQuery(query)).toBe(phrase);
+		expect(parseLuceneFacets(query)).toEqual({
+			brands: { include: ['Salt AND "Pepper"'], exclude: [] },
+			categories: { include: [], exclude: ['en:sodas'] }
+		});
+	});
+
+	it('keeps facet-like text inside an unfinished phrase', () => {
+		const phrase = 'notes: "salt AND brands:("example") AND pepper';
+		const facets = { brands: { include: ['Lindt'], exclude: [] } };
+		const query = toLuceneString(phrase, facets);
+
+		expect(extractQuery(query)).toBe(phrase);
+		expect(parseLuceneFacets(query)).toEqual(facets);
+	});
+
+	it('keeps an unfinished quote and still reads the generated facet filters', () => {
+		const phrase = '"salt: AND pepper';
+		const selection = { brands: { include: ['Lindt'], exclude: ['Other'] } };
+		const query = toLuceneString(phrase, selection);
+
+		expect(extractQuery(query)).toBe(phrase);
+		expect(parseLuceneFacets(query)).toEqual(selection);
+
+		const lowercaseSeparator = phrase + ' and brands:("Lindt")';
+		expect(extractQuery(lowercaseSeparator)).toBe(phrase);
+		expect(parseLuceneFacets(lowercaseSeparator)).toEqual({
+			brands: { include: ['Lindt'], exclude: [] }
+		});
+	});
+
+	it('preserves AND inside a quoted phrase when adding or removing a facet', () => {
+		const phrase = '"salt AND pepper"';
+		const query = extractQuery(`${phrase} AND brands:("Lindt")`);
+
+		expect(query).toBe(phrase);
+		expect(toLuceneString(query, { brands: { include: ['Lindt'], exclude: [] } })).toBe(
+			`${phrase} AND brands:("Lindt")`
+		);
+		expect(toLuceneString(query, {})).toBe(phrase);
+	});
+
 	it('extracts plain query text without facet terms', () => {
 		expect(extractQuery('organic juice')).toBe('organic juice');
 	});
