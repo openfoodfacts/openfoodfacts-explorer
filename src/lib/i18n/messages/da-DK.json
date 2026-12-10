@@ -99,7 +99,10 @@
 		"remove_exclude": "Fjern ekskluderingsfilter",
 		"remove_include_name": "Fjern filteret {name}",
 		"remove_exclude_name": "Fjern ekskluder {name} filter",
-		"see_all_count": "Se alle ({count})"
+		"see_all_count": "Se alle ({count})",
+		"sort_popularity": "Popularitet",
+		"off": "Off",
+		"on": "On"
 	},
 	"auth": {
 		"username": "Brugernavn",
@@ -918,6 +921,8 @@
 			"misc": "Diverse",
 			"languages": "Sprog",
 			"contributors": "Bidragsydere",
+			"editors": "Editors",
+			"photographers": "Photographers",
 			"states": "Stater",
 			"data-sources": "Data sources",
 			"entry-dates": "Tomme datoer",
@@ -1012,7 +1017,12 @@
 		"map_heading_origins": "Origins of the ingredients",
 		"map_heading_countries": "Where these products are sold",
 		"map_page_limited": "This map only includes data from the current page.",
-		"map_sqrt_legend": "Products (square-root scale)"
+		"map_sqrt_legend": "Products (square-root scale)",
+		"knowledge_panels": "Knowledge panels",
+		"search_options": "Search options",
+		"products": "Produkter",
+		"name": "Navn",
+		"code": "Kode"
 	},
 	"landing": {
 		"contributor_home": "Your contributor space",
