@@ -12,6 +12,10 @@ test('home page loads without page errors', async ({ page }) => {
 });
 
 test('anonymous visitors see the number of distinct product creators', async ({ page }) => {
+	await page.route(
+		(url) => url.pathname === '/aggregate',
+		(route) => route.abort()
+	);
 	await page.goto('/');
 
 	const count = page.locator('a[href$="/facets/contributors"] h2');
