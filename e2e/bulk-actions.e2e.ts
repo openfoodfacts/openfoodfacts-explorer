@@ -334,4 +334,91 @@ test.describe('bulk actions', () => {
 			'Carrefour'
 		);
 	});
+
+	test('stop sending edits when the moderator leaves the page mid-run', async ({ page }) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+		await mockPermissions(page, true);
+		const patches = await recordPatches(page);
+
+		await turnOnBulkActions(page);
+		// Reach the results through an in-app link, so that Back is handled by the app
+		// (as when a moderator browses) instead of reloading the page
+		await page.evaluate(() => {
+			const link = document.createElement('a');
+			link.href = location.pathname.replace(/settings\/?$/, 'search?q=bulk-e2e');
+			document.body.append(link);
+			link.click();
+		});
+		await expect(page).toHaveURL(/\/search\?q=bulk-e2e/);
+		const toolbar = page.getByRole('toolbar', { name: 'Bulk actions' });
+		await toolbar.getByRole('button', { name: 'Select this page' }).click();
+		await toolbar.getByRole('button', { name: 'Edit selected' }).click();
+		const dialog = page.getByRole('dialog');
+		await addValues(page, 'Categories', 'en:teas');
+		await dialog.getByRole('button', { name: 'Review changes' }).click();
+		await dialog.getByRole('button', { name: 'Edit 3 products' }).click();
+		await expect(dialog).toContainText('1 / 3 done');
+
+		await page.goBack();
+		await expect(page).toHaveURL(/\/settings/);
+		// Two more requests would have been sent by now without the stop on teardown
+		await page.waitForTimeout(2500);
+		expect(patches.length).toBeLessThan(3);
+	});
+
+	test('request the Folksonomy keys once, even when there are none', async ({ page }) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+		await mockPermissions(page, true);
+		let keyRequests = 0;
+		await page.route('http://localhost:4010/keys*', async (route) => {
+			keyRequests++;
+			await route.fulfill({ json: [] });
+		});
+
+		const dialog = await openBulkEditForPage(page);
+		await dialog.getByLabel('Field to update').selectOption('folksonomy');
+		await page.waitForTimeout(1000);
+		expect(keyRequests).toBe(1);
+	});
+
+	test('explain failures in the interface language, with the server detail apart', async ({
+		page
+	}) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+		await mockPermissions(page, true);
+		await page.route('**/api/v3/product/*', async (route) => {
+			const request = route.request();
+			if (request.method() === 'GET' && request.url().includes('ingredients_text')) {
+				return route.abort('failed');
+			}
+			if (request.method() !== 'PATCH') return route.fallback();
+			await route.fulfill({ status: 500, json: { status: 'failure' } });
+		});
+
+		await turnOnBulkActions(page);
+		await page.goto(SEARCH_URL);
+
+		// A network failure ends the loading state instead of spinning forever
+		await page
+			.getByRole('button', { name: new RegExp(`Show the ingredients of .*${CODES[0]}`) })
+			.click();
+		const peek = page.getByRole('dialog');
+		await expect(peek).toContainText('The ingredients could not be loaded.');
+		await peek.getByRole('button', { name: 'Close', exact: true }).click();
+
+		const toolbar = page.getByRole('toolbar', { name: 'Bulk actions' });
+		await toolbar.getByRole('button', { name: 'Select this page' }).click();
+		await toolbar.getByRole('button', { name: 'Edit selected' }).click();
+		const dialog = page.getByRole('dialog');
+		await addValues(page, 'Categories', 'en:teas');
+		await dialog.getByRole('button', { name: 'Review changes' }).click();
+		await dialog.getByRole('button', { name: 'Edit 3 products' }).click();
+		await expect(dialog).toContainText('3 / 3 done: 0 succeeded, 3 failed', { timeout: 10_000 });
+		await expect(dialog.getByRole('listitem').filter({ hasText: CODES[0] })).toContainText(
+			'Not updated.'
+		);
+	});
 });

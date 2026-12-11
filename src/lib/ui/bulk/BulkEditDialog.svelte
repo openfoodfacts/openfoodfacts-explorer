@@ -6,6 +6,7 @@ Folksonomy property. Every action only adds data: existing values are kept.
 Steps: choose the field and values, check the preview, confirm, watch progress, read the results.
 -->
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { _ } from '#lib/i18n/index.js';
 	import { addToTagField } from '#lib/api/product.js';
 	import {
@@ -41,6 +42,8 @@ Steps: choose the field and values, check the preview, confirm, watch progress, 
 	let folksonomyValue = $state(initial.folksonomyValue);
 	let comment = $state('');
 	let folksonomyKeys = $state<string[]>([]);
+	/** Not reactive on purpose: an empty or failed answer must not trigger another request. */
+	let folksonomyKeysRequested = false;
 	let folksonomyValues = $state<string[]>([]);
 	/** The products being edited, frozen when the moderator confirms. */
 	let targets = $state<BulkSelectionItem[]>([]);
@@ -68,10 +71,14 @@ Steps: choose the field and values, check the preview, confirm, watch progress, 
 		bulkEditDraft.set({ field, entries, folksonomyKey, folksonomyValue });
 	});
 
-	// Folksonomy keys, for autocomplete, loaded the first time the field is chosen.
+	// Folksonomy keys, for autocomplete, loaded once, the first time the field is chosen.
+	// After a failure, choosing the field again retries.
 	$effect(() => {
-		if (!isFolksonomy || folksonomyKeys.length > 0) return;
-		getFolksonomyKeys(fetch).then((keys) => (folksonomyKeys = keys));
+		if (!isFolksonomy || folksonomyKeysRequested) return;
+		folksonomyKeysRequested = true;
+		getFolksonomyKeys(fetch)
+			.then((keys) => (folksonomyKeys = keys))
+			.catch(() => (folksonomyKeysRequested = false));
 	});
 
 	// Known values of the chosen key, for autocomplete.
@@ -83,8 +90,13 @@ Steps: choose the field and values, check the preview, confirm, watch progress, 
 		}
 		let cancelled = false;
 		const timer = setTimeout(async () => {
-			const values = await getFolksonomyValues(fetch, key);
-			if (!cancelled) folksonomyValues = values.map((value) => value.v);
+			try {
+				const values = await getFolksonomyValues(fetch, key);
+				if (!cancelled) folksonomyValues = values.map((value) => value.v);
+			} catch {
+				// Suggestions are optional: the moderator can still type a value
+				if (!cancelled) folksonomyValues = [];
+			}
 		}, 300);
 		return () => {
 			cancelled = true;
@@ -172,6 +184,11 @@ Steps: choose the field and values, check the preview, confirm, watch progress, 
 	function stop() {
 		abortController?.abort();
 	}
+
+	// Leaving the page (e.g. with the browser's Back button) during a run unmounts the dialog:
+	// stop there, so no edit is sent that the moderator can no longer follow or stop.
+	// The request in progress still finishes, as with the stop button.
+	onDestroy(stop);
 
 	function unselectSucceeded() {
 		bulkSelection.remove(succeeded.map((result) => result.code));
@@ -385,7 +402,8 @@ Steps: choose the field and values, check the preview, confirm, watch progress, 
 							<span class="font-mono">{result.code}</span>
 							<span class="min-w-0 break-words text-base-content/70">
 								{#if !result.ok}
-									{result.error}
+									{$_('bulk.not_updated', { default: 'Not updated.' })}
+									<span class="block font-mono text-xs">{result.error}</span>
 								{:else if namesByCode.get(result.code)}
 									{namesByCode.get(result.code)}
 								{/if}

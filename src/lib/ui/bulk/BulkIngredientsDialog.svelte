@@ -4,6 +4,7 @@ Shows the ingredients list of the product in `ingredientsPeek`, so a moderator c
 whether a product belongs in the selection before a bulk edit. Render it once per page.
 -->
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import { _ } from '#lib/i18n/index.js';
 	import { getIngredientsText } from '#lib/api/product.js';
 	import { getLanguageCode, preferences } from '#lib/settings.js';
@@ -27,16 +28,27 @@ whether a product belongs in the selection before a bulk edit. Render it once pe
 		loading = true;
 		text = undefined;
 		error = undefined;
-		getIngredientsText(fetch, product.code, getLanguageCode($preferences.locale)).then((result) => {
-			if (cancelled) return;
-			loading = false;
-			text = result.text;
-			error = result.error;
-		});
+		getIngredientsText(fetch, product.code, getLanguageCode($preferences.locale))
+			.then((result) => {
+				if (cancelled) return;
+				text = result.text;
+				error = result.error;
+			})
+			.catch((reason: unknown) => {
+				if (cancelled) return;
+				error = reason instanceof Error ? reason.message : String(reason);
+			})
+			.finally(() => {
+				if (!cancelled) loading = false;
+			});
 		return () => {
 			cancelled = true;
 		};
 	});
+
+	// Leaving the page without closing the dialog does not fire `close`:
+	// forget the product, or the next product list would open its preview again.
+	onDestroy(() => ingredientsPeek.set(null));
 </script>
 
 <dialog
@@ -60,7 +72,10 @@ whether a product belongs in the selection before a bulk edit. Render it once pe
 				<span class="loading loading-sm loading-spinner" aria-hidden="true"></span>
 				<span class="sr-only">{$_('general.loading', { default: 'Loading…' })}</span>
 			{:else if error}
-				<p class="text-error">{error}</p>
+				<p class="text-error">
+					{$_('bulk.ingredients_error', { default: 'The ingredients could not be loaded.' })}
+				</p>
+				<p class="mt-1 font-mono text-xs text-base-content/70">{error}</p>
 			{:else if text}
 				<p class="whitespace-pre-line">{text}</p>
 			{:else}

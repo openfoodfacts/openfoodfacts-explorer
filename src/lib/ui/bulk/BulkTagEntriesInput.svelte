@@ -47,10 +47,16 @@ pasted at once, separated by commas. Added values are shown as removable badges.
 			return;
 		}
 		timer = setTimeout(async () => {
-			const { data } = await getTaxonomySuggestions(fetch, field, term.trim(), 10);
+			let found: unknown[] = [];
+			try {
+				const { data } = await getTaxonomySuggestions(fetch, field, term.trim(), 10);
+				found = data?.suggestions ?? [];
+			} catch {
+				// Suggestions are optional: the moderator can still type the value
+			}
 			// Ignore an answer for something the moderator is no longer typing
 			if (term !== text) return;
-			suggestions = (data?.suggestions ?? []).filter(
+			suggestions = found.filter(
 				(suggestion): suggestion is string => typeof suggestion === 'string'
 			);
 		}, SUGGESTION_DELAY_MS);

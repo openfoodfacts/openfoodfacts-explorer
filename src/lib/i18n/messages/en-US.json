@@ -1287,11 +1287,13 @@
 		"rate_limit_note": "One request every {seconds} s. Keep this dialog open until it ends.",
 		"result_ok": "Succeeded:",
 		"result_failed": "Failed:",
+		"not_updated": "Not updated.",
 		"stop": "Stop after the current product",
 		"unselect_succeeded": "Unselect updated products",
 		"close": "Close",
 		"ingredients_title": "Ingredients",
 		"ingredients_missing": "This product has no ingredients list.",
+		"ingredients_error": "The ingredients could not be loaded.",
 		"select_this_product": "Select this product",
 		"unselect_product": "Unselect this product"
 	}
