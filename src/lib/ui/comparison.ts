@@ -40,16 +40,13 @@ export function getDirection(nutrientKey: string): Direction {
 /** Turn a raw nutriment value into a number, or null when it is not one. */
 function toNumber(rawValue: unknown): number | null {
 	if (typeof rawValue === 'number') {
-		return rawValue;
+		return Number.isFinite(rawValue) ? rawValue : null;
 	}
 
 	// Some values come as strings, e.g. "4.2"
 	if (typeof rawValue === 'string') {
 		const parsed = parseFloat(rawValue);
-		if (isNaN(parsed)) {
-			return null;
-		}
-		return parsed;
+		return Number.isFinite(parsed) ? parsed : null;
 	}
 
 	return null;
@@ -136,10 +133,10 @@ export function getRank(products: Product[], nutrientKey: string, value: number)
 	};
 }
 
-/** Percentage difference from the reference, or null when the reference is 0. */
+/** Percentage difference from the reference, or null when the reference is 0 or inputs are non-finite. */
 export function calculatePercentageDiff(value: number, reference: number): number | null {
 	// A change from 0 has no percentage
-	if (reference === 0) {
+	if (!Number.isFinite(value) || !Number.isFinite(reference) || reference === 0) {
 		return null;
 	}
 
