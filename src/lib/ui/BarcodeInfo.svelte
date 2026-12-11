@@ -237,7 +237,7 @@
 				{#if code.length >= 3}
 					<a
 						class="btn btn-soft btn-sm"
-						href={`${resolve('search')}?barcode_prefix=${encodeURIComponent(code.slice(0, 3))}`}
+						href={`${resolve('search')}?q=${encodeURIComponent(`code:${code.slice(0, 3)}*`)}`}
 					>
 						{$_('product.barcode.similar_products', { default: 'Similar products' })}
 					</a>
