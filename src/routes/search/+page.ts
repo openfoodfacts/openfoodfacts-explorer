@@ -64,7 +64,7 @@ async function getPrices(
 }
 
 export const load: PageLoad = async ({ fetch, url }) => {
-	const query = url.searchParams.get('q');
+	const query = url.searchParams.get('q')?.trim() ?? null;
 	const sortBy = url.searchParams.get('sort_by') || '-unique_scans_n';
 
 	if (query == null || query.length === 0) {
