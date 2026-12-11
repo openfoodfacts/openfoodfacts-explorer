@@ -46,21 +46,27 @@ describe('getCanonicalTagId', () => {
 		expect(fetch).not.toHaveBeenCalled();
 	});
 
-	it('returns nothing for an unknown value, a language-less id or an unchanged value', async () => {
+	it('returns nothing for an unknown value or an unchanged value', async () => {
 		expect(
 			await getCanonicalTagId(canonicalFetch(answer('fr:zzqq', false)), 'categories', 'zzqq', 'fr')
 		).toBe(undefined);
 		expect(
-			await getCanonicalTagId(canonicalFetch(answer('xx:coca-cola')), 'brands', 'coca-cola', 'en')
-		).toBe(undefined);
-		expect(
-			await getCanonicalTagId(canonicalFetch(answer('2024-01')), 'entry-dates', '2024-01', 'en')
+			await getCanonicalTagId(canonicalFetch(answer('cereals')), 'categories', 'cereals', 'en')
 		).toBe(undefined);
 	});
 
-	it('returns nothing when the facet has no taxonomy or the request fails', async () => {
+	it('does not ask for brands or a facet the API cannot canonicalize', async () => {
+		const fetch = canonicalFetch(answer('en:a'));
+
+		expect(await getCanonicalTagId(fetch, 'brands', 'ferrero', 'en')).toBe(undefined);
+		expect(await getCanonicalTagId(fetch, 'nutrition-grades', 'a', 'en')).toBe(undefined);
+		expect(await getCanonicalTagId(fetch, 'editors', 'someone', 'en')).toBe(undefined);
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('returns nothing when the request fails', async () => {
 		const failure = { status: 'failure', errors: [{ message: { id: 'unrecognized_value' } }] };
-		expect(await getCanonicalTagId(canonicalFetch(failure), 'nutrition-grades', 'a', 'en')).toBe(
+		expect(await getCanonicalTagId(canonicalFetch(failure), 'categories', 'zzqq', 'en')).toBe(
 			undefined
 		);
 

@@ -2,6 +2,29 @@ import { createProductsApi } from '../product';
 
 type CanonicalTag = { tag: string; exists_in_taxonomy?: boolean };
 
+// Facets whose values taxonomy_canonicalize_tags turns into a language-prefixed tag id.
+// Brands are left out: they come back as `xx:` ids, which are stored without the prefix too.
+const CANONICAL_FACETS = new Set([
+	'categories',
+	'countries',
+	'labels',
+	'origins',
+	'nova-groups',
+	'packaging',
+	'ingredients',
+	'additives',
+	'vitamins',
+	'minerals',
+	'amino-acids',
+	'nucleotides',
+	'other-nutritional-substances',
+	'allergens',
+	'traces',
+	'misc',
+	'languages',
+	'states'
+]);
+
 /** The known taxonomy tag id of an unprefixed or localized facet value, when it differs from the value. */
 export async function getCanonicalTagId(
 	fetch: typeof window.fetch,
@@ -9,7 +32,7 @@ export async function getCanonicalTagId(
 	value: string,
 	lang: string
 ): Promise<string | undefined> {
-	if (/[:,]/.test(value)) return undefined;
+	if (!CANONICAL_FACETS.has(facet) || /[:,]/.test(value)) return undefined;
 	try {
 		const { data } = await createProductsApi(fetch).apiv3.client.GET(
 			'/api/v3/taxonomy_canonicalize_tags',
@@ -20,10 +43,7 @@ export async function getCanonicalTagId(
 			}
 		);
 		const tag = (data as { canonical_tags?: CanonicalTag[] } | undefined)?.canonical_tags?.[0];
-		// Language-less ids (brands) are still stored both with and without `xx:`.
-		if (!tag?.exists_in_taxonomy || tag.tag === value || tag.tag.startsWith('xx:')) {
-			return undefined;
-		}
+		if (!tag?.exists_in_taxonomy || tag.tag === value) return undefined;
 		return tag.tag;
 	} catch {
 		return undefined;
