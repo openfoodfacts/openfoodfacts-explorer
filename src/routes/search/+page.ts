@@ -10,6 +10,7 @@ import {
 	getBulkProductCardsAndAttributes,
 	MAX_PRODUCTS_PER_REQUEST
 } from '#lib/api/bulk-product-details.js';
+import { normalizeBarcodeQuery } from './barcode.js';
 
 function isValidEAN13(code: string): boolean {
 	if (!/^\d{13}$/.test(code)) {
@@ -63,7 +64,7 @@ async function getPrices(
 }
 
 export const load: PageLoad = async ({ fetch, url }) => {
-	const query = url.searchParams.get('q');
+	const query = url.searchParams.get('q')?.trim() ?? null;
 	const sortBy = url.searchParams.get('sort_by') || '-unique_scans_n';
 
 	if (query == null || query.length === 0) {
@@ -73,6 +74,11 @@ export const load: PageLoad = async ({ fetch, url }) => {
 	// If the code is an EAN13 code, we can directly fetch the product
 	if (isValidEAN13(query)) {
 		redirect(308, resolveForUrl(url, '/products/[barcode]', { barcode: query }));
+	}
+
+	const normalizedBarcode = normalizeBarcodeQuery(query);
+	if (normalizedBarcode !== null) {
+		redirect(308, resolveForUrl(url, '/products/[barcode]', { barcode: normalizedBarcode }));
 	}
 
 	const page = parseInt(url.searchParams.get('page') || '1', 10);
