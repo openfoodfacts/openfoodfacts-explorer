@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { getCanonicalTagId } from './canonical';
 
 const canonicalFetch = (body: unknown) => vi.fn<typeof fetch>(async () => Response.json(body));
@@ -76,5 +76,25 @@ describe('getCanonicalTagId', () => {
 		expect(await getCanonicalTagId(offline, 'categories', 'breakfast-cereals', 'en')).toBe(
 			undefined
 		);
+	});
+
+	it('gives up without a redirect when the lookup is too slow', async () => {
+		const timeout = new AbortController();
+		const timeoutSpy = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timeout.signal);
+		onTestFinished(() => timeoutSpy.mockRestore());
+		const hanging = vi.fn<typeof fetch>(
+			(input) =>
+				new Promise((_, reject) => {
+					const { signal } = input as Request;
+					signal.addEventListener('abort', () => reject(signal.reason));
+				})
+		);
+
+		const lookup = getCanonicalTagId(hanging, 'categories', 'breakfast-cereals', 'en');
+		await vi.waitFor(() => expect(hanging).toHaveBeenCalled());
+		timeout.abort(new DOMException('timed out', 'TimeoutError'));
+
+		expect(await lookup).toBe(undefined);
+		expect(timeoutSpy.mock.calls[0][0]).toBeLessThanOrEqual(2000);
 	});
 });

@@ -2,6 +2,9 @@ import { createProductsApi } from '../product';
 
 type CanonicalTag = { tag: string; exists_in_taxonomy?: boolean };
 
+// A slow taxonomy answer must not hold up the product list: past this, render without a redirect.
+const LOOKUP_TIMEOUT_MS = 1500;
+
 // Facets whose values taxonomy_canonicalize_tags turns into a language-prefixed tag id.
 // Brands are left out: they come back as `xx:` ids, which are stored without the prefix too.
 const CANONICAL_FACETS = new Set([
@@ -39,7 +42,8 @@ export async function getCanonicalTagId(
 			{
 				params: {
 					query: { tagtype: facet.replaceAll('-', '_'), local_tags_list: value, lc: lang }
-				}
+				},
+				signal: AbortSignal.timeout(LOOKUP_TIMEOUT_MS)
 			}
 		);
 		const tag = (data as { canonical_tags?: CanonicalTag[] } | undefined)?.canonical_tags?.[0];
