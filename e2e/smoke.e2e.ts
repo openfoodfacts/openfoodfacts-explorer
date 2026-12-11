@@ -13,6 +13,7 @@ test('home page loads without page errors', async ({ page }) => {
 
 test('skip-to-content link moves keyboard focus to the main landmark', async ({ page }) => {
 	await page.goto('/');
+	await page.waitForURL((url) => url.pathname !== '/');
 
 	const main = page.locator('main#main-content');
 	await expect(main).toBeVisible();
