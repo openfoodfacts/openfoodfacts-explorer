@@ -163,6 +163,13 @@
 		const applyNavigation = () => {
 			const mainQuery = extractQuery(data.query);
 			const newQuery = toLuceneString(mainQuery, nextFacets);
+
+			// The search page needs a query, so there is nothing left to show here
+			if (newQuery === '') {
+				goto(resolve('explore'), { replace: true });
+				return;
+			}
+
 			const newUrl = new URL(page.url.href);
 			newUrl.searchParams.set('q', newQuery);
 			newUrl.searchParams.set('page', '1');
