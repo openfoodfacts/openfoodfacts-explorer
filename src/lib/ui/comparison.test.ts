@@ -57,6 +57,18 @@ describe('getNutrientValue', () => {
 
 		expect(getNutrientValue(product, 'sugars_100g')).toBeNull();
 	});
+
+	it('returns null for NaN and Infinity values', () => {
+		expect(getNutrientValue(productWith({ sugars_100g: NaN }), 'sugars_100g')).toBeNull();
+		expect(getNutrientValue(productWith({ sugars_100g: Infinity }), 'sugars_100g')).toBeNull();
+		expect(getNutrientValue(productWith({ sugars_100g: 'Infinity' }), 'sugars_100g')).toBeNull();
+	});
+
+	it('falls back to fibers_100g when fiber_100g is NaN', () => {
+		const product = productWith({ fiber_100g: NaN, fibers_100g: 6.4 });
+
+		expect(getNutrientValue(product, 'fiber_100g')).toBe(6.4);
+	});
 });
 
 describe('calculatePercentageDiff', () => {
@@ -70,6 +82,11 @@ describe('calculatePercentageDiff', () => {
 
 	it('returns null when the reference is 0', () => {
 		expect(calculatePercentageDiff(10.6, 0)).toBeNull();
+	});
+
+	it('returns null when value or reference is non-finite', () => {
+		expect(calculatePercentageDiff(NaN, 4)).toBeNull();
+		expect(calculatePercentageDiff(4, Infinity)).toBeNull();
 	});
 });
 
@@ -89,6 +106,18 @@ describe('getBestValue and getWorstValue', () => {
 	it('returns null when no product has the nutrient', () => {
 		expect(getBestValue(products, 'fiber_100g')).toBeNull();
 		expect(getWorstValue(products, 'fiber_100g')).toBeNull();
+	});
+
+	it('ignores non-finite values when finding best and worst', () => {
+		const withNaN = [
+			productWith({ sugars_100g: 4.2 }),
+			productWith({ sugars_100g: NaN }),
+			productWith({ sugars_100g: Infinity }),
+			productWith({ sugars_100g: 10.6 })
+		];
+
+		expect(getBestValue(withNaN, 'sugars_100g')).toBe(4.2);
+		expect(getWorstValue(withNaN, 'sugars_100g')).toBe(10.6);
 	});
 });
 
@@ -138,5 +167,16 @@ describe('getRank', () => {
 		const products = [productWith({ salt_100g: 0 }), productWith({ salt_100g: 0 })];
 
 		expect(getRank(products, 'salt_100g', 0)).toEqual({ isBest: false, isWorst: false });
+	});
+
+	it('ranks finite values normally when another product has NaN', () => {
+		const products = [
+			productWith({ sugars_100g: 4.2 }),
+			productWith({ sugars_100g: NaN }),
+			productWith({ sugars_100g: 10.6 })
+		];
+
+		expect(getRank(products, 'sugars_100g', 4.2)).toEqual({ isBest: true, isWorst: false });
+		expect(getRank(products, 'sugars_100g', 10.6)).toEqual({ isBest: false, isWorst: true });
 	});
 });
