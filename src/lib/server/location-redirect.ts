@@ -4,6 +4,8 @@ import { parseUrlLocation } from '#lib/url-location.js';
 const UNPREFIXED_PATH_ALLOWLIST = [
 	/^\/(?:health|site\.webmanifest)$/,
 	/^\/oauth\/(?:login|logout)\/callback$/,
+	// Called by the CMS on another site; a redirect would break its CORS preflight
+	/^\/contents\/preview$/,
 	/^\/(?:_app|assets)\//,
 	/^\/(?:favicon\.ico|Placeholder\.svg|login\.svg)$/
 ];

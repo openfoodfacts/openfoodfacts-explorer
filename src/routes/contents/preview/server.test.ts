@@ -1,0 +1,63 @@
+import { describe, expect, it, vi } from 'vitest';
+import { OPTIONS, POST } from './+server';
+
+vi.mock('$app/env', () => ({ dev: false }));
+vi.mock('$app/env/private', () => ({ CONTENTS_PREVIEW_ORIGINS: 'https://cms.example.org' }));
+vi.mock('../../../app.css?inline', () => ({ default: 'body{}' }));
+
+const ALLOWED = 'https://cms.example.org';
+const PREVIEW_URL = 'https://explorer.example.org/contents/preview';
+
+function event(method: string, origin: string | null, body?: string) {
+	const headers = new Headers({ 'content-type': 'application/json' });
+	if (origin) headers.set('origin', origin);
+	return {
+		request: new Request(PREVIEW_URL, { method, headers, body }),
+		url: new URL(PREVIEW_URL),
+		fetch: vi.fn(async () => new Response(null, { status: 404 }))
+	} as unknown as Parameters<typeof POST>[0];
+}
+
+describe('POST /contents/preview', () => {
+	it('renders the page for an allowed origin', async () => {
+		const response = await POST(event('POST', ALLOWED, JSON.stringify({ content: '# Hello' })));
+		expect(response.status).toBe(200);
+		expect(response.headers.get('access-control-allow-origin')).toBe(ALLOWED);
+		expect(response.headers.get('content-type')).toContain('text/html');
+		expect(await response.text()).toContain('Hello');
+	});
+
+	it('returns 400 with CORS headers for a body that is not JSON', async () => {
+		const response = await POST(event('POST', ALLOWED, '{not json'));
+		expect(response.status).toBe(400);
+		expect(response.headers.get('access-control-allow-origin')).toBe(ALLOWED);
+	});
+
+	it('returns 400 with CORS headers for an invalid request', async () => {
+		const response = await POST(event('POST', ALLOWED, JSON.stringify({ content: 3 })));
+		expect(response.status).toBe(400);
+		expect(response.headers.get('access-control-allow-origin')).toBe(ALLOWED);
+	});
+
+	it('refuses other origins without CORS headers', async () => {
+		const response = await POST(
+			event('POST', 'https://evil.example.org', JSON.stringify({ content: '# Hello' }))
+		);
+		expect(response.status).toBe(403);
+		expect(response.headers.get('access-control-allow-origin')).toBeNull();
+	});
+});
+
+describe('OPTIONS /contents/preview', () => {
+	it('allows the configured origin', async () => {
+		const response = await OPTIONS(event('OPTIONS', ALLOWED));
+		expect(response.status).toBe(204);
+		expect(response.headers.get('access-control-allow-origin')).toBe(ALLOWED);
+	});
+
+	it('refuses other origins', async () => {
+		const response = await OPTIONS(event('OPTIONS', 'https://evil.example.org'));
+		expect(response.status).toBe(403);
+		expect(response.headers.get('access-control-allow-origin')).toBeNull();
+	});
+});

@@ -42,6 +42,9 @@ COPY --from=build --chown=node:node /app/package.json ./package.json
 
 ENV NODE_ENV=production
 ENV PORT=3000
+# adapter-node defaults to 512K. The CMS preview (/contents/preview) accepts pages up to 2 MB
+# with unsaved images inlined. This limit applies to every route.
+ENV BODY_SIZE_LIMIT=2M
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
     CMD curl -f http://localhost:3000/health || exit 1
