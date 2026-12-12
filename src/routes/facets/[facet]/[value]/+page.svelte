@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
-	import { resolve } from '$app/paths';
+	import { resolve } from '#lib/paths.js';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
-	import { goto } from '$app/navigation';
+	import { goto } from '#lib/navigation.js';
 	import { page } from '$app/state';
 	import { browser } from '$app/env';
 
@@ -14,7 +14,7 @@
 	import Metadata from '#lib/Metadata.svelte';
 	import ProductGrid from '#lib/ui/ProductGrid.svelte';
 	import PersonalizedSearchToggle from '#lib/ui/PersonalizedSearchToggle.svelte';
-	import BackLink from '#lib/ui/facets/BackLink.svelte';
+	import Breadcrumbs from '#lib/ui/Breadcrumbs.svelte';
 
 	import type { PageProps } from './$types';
 	import {
@@ -29,11 +29,16 @@
 		facet,
 		results,
 		knowledgePanels,
+		tagKnowledgePanels,
 		searchOptions,
 		productAttributes,
 		distributionData,
 		mapFacet
 	} = $derived(data);
+
+	const facetLabel = $derived(
+		facet.value.replace(/^[a-z]{2,3}:(.+)$/, (_, name: string) => name.replaceAll('-', ' '))
+	);
 
 	// untrack: refetch only on facet/value change, not on page or sort.
 	const facetName = $derived(data.facet.name);
@@ -66,30 +71,27 @@
 
 <Metadata
 	title={$_('facets.facet_value_website_title', {
-		values: { facet: facet.name, value: facet.value }
+		values: { facet: facet.name, value: facetLabel }
 	})}
 	description={$_('facets.facet_value_website_description', {
-		values: { facet: facet.name, value: facet.value }
+		values: { facet: facet.name, value: facetLabel }
 	})}
+	canonicalUrl={data.canonicalUrl}
 />
 
-<h2 class="my-8 flex items-center gap-2 text-3xl font-bold">
-	<BackLink
-		href={resolve('/facets/[facet]', { facet: facet.name })}
-		label={$_('facets.facet_back_to_overview', {
-			values: { facet: facet.name },
-			default: 'Back to {facet} overview'
-		})}
-	/>
-	<span
-		>{$_('facets.value_heading', {
-			values: {
-				facet: $_(`facets.names.${facet.name}`, { default: facet.name }),
-				value: facet.value
-			},
-			default: 'Exploring {facet}: {value}'
-		})}</span
-	>
+<Breadcrumbs
+	breadcrumbs={[
+		{ name: $_('navigation.explore_by', { default: 'Explore by' }), href: resolve('facets') },
+		{
+			name: $_(`facets.names.${facet.name}`, { default: facet.name }),
+			href: resolve('/facets/[facet]', { facet: facet.name })
+		},
+		{ name: facetLabel }
+	]}
+/>
+
+<h2 class="mt-6 mb-8 flex items-center gap-2 text-3xl font-bold">
+	<span>{facetLabel}</span>
 </h2>
 
 {#snippet chips(items: HierarchyItem[], counts?: Map<string, number>)}
@@ -175,15 +177,22 @@
 {/if}
 
 <div class="my-8 flex w-full flex-col gap-4">
-	{#if Object.entries(knowledgePanels).length > 0}
+	{#if 'root' in tagKnowledgePanels || Object.entries(knowledgePanels).length > 0}
 		<div class="w-full">
-			<h2 class="mb-2 grow text-2xl font-bold">Knowledge Panels</h2>
+			<h2 class="mb-2 grow text-2xl font-bold">
+				{$_('facets.knowledge_panels', { default: 'Knowledge panels' })}
+			</h2>
+			{#if 'root' in tagKnowledgePanels}
+				<KnowledgePanels panels={tagKnowledgePanels} roots={['root']} summary={false} />
+			{/if}
 			<KnowledgePanels panels={knowledgePanels} summary={false} />
 		</div>
 	{/if}
 
 	<div class="w-full space-y-2">
-		<h2 class="mb-2 grow text-2xl font-bold">Search Options</h2>
+		<h2 class="mb-2 grow text-2xl font-bold">
+			{$_('facets.search_options', { default: 'Search options' })}
+		</h2>
 		<div class="grid gap-4 md:grid-cols-3">
 			<label class="select w-full">
 				<span class="label w-50">{$_('search.page_size')}</span>
@@ -212,7 +221,9 @@
 						goto(`?${params}`);
 					}}
 				>
-					<option value="popularity">Popularity</option>
+					<option value="popularity"
+						>{$_('search.sort_popularity', { default: 'Popularity' })}</option
+					>
 					<option value="nutriscore_score">{$_('nutriscore')}</option>
 					<option value="environmental_score_score">{$_('ecoscore')}</option>
 					<option value="created_t">{$_('search.creation_date')}</option>
@@ -228,8 +239,8 @@
 						listView = e.currentTarget.value === 'true';
 					}}
 				>
-					<option value="false">Off</option>
-					<option value="true">On</option>
+					<option value="false">{$_('search.off', { default: 'Off' })}</option>
+					<option value="true">{$_('search.on', { default: 'On' })}</option>
 				</select>
 			</label>
 		</div>
@@ -237,7 +248,7 @@
 </div>
 
 <div class="my-8">
-	<h2 class="text-2xl font-bold">Products</h2>
+	<h2 class="text-2xl font-bold">{$_('facets.products', { default: 'Products' })}</h2>
 	<div class="my-8">
 		{#if !listView}
 			<!-- Preferences Collapsible Section -->
@@ -253,20 +264,23 @@
 			<table class="table my-4">
 				<thead>
 					<tr>
-						<th>Code</th>
-						<th>Name</th>
+						<th>{$_('facets.code', { default: 'Code' })}</th>
+						<th>{$_('facets.name', { default: 'Name' })}</th>
 					</tr>
 				</thead>
 				<tbody>
 					{#each results.products as { product_name, code } (code)}
-						<tr class="cursor-pointer hover:bg-base-200" onclick={() => goto(`/products/${code}`)}>
+						<tr
+							class="cursor-pointer hover:bg-base-200"
+							onclick={() => goto(resolve('/products/[barcode]', { barcode: code }))}
+						>
 							<td>
-								<a href={`/products/${code}`} class="link">
+								<a href={resolve('/products/[barcode]', { barcode: code })} class="link">
 									{code}
 								</a>
 							</td>
 							<td>
-								<a href={`/products/${code}`}>
+								<a href={resolve('/products/[barcode]', { barcode: code })}>
 									{product_name}
 								</a>
 							</td>
@@ -282,7 +296,7 @@
 		pageUrl={(n) => {
 			const params = new SvelteURLSearchParams(page.url.search);
 			params.set('page', n.toString());
-			return `?${params}`;
+			return `${resolve('/facets/[facet]/[value]', { facet: facet.name, value: facetValue })}?${params}`;
 		}}
 	/>
 </div>
