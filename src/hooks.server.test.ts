@@ -32,7 +32,7 @@ const AHREFSBOT = 'Mozilla/5.0 (compatible; AhrefsBot/6.1; +http://ahrefs.com/ro
 const FIREFOX = 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/114.0';
 
 const productPage = (userAgent: string) => {
-	const url = new URL('https://world.openfoodfacts.org/products/3017620422003');
+	const url = new URL('https://world.openfoodfacts.org/world-en/products/3017620422003');
 	return {
 		route: { id: '/products/[barcode]' },
 		params: { barcode: '3017620422003' },

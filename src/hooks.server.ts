@@ -2,34 +2,43 @@ import { sequence, type Handle, type HandleFetch } from '@sveltejs/kit/hooks';
 import * as Sentry from '@sentry/sveltekit';
 import { clearWindow } from 'isomorphic-dompurify';
 
-import { locale } from '#lib/i18n/index.js';
+import { redirect } from '@sveltejs/kit';
+import { parseUrlLocation } from '#lib/url-location.js';
+import { resolveAvailableLocale } from '#lib/i18n/index.js';
+import { withRequestLocale } from '#lib/server/request-locale.js';
+import { locationRedirect } from '#lib/server/location-redirect.js';
 import { createIndexingHandle } from '#lib/server/indexing.js';
 import { ServerTiming } from '#lib/server/timing.ts';
+import { withClientIp } from '#lib/server/client-ip.js';
 import { dev } from '$app/env';
+import { CLIENT_IP_ALLOWED_ORIGINS } from '$app/env/private';
 
 const handleRequest: Handle = async ({ event, resolve }) => {
 	// Server timing setup
 	const startTime = performance.now();
 
-	const lang = event.request.headers.get('accept-language')?.split(',')[0];
-	if (lang) {
-		locale.set(lang);
-	}
-
+	const acceptLanguage = event.request.headers.get('accept-language');
+	const destination = locationRedirect(event.url, acceptLanguage);
+	if (destination) redirect(307, destination);
+	const urlLocation = parseUrlLocation(event.url.pathname);
+	// FIXME: We only consider the first language in Accept-Language.
+	const lang = resolveAvailableLocale(
+		urlLocation?.language ?? acceptLanguage?.split(',')[0]?.split(';')[0].trim()
+	);
 	event.locals.timing = new ServerTiming();
 
-	const resolved = await resolve(event, {
-		transformPageChunk: ({ html }) => {
-			// Replace the %lang% placeholder in app.html with the user's active language
-			// from the accept-language header to ensure proper accessibility and SEO.
-			return html.replace('%lang%', lang || 'en');
-		},
-		filterSerializedResponseHeaders(name) {
-			return ['content-length', 'content-type', 'etag', 'cache-control'].includes(
-				name.toLowerCase()
-			);
-		}
-	});
+	const resolved = await withRequestLocale(lang, () =>
+		resolve(event, {
+			transformPageChunk: ({ html }) => {
+				return html.replace('%lang%', lang);
+			},
+			filterSerializedResponseHeaders(name) {
+				return ['content-length', 'content-type', 'etag', 'cache-control'].includes(
+					name.toLowerCase()
+				);
+			}
+		})
+	);
 
 	event.locals.timing.add('total', performance.now() - startTime, 'Total request time');
 
@@ -64,7 +73,14 @@ export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
 	const kind = url.origin === event.url.origin ? 'internal' : 'external';
 	const desc = `${request.method} ${url.pathname}`.replace(/"/g, '');
 
-	return event.locals.timing.measure(`fetch-${kind}`, () => fetch(request), desc);
+	// If the request is to a trusted origin, add the client's IP address to the request headers.
+	const reqWithClientIp = withClientIp(
+		request,
+		() => event.getClientAddress(),
+		CLIENT_IP_ALLOWED_ORIGINS
+	);
+
+	return event.locals.timing.measure(`fetch-${kind}`, () => fetch(reqWithClientIp), desc);
 };
 
 export const handleError = Sentry.handleErrorWithSentry();
