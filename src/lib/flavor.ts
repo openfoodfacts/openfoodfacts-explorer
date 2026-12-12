@@ -48,6 +48,6 @@ export function toWebsiteFlavor(value: string): WebsiteFlavor {
 export function getWebsiteFlavorFromParam(flavorParam: string | null): WebsiteFlavor | undefined {
 	if (flavorParam == null || flavorParam.trim() === '') return undefined;
 
-	const flavor = WEBSITE_FLAVOR_ALIASES[flavorParam.trim().toLowerCase()];
-	return flavor;
+	const alias = flavorParam.trim().toLowerCase();
+	return Object.hasOwn(WEBSITE_FLAVOR_ALIASES, alias) ? WEBSITE_FLAVOR_ALIASES[alias] : undefined;
 }
