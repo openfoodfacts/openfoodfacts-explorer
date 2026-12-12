@@ -43,6 +43,7 @@
 	import { userInfo } from '#lib/stores/user.js';
 	import { extractQuery } from '#lib/search/lucene.js';
 	import { dev } from '$app/env';
+	import { PUBLIC_ENVIRONMENT } from '$app/env/public';
 	import type { LayoutProps } from './$types';
 	import { getWebsiteFlavorFromParam } from '#lib/flavor.js';
 	import { createWebsiteCtx } from '#lib/stores/website.js';
@@ -267,6 +268,11 @@
 <svelte:head>
 	<title>Open Food Facts</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<link
+		rel="manifest"
+		href="/site.webmanifest"
+		crossorigin={PUBLIC_ENVIRONMENT === 'staging' ? 'use-credentials' : undefined}
+	/>
 </svelte:head>
 
 {#if MatomoComponent}

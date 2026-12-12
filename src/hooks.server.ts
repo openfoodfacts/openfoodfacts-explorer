@@ -11,7 +11,6 @@ import { ServerTiming } from '#lib/server/timing.ts';
 import { withClientIp } from '#lib/server/client-ip.js';
 import { dev } from '$app/env';
 import { CLIENT_IP_ALLOWED_ORIGINS } from '$app/env/private';
-import { PUBLIC_ENVIRONMENT } from '$app/env/public';
 
 export const handle: Handle = sequence(Sentry.sentryHandle(), async ({ event, resolve }) => {
 	// Server timing setup
@@ -27,13 +26,10 @@ export const handle: Handle = sequence(Sentry.sentryHandle(), async ({ event, re
 	);
 	event.locals.timing = new ServerTiming();
 
-	const manifestCrossorigin =
-		PUBLIC_ENVIRONMENT === 'staging' ? 'crossorigin="use-credentials"' : '';
-
 	const resolved = await withRequestLocale(lang, () =>
 		resolve(event, {
 			transformPageChunk: ({ html }) => {
-				return html.replace('%lang%', lang).replace('%manifest.crossorigin%', manifestCrossorigin);
+				return html.replace('%lang%', lang);
 			},
 			filterSerializedResponseHeaders(name) {
 				return ['content-length', 'content-type', 'etag', 'cache-control'].includes(
