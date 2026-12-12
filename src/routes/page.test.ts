@@ -13,6 +13,8 @@ describe('landing-page product totals', () => {
 		['?flavor=opf', 'https://world.openproductsfacts.org', 9000],
 		['?flavor=off', 'https://configured-food.example', 4000000],
 		['?flavor=unknown', 'https://configured-food.example', 4000000],
+		['?flavor=constructor', 'https://configured-food.example', 4000000],
+		['?flavor=__proto__', 'https://configured-food.example', 4000000],
 		['', 'https://configured-food.example', 4000000]
 	])('loads the product total from the correct host for %s', async (query, host, count) => {
 		const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(Response.json({ count }));

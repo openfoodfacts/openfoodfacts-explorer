@@ -27,4 +27,9 @@ describe('toWebsiteFlavor', () => {
 		expect(getWebsiteFlavorFromParam('unknown')).toBeUndefined();
 		expect(getWebsiteFlavorFromParam(' OBF ')).toBe('beauty');
 	});
+
+	it('ignores inherited object keys in the query parameter', () => {
+		expect(getWebsiteFlavorFromParam('constructor')).toBeUndefined();
+		expect(getWebsiteFlavorFromParam('__proto__')).toBeUndefined();
+	});
 });
