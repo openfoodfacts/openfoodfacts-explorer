@@ -39,7 +39,9 @@
 	<!-- Accordion container for ingredients, nutrition, and packaging -->
 	<div class="space-y-4">
 		<!-- Ingredients (Open by default) -->
-		<div class="collapse-arrow collapse rounded-lg border border-base-300 bg-base-200">
+		<div
+			class="collapse-arrow collapse overflow-visible rounded-lg border border-base-300 bg-base-200 focus-within:z-10"
+		>
 			<input
 				type="checkbox"
 				checked
@@ -78,7 +80,9 @@
 		</div>
 
 		<!-- Packaging -->
-		<div class="collapse-arrow collapse rounded-lg border border-base-300 bg-base-200">
+		<div
+			class="collapse-arrow collapse overflow-visible rounded-lg border border-base-300 bg-base-200 focus-within:z-10"
+		>
 			<input
 				type="checkbox"
 				aria-label={$_('product.edit.sections.packaging', { default: 'Packaging' })}

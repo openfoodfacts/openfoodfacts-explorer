@@ -544,7 +544,9 @@
 		</div>
 
 		<!-- Collapsible "More details" section -->
-		<div class="collapse-arrow collapse rounded-lg border border-base-300 bg-base-200">
+		<div
+			class="collapse-arrow collapse overflow-visible rounded-lg border border-base-300 bg-base-200 focus-within:z-10"
+		>
 			<input
 				type="checkbox"
 				id="more_details_toggle"
