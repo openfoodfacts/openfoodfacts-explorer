@@ -27,6 +27,14 @@
 		"dashboard": "Oversigt"
 	},
 	"oauth": {
+		"login_callback": {
+			"in_progress": "Logging in...",
+			"redirect_shortly": "You will be redirected shortly.",
+			"success": "Login Successful",
+			"redirecting": "Redirecting...",
+			"failed": "Login Failed",
+			"try_again": "Forsøg igen"
+		},
 		"logout": {
 			"in_progress": "Logger ud…",
 			"failed": "Udlogning kunne ikke bekræftes. Prøv igen.",
