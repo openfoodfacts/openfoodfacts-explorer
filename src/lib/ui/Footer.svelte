@@ -179,13 +179,14 @@
 		</div>
 		<div class="mt-2 flex gap-3">
 			{#each LINKS_SOCIAL as social (social.url)}
+				{@const Icon = social.icon}
 				<a
 					href={social.url}
 					target="_blank"
 					rel="noopener noreferrer"
 					aria-label={$_(social.key, { default: social.default })}
 				>
-					<svelte:component this={social.icon} class={social.iconClass ?? 'h-6 w-6'} />
+					<Icon class={social.iconClass ?? 'h-6 w-6'} />
 				</a>
 			{/each}
 		</div>

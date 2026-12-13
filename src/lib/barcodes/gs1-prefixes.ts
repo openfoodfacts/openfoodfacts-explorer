@@ -125,8 +125,10 @@ const gs1Allocations: Gs1Allocation[] = [
 
 export function getGs1Allocation(barcode: string): Gs1Allocation {
 	for (const digits of [3, 2, 1]) {
-		const prefix = Number.parseInt(barcode.slice(0, digits));
-		const allocation = gs1Allocations.find((item) => item.prefixes.includes(prefix));
+		const prefix = barcode.slice(0, digits);
+		const allocation = gs1Allocations.find((item) =>
+			item.prefixes.some((p) => String(p).length === digits && String(p) === prefix)
+		);
 		if (allocation) return allocation;
 	}
 

@@ -6,7 +6,7 @@
 	import { Gs1Barcode } from '#lib/barcodes/gs1.js';
 	import { getFlagEmoji, getGs1Allocation } from '#lib/barcodes/gs1-prefixes.js';
 	import { createPricesApi } from '#lib/api/prices.js';
-	import { OPEN_PRICES_PRODUCT_URL } from '#lib/const.js';
+	import { OPEN_PRICES_PRODUCTS_URL } from '#lib/const.js';
 	import { _ } from '#lib/i18n/index.js';
 	import { tick } from 'svelte';
 	import { getGoogleReverseSearchUrl, getYandexReverseSearchUrl } from '#lib/utils/imageSearch.js';
@@ -63,7 +63,7 @@
 		{
 			key: 'open_prices',
 			name: 'Open Prices',
-			url: (value) => OPEN_PRICES_PRODUCT_URL(value),
+			url: (value) => OPEN_PRICES_PRODUCTS_URL(value),
 			fetchData: async (value) => {
 				const api = createPricesApi(fetch);
 				const { data, error } = await api.getPrices({ product_code: value, size: 1 });

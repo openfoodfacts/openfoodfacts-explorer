@@ -8,14 +8,7 @@ import {
 } from './facet-catalog';
 
 export function groupCatalogFacets(items: FacetCatalogItem[]): Record<string, FacetCatalogItem[]> {
-	const groups: Record<string, FacetCatalogItem[]> = {};
-	for (const item of items) {
-		if (!groups[item.category]) {
-			groups[item.category] = [];
-		}
-		groups[item.category].push(item);
-	}
-	return groups;
+	return Object.groupBy(items, (item) => item.category) as Record<string, FacetCatalogItem[]>;
 }
 
 export interface FacetCollections {
