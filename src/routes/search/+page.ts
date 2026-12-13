@@ -67,7 +67,8 @@ export const load: PageLoad = async ({ fetch, url }) => {
 	const sortBy = url.searchParams.get('sort_by') || '-unique_scans_n';
 
 	if (query == null || query.length === 0) {
-		error(400, 'Missing query parameter');
+		// There is nothing to search for, so send the user to the explore page instead of an error
+		redirect(307, resolveForUrl(url, '/explore'));
 	}
 
 	// If the code is an EAN13 code, we can directly fetch the product
