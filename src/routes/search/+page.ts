@@ -62,6 +62,10 @@ async function getPrices(
 	return prices;
 }
 
+// The Search API rejects page * page_size above 10000 with HTTP 422
+// (an offset cap rather than a result cap; not documented upstream).
+const MAX_SEARCH_OFFSET = 10000;
+
 export const load: PageLoad = async ({ fetch, url }) => {
 	const query = url.searchParams.get('q');
 	const sortBy = url.searchParams.get('sort_by') || '-unique_scans_n';
@@ -75,10 +79,22 @@ export const load: PageLoad = async ({ fetch, url }) => {
 		redirect(308, resolveForUrl(url, '/products/[barcode]', { barcode: query }));
 	}
 
-	const page = parseInt(url.searchParams.get('page') || '1', 10);
+	const rawPage = url.searchParams.get('page') || '1';
+	if (!/^-?\d+$/.test(rawPage)) error(400, 'Invalid page number');
+	const requestedPage = Number(rawPage);
+
+	const rawPageSize = url.searchParams.get('page_size') || '24';
+	if (!/^-?\d+$/.test(rawPageSize)) error(400, 'Invalid page size');
+	const requestedPageSize = Number(rawPageSize);
+
+	if (requestedPage < 1 || requestedPageSize < 1) {
+		error(400, 'Page and page size must be positive');
+	}
+
 	// Product details are fetched in one request, so do not ask for more results than it can return
-	const requestedPageSize = parseInt(url.searchParams.get('page_size') || '24', 10);
 	const pageSize = Math.min(requestedPageSize, MAX_PRODUCTS_PER_REQUEST);
+	const maxPage = Math.max(1, Math.floor(MAX_SEARCH_OFFSET / pageSize));
+	const page = Math.min(requestedPage, maxPage);
 
 	const { data: searchData, error: searchError } = await compatSearch(fetch, {
 		q: query,
@@ -105,6 +121,7 @@ export const load: PageLoad = async ({ fetch, url }) => {
 		return {
 			query,
 			search: searchDataTyped,
+			maxPage,
 			attributesByCode: {},
 			prices: {},
 			productCardsByCode: {},
@@ -142,6 +159,7 @@ export const load: PageLoad = async ({ fetch, url }) => {
 	return {
 		query,
 		search: searchDataTyped,
+		maxPage,
 		attributesByCode,
 		prices,
 		productCardsByCode,
