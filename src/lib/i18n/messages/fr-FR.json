@@ -27,6 +27,14 @@
 		"dashboard": "Tableau de bord"
 	},
 	"oauth": {
+		"login_callback": {
+			"in_progress": "Logging in...",
+			"redirect_shortly": "You will be redirected shortly.",
+			"success": "Login Successful",
+			"redirecting": "Redirecting...",
+			"failed": "Login Failed",
+			"try_again": "Réessayer"
+		},
 		"logout": {
 			"in_progress": "Déconnexion...",
 			"failed": "La déconnexion n'a pas pu être vérifiée. Veuillez réessayer.",
