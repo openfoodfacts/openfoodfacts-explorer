@@ -27,7 +27,7 @@
 		"dashboard": "Dashboard"
 	},
 	"oauth": {
-		"login": {
+		"login_callback": {
 			"in_progress": "Logging in...",
 			"redirect_shortly": "You will be redirected shortly.",
 			"success": "Login Successful",

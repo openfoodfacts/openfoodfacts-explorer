@@ -69,27 +69,29 @@
 		{#if loginResult}
 			{#await loginResult}
 				<div class="mb-4 text-4xl font-bold">
-					{$_('oauth.login.in_progress', { default: 'Logging in...' })}
+					{$_('oauth.login_callback.in_progress', { default: 'Logging in...' })}
 				</div>
 				<progress class="progress my-3 w-56 progress-primary"></progress>
 				<p class="text-lg text-gray-600">
-					{$_('oauth.login.redirect_shortly', { default: 'You will be redirected shortly.' })}
+					{$_('oauth.login_callback.redirect_shortly', {
+						default: 'You will be redirected shortly.'
+					})}
 				</p>
 			{:then}
 				<div class="mb-4 text-4xl font-bold text-green-600">
-					{$_('oauth.login.success', { default: 'Login Successful' })}
+					{$_('oauth.login_callback.success', { default: 'Login Successful' })}
 				</div>
 				<p class="text-lg text-gray-600">
-					{$_('oauth.login.redirecting', { default: 'Redirecting...' })}
+					{$_('oauth.login_callback.redirecting', { default: 'Redirecting...' })}
 				</p>
 			{:catch error}
 				<div class="mb-4 text-4xl font-bold text-red-600">
-					{$_('oauth.login.failed', { default: 'Login Failed' })}
+					{$_('oauth.login_callback.failed', { default: 'Login Failed' })}
 				</div>
 				<p class="text-lg text-base-content">{error.message}</p>
 
 				<a class="btn mt-4 btn-outline btn-primary" href={resolve('oauth/login')}>
-					{$_('oauth.login.try_again', { default: 'Try Again' })}
+					{$_('oauth.login_callback.try_again', { default: 'Try Again' })}
 				</a>
 			{/await}
 		{/if}
