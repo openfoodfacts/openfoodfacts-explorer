@@ -379,8 +379,8 @@ importers:
         specifier: ^0.6.4
         version: 0.6.4(svelte@5.60.2(@typescript-eslint/types@8.74.0))
       sveltekit-i18n:
-        specifier: ^3.4.1
-        version: 3.4.1(svelte@5.60.2(@typescript-eslint/types@8.74.0))
+        specifier: ^3.5.0
+        version: 3.5.0(svelte@5.60.2(@typescript-eslint/types@8.74.0))
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -575,8 +575,8 @@ packages:
     engines: {node: '>=20'}
     hasBin: true
 
-  '@curly-message/parser@3.2.2':
-    resolution: {integrity: sha512-BKwTdDFJD8wVECz5qIRxYQoZhJhXWO4yWrfcP2bSFQXYhclyKY7WTFQd6fnQm/tiFGh/DBR5FSlMBHUGl5MvWA==}
+  '@curly-message/parser@4.0.0':
+    resolution: {integrity: sha512-ZCoDqDu6grQkNiP4AopDVc0QnZP6uFHKt8sCzDeqO+dfjYVvZ1echCmDTDwvgtWp+0URML0V9BKZFyBWDsazCg==}
     engines: {node: '>=22'}
 
   '@esbuild/aix-ppc64@0.28.2':
@@ -1307,14 +1307,14 @@ packages:
       svelte: '>=5.53.5'
       vite: ^8.0.0-beta.7 || ^8.0.0
 
-  '@sveltekit-i18n/base@3.3.2':
-    resolution: {integrity: sha512-zapliOCwvSEQDzXL86rolW88kwH1AWmKWZB1v4LYzvIfZ/ZlivFuceCYJGJKTCWYPbqByU08nC0fUukXB2pwmA==}
+  '@sveltekit-i18n/base@3.4.1':
+    resolution: {integrity: sha512-Y7JKRlWXdUIPu9NfpqgChReaIDcjIfiCxeMVZGkFGnMzTXVP9Gu/i2bXQA4yp8ejZ//ZS8kwBLtyw7RO+uZYew==}
     engines: {bun: '>=1.2', deno: '>=2', node: '>=22'}
     peerDependencies:
       svelte: '>=5.53.5'
 
-  '@sveltekit-i18n/parser-curly@3.2.2':
-    resolution: {integrity: sha512-E5i/fGo44qo5uFAPs8Dpvg25K8AjePuT2vn5Qb28iiHY2XeXImphkFnno1J/KMA4yIi73L6tLPNWejOJIhilGQ==}
+  '@sveltekit-i18n/parser-curly@3.3.0':
+    resolution: {integrity: sha512-2uJgGCdTF8OxN4F7rgJ8JfpDrqDqEas5ppt8RREP26sdGcU8lHf9qFJTZn1TRfS10B0OHkwH7ghFgQQM4t6b5w==}
     engines: {bun: '>=1.2', deno: '>=2', node: '>=22'}
     peerDependencies:
       '@sveltekit-i18n/base': ^3.0.0 || ^3.1.0-next.0
@@ -2818,8 +2818,8 @@ packages:
     resolution: {integrity: sha512-AlsscDbX17QNh1MV4ZO/7a8XpjDrWTDX8Wv3QjHzFATvC7NL+z/PRvu0poBAkVZe8dvpvieGBqcJio7aopkh0A==}
     engines: {node: '>=18'}
 
-  sveltekit-i18n@3.4.1:
-    resolution: {integrity: sha512-XArl1fGAFprabvscDnIhiP90GqYWJqbQXapYseKCUz+llBuUrBk7X7U55mAeRZCHhjuZ7+bWO1qLltnuiMSnBw==}
+  sveltekit-i18n@3.5.0:
+    resolution: {integrity: sha512-X8WqB/hzHSTP7liZiahGI5+n057kMj22OZ3YsDH1YM56C601+IzZ8mdbxEf6QJIvO9/fmNNLyxTX15da3wSssw==}
     engines: {bun: '>=1.2', deno: '>=2', node: '>=22'}
     peerDependencies:
       svelte: '>=5.53.5'
@@ -3449,7 +3449,7 @@ snapshots:
       '@crowdin/cli-win32-arm64': 5.6.1
       '@crowdin/cli-win32-x64': 5.6.1
 
-  '@curly-message/parser@3.2.2': {}
+  '@curly-message/parser@4.0.0': {}
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
@@ -4117,14 +4117,14 @@ snapshots:
       vite: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
-  '@sveltekit-i18n/base@3.3.2(svelte@5.60.2(@typescript-eslint/types@8.74.0))':
+  '@sveltekit-i18n/base@3.4.1(svelte@5.60.2(@typescript-eslint/types@8.74.0))':
     dependencies:
       svelte: 5.60.2(@typescript-eslint/types@8.74.0)
 
-  '@sveltekit-i18n/parser-curly@3.2.2(@sveltekit-i18n/base@3.3.2(svelte@5.60.2(@typescript-eslint/types@8.74.0)))':
+  '@sveltekit-i18n/parser-curly@3.3.0(@sveltekit-i18n/base@3.4.1(svelte@5.60.2(@typescript-eslint/types@8.74.0)))':
     dependencies:
-      '@curly-message/parser': 3.2.2
-      '@sveltekit-i18n/base': 3.3.2(svelte@5.60.2(@typescript-eslint/types@8.74.0))
+      '@curly-message/parser': 4.0.0
+      '@sveltekit-i18n/base': 3.4.1(svelte@5.60.2(@typescript-eslint/types@8.74.0))
 
   '@tailwindcss/node@4.3.5':
     dependencies:
@@ -5554,10 +5554,10 @@ snapshots:
     transitivePeerDependencies:
       - '@typescript-eslint/types'
 
-  sveltekit-i18n@3.4.1(svelte@5.60.2(@typescript-eslint/types@8.74.0)):
+  sveltekit-i18n@3.5.0(svelte@5.60.2(@typescript-eslint/types@8.74.0)):
     dependencies:
-      '@sveltekit-i18n/base': 3.3.2(svelte@5.60.2(@typescript-eslint/types@8.74.0))
-      '@sveltekit-i18n/parser-curly': 3.2.2(@sveltekit-i18n/base@3.3.2(svelte@5.60.2(@typescript-eslint/types@8.74.0)))
+      '@sveltekit-i18n/base': 3.4.1(svelte@5.60.2(@typescript-eslint/types@8.74.0))
+      '@sveltekit-i18n/parser-curly': 3.3.0(@sveltekit-i18n/base@3.4.1(svelte@5.60.2(@typescript-eslint/types@8.74.0)))
       svelte: 5.60.2(@typescript-eslint/types@8.74.0)
 
   tailwindcss-opentype@1.2.0(tailwindcss@4.3.5):
