@@ -111,14 +111,14 @@ describe('search page loader', () => {
 		expect(result).toMatchObject({ maxPage: 416 });
 	});
 
-	it('clamps requested page past the 10000-offset cap instead of failing', async () => {
+	it('redirects to the capped page instead of silently clamping', async () => {
 		mockSearchResponse(416, 24);
-		const result = await load(makeEvent('q=chocolate&page=417&page_size=24'));
 
-		expect(compatSearch).toHaveBeenCalledWith(
-			fetch,
-			expect.objectContaining({ page: 416, page_size: 24 })
-		);
-		expect(result).toMatchObject({ maxPage: 416 });
+		await expect(load(makeEvent('q=chocolate&page=417&page_size=24'))).rejects.toMatchObject({
+			status: 302,
+			location: '/world-en/search?q=chocolate&page=416&page_size=24'
+		});
+
+		expect(compatSearch).not.toHaveBeenCalled();
 	});
 });
