@@ -212,17 +212,17 @@
 				>
 					{#if isUploading}
 						<span class="loading h-3 w-3 loading-spinner sm:h-4 sm:w-4"></span>
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.uploading', { default: 'Uploading...' })}</span
-						>
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.uploading', { default: 'Uploading...' })}
+						</span>
 					{:else}
 						<IconMdiUpload class="h-3 w-3 sm:h-4 sm:w-4" />
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.upload_type', {
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.upload_type', {
 								values: { type: sectionType.label },
 								default: 'Upload ' + sectionType.label
-							})}</span
-						>
+							})}
+						</span>
 					{/if}
 				</button>
 			{/if}
@@ -234,9 +234,9 @@
 					onclick={() => triggerFileInput(inputId)}
 				>
 					<IconMdiUpload class="h-3 w-3 sm:h-4 sm:w-4" />
-					<span class="text-xs sm:text-sm"
-						>{$_('product.edit.images.replace', { default: 'Replace' })}</span
-					>
+					<span class="text-xs sm:text-sm">
+						{$_('product.edit.images.replace', { default: 'Replace' })}
+					</span>
 				</button>
 				<button
 					type="button"
@@ -247,17 +247,17 @@
 				>
 					{#if isUnselecting}
 						<span class="loading h-3 w-3 loading-spinner sm:h-4 sm:w-4"></span>
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.unselecting', { default: 'Unselecting...' })}</span
-						>
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.unselecting', { default: 'Unselecting...' })}
+						</span>
 					{:else}
 						<IconMdiImageRemove class="h-3 w-3 sm:h-4 sm:w-4" />
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.unselect_type', {
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.unselect_type', {
 								values: { type: sectionType.label },
 								default: 'Unselect ' + sectionType.label
-							})}</span
-						>
+							})}
+						</span>
 					{/if}
 				</button>
 			{/if}
@@ -268,14 +268,14 @@
 					disabled={isUploading}
 					onclick={() => onToggleExpansion(sectionType.label)}
 				>
-					<span class="text-xs sm:text-sm"
-						>{isExpanded
+					<span class="text-xs sm:text-sm">
+						{isExpanded
 							? $_('product.edit.images.show_less', { default: 'Show Less' })
 							: $_('product.edit.images.see_all', {
 									values: { count: imagesOfType.length },
 									default: 'See All (' + imagesOfType.length + ')'
-								})}</span
-					>
+								})}
+					</span>
 				</button>
 			{/if}
 		</div>
@@ -376,17 +376,17 @@
 				>
 					{#if isSelectingImage}
 						<span class="loading h-3 w-3 loading-spinner sm:h-4 sm:w-4"></span>
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.selecting', { default: 'Selecting...' })}</span
-						>
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.selecting', { default: 'Selecting...' })}
+						</span>
 					{:else}
 						<IconMdiImagePlus class="h-3 w-3 sm:h-4 sm:w-4" />
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.select_type', {
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.select_type', {
 								values: { type: sectionType.label },
 								default: 'Select ' + sectionType.label
-							})}</span
-						>
+							})}
+						</span>
 					{/if}
 				</button>
 			{/if}

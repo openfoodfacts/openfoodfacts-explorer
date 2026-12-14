@@ -46,9 +46,9 @@
 		<div class="min-w-0 flex-1">
 			<h2 class="text-base font-bold">{title}</h2>
 		</div>
-		<a {href} class="max-w-[45%] text-right text-sm font-semibold text-secondary"
-			>{linkLabel}&nbsp;›</a
-		>
+		<a {href} class="max-w-[45%] text-right text-sm font-semibold text-secondary">
+			{linkLabel}&nbsp;›
+		</a>
 	</div>
 	{@render children?.()}
 </div>

@@ -103,9 +103,10 @@
 				</span>
 			{:else}
 				<span class="badge gap-1.5 py-3 text-xs font-medium shadow-2xs badge-error">
-					<span class="opacity-80"
-						>{$_('search.not_prefix', { default: 'NOT' })} {chip.facetLabel}:</span
-					>
+					<span class="opacity-80">
+						{$_('search.not_prefix', { default: 'NOT' })}
+						{chip.facetLabel}:
+					</span>
 					<span>{chip.itemLabel}</span>
 					<button
 						type="button"
@@ -165,9 +166,9 @@
 					<IconMdiFilterOffOutline class="h-3.5 w-3.5" />
 					<span>{$_('search.clear_all', { default: 'Clear All' })}</span>
 				</button>
-				<span class="text-xs text-base-content/50 transition-transform group-open:rotate-180"
-					>▼</span
-				>
+				<span class="text-xs text-base-content/50 transition-transform group-open:rotate-180">
+					▼
+				</span>
 			</div>
 		</summary>
 
@@ -198,9 +199,10 @@
 						class="badge flex w-full items-center justify-between gap-1.5 py-3 text-xs font-medium shadow-2xs badge-error"
 					>
 						<span class="truncate">
-							<span class="opacity-80"
-								>{$_('search.not_prefix', { default: 'NOT' })} {chip.facetLabel}:</span
-							>
+							<span class="opacity-80">
+								{$_('search.not_prefix', { default: 'NOT' })}
+								{chip.facetLabel}:
+							</span>
 							<span>{chip.itemLabel}</span>
 						</span>
 						<button

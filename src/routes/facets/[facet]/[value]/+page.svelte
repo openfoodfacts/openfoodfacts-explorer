@@ -102,9 +102,9 @@
 		>
 			{item.name}
 			{#if counts?.has(item.name)}
-				<span class="text-[10px] opacity-60"
-					>{counts.get(item.name)?.toLocaleString(getLocale())}</span
-				>
+				<span class="text-[10px] opacity-60">
+					{counts.get(item.name)?.toLocaleString(getLocale())}
+				</span>
 			{/if}
 		</a>
 	{/each}
@@ -221,9 +221,9 @@
 						goto(`?${params}`);
 					}}
 				>
-					<option value="popularity"
-						>{$_('search.sort_popularity', { default: 'Popularity' })}</option
-					>
+					<option value="popularity">
+						{$_('search.sort_popularity', { default: 'Popularity' })}
+					</option>
 					<option value="nutriscore_score">{$_('nutriscore')}</option>
 					<option value="environmental_score_score">{$_('ecoscore')}</option>
 					<option value="created_t">{$_('search.creation_date')}</option>

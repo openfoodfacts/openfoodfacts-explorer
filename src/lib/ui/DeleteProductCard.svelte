@@ -98,11 +98,11 @@
 				disabled={isSubmitting}
 			/>
 			<span class="label-text text-sm">
-				<strong
-					>{$_('product.moderator.delete_product_confirm', {
+				<strong>
+					{$_('product.moderator.delete_product_confirm', {
 						default: 'Are you sure that you want to delete the page for this product?'
-					})}</strong
-				>
+					})}
+				</strong>
 				<br />
 				{$_('product.edit.product_name', { default: 'Product name' })} : {productName}
 				<br />
@@ -136,11 +136,11 @@
 
 		<div class="mt-1 flex flex-col gap-2 sm:flex-row sm:items-end">
 			<label class="input w-full">
-				<span class="label"
-					>{$_('product.moderator.delete_product_comment_label', {
+				<span class="label">
+					{$_('product.moderator.delete_product_comment_label', {
 						default: 'Reason for removal'
-					})}</span
-				>
+					})}
+				</span>
 				<input
 					type="text"
 					bind:value={comment}
@@ -200,9 +200,9 @@
 					{$_('product.moderator.delete_product_modal_prompt_prefix', {
 						default: 'To confirm, type the barcode '
 					})}
-					<kbd class="mx-1 kbd rounded-md bg-base-300 font-mono kbd-md font-bold text-base-content"
-						>{barcode}</kbd
-					>
+					<kbd class="mx-1 kbd rounded-md bg-base-300 font-mono kbd-md font-bold text-base-content">
+						{barcode}
+					</kbd>
 					{$_('product.moderator.delete_product_modal_prompt_suffix', {
 						default: ' below:'
 					})}
