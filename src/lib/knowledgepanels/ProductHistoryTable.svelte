@@ -9,31 +9,24 @@
 
 	let { element }: { element: KnowledgeTableElement } = $props();
 
-	// Open revision links in Explorer instead of Product Opener
-	function toExplorerUrl(url: string | undefined) {
-		if (url == null) {
-			return url;
-		}
-		const revision = getRevisionFromUrl(url);
-		if (revision == null) {
-			return url;
-		}
-		const productPath = resolve('/products/[barcode]', { barcode: revision.code });
-		return `${page.url.origin}${productPath}?rev=${revision.rev}`;
-	}
+	// Revision links open this product page in Explorer instead of Product Opener
+	let productPath = $derived(
+		resolve('/products/[barcode]', { barcode: page.params.barcode ?? '' })
+	);
 
-	let rows = $derived.by(() => {
-		const panelRows = element.table_element.rows as KnowledgePanelTableRow[];
-		const newRows: KnowledgePanelTableRow[] = [];
-		for (const row of panelRows) {
-			const newValues = [];
-			for (const cell of row.values) {
-				newValues.push({ ...cell, url: toExplorerUrl(cell.url) });
-			}
-			newRows.push({ ...row, values: newValues });
-		}
-		return newRows;
-	});
+	let rows = $derived(
+		(element.table_element.rows as KnowledgePanelTableRow[]).map((row) => ({
+			...row,
+			values: row.values.map((cell: KnowledgePanelTableRow['values'][number]) => {
+				const revision = cell.url ? getRevisionFromUrl(cell.url) : null;
+				if (revision == null) {
+					return cell;
+				}
+				const params = new URLSearchParams({ rev: revision.rev });
+				return { ...cell, url: `${page.url.origin}${productPath}?${params}` };
+			})
+		}))
+	);
 	let contributorOrComment = $state('');
 	let matchingRows = $derived.by(() => {
 		const query = contributorOrComment.toLowerCase();
