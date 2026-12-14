@@ -295,262 +295,274 @@
 	></progress>
 {/if}
 
+<a
+	href="#main-content"
+	class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-box focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-content focus:shadow-lg focus:outline-2 focus:outline-offset-2 focus:outline-secondary"
+>
+	{$_('navigation.skip_to_content', { default: 'Skip to main content' })}
+</a>
+
 <EnvironmentNotice />
 
-<!-- Desktop Header -->
-<div class="hidden xl:block">
-	<div class="flex justify-center">
-		<div class="navbar flex max-w-7xl bg-base-100 px-10">
-			<div class="navbar-start">
-				<a href={resolve('/')}> <Logo fetchpriority="high" /> </a>
-			</div>
-			<div class="navbar-center">
-				<SearchBar bind:searchQuery onSearch={gotoProductsSearch} loading={isSearching} />
-			</div>
-			<div class="navbar-end gap-2">
-				<!-- Shortcuts button -->
-				<button
-					class="btn btn-ghost"
-					title={$_('help.button')}
-					aria-label={$_('help.button')}
-					onclick={() => shortcutsComp.show()}
-				>
-					<IconMdiHelpCircleOutline class="w-6" />
-				</button>
-				<!-- Settings button -->
-				<a
-					class="btn link btn-ghost"
-					href={resolve('settings')}
-					aria-label={$_('settings_link')}
-					title={$_('settings_link')}
-				>
-					<IconMdiCog class="w-6" />
-				</a>
-				{#if $userInfo != null}
-					<div class="dropdown dropdown-end">
-						<div tabindex="0" role="button" class="btn btn-ghost">
-							<IconMdiAccountCircle class="h-6 w-6 text-secondary" />
-						</div>
-						<ul
-							class="menu dropdown-content z-50 mt-1 w-52 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
-						>
-							<li
-								class="menu-title px-4 py-2 text-xs font-semibold tracking-wider text-base-content/60 uppercase"
-							>
-								{$_('navbar.welcome', { default: 'User Menu' })}
-							</li>
-							<li>
-								<a
-									href={resolve('/dashboard')}
-									class="flex gap-2 px-4 py-2 hover:bg-base-200 hover:text-base-content active:bg-primary active:text-primary-content"
-								>
-									<IconMdiViewDashboardOutline class="h-5 w-5" />
-									<span>{$_('navbar.dashboard', { default: 'Dashboard' })}</span>
-								</a>
-							</li>
-							<li>
-								<a
-									href={resolve('/users/[user]', { user: $userInfo.preferred_username })}
-									class="flex gap-2 px-4 py-2 hover:bg-base-200 hover:text-base-content active:bg-primary active:text-primary-content"
-								>
-									<IconMdiAccountCircle class="h-5 w-5" />
-									<span>{$_('navbar.account', { default: 'Account' })}</span>
-								</a>
-							</li>
-							<li>
-								<button
-									onclick={toggleCalculator}
-									class="flex w-full gap-2 px-4 py-2 hover:bg-base-200 hover:text-base-content active:bg-primary active:text-primary-content"
-								>
-									<IconMdiCalculator class="h-5 w-5" />
-									<span>{$_('calculator.title', { default: 'Calculator' })}</span>
-								</button>
-							</li>
-							<div class="divider my-1"></div>
-							<li>
-								<button
-									type="button"
-									onclick={startLogout}
-									class="flex gap-2 px-4 py-2 text-error hover:bg-error/10 active:bg-error active:text-error-content"
-								>
-									<IconMdiLogout class="h-5 w-5" />
-									<span>{$_('navbar.logout', { default: 'Logout' })}</span>
-								</button>
-							</li>
-						</ul>
-					</div>
-				{:else}
-					<a
-						rel="external"
-						class="btn gap-2 rounded-full border-base-300 btn-outline px-4 transition-all duration-300 hover:border-primary hover:bg-primary hover:text-primary-content"
-						href={getLoginUrl(new URL(page.url.href))}
+<header>
+	<!-- Desktop Header -->
+	<div class="hidden xl:block">
+		<div class="flex justify-center">
+			<div class="navbar flex max-w-7xl bg-base-100 px-10">
+				<div class="navbar-start">
+					<a href={resolve('/')}> <Logo fetchpriority="high" /> </a>
+				</div>
+				<div class="navbar-center">
+					<SearchBar bind:searchQuery onSearch={gotoProductsSearch} loading={isSearching} />
+				</div>
+				<div class="navbar-end gap-2">
+					<!-- Shortcuts button -->
+					<button
+						class="btn btn-ghost"
+						title={$_('help.button')}
+						aria-label={$_('help.button')}
+						onclick={() => shortcutsComp.show()}
 					>
-						<IconMdiLogin class="h-5 w-5" />
-						<span>{$_('navbar.login', { default: 'Login' })}</span>
+						<IconMdiHelpCircleOutline class="w-6" />
+					</button>
+					<!-- Settings button -->
+					<a
+						class="btn link btn-ghost"
+						href={resolve('settings')}
+						aria-label={$_('settings_link')}
+						title={$_('settings_link')}
+					>
+						<IconMdiCog class="w-6" />
 					</a>
-				{/if}
-			</div>
-		</div>
-	</div>
-
-	<!-- Only show Navbar on lg and up -->
-	<div>
-		<Navbar />
-	</div>
-</div>
-
-<!-- Mobile Header -->
-<div class="top-0 right-0 left-0 z-50 mx-4 mb-2 bg-base-100 xl:hidden">
-	<div class="navbar mx-auto mt-2 mb-2 bg-base-100 px-0">
-		<div class="navbar-start">
-			<a href={resolve('/')}>
-				<Logo fetchpriority="high" />
-			</a>
-		</div>
-		<div class="navbar-end flex gap-1 sm:gap-2">
-			<button
-				aria-label={$_('search.button')}
-				class="btn btn-square text-lg btn-secondary"
-				onclick={() => {
-					searchActive = !searchActive;
-				}}
-			>
-				<IconMdiMagnify class="h-5 w-5" />
-			</button>
-			<button
-				type="button"
-				title={$_('menu.button')}
-				aria-label={$_('menu.button')}
-				aria-expanded={accordionOpen}
-				aria-controls={mobileMenuId}
-				class="btn btn-square text-lg btn-secondary"
-				onclick={() => {
-					accordionOpen = !accordionOpen;
-				}}
-				onkeydown={(e) => {
-					if (e.key === 'Escape') accordionOpen = false;
-				}}
-			>
-				{#if accordionOpen}
-					<IconMdiClose class="h-5 w-5" />
-				{:else}
-					<IconMdiMenu class="h-5 w-5" />
-				{/if}
-			</button>
-		</div>
-	</div>
-
-	{#if searchActive}
-		<div class="flex justify-center" transition:slide={{ duration: 200 }}>
-			<SearchBar bind:searchQuery onSearch={gotoProductsSearch} loading={isSearching} />
-		</div>
-	{/if}
-	<div
-		id={mobileMenuId}
-		role="region"
-		aria-label={$_('menu.mobile_nav', { default: 'Mobile navigation menu' })}
-		class:hidden={!accordionOpen}
-		class="mt-3 flex flex-col gap-2 md:flex-row md:flex-wrap md:justify-center"
-	>
-		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'discover' })}
-			>{$_('discover_link')}</a
-		>
-
-		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'contribute' })}
-			>{$_('contribute_link')}</a
-		>
-
-		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'producers' })}
-			>{$_('producers_link')}</a
-		>
-
-		<a
-			class="btn link btn-outline"
-			href={OPEN_PRICES_BASE_URL}
-			target="_blank"
-			rel="noopener noreferrer">{$_('prices_link')}</a
-		>
-
-		<ExploreByMenu mobile onNavigate={() => (accordionOpen = false)} />
-		<div class="divider md:divider-horizontal"></div>
-		<button
-			type="button"
-			class="btn link btn-outline"
-			onclick={() => {
-				toggleCalculator();
-				accordionOpen = false;
-			}}
-			title={$_('calculator.title', { default: 'Calculator' })}
-			aria-label={$_('calculator.title', { default: 'Calculator' })}
-		>
-			<span>{$_('calculator.title', { default: 'Calculator' })}</span>
-		</button>
-		<a
-			class="btn link btn-outline"
-			href={resolve('settings')}
-			title={$_('settings_link')}
-			aria-label={$_('settings_link')}
-		>
-			{$_('settings_link')}
-		</a>
-
-		{#if $userInfo != null}
-			<div class="mt-2 flex w-full justify-center md:mt-0">
-				<div
-					class="flex w-full flex-col gap-2 rounded-box border border-base-300 bg-base-200 p-2 md:w-auto"
-				>
-					<div class="flex items-center gap-3 px-2 py-1.5">
-						<IconMdiAccountCircle class="h-6 w-6 text-secondary" />
-						<span class="truncate text-sm font-semibold text-base-content"
-							>{$userInfo.preferred_username}</span
-						>
-					</div>
-					<div class="grid grid-cols-2 gap-2">
-						<a class="btn gap-2 btn-outline btn-sm" href={resolve('/dashboard')}>
-							<IconMdiViewDashboardOutline class="h-4 w-4" />
-							<span>{$_('navbar.dashboard', { default: 'Dashboard' })}</span>
-						</a>
+					{#if $userInfo != null}
+						<div class="dropdown dropdown-end">
+							<div tabindex="0" role="button" class="btn btn-ghost">
+								<IconMdiAccountCircle class="h-6 w-6 text-secondary" />
+							</div>
+							<ul
+								class="menu dropdown-content z-50 mt-1 w-52 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
+							>
+								<li
+									class="menu-title px-4 py-2 text-xs font-semibold tracking-wider text-base-content/60 uppercase"
+								>
+									{$_('navbar.welcome', { default: 'User Menu' })}
+								</li>
+								<li>
+									<a
+										href={resolve('/dashboard')}
+										class="flex gap-2 px-4 py-2 hover:bg-base-200 hover:text-base-content active:bg-primary active:text-primary-content"
+									>
+										<IconMdiViewDashboardOutline class="h-5 w-5" />
+										<span>{$_('navbar.dashboard', { default: 'Dashboard' })}</span>
+									</a>
+								</li>
+								<li>
+									<a
+										href={resolve('/users/[user]', { user: $userInfo.preferred_username })}
+										class="flex gap-2 px-4 py-2 hover:bg-base-200 hover:text-base-content active:bg-primary active:text-primary-content"
+									>
+										<IconMdiAccountCircle class="h-5 w-5" />
+										<span>{$_('navbar.account', { default: 'Account' })}</span>
+									</a>
+								</li>
+								<li>
+									<button
+										onclick={toggleCalculator}
+										class="flex w-full gap-2 px-4 py-2 hover:bg-base-200 hover:text-base-content active:bg-primary active:text-primary-content"
+									>
+										<IconMdiCalculator class="h-5 w-5" />
+										<span>{$_('calculator.title', { default: 'Calculator' })}</span>
+									</button>
+								</li>
+								<div class="divider my-1"></div>
+								<li>
+									<button
+										type="button"
+										onclick={startLogout}
+										class="flex gap-2 px-4 py-2 text-error hover:bg-error/10 active:bg-error active:text-error-content"
+									>
+										<IconMdiLogout class="h-5 w-5" />
+										<span>{$_('navbar.logout', { default: 'Logout' })}</span>
+									</button>
+								</li>
+							</ul>
+						</div>
+					{:else}
 						<a
-							class="btn gap-2 btn-outline btn-sm"
-							href={resolve('/users/[user]', { user: $userInfo.preferred_username })}
+							rel="external"
+							class="btn gap-2 rounded-full border-base-300 btn-outline px-4 transition-all duration-300 hover:border-primary hover:bg-primary hover:text-primary-content"
+							href={getLoginUrl(new URL(page.url.href))}
 						>
-							<IconMdiAccountCircle class="h-4 w-4" />
-							<span>{$_('navbar.account', { default: 'Account' })}</span>
+							<IconMdiLogin class="h-5 w-5" />
+							<span>{$_('navbar.login', { default: 'Login' })}</span>
 						</a>
-
-						<button
-							type="button"
-							onclick={startLogout}
-							class="btn gap-2 btn-outline btn-error btn-sm"
-						>
-							<IconMdiLogout class="h-4 w-4" />
-							<span>{$_('navbar.logout', { default: 'Logout' })}</span>
-						</button>
-					</div>
+					{/if}
 				</div>
 			</div>
-		{:else}
-			<a
-				rel="external"
-				class="btn gap-2 rounded-full btn-outline px-5 transition-all duration-300 hover:bg-primary hover:text-primary-content"
-				href={getLoginUrl(new URL(page.url.href))}
-			>
-				<IconMdiLogin class="h-5 w-5" />
-				<span>{$_('navbar.login', { default: 'Login' })}</span>
-			</a>
-		{/if}
-	</div>
-</div>
+		</div>
 
-{#if shouldBeContainer(page.url.pathname)}
-	<div class="w-full">
-		{@render children?.()}
+		<!-- Only show Navbar on lg and up -->
+		<div>
+			<Navbar />
+		</div>
 	</div>
-{:else}
-	<div class="container mx-auto my-2 gap-4 px-4 xl:max-w-6xl">
-		{@render children?.()}
+
+	<!-- Mobile Header -->
+	<div class="top-0 right-0 left-0 z-50 mx-4 mb-2 bg-base-100 xl:hidden">
+		<div class="navbar mx-auto mt-2 mb-2 bg-base-100 px-0">
+			<div class="navbar-start">
+				<a href={resolve('/')}>
+					<Logo fetchpriority="high" />
+				</a>
+			</div>
+			<div class="navbar-end flex gap-1 sm:gap-2">
+				<button
+					aria-label={$_('search.button')}
+					class="btn btn-square text-lg btn-secondary"
+					onclick={() => {
+						searchActive = !searchActive;
+					}}
+				>
+					<IconMdiMagnify class="h-5 w-5" />
+				</button>
+				<button
+					type="button"
+					title={$_('menu.button')}
+					aria-label={$_('menu.button')}
+					aria-expanded={accordionOpen}
+					aria-controls={mobileMenuId}
+					class="btn btn-square text-lg btn-secondary"
+					onclick={() => {
+						accordionOpen = !accordionOpen;
+					}}
+					onkeydown={(e) => {
+						if (e.key === 'Escape') accordionOpen = false;
+					}}
+				>
+					{#if accordionOpen}
+						<IconMdiClose class="h-5 w-5" />
+					{:else}
+						<IconMdiMenu class="h-5 w-5" />
+					{/if}
+				</button>
+			</div>
+		</div>
+
+		{#if searchActive}
+			<div class="flex justify-center" transition:slide={{ duration: 200 }}>
+				<SearchBar bind:searchQuery onSearch={gotoProductsSearch} loading={isSearching} />
+			</div>
+		{/if}
+		<div
+			id={mobileMenuId}
+			role="region"
+			aria-label={$_('menu.mobile_nav', { default: 'Mobile navigation menu' })}
+			class:hidden={!accordionOpen}
+			class="mt-3 flex flex-col gap-2 md:flex-row md:flex-wrap md:justify-center"
+		>
+			<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'discover' })}
+				>{$_('discover_link')}</a
+			>
+
+			<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'contribute' })}
+				>{$_('contribute_link')}</a
+			>
+
+			<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'producers' })}
+				>{$_('producers_link')}</a
+			>
+
+			<a
+				class="btn link btn-outline"
+				href={OPEN_PRICES_BASE_URL}
+				target="_blank"
+				rel="noopener noreferrer">{$_('prices_link')}</a
+			>
+
+			<ExploreByMenu mobile onNavigate={() => (accordionOpen = false)} />
+			<div class="divider md:divider-horizontal"></div>
+			<button
+				type="button"
+				class="btn link btn-outline"
+				onclick={() => {
+					toggleCalculator();
+					accordionOpen = false;
+				}}
+				title={$_('calculator.title', { default: 'Calculator' })}
+				aria-label={$_('calculator.title', { default: 'Calculator' })}
+			>
+				<span>{$_('calculator.title', { default: 'Calculator' })}</span>
+			</button>
+			<a
+				class="btn link btn-outline"
+				href={resolve('settings')}
+				title={$_('settings_link')}
+				aria-label={$_('settings_link')}
+			>
+				{$_('settings_link')}
+			</a>
+
+			{#if $userInfo != null}
+				<div class="mt-2 flex w-full justify-center md:mt-0">
+					<div
+						class="flex w-full flex-col gap-2 rounded-box border border-base-300 bg-base-200 p-2 md:w-auto"
+					>
+						<div class="flex items-center gap-3 px-2 py-1.5">
+							<IconMdiAccountCircle class="h-6 w-6 text-secondary" />
+							<span class="truncate text-sm font-semibold text-base-content"
+								>{$userInfo.preferred_username}</span
+							>
+						</div>
+						<div class="grid grid-cols-2 gap-2">
+							<a class="btn gap-2 btn-outline btn-sm" href={resolve('/dashboard')}>
+								<IconMdiViewDashboardOutline class="h-4 w-4" />
+								<span>{$_('navbar.dashboard', { default: 'Dashboard' })}</span>
+							</a>
+							<a
+								class="btn gap-2 btn-outline btn-sm"
+								href={resolve('/users/[user]', { user: $userInfo.preferred_username })}
+							>
+								<IconMdiAccountCircle class="h-4 w-4" />
+								<span>{$_('navbar.account', { default: 'Account' })}</span>
+							</a>
+
+							<button
+								type="button"
+								onclick={startLogout}
+								class="btn gap-2 btn-outline btn-error btn-sm"
+							>
+								<IconMdiLogout class="h-4 w-4" />
+								<span>{$_('navbar.logout', { default: 'Logout' })}</span>
+							</button>
+						</div>
+					</div>
+				</div>
+			{:else}
+				<a
+					rel="external"
+					class="btn gap-2 rounded-full btn-outline px-5 transition-all duration-300 hover:bg-primary hover:text-primary-content"
+					href={getLoginUrl(new URL(page.url.href))}
+				>
+					<IconMdiLogin class="h-5 w-5" />
+					<span>{$_('navbar.login', { default: 'Login' })}</span>
+				</a>
+			{/if}
+		</div>
 	</div>
-{/if}
+</header>
+
+<main
+	id="main-content"
+	tabindex="-1"
+	class={[
+		'outline-none',
+		shouldBeContainer(page.url.pathname)
+			? 'w-full'
+			: 'container mx-auto my-2 gap-4 px-4 xl:max-w-6xl'
+	]}
+>
+	{@render children?.()}
+</main>
 {#if stripUrlLocation(page.url.pathname) !== '/compare'}
 	<div
 		class={[
