@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet}",
+		"facet_website_title": "{facet} جي ڳولا",
 		"facet_website_description": "اوپن فوڊ فيڪٽس ايڪسپلورر تي {facet} ڪيٽيگري ڳوليو.",
-		"facet_value_website_title": "Exploring {facet}: {value}",
+		"facet_value_website_title": "{facet}جي ڳولا : {value}",
 		"facet_value_website_description": "اوپن فوڊ فيڪٽس ايڪسپلورر تي {value} ڪيٽيگري ڳوليو.",
 		"facet_back_to_list": "پهلوئن ڏانهن واپس",
 		"facet_back_to_overview": "{facet} جي جائزي ڏانهن واپس وڃو",

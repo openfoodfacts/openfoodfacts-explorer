@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet}",
+		"facet_website_title": "{facet} की खोज",
 		"facet_website_description": "ओपन फूड फैक्ट्स एक्सप्लोरर पर {facet} श्रेणी खोजें।",
-		"facet_value_website_title": "Exploring {facet}: {value}",
+		"facet_value_website_title": "{facet}: {value} की खोज",
 		"facet_value_website_description": "ओपन फूड फैक्ट्स एक्सप्लोरर पर {value} श्रेणी खोजें।",
 		"facet_back_to_list": "पहलुओं पर वापस",
 		"facet_back_to_overview": "{facet} अवलोकन पर वापस जाएं",

@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet}",
+		"facet_website_title": "Menjelajahi {facet}",
 		"facet_website_description": "Temukan kategori {facet} di Open Food Facts Explorer.",
-		"facet_value_website_title": "Exploring {facet}: {value}",
+		"facet_value_website_title": "Menjelajahi {facet}: {value}",
 		"facet_value_website_description": "Temukan kategori {value} di Open Food Facts Explorer.",
 		"facet_back_to_list": "Kembali ke aspek",
 		"facet_back_to_overview": "Kembali ke ikhtisar {facet}",

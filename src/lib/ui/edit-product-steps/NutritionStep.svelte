@@ -13,6 +13,8 @@
 		type Nutriments
 	} from '#lib/api.js';
 	import { preferences } from '#lib/settings.js';
+	import { page } from '$app/state';
+	import { parseUrlLocation } from '#lib/url-location.js';
 	import { getPermissionsCtx } from '#lib/stores/user.js';
 
 	import IconMdiNutrition from '@iconify-svelte/mdi/nutrition';
@@ -119,7 +121,7 @@
 
 	$effect(() => {
 		const currentLocale = $locale ?? 'en';
-		const country = $preferences.country;
+		const country = parseUrlLocation(page.url.pathname)?.country ?? 'world';
 		let cancelled = false;
 
 		getNutrients(fetch, currentLocale, country)
@@ -317,15 +319,15 @@
 	});
 </script>
 
-{#snippet issueTooltip(issue: Issue)}
+{#snippet issueTooltip(issue: Issue, extraClass: string = '')}
 	{@const isError = issue.severity === 'error'}
 	{@const Icon = isError ? IconMdiAlertCircle : IconMdiAlert}
 	{@const iconColorClass = isError ? 'text-error' : 'text-warning'}
 	<div
-		class={['tooltip cursor-default', isError ? 'tooltip-error' : 'tooltip-warning']}
+		class={['tooltip cursor-default', isError ? 'tooltip-error' : 'tooltip-warning', extraClass]}
 		data-tip={issue.title}
 	>
-		<Icon class={[iconColorClass, 'ml-2 h-5 w-5 text-lg']} />
+		<Icon class={[iconColorClass, 'ml-1 h-4 w-4 text-lg sm:ml-2 sm:h-5 sm:w-5']} />
 	</div>
 {/snippet}
 
@@ -439,11 +441,10 @@
 
 			<!-- Energy -->
 			<fieldset class="fieldset">
-				<div class="flex gap-2">
-					<label class={['input grow', fieldInputClasses('energy')]}>
-						<span class="label">
-							{$_('product.edit.energy')}
-						</span>
+				<!-- Mobile: fields stack beside the swap button. md and up: one row -->
+				<legend class="fieldset-legend">{$_('product.edit.energy')}</legend>
+				<div class="grid grid-cols-[1fr_auto] items-center gap-2 md:flex">
+					<label class={['input grow max-md:w-full', fieldInputClasses('energy')]}>
 						<input
 							id="energy-kj-input"
 							type="number"
@@ -465,17 +466,16 @@
 
 					<button
 						type="button"
-						class="btn btn-square btn-ghost btn-sm"
-						aria-label="Swap units"
+						class="btn row-span-2 btn-square btn-ghost btn-sm"
+						aria-label={$_('product.edit.swap_energy_units', { default: 'Swap units' })}
 						onclick={switchKjAndKcal}
 					>
-						<IconMdiSwapHorizontal class="h-5 w-5" />
+						<IconMdiSwapHorizontal class="h-5 w-5 max-md:rotate-90" aria-hidden="true" />
 					</button>
 
-					<label class={['input grow', fieldInputClasses('energy')]}>
-						<span class="label">
-							{$_('product.edit.energy')}
-						</span>
+					<label
+						class={['input grow max-md:col-start-1 max-md:w-full', fieldInputClasses('energy')]}
+					>
 						<input
 							id="energy-kcal-input"
 							type="number"
@@ -495,20 +495,28 @@
 				</div>
 			</fieldset>
 			<fieldset class="fieldset">
+				<legend class="fieldset-legend">
+					{$_('product.edit.macronutrients', { default: 'Macro-nutrients' })}
+				</legend>
 				{#each DEFAULT_SHOWN as nutrient (nutrient)}
-					{@const issueKeys = [nutrient, 'all']}
-					{@const issue = issuesByField(issueKeys)[0]}
-					<label class={['input w-full', fieldInputClasses(issueKeys)]}>
-						<span class="label w-60">
-							<span class="flex grow items-center gap-2">
-								{$_(`product.edit.nutrient.${nutrient}`)}
+					{@const issue = issuesByField(nutrient)[0]}
+					{@const label = $_(`product.edit.nutrient.${nutrient}`)}
+					<label class={['input h-auto min-h-10 w-full', fieldInputClasses(nutrient)]}>
+						<span
+							class="label h-auto w-24 shrink-0 justify-start pr-1 min-[390px]:w-37 sm:w-40 sm:pr-3 md:w-60"
+						>
+							<span class="flex min-w-0 grow items-center gap-1 sm:gap-2">
+								<span
+									class="min-w-0 leading-tight break-words hyphens-auto whitespace-normal sm:truncate"
+									title={label}>{label}</span
+								>
 
 								{#if EMPTY_NUTRIENT_TOOLTIPS[nutrient] && (product.nutriments?.[nutrient] === undefined || product.nutriments?.[nutrient] === null || (product.nutriments?.[nutrient] as unknown) === '')}
 									<InfoTooltip text={$_(EMPTY_NUTRIENT_TOOLTIPS[nutrient])} />
 								{/if}
 							</span>
 							{#if issue}
-								{@render issueTooltip(issue)}
+								{@render issueTooltip(issue, 'ml-auto shrink-0')}
 							{/if}
 						</span>
 
@@ -541,14 +549,20 @@
 
 			<fieldset class="fieldset">
 				<legend class="fieldset-legend">
-					{$_('product.edit.additional_nutrients')}
+					{$_('product.edit.other_nutrients', { default: 'Others' })}
 				</legend>
 				{#each additionalNutrients as nutrient (nutrient)}
 					{@const nutrientDetails = nutrientById.get(nutrient)}
+					{@const label = nutrientDetails ? nutrientName(nutrientDetails) : nutrient}
 					<div class="join">
-						<label class="input join-item w-full">
-							<span class="label w-60">
-								{nutrientDetails ? nutrientName(nutrientDetails) : nutrient}
+						<label class="input join-item h-auto min-h-10 w-full">
+							<span
+								class="label h-auto w-24 shrink-0 pr-1 min-[390px]:w-37 sm:w-40 sm:pr-3 md:w-60"
+							>
+								<span
+									class="min-w-0 leading-tight break-words hyphens-auto whitespace-normal sm:truncate"
+									title={label}>{label}</span
+								>
 							</span>
 							<input
 								id={`${nutrient}-input`}

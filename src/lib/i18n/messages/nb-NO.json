@@ -298,7 +298,7 @@
 		}
 	},
 	"product": {
-		"title": "{productName} – Åpne Matfakta",
+		"title": "{productName}",
 		"description": "Produktside for {productName} i Open Food Facts utforsker",
 		"image_alt": "Bilde",
 		"card": {
@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet}",
+		"facet_website_title": "Utforsk {facet}",
 		"facet_website_description": "Oppdag {facet} kategorien i Open Food Facts Explorer.",
-		"facet_value_website_title": "Exploring {facet}: {value}",
+		"facet_value_website_title": "Utforsk {facet}: {value}",
 		"facet_value_website_description": "Oppdag {value} kategorien i Open Food Facts Explorer.",
 		"facet_back_to_list": "Tilbake til fasetter",
 		"facet_back_to_overview": "Tilbake til oversikt over {facet}",

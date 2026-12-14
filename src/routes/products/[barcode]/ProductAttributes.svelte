@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { resolve } from '#lib/paths.js';
 	import { _ } from '#lib/i18n/index.js';
 	import type { ProductAttributeForScoringGroup } from '#lib/api/product.js';
 	import { calculateScore } from '#lib/scoring.js';
@@ -42,7 +42,9 @@
 	let scoreData = $derived(calculateScore(scoringGroups, preferences));
 	let showScore = $derived(scoreData.totalWeights > 0 && scoreData.matchStatus !== 'unknown_match');
 
-	let visibleAttributes = $derived(getVisibleAttributes(groups, preferences, tileAttributeIds));
+	let visibleAttributes = $derived(
+		getVisibleAttributes(groups, preferences, tileAttributeIds, hasPreferences)
+	);
 	let expanded = $state(false);
 	const INITIAL_ATTRIBUTES = 4;
 	let displayedAttributes = $derived(
@@ -77,6 +79,7 @@
 				></span>
 				{#if attribute.icon_url}<img
 						src={attribute.icon_url}
+						loading="lazy"
 						alt=""
 						class="h-8 w-8 shrink-0 object-contain"
 					/>{/if}

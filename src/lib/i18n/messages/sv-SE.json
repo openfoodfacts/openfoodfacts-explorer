@@ -1013,9 +1013,9 @@
 			"photographers": "t.ex. användarnamn …",
 			"entry_dates": "t.ex. 2024-01 …"
 		},
-		"facet_website_title": "Exploring {facet}",
+		"facet_website_title": "Utforskar {facet}",
 		"facet_website_description": "Upptäck kategorin {facet} på Open Food Facts Explorer.",
-		"facet_value_website_title": "Exploring {facet}: {value}",
+		"facet_value_website_title": "Utforskar {facet}: {value}",
 		"facet_value_website_description": "Upptäck kategorin {value} på Open Food Facts Explorer.",
 		"facet_back_to_list": "Tillbaka till fasetterna",
 		"facet_back_to_overview": "Tillbaka till översikt över {facet}",

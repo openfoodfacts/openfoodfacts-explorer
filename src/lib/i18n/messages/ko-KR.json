@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet}",
+		"facet_website_title": "{facet} 탐색",
 		"facet_website_description": "Open Food Facts Explorer에서 {facet} 카테고리를 찾아보세요.",
-		"facet_value_website_title": "Exploring {facet}: {value}",
+		"facet_value_website_title": "{facet}: {value} 탐색",
 		"facet_value_website_description": "Open Food Facts Explorer에서 {value} 카테고리를 찾아보세요.",
 		"facet_back_to_list": "측면으로 돌아가기",
 		"facet_back_to_overview": "{facet} 개요로 돌아가기",

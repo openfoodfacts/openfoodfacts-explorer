@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet}",
+		"facet_website_title": "অন্বেষণ {facet}",
 		"facet_website_description": "মুক্ত খাদ্য তথ্য এক্সপ্ল'ৰাৰত {facet} শ্ৰেণীটো আৱিষ্কাৰ কৰক।",
-		"facet_value_website_title": "Exploring {facet}: {value}",
+		"facet_value_website_title": "{facet}অন্বেষণ : {value}",
 		"facet_value_website_description": "মুক্ত খাদ্য তথ্য এক্সপ্ল'ৰাৰত {value} শ্ৰেণীটো আৱিষ্কাৰ কৰক।",
 		"facet_back_to_list": "ফেচেটলৈ উভতি যাওঁক",
 		"facet_back_to_overview": "{facet} অভাৰভিউলৈ উভতি যাওক",

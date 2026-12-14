@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet}",
+		"facet_website_title": "Даследуем {facet}",
 		"facet_website_description": "Адкрыйце для сябе катэгорыю {facet} на Open Food Facts Explorer.",
-		"facet_value_website_title": "Exploring {facet}: {value}",
+		"facet_value_website_title": "Даследуем {facet}: {value}",
 		"facet_value_website_description": "Адкрыйце для сябе катэгорыю {value} на Open Food Facts Explorer.",
 		"facet_back_to_list": "Вярнуцца да граняў",
 		"facet_back_to_overview": "Назад да агляду {facet}",

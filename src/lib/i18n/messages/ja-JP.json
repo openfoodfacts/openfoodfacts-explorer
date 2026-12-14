@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet}",
+		"facet_website_title": "探索中 {facet}",
 		"facet_website_description": "Open Food Facts Explorer で {facet} カテゴリを見つけてください。",
-		"facet_value_website_title": "Exploring {facet}: {value}",
+		"facet_value_website_title": "{facet}の探索: {value}",
 		"facet_value_website_description": "Open Food Facts Explorer で {value} カテゴリを見つけてください。",
 		"facet_back_to_list": "ファセットに戻る",
 		"facet_back_to_overview": "{facet} の概要に戻る",

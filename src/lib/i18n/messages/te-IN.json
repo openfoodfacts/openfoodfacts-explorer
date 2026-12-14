@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet}",
+		"facet_website_title": "{facet} ని అన్వేషిస్తోంది",
 		"facet_website_description": "ఓపెన్ ఫుడ్ ఫ్యాక్ట్స్ ఎక్స్‌ప్లోరర్‌లో {facet} వర్గాన్ని కనుగొనండి.",
-		"facet_value_website_title": "Exploring {facet}: {value}",
+		"facet_value_website_title": "{facet}ని అన్వేషిస్తోంది : {value}",
 		"facet_value_website_description": "ఓపెన్ ఫుడ్ ఫ్యాక్ట్స్ ఎక్స్‌ప్లోరర్‌లో {value} వర్గాన్ని కనుగొనండి.",
 		"facet_back_to_list": "కోణాలకు తిరిగి వెళ్ళు",
 		"facet_back_to_overview": "{facet} అవలోకనానికి తిరిగి వెళ్ళు",

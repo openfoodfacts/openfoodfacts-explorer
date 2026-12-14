@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet}",
+		"facet_website_title": "{facet} શોધખોળ",
 		"facet_website_description": "ઓપન ફૂડ ફેક્ટ્સ એક્સપ્લોરર પર {facet} શ્રેણી શોધો.",
-		"facet_value_website_title": "Exploring {facet}: {value}",
+		"facet_value_website_title": "{facet}નું અન્વેષણ : {value}",
 		"facet_value_website_description": "ઓપન ફૂડ ફેક્ટ્સ એક્સપ્લોરર પર {value} શ્રેણી શોધો.",
 		"facet_back_to_list": "પાસાઓ પર પાછા",
 		"facet_back_to_overview": "{facet} ઝાંખી પર પાછા જાઓ",

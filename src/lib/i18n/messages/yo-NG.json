@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet}",
+		"facet_website_title": "Ṣiṣawari {facet}",
 		"facet_website_description": "Ṣe afẹri ẹka {facet} lori Ṣiṣawari Awọn Otitọ Ounje.",
-		"facet_value_website_title": "Exploring {facet}: {value}",
+		"facet_value_website_title": "Ṣiṣawari {facet}: {value}",
 		"facet_value_website_description": "Ṣe afẹri ẹka {value} lori Ṣiṣawari Awọn Otitọ Ounje.",
 		"facet_back_to_list": "Pada si awọn abala",
 		"facet_back_to_overview": "Pada si {facet} awotẹlẹ",

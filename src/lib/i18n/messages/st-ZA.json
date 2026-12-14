@@ -1013,7 +1013,7 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet}",
+		"facet_website_title": "Ho Fuputsa {facet}",
 		"facet_website_description": "Fumana sehlopha sa {facet} ho Open Food Facts Explorer.",
 		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Fumana sehlopha sa {value} ho Open Food Facts Explorer.",

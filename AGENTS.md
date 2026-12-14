@@ -30,13 +30,14 @@ pnpm install --frozen-lockfile
 
 ## Key Commands
 
-| Command       | Purpose                                     | Approx. time       |
-| ------------- | ------------------------------------------- | ------------------ |
-| `pnpm dev`    | Start dev server at <http://localhost:5173> | ~3s (runs forever) |
-| `pnpm build`  | Production build                            | ~20s               |
-| `pnpm check`  | TypeScript + Svelte type check              | ~10s               |
-| `pnpm lint`   | Prettier + ESLint                           | ~15s               |
-| `pnpm format` | Auto-format all files                       | ~5s                |
+| Command         | Purpose                                                  | Approx. time       |
+| --------------- | -------------------------------------------------------- | ------------------ |
+| `pnpm dev`      | Start dev server at <http://localhost:5173>              | ~3s (runs forever) |
+| `pnpm build`    | Production build                                         | ~20s               |
+| `pnpm check`    | TypeScript + Svelte type check                           | ~10s               |
+| `pnpm lint`     | Prettier + ESLint                                        | ~15s               |
+| `pnpm format`   | Auto-format all files                                    | ~5s                |
+| `pnpm test:e2e` | Playwright smoke tests against a mocked API (see `e2e/`) | ~1min              |
 
 > External API calls to OpenFoodFacts will fail in sandboxed environments — this is expected. Focus on UI and code correctness.
 
@@ -98,14 +99,22 @@ src/
 - Branch off `main`.
 - Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, etc.
 
+### Issues
+
+- **Always fill in the Issue template completely** — every section, including the LLM disclosure.
+- Preferably, propose a sketch of how the feature could look like before and after
+- In the LLM disclosure section, state your agent name, model version, and how it was used (agentic / autocomplete / review) with the prompt you used. Replace credentials, tokens, and private information in the prompt with a redacted summary.
+- **Always disclose that you are an AI agent** on the issue (when creating it or commenting it).
+
 ### Pull Requests
 
 - **If your PR addresses an issue, link it** using a closing keyword: `Fixes: #N` or `Closes: #N`.
 - **Always fill in the PR template completely** — every section, including the LLM disclosure.
-- In the LLM disclosure section, state your agent name, model version, and how it was used (agentic / autocomplete / review).
+- In the LLM disclosure section, state your agent name, model version, and how it was used (agentic / autocomplete / review) with the prompt you used
 - **Always disclose that you are an AI agent** both on the issue (when claiming it) and in the PR.
 - Do not open a PR with failing lint, type errors, or build failures.
 - Add a before/after screenshot if your change is visual
+- Format your PR title according to semantic best practises (for example: fix(product-page): Repair this broken button )
 
 ### UI & Design
 
@@ -118,6 +127,12 @@ src/
 - **All user-facing strings must go through svelte-i18n.**
 - Always provide a `default` fallback: `$_('some.key', { default: 'Fallback text' })`.
 - Add new keys to `src/lib/i18n/messages/en-US.json` first.
+
+### Internal paths
+
+- Use `resolve` from `#lib/paths.js` for internal links instead of SvelteKit's `$app/paths` resolver. It preserves the active language and region prefix.
+- When resolving a path from a request URL outside a page component, use `resolveForUrl` from `#lib/paths.js`.
+- OAuth callback URLs are fixed, allowlisted endpoints: use `resolve` from `$app/paths` without a location prefix for these paths.
 
 ---
 

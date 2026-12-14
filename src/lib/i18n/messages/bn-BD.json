@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet}",
+		"facet_website_title": "{facet} অন্বেষণ",
 		"facet_website_description": "ওপেন ফুড ফ্যাক্টস এক্সপ্লোরারে {facet} বিভাগটি আবিষ্কার করুন।",
-		"facet_value_website_title": "Exploring {facet}: {value}",
+		"facet_value_website_title": "{facet}অন্বেষণ : {value}",
 		"facet_value_website_description": "ওপেন ফুড ফ্যাক্টস এক্সপ্লোরারে {value} বিভাগটি আবিষ্কার করুন।",
 		"facet_back_to_list": "দিকগুলিতে ফিরে যান",
 		"facet_back_to_overview": "{facet} ওভারভিউতে ফিরে যান",

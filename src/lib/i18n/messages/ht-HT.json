@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet}",
+		"facet_website_title": "Eksplore {facet}",
 		"facet_website_description": "Dekouvri kategori {facet} la sou Open Food Facts Explorer.",
-		"facet_value_website_title": "Exploring {facet}: {value}",
+		"facet_value_website_title": "Eksplore {facet}: {value}",
 		"facet_value_website_description": "Dekouvri kategori {value} la sou Open Food Facts Explorer.",
 		"facet_back_to_list": "Retounen nan aspè yo",
 		"facet_back_to_overview": "Retounen nan apèsi sou {facet}",

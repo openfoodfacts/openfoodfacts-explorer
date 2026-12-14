@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet}",
+		"facet_website_title": "A’ sgrùdadh {facet}",
 		"facet_website_description": "Faigh a-mach an roinn {facet} air Open Food Facts Explorer.",
-		"facet_value_website_title": "Exploring {facet}: {value}",
+		"facet_value_website_title": "A’ sgrùdadh {facet}: {value}",
 		"facet_value_website_description": "Faigh a-mach an roinn {value} air Open Food Facts Explorer.",
 		"facet_back_to_list": "Air ais gu taobhan",
 		"facet_back_to_overview": "Air ais gu sealladh farsaing {facet}",
