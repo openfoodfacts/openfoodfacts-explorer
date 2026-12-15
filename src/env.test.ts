@@ -10,6 +10,20 @@ describe('PUBLIC_SENTRY_DSN', () => {
 	});
 });
 
+describe('FORCE_ROLE', () => {
+	const validate = variables.FORCE_ROLE.schema['~standard'].validate;
+
+	it('accepts moderator and treats an empty value as unset', async () => {
+		expect(await validate(undefined)).toEqual({ value: undefined });
+		expect(await validate('')).toEqual({ value: undefined });
+		expect(await validate('moderator')).toEqual({ value: 'moderator' });
+	});
+
+	it.each(['admin', 'Moderator', 'moderators'])('rejects %s', async (value) => {
+		expect((await validate(value)).issues).toBeDefined();
+	});
+});
+
 describe('CLIENT_IP_ALLOWED_ORIGINS', () => {
 	const validate = variables.CLIENT_IP_ALLOWED_ORIGINS.schema['~standard'].validate;
 
