@@ -12,7 +12,7 @@
 	"account_link": "Konto",
 	"world_option": "Verden",
 	"navigation": {
-		"breadcrumb": "Breadcrumb",
+		"breadcrumb": "Brødkrumme",
 		"explore_by": "Udforsk efter",
 		"browse_products_by": "Gennemse produkter efter…",
 		"explore_products_by": "Udforsk produkter efter",
@@ -28,11 +28,11 @@
 	},
 	"oauth": {
 		"login_callback": {
-			"in_progress": "Logging in...",
-			"redirect_shortly": "You will be redirected shortly.",
-			"success": "Login Successful",
-			"redirecting": "Redirecting...",
-			"failed": "Login Failed",
+			"in_progress": "Logger ind...",
+			"redirect_shortly": "Du vil blive omdirigeret snarest.",
+			"success": "Login vellykket",
+			"redirecting": "Omdirigerer...",
+			"failed": "Login mislykkedes",
 			"try_again": "Forsøg igen"
 		},
 		"logout": {
@@ -77,7 +77,7 @@
 		"advanced_view": "Avanceret visning",
 		"export_csv": "Eksport CSV",
 		"share": "Del",
-		"share_text": "Check out these search results on Open Food Facts: {query}",
+		"share_text": "Tjek disse søgeresultater på Open Food Facts: {query}",
 		"export_csv_exporting": "Eksporterer…",
 		"export_csv_success": "Eksporterede {count} produkter",
 		"export_csv_error": "Søgeresultaterne kunne ikke eksporteres",
@@ -109,8 +109,8 @@
 		"remove_exclude_name": "Fjern ekskluder {name} filter",
 		"see_all_count": "Se alle ({count})",
 		"sort_popularity": "Popularitet",
-		"off": "Off",
-		"on": "On"
+		"off": "Sluk",
+		"on": "Tænd"
 	},
 	"auth": {
 		"username": "Brugernavn",
@@ -284,12 +284,12 @@
 		"classify_products_desc": "Enable personalized product classification based on your preferences.",
 		"use_default": "Brug standardpræferencer",
 		"default_description": "Nutri-Score, Green-Score og fødevareforarbejdningsniveau (NOVA)",
-		"loading": "Loading preferences…",
-		"expand_all": "Expand all",
-		"collapse_all": "Collapse all",
-		"reset_confirm_title": "Use default preferences?",
+		"loading": "Indlæser præferencer…",
+		"expand_all": "Udvid alle",
+		"collapse_all": "Luk alle",
+		"reset_confirm_title": "Brug standardindstillinger?",
 		"reset_confirm_body": "Your current choices will be replaced with the default preferences.",
-		"reset_confirm_action": "Use defaults",
+		"reset_confirm_action": "Brug standard",
 		"options": {
 			"not_important": "Ikke vigtigt",
 			"important": "Vigtigt",
@@ -375,23 +375,23 @@
 			"render_unavailable": "This code cannot be rendered as a standard retail barcode.",
 			"search_title": "Søg",
 			"availability_title": "Product availability",
-			"similar_products": "Similar products",
+			"similar_products": "Lignende produkter:",
 			"run_checks": "Run availability checks",
 			"open": "Åben",
-			"found": "Found",
+			"found": "Fundet",
 			"not_found": "Ikke fundet",
 			"check_error": "Fejlmelding",
 			"not_checked": "Not checked",
 			"loading": "Tjekker…"
 		},
 		"reverse_search": {
-			"title": "Reverse Image Search",
+			"title": "Omvendt billedsøgning",
 			"google": "Google Lens",
 			"yandex": "Yandex Images",
 			"front": "Forside",
 			"ingredients": "Ingredienser",
 			"nutrition": "Ernæring",
-			"no_images": "No images available for reverse search"
+			"no_images": "Ingen billeder tilgængelige for omvendt søgning"
 		},
 		"header": {
 			"quantity": "Kvantitet",
@@ -466,7 +466,7 @@
 			"intro": "GS1 provides standards for product barcodes. The prefix at the beginning of a barcode is associated with the company or organisation that registered it.",
 			"important": "This does not indicate where the product was manufactured or its country of origin.",
 			"prefix_title": "GS1 prefix",
-			"prefix_label": "Registered through:",
+			"prefix_label": "Registreret gennem:",
 			"prefix_note": "The location shown here refers to the GS1 registration, not the product’s origin.",
 			"verified_title": "Mere information",
 			"verified_description": "Verified by GS1 may provide more information about the company and product linked to this barcode.",
@@ -478,10 +478,10 @@
 			"food_only": "Redigering er i øjeblikket kun tilgængelig for fødevarer.",
 			"sidebar_navigation": "Product edit sections",
 			"sidebar": {
-				"collapse_all": "Collapse All",
-				"expand_all": "Expand All"
+				"collapse_all": "Luk alle",
+				"expand_all": "Udvid alle"
 			},
-			"moderator_only": "Moderator only",
+			"moderator_only": "Kun moderator",
 			"info": {
 				"images": "Upload tydelige billeder af produktet, ingredienserne og næringsindholdet for at hjælpe andre med at identificere produktet.",
 				"basic_info": "Angiv de vigtigste oplysninger om produktet, såsom mængde, emballage og producent.",
@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Udforsk {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Opdag kategorien {facet} på Open Food Facts Explorer.",
-		"facet_value_website_title": "Udforsker {facet}: {value} - Åbn Madfakta",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Opdag kategorien {value} på Open Food Facts Explorer.",
 		"facet_back_to_list": "Tilbage til facetter",
 		"facet_back_to_overview": "Tilbage til {facet} oversigt",
