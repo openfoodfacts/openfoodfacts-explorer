@@ -545,7 +545,7 @@
 
 		<!-- Collapsible "More details" section -->
 		<div
-			class="collapse-arrow collapse overflow-visible rounded-lg border border-base-300 bg-base-200 focus-within:z-10"
+			class="collapse-arrow collapse overflow-visible rounded-lg border border-base-300 bg-base-200"
 		>
 			<input
 				type="checkbox"
@@ -555,7 +555,7 @@
 			<div class="collapse-title text-sm font-bold sm:text-base">
 				{$_('product.edit.more_details', { default: 'More details' })}
 			</div>
-			<div class="collapse-content bg-base-100">
+			<div class="collapse-content rounded-b-lg bg-base-100">
 				<div class="space-y-6 pt-5">
 					<!-- A. Product Details -->
 					<div class="divider divider-start text-base font-bold opacity-80 sm:text-lg">

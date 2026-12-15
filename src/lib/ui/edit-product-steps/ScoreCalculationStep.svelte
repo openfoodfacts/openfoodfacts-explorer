@@ -50,7 +50,7 @@
 			<div class="collapse-title text-sm font-bold sm:text-base">
 				{$_('product.edit.sections.ingredients')}
 			</div>
-			<div class="collapse-content bg-base-100">
+			<div class="collapse-content rounded-b-lg bg-base-100">
 				<div class="pt-5">
 					<IngredientsStep bind:product {getIngredientsImage} {allergenNames} editMode={true} />
 				</div>
@@ -81,7 +81,7 @@
 
 		<!-- Packaging -->
 		<div
-			class="collapse-arrow collapse overflow-visible rounded-lg border border-base-300 bg-base-200 focus-within:z-10"
+			class="collapse-arrow collapse overflow-visible rounded-lg border border-base-300 bg-base-200"
 		>
 			<input
 				type="checkbox"
@@ -90,7 +90,7 @@
 			<div class="collapse-title text-sm font-bold sm:text-base">
 				{$_('product.edit.sections.packaging')}
 			</div>
-			<div class="collapse-content bg-base-100">
+			<div class="collapse-content rounded-b-lg bg-base-100">
 				<div class="pt-5">
 					<PackagingStep bind:product {getPackagingImage} editMode={true} />
 				</div>
