@@ -20,7 +20,7 @@ jobs:
     steps:
       - name: Get open pull requests
         id: open-prs
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        uses: actions/github-script@v9.0.0
         with:
           script: |
             const prs = await github.paginate(github.rest.pulls.list, {
@@ -32,7 +32,7 @@ jobs:
           result-encoding: string
       - name: Label open pull requests
         if: steps.open-prs.outputs.result != ''
-        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        uses: actions/labeler@v7.0.0
         with:
           repo-token: '${{ secrets.GITHUB_TOKEN }}'
           pr-number: ${{ steps.open-prs.outputs.result }}
