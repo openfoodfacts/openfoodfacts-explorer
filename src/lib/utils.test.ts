@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isHttpUrl } from './utils';
+import { isHttpUrl, requireInt } from './utils';
 
 describe('isHttpUrl', () => {
 	it('accepts http and https links', () => {
@@ -13,5 +13,27 @@ describe('isHttpUrl', () => {
 		expect(isHttpUrl('/product/123')).toBe(false);
 		expect(isHttpUrl('')).toBe(false);
 		expect(isHttpUrl(undefined)).toBe(false);
+	});
+});
+
+describe('requireInt', () => {
+	const fail = (): never => {
+		throw new Error('invalid');
+	};
+
+	it('parses valid integer strings', () => {
+		expect(requireInt('1', fail)).toBe(1);
+		expect(requireInt(' 42 ', fail)).toBe(42);
+		expect(requireInt('-5', fail)).toBe(-5);
+	});
+
+	it('rejects null, empty, trailing garbage, floats, and unsafe integers', () => {
+		expect(() => requireInt(null, fail)).toThrow('invalid');
+		expect(() => requireInt('', fail)).toThrow('invalid');
+		expect(() => requireInt('   ', fail)).toThrow('invalid');
+		expect(() => requireInt('1abc', fail)).toThrow('invalid');
+		expect(() => requireInt('1.5', fail)).toThrow('invalid');
+		expect(() => requireInt('1e2', fail)).toThrow('invalid');
+		expect(() => requireInt('999999999999999999999', fail)).toThrow('invalid');
 	});
 });

@@ -60,8 +60,12 @@ export function requireInt(value: string | null, error: () => never) {
 	if (value == null) {
 		error();
 	}
-	const intValue = parseInt(value, 10);
-	if (isNaN(intValue)) {
+	const trimmed = value.trim();
+	if (!/^-?\d+$/.test(trimmed)) {
+		error();
+	}
+	const intValue = Number(trimmed);
+	if (!Number.isSafeInteger(intValue)) {
 		error();
 	}
 	return intValue;

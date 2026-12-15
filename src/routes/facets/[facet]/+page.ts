@@ -72,6 +72,7 @@ export const load: PageLoad = async ({ fetch, params, url, data }) => {
 
 	const page = requireInt(pageStr, () => error(400, 'Invalid page number'));
 	const pageSize = requireInt(pageSizeStr, () => error(400, 'Invalid page size'));
+	if (page < 1 || pageSize < 1) error(400, 'Page and page size must be positive');
 
 	const kp = getFacetKnowledgePanels(fetch, facet);
 	try {
