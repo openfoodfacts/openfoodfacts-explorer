@@ -62,10 +62,6 @@ async function getPrices(
 	return prices;
 }
 
-// The Search API rejects page * page_size above 10000 with HTTP 422
-// (an offset cap rather than a result cap).
-const MAX_SEARCH_OFFSET = 10000;
-
 export const load: PageLoad = async ({ fetch, url }) => {
 	const query = url.searchParams.get('q');
 	const sortBy = url.searchParams.get('sort_by') || '-unique_scans_n';
@@ -93,13 +89,6 @@ export const load: PageLoad = async ({ fetch, url }) => {
 
 	// Product details are fetched in one request, so do not ask for more results than it can return
 	const pageSize = Math.min(requestedPageSize, MAX_PRODUCTS_PER_REQUEST);
-	const maxPage = Math.max(1, Math.floor(MAX_SEARCH_OFFSET / pageSize));
-
-	if (requestedPage > maxPage) {
-		const target = new URL(url);
-		target.searchParams.set('page', String(maxPage));
-		redirect(302, `${target.pathname}${target.search}`);
-	}
 
 	const { data: searchData, error: searchError } = await compatSearch(fetch, {
 		q: query,
@@ -126,7 +115,6 @@ export const load: PageLoad = async ({ fetch, url }) => {
 		return {
 			query,
 			search: searchDataTyped,
-			maxPage,
 			attributesByCode: {},
 			prices: {},
 			productCardsByCode: {},
@@ -164,7 +152,6 @@ export const load: PageLoad = async ({ fetch, url }) => {
 	return {
 		query,
 		search: searchDataTyped,
-		maxPage,
 		attributesByCode,
 		prices,
 		productCardsByCode,

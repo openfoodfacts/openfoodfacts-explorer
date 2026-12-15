@@ -48,7 +48,7 @@
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 
 	let { data }: PageProps = $props();
-	let { search: searchResult, maxPage } = $derived(data);
+	let { search: searchResult } = $derived(data);
 	const toastCtx = getToastCtx();
 	let isExportingCsv = $state(false);
 	let isNavigatingToSearch = $derived(navigating.to?.route.id === '/search');
@@ -752,7 +752,7 @@
 	<div class="my-8 flex w-full justify-center">
 		<Pagination
 			page={searchResult.page}
-			totalPages={Math.min(searchResult.page_count, maxPage)}
+			totalPages={searchResult.page_count}
 			pageUrl={getSearchPageUrl}
 			onPageChange={navigateToSearchPage}
 		/>

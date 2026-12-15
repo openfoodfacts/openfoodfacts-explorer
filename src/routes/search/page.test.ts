@@ -62,63 +62,37 @@ describe('search page loader', () => {
 
 	it('defaults empty page to 1 and empty page_size to 24', async () => {
 		mockSearchResponse(1, 24);
-		const pageResult = await load(makeEvent('q=chocolate&page='));
+		await load(makeEvent('q=chocolate&page='));
 		expect(compatSearch).toHaveBeenLastCalledWith(
 			fetch,
 			expect.objectContaining({ page: 1, page_size: 24 })
 		);
-		expect(pageResult).toMatchObject({ maxPage: 416 });
 
 		mockSearchResponse(1, 24);
-		const pageSizeResult = await load(makeEvent('q=chocolate&page_size='));
+		await load(makeEvent('q=chocolate&page_size='));
 		expect(compatSearch).toHaveBeenLastCalledWith(
 			fetch,
 			expect.objectContaining({ page: 1, page_size: 24 })
 		);
-		expect(pageSizeResult).toMatchObject({ maxPage: 416 });
 	});
 
 	it('clamps page_size above MAX_PRODUCTS_PER_REQUEST to 100', async () => {
 		mockSearchResponse(1, 100);
-		const result = await load(makeEvent('q=chocolate&page_size=101'));
+		await load(makeEvent('q=chocolate&page_size=101'));
 
 		expect(compatSearch).toHaveBeenCalledWith(
 			fetch,
 			expect.objectContaining({ page: 1, page_size: 100 })
 		);
-		expect(result).toMatchObject({ maxPage: 100 });
 	});
 
 	it('forwards sort_by values outside SORT_OPTIONS as-is', async () => {
 		mockSearchResponse(1);
-		const result = await load(makeEvent('q=chocolate&sort_by=nutriscore_score'));
+		await load(makeEvent('q=chocolate&sort_by=nutriscore_score'));
 
 		expect(compatSearch).toHaveBeenCalledWith(
 			fetch,
 			expect.objectContaining({ sort_by: 'nutriscore_score' })
 		);
-		expect(result).toMatchObject({ maxPage: 416 });
-	});
-
-	it('allows a request at the maxPage boundary (floor(10000 / page_size))', async () => {
-		mockSearchResponse(416, 24, [{ code: '3017620422003' }]);
-		const result = await load(makeEvent('q=chocolate&page=416&page_size=24'));
-
-		expect(compatSearch).toHaveBeenCalledWith(
-			fetch,
-			expect.objectContaining({ page: 416, page_size: 24 })
-		);
-		expect(result).toMatchObject({ maxPage: 416 });
-	});
-
-	it('redirects to the capped page instead of silently clamping', async () => {
-		mockSearchResponse(416, 24);
-
-		await expect(load(makeEvent('q=chocolate&page=417&page_size=24'))).rejects.toMatchObject({
-			status: 302,
-			location: '/world-en/search?q=chocolate&page=416&page_size=24'
-		});
-
-		expect(compatSearch).not.toHaveBeenCalled();
 	});
 });
