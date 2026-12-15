@@ -17,6 +17,8 @@
 		definitions?: Definitions;
 		/** Anchor ids for headings, so `[text](#section)` links can jump to them */
 		headingIds?: Map<Nodes, string>;
+		/** Put in front of `#section` links, for the CMS preview iframe */
+		fragmentBase?: string;
 	};
 
 	let {
@@ -26,7 +28,8 @@
 		source,
 		resolveImage,
 		definitions,
-		headingIds
+		headingIds,
+		fragmentBase
 	}: Props = $props();
 
 	const CALLOUT_CLASSES = {
@@ -70,6 +73,11 @@
 	function isExternal(href: string) {
 		return /^https?:\/\//.test(href);
 	}
+
+	function linkHref(url: string | null | undefined): string | null {
+		const href = safeUrl(url, base);
+		return href?.startsWith('#') && fragmentBase ? `${fragmentBase}${href}` : href;
+	}
 </script>
 
 {#snippet children(nodes: Nodes[])}
@@ -82,6 +90,7 @@
 			{resolveImage}
 			{definitions}
 			{headingIds}
+			{fragmentBase}
 		/>
 	{/each}
 {/snippet}
@@ -127,7 +136,7 @@
 	</li>
 {:else if node.type === 'link' || node.type === 'linkReference'}
 	{@const target = node.type === 'link' ? node.url : definitions?.get(node.identifier)?.url}
-	{@const href = safeUrl(target, base)}
+	{@const href = linkHref(target)}
 	{#if href}
 		<a
 			{href}
@@ -187,7 +196,10 @@
 		<div class="space-y-2">{@render children(body)}</div>
 	</div>
 {:else if node.type === 'containerDirective' && node.name === 'cards'}
-	<div class="not-prose my-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+	{#if label}
+		<p class="not-prose mt-6 mb-3 font-semibold">{@render children(label.children as Nodes[])}</p>
+	{/if}
+	<div class="not-prose {label ? 'mb-6' : 'my-6'} grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 		{@render children(body)}
 	</div>
 {:else if node.type === 'containerDirective' && node.name === 'card'}
@@ -200,10 +212,17 @@
 		</div>
 	</div>
 {:else if node.type === 'leafDirective' && node.name === 'button'}
-	{@const href = safeUrl(node.attributes?.href, base)}
+	{@const href = linkHref(node.attributes?.href)}
 	{#if href}
 		<p class="not-prose my-4">
-			<a class="btn btn-primary" {href}>{toPlainText(node, source)}</a>
+			<a
+				class="btn btn-primary"
+				{href}
+				target={isExternal(href) ? '_blank' : undefined}
+				rel={isExternal(href) ? 'noopener noreferrer' : undefined}
+			>
+				{toPlainText(node, source)}
+			</a>
 		</p>
 	{/if}
 {:else if node.type === 'textDirective'}

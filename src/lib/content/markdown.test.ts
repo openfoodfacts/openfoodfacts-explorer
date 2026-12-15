@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import MarkdownContent from './MarkdownContent.svelte';
-import { calloutType, parseMarkdown, safeImageUrl, safeUrl, toPlainText } from './markdown';
+import {
+	calloutType,
+	collectHeadingIds,
+	parseMarkdown,
+	safeImageUrl,
+	safeUrl,
+	toPlainText
+} from './markdown';
 
 const BASE = 'https://world.openfoodfacts.org';
 
@@ -155,6 +162,50 @@ describe('MarkdownContent', () => {
 		expect(body).toContain('<h3 id="section">');
 		expect(body).toContain('<h3 id="section-1">');
 		expect(body).toContain('<h3 id="who-we-are">');
+	});
+
+	it('numbers repeated headings without clashing with literal suffixes', () => {
+		const ids = [...collectHeadingIds(parseMarkdown('# A\n\n# A-1\n\n# A\n\n# A')).values()];
+		expect(ids).toEqual(['a', 'a-1', 'a-2', 'a-3']);
+	});
+
+	it('numbers many repeated headings quickly', () => {
+		const tree = parseMarkdown('## Section\n\n'.repeat(8000));
+		const start = performance.now();
+		const ids = collectHeadingIds(tree);
+		expect(performance.now() - start).toBeLessThan(500);
+		expect([...ids.values()].at(-1)).toBe('section-7999');
+	});
+
+	it('prefixes in-page links when a fragment base is given', () => {
+		const { body } = render(MarkdownContent, {
+			props: {
+				source: '[Go](#section)\n\n::button[Top]{href=#top}\n\n[Site](/data)',
+				base: BASE,
+				fragmentBase: 'about:srcdoc'
+			}
+		});
+		expect(body).toContain('href="about:srcdoc#section"');
+		expect(body).toContain('href="about:srcdoc#top"');
+		expect(body).toContain('href="https://world.openfoodfacts.org/data"');
+	});
+
+	it('shows the label of a cards grid', () => {
+		const labelled = html('::::cards[Ways to help]\n:::card[Scan]\nUse the app.\n:::\n::::');
+		expect(labelled).toMatch(/<p[^>]*>Ways to help<\/p>/);
+		expect(labelled).toContain('Scan');
+		expect(html('::::cards\n:::card[Scan]\n:::\n::::')).toContain(
+			'<div class="not-prose my-6 grid'
+		);
+	});
+
+	it('opens external button links in a new tab and keeps in-page ones', () => {
+		const external = html('::button[Visit]{href=https://example.org}');
+		expect(external).toContain('target="_blank"');
+		expect(external).toContain('rel="noopener noreferrer"');
+		const local = html('::button[Top]{href=#top}');
+		expect(local).toContain('href="#top"');
+		expect(local).not.toContain('target=');
 	});
 
 	it('resolves reference links and images', () => {

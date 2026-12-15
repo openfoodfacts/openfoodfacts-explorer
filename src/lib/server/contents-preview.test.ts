@@ -63,6 +63,16 @@ describe('renderPreviewDocument', () => {
 		);
 	});
 
+	it('keeps in-page links inside the srcdoc iframe', async () => {
+		const html = await renderPreviewDocument(
+			noFetch,
+			{ content: '[Go](#section)\n\n## Section' },
+			options
+		);
+		expect(html).toContain('href="about:srcdoc#section"');
+		expect(html).toContain('id="section"');
+	});
+
 	it('renders the content components', async () => {
 		const html = await renderPreviewDocument(
 			noFetch,

@@ -123,8 +123,10 @@ export function mapAssetPath(
 ): string | null {
 	const entries = Array.isArray(pathMap) ? pathMap : Object.entries(pathMap);
 	for (const [from, to] of entries) {
-		if (url.startsWith(from)) {
-			const rest = url.slice(from.length);
+		// The CMS sends `/uploads` without a slash; match whole folders only
+		const folder = from.replace(/\/?$/, '/');
+		if (url.startsWith(folder)) {
+			const rest = url.slice(folder.length);
 			if (/\.\.|%2e|\\|[?#]/i.test(rest)) return null;
 			return `${to.replace(/\/?$/, '/')}${rest.replace(/^\/+/, '')}`;
 		}

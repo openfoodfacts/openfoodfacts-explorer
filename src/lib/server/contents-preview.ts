@@ -60,7 +60,9 @@ export async function renderPreviewDocument(
 			title,
 			body,
 			base: options.base,
-			resolveImage
+			resolveImage,
+			// The CMS shows the preview in a srcdoc iframe
+			fragmentBase: 'about:srcdoc'
 		}
 	});
 	// The preview is never hydrated, so drop Svelte's hydration markers.

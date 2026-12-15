@@ -11,9 +11,14 @@
 		headingOffset?: number;
 		/** Decides the `src` of each image, or hides it with null. Defaults to HTTPS images only. */
 		resolveImage?: (url: string) => string | null;
+		/**
+		 * Put in front of `#section` links. The CMS shows the preview in a `srcdoc` iframe, where a
+		 * bare fragment resolves against the CMS page; `about:srcdoc` keeps it in the preview.
+		 */
+		fragmentBase?: string;
 	};
 
-	let { source, base, headingOffset = 1, resolveImage }: Props = $props();
+	let { source, base, headingOffset = 1, resolveImage, fragmentBase }: Props = $props();
 
 	let tree = $derived(parseMarkdown(source));
 	let definitions = $derived(collectDefinitions(tree));
@@ -26,6 +31,7 @@
 	{headingOffset}
 	{source}
 	{resolveImage}
+	{fragmentBase}
 	{definitions}
 	{headingIds}
 />

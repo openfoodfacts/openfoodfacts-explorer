@@ -116,6 +116,15 @@ describe('images', () => {
 		expect(mapAssetPath('https://example.com/a.png', map)).toBeNull();
 	});
 
+	it('matches the CMS media folder only at a folder boundary', () => {
+		const map = { '/uploads': 'static/uploads' };
+		expect(mapAssetPath('/uploads/photo.png', map)).toBe('static/uploads/photo.png');
+		expect(mapAssetPath('/uploads-archive/photo.png', map)).toBeNull();
+		expect(
+			mapAssetPath('/uploads-archive/photo.png', { '/uploads/': 'static/uploads' })
+		).toBeNull();
+	});
+
 	it('uses the draft branch when it has the image, and main otherwise', async () => {
 		const fetch = fakeFetch({ [`${RAW}/cms/pages/data/static/uploads/new.png`]: '' });
 		const resolved = await resolveAssetUrls(fetch, ['/uploads/new.png', '/uploads/old.png'], {

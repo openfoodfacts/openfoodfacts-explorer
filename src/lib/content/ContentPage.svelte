@@ -10,11 +10,16 @@
 		/** Site-relative links and images are resolved against this URL */
 		base?: string;
 		resolveImage?: (url: string) => string | null;
+		/**
+		 * Put in front of `#section` links. The CMS shows the preview in a `srcdoc` iframe, where a
+		 * bare fragment resolves against the CMS page; `about:srcdoc` keeps it in the preview.
+		 */
+		fragmentBase?: string;
 		/** Shown above the title, for notices such as a language fallback */
 		notice?: Snippet;
 	};
 
-	let { title, body, base, resolveImage, notice }: Props = $props();
+	let { title, body, base, resolveImage, fragmentBase, notice }: Props = $props();
 </script>
 
 <!-- Meant for both the CMS preview and the live content pages, so editors see what readers see -->
@@ -25,5 +30,11 @@
 	{#if title}
 		<h1>{title}</h1>
 	{/if}
-	<MarkdownContent source={body} {base} {resolveImage} headingOffset={title ? 1 : 0} />
+	<MarkdownContent
+		source={body}
+		{base}
+		{resolveImage}
+		{fragmentBase}
+		headingOffset={title ? 1 : 0}
+	/>
 </article>

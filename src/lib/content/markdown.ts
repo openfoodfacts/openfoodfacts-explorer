@@ -90,12 +90,16 @@ export function slugify(text: string): string {
 export function collectHeadingIds(tree: Nodes, source?: string): Map<Nodes, string> {
 	const ids = new Map<Nodes, string>();
 	const used = new Set<string>();
+	// The next suffix to try for each slug, so repeated headings don't recount from 1
+	const nextSuffix = new Map<string, number>();
 	const visit = (node: Nodes) => {
 		if (node.type === 'heading') {
 			const slug = slugify(toPlainText(node, source));
 			if (slug) {
 				let id = slug;
-				for (let n = 1; used.has(id); n++) id = `${slug}-${n}`;
+				let n = nextSuffix.get(slug) ?? 1;
+				while (used.has(id)) id = `${slug}-${n++}`;
+				nextSuffix.set(slug, n);
 				used.add(id);
 				ids.set(node, id);
 			}
