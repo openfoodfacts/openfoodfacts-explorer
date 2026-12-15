@@ -1,4 +1,4 @@
-name: "🏷️ Auto-Label PRs"
+name: '🏷️ Auto-Label PRs'
 
 on:
   schedule:
@@ -34,5 +34,5 @@ jobs:
         if: steps.open-prs.outputs.result != ''
         uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
         with:
-          repo-token: "${{ secrets.GITHUB_TOKEN }}"
+          repo-token: '${{ secrets.GITHUB_TOKEN }}'
           pr-number: ${{ steps.open-prs.outputs.result }}
