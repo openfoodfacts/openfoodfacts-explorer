@@ -98,7 +98,7 @@
 			<div class="collapse-title flex min-h-0 items-start gap-4 py-3 ps-6">
 				{#if badges.length > 0}
 					<div
-						class="mt-1 flex min-w-20 shrink-0 flex-col items-start gap-2 sm:min-w-24 sm:flex-row"
+						class="mt-1 flex min-w-20 shrink-0 flex-col items-center gap-2 sm:min-w-24 sm:flex-row sm:items-start"
 					>
 						{#each badges as url (url)}
 							<img class="h-10 w-auto" src={url} alt="" />
