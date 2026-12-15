@@ -24,6 +24,10 @@
 	let expanded = $derived(panel?.expanded ?? false);
 
 	const MONOCHROME_ICON_PATH = '/images/icons/dist/';
+
+	function badgeUrls(title: KnowledgePanelTitle & { icon_urls?: string[] }): string[] {
+		return title.icon_urls ?? (title.icon_url != null ? [title.icon_url] : []);
+	}
 </script>
 
 {#snippet elementList(elements: KnowledgeElement[])}
@@ -89,11 +93,11 @@
 		{/if}
 	{:else if panel.type === 'card' && panel.title_element != null && panel.elements != null && panel.expanded === false}
 		<div class="collapse-arrow collapse rounded-2xl bg-white shadow-md dark:bg-base-200">
-			<input type="checkbox" aria-labelledby="{id}-title" />
+			<input type="checkbox" aria-labelledby="{id}-title" data-card-toggle />
 			<div class="collapse-title flex min-h-0 items-start gap-4 py-3 ps-6">
-				{#if panel.title_element.icon_url != null}
-					<img class="mt-1 h-10 w-auto" src={panel.title_element.icon_url} alt="" />
-				{/if}
+				{#each badgeUrls(panel.title_element) as url (url)}
+					<img class="mt-1 h-10 w-auto" src={url} alt="" />
+				{/each}
 				<div>
 					<h2 id="{id}-title" class="text-lg font-bold">
 						{panel.title_element.title}
