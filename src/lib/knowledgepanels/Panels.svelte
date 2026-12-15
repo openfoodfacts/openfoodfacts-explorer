@@ -15,6 +15,8 @@ Props:
 	import type { KnowledgePanelElement, KnowledgePanels } from '#lib/api.js';
 	import Panel from './Panel.svelte';
 	import { validatePanelTree } from './validatePanelTree';
+	import IconMdiUnfoldMoreHorizontal from '@iconify-svelte/mdi/unfold-more-horizontal';
+	import IconMdiUnfoldLessHorizontal from '@iconify-svelte/mdi/unfold-less-horizontal';
 
 	type Props = {
 		panels: KnowledgePanels;
@@ -63,6 +65,26 @@ Props:
 			([id, panel]) => id && toDisplay.includes(id) && panel?.title_element
 		);
 	});
+
+	let hasCollapsedCards = $derived(
+		sections.some(([, panel]) => panel?.type === 'card' && panel.expanded === false)
+	);
+	let cardsContainer = $state<HTMLElement>();
+	let allCardsOpen = $state(false);
+
+	function cardToggles(): HTMLInputElement[] {
+		return [...(cardsContainer?.querySelectorAll<HTMLInputElement>('[data-card-toggle]') ?? [])];
+	}
+
+	function updateAllCardsOpen() {
+		allCardsOpen = cardToggles().every((toggle) => toggle.checked);
+	}
+
+	function toggleAllCards() {
+		const open = !allCardsOpen;
+		for (const toggle of cardToggles()) toggle.checked = open;
+		allCardsOpen = open;
+	}
 </script>
 
 {#if !validation.valid}
@@ -93,9 +115,25 @@ Props:
 		</div>
 	{/if}
 
-	{#each Object.entries(rootPanels) as [id, panel] (id)}
-		{#if panel != null}
-			<Panel {panel} {panels} {id} link={'#' + SUMMARY_ID} productCode={code} inline />
-		{/if}
-	{/each}
+	{#if hasCollapsedCards}
+		<div class="flex justify-end">
+			<button class="btn btn-ghost btn-sm" onclick={toggleAllCards}>
+				{#if allCardsOpen}
+					<IconMdiUnfoldLessHorizontal class="h-4 w-4" />
+					{$_('product.knowledge_panels.collapse_all', { default: 'Collapse all' })}
+				{:else}
+					<IconMdiUnfoldMoreHorizontal class="h-4 w-4" />
+					{$_('product.knowledge_panels.expand_all', { default: 'Expand all' })}
+				{/if}
+			</button>
+		</div>
+	{/if}
+
+	<div bind:this={cardsContainer} onchange={updateAllCardsOpen}>
+		{#each Object.entries(rootPanels) as [id, panel] (id)}
+			{#if panel != null}
+				<Panel {panel} {panels} {id} link={'#' + SUMMARY_ID} productCode={code} inline />
+			{/if}
+		{/each}
+	</div>
 {/if}

@@ -721,7 +721,9 @@
 				"add_packaging_image": "Add a photo of the packaging",
 				"add_ingredients_image": "Add a photo of the ingredients",
 				"add_nutrition_facts": "Add nutrition facts"
-			}
+			},
+			"expand_all": "Expand all",
+			"collapse_all": "Collapse all"
 		},
 		"external_sources": {
 			"title": "External sources",
