@@ -20,8 +20,8 @@ async function getNumberOfProducts(fetch: typeof window.fetch, host: string): Pr
 	return data.count;
 }
 
-async function getNumberOfContributors(fetch: typeof window.fetch): Promise<number> {
-	const api = createProductsApi(fetch);
+async function getNumberOfContributors(fetch: typeof window.fetch, host: string): Promise<number> {
+	const api = createProductsApi(fetch, host);
 	const data = await api.getFacet('contributors');
 	return data.count;
 }
@@ -30,7 +30,7 @@ export const load: PageLoad = async ({ fetch, url }) => {
 	const flavor = getWebsiteFlavorFromParam(url.searchParams.get('flavor'));
 	const host = flavor && flavor !== 'food' ? WEBSITE_FLAVOR_METADATA[flavor].apiBaseUrl : API_HOST;
 	const productCount = getNumberOfProducts(fetch, host);
-	const contributorCount = getNumberOfContributors(fetch);
+	const contributorCount = getNumberOfContributors(fetch, host);
 	return {
 		productCount,
 		contributorCount

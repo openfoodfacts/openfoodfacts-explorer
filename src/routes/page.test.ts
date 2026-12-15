@@ -1,12 +1,17 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { createProductsApi } from '#lib/api.js';
 import { load } from './+page';
 
 vi.mock('#lib/const.js', () => ({ API_HOST: 'https://configured-food.example' }));
 vi.mock('#lib/api.js', () => ({
-	createProductsApi: () => ({ getFacet: async () => ({ count: 12 }) })
+	createProductsApi: vi.fn(() => ({ getFacet: async () => ({ count: 12 }) }))
 }));
 
 describe('landing-page product totals', () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+	});
+
 	it.each([
 		['?flavor=obf', 'https://world.openbeautyfacts.org', 65000],
 		['?flavor=petfood', 'https://world.openpetfoodfacts.org', 3000],
@@ -25,6 +30,8 @@ describe('landing-page product totals', () => {
 
 		if (!result) throw new Error('Expected landing-page data');
 		await expect(result.productCount).resolves.toBe(count);
+		await expect(result.contributorCount).resolves.toBe(12);
+		expect(createProductsApi).toHaveBeenLastCalledWith(fetch, host);
 		expect(fetch).toHaveBeenCalledExactlyOnceWith(new URL('/.json', host));
 	});
 });

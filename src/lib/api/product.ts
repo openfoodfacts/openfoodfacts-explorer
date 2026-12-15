@@ -13,9 +13,9 @@ import { wrapFetchWithAuth } from '#lib/stores/auth.js';
 
 export type { PackagingTaxonomyTag, PackagingComponent };
 
-export function createProductsApi(fetch: typeof window.fetch) {
+export function createProductsApi(fetch: typeof window.fetch, host = API_HOST) {
 	const fetchToUse = wrapFetchWithAuth(fetch);
-	return new OpenFoodFacts(fetchToUse, { host: API_HOST });
+	return new OpenFoodFacts(fetchToUse, { host });
 }
 
 /**
