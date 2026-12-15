@@ -95,12 +95,12 @@
 				default: 'Back to {filters}'
 			})}
 		/>
-		<span
-			>{$_('facets.drilldown_heading', {
+		<span>
+			{$_('facets.drilldown_heading', {
 				values: { facet: facetName, filters: filtersLabel },
 				default: 'Exploring {facet} for {filters}'
-			})}</span
-		>
+			})}
+		</span>
 	</h2>
 {:else}
 	<Metadata

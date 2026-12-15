@@ -210,10 +210,10 @@
 				bind:this={addPickerSummaryElement}
 				class="sm:rounded-btn btn flex w-auto min-w-[130px] shrink-0 items-center justify-between gap-1.5 rounded-full px-3 text-xs sm:text-sm md:w-60 md:px-4"
 			>
-				<span
-					>{$_('search.add_facet_button', { default: 'Add facet' })}
-					({availableCatalogFacets.length})</span
-				>
+				<span>
+					{$_('search.add_facet_button', { default: 'Add facet' })}
+					({availableCatalogFacets.length})
+				</span>
 				<IconMdiChevronDown class="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
 			</summary>
 

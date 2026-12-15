@@ -80,7 +80,7 @@
 		tabindex="0"
 		role="button"
 		class="btn rounded-full btn-outline btn-sm"
-		aria-label={$_('product.buttons.more')}
+		aria-label={$_('product.buttons.more', { default: 'More actions' })}
 	>
 		<IconMdiDotsHorizontal class="h-5 w-5" aria-hidden="true" />
 	</div>

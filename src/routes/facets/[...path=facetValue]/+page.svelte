@@ -156,12 +156,12 @@
 <div class="mt-6 mb-8 flex items-start justify-between gap-4">
 	<h2 class="flex min-w-0 items-center gap-2 text-3xl font-bold">
 		{#if isNested}
-			<span
-				>{$_('facets.nested_heading', {
+			<span>
+				{$_('facets.nested_heading', {
 					values: { filters: filtersLabel },
 					default: 'Exploring {filters}'
-				})}</span
-			>
+				})}
+			</span>
 		{:else}
 			<span>{facetLabel}</span>
 		{/if}
@@ -206,9 +206,9 @@
 		>
 			{item.name}
 			{#if counts?.has(item.name)}
-				<span class="text-[10px] opacity-60"
-					>{counts.get(item.name)?.toLocaleString(getLocale())}</span
-				>
+				<span class="text-[10px] opacity-60">
+					{counts.get(item.name)?.toLocaleString(getLocale())}
+				</span>
 			{/if}
 		</a>
 	{/each}
@@ -325,9 +325,9 @@
 						goto(`?${params}`);
 					}}
 				>
-					<option value="popularity"
-						>{$_('search.sort_popularity', { default: 'Popularity' })}</option
-					>
+					<option value="popularity">
+						{$_('search.sort_popularity', { default: 'Popularity' })}
+					</option>
 					<option value="nutriscore_score">{$_('nutriscore')}</option>
 					<option value="environmental_score_score">{$_('ecoscore')}</option>
 					<option value="created_t">{$_('search.creation_date')}</option>

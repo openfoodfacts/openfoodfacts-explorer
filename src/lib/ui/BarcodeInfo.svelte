@@ -187,9 +187,9 @@
 						})}
 					</span>
 				{:else}
-					<span class="badge badge-error"
-						>{$_('product.barcode.invalid', { default: 'Invalid' })}</span
-					>
+					<span class="badge badge-error">
+						{$_('product.barcode.invalid', { default: 'Invalid' })}
+					</span>
 				{/if}
 			</div>
 

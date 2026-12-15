@@ -393,9 +393,9 @@
 		<!-- Main Language selector -->
 		<div class="form-control w-full">
 			<label class="label" for="main_language_select">
-				<span class="label-text text-sm font-medium sm:text-base"
-					>{$_('product.edit.main_language')}</span
-				>
+				<span class="label-text text-sm font-medium sm:text-base">
+					{$_('product.edit.main_language')}
+				</span>
 			</label>
 			<select
 				id="main_language_select"
@@ -709,9 +709,9 @@
 					<div class="space-y-4">
 						<div class="form-control w-full">
 							<label class="label" for="manufacturing_places">
-								<span class="label-text flex items-center gap-2 text-sm font-medium sm:text-base"
-									>{$_('product.edit.manufacturing_places')}</span
-								>
+								<span class="label-text flex items-center gap-2 text-sm font-medium sm:text-base">
+									{$_('product.edit.manufacturing_places')}
+								</span>
 								<InfoTooltip
 									text={$_('product.edit.tooltips.manufacturing_places', {
 										default:

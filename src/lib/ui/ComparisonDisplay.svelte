@@ -431,11 +431,11 @@
 							}}
 							aria-expanded={expandedNutrients[product.code] ?? false}
 						>
-							<span
-								>{$_('compare.nutrients_per_100g', {
+							<span>
+								{$_('compare.nutrients_per_100g', {
 									default: 'Nutrients /100g:'
-								})}</span
-							>
+								})}
+							</span>
 							<span>{expandedNutrients[product.code] ? '▲' : '▼'}</span>
 						</button>
 
@@ -594,9 +594,9 @@
 				{/each}
 			</tr>
 			<tr>
-				<td class="sticky left-0 w-40 bg-base-100 font-semibold"
-					>{$_('compare.nova_group', { default: 'Ultra-processing level' })}</td
-				>
+				<td class="sticky left-0 w-40 bg-base-100 font-semibold">
+					{$_('compare.nova_group', { default: 'Ultra-processing level' })}
+				</td>
 				{#each products as product (product.code)}
 					{@const comparison = getNovaComparison(product.nova_group, products)}
 					<td class="text-center" animate:flip={{ duration: 300 }}>
@@ -647,8 +647,9 @@
 				<tr>
 					<td
 						class="sticky left-0 w-40 overflow-hidden bg-base-100 leading-tight font-semibold break-words whitespace-normal"
-						>{nutrient.label}</td
 					>
+						{nutrient.label}
+					</td>
 					{#each products as product, index (product.code)}
 						{@const comparison = getNutrientComparison(product, nutrient.key, products, index)}
 						<td animate:flip={{ duration: 300 }}>
