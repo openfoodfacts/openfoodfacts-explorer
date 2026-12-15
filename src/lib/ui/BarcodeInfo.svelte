@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { resolve } from '#lib/paths.js';
 	import JsBarcode from 'jsbarcode';
 	import OpenFoodFacts from '@openfoodfacts/openfoodfacts-nodejs';
 
@@ -233,15 +232,6 @@
 					{$_('product.gs1.verified_link', { default: 'View this barcode on GS1' })}
 					<span aria-hidden="true">↗</span>
 				</a>
-
-				{#if code.length >= 3}
-					<a
-						class="btn btn-soft btn-sm"
-						href={`${resolve('search')}?q=${encodeURIComponent(`code:${code.slice(0, 3)}*`)}`}
-					>
-						{$_('product.barcode.similar_products', { default: 'Similar products' })}
-					</a>
-				{/if}
 
 				<button
 					type="button"
