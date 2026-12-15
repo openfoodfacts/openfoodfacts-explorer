@@ -17,17 +17,17 @@
 		addOrEditProductV2,
 		updateBarcode,
 		updatePackagingsV3,
+		getChangedPackagingTexts,
 		deleteProduct,
 		updateObsoleteStatusV3
 	} from '#lib/api.js';
-	import { getChangedPackagingTexts } from '#lib/api/product.js';
+
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { getLanguageCode } from '#lib/settings.js';
 	import EditProductForm from '#lib/ui/EditProductForm.svelte';
 	import AddProductForm from '#lib/ui/AddProductForm.svelte';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
 	import { userInfo } from '#lib/stores/user.js';
-
 	import type { PageData } from './$types';
 	import { PRODUCT_IMAGE_URL, PRODUCT_STATUS } from '#lib/const.js';
 	import { getLanguageName } from '#lib/languages.js';
