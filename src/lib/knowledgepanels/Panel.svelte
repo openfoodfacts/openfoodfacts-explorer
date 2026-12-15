@@ -92,12 +92,17 @@
 			<div>{@render elementList(panel.elements)}</div>
 		{/if}
 	{:else if panel.type === 'card' && panel.title_element != null && panel.elements != null && panel.expanded === false}
+		{@const badges = badgeUrls(panel.title_element)}
 		<div class="collapse-arrow collapse rounded-2xl bg-white shadow-md dark:bg-base-200">
 			<input type="checkbox" aria-labelledby="{id}-title" data-card-toggle />
 			<div class="collapse-title flex min-h-0 items-start gap-4 py-3 ps-6">
-				{#each badgeUrls(panel.title_element) as url (url)}
-					<img class="mt-1 h-10 w-auto" src={url} alt="" />
-				{/each}
+				{#if badges.length > 0}
+					<div class="mt-1 flex min-w-24 shrink-0 gap-2">
+						{#each badges as url (url)}
+							<img class="h-10 w-auto" src={url} alt="" />
+						{/each}
+					</div>
+				{/if}
 				<div>
 					<h2 id="{id}-title" class="text-lg font-bold">
 						{panel.title_element.title}
