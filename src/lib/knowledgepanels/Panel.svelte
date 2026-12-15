@@ -97,7 +97,9 @@
 			<input type="checkbox" aria-labelledby="{id}-title" data-card-toggle />
 			<div class="collapse-title flex min-h-0 items-start gap-4 py-3 ps-6">
 				{#if badges.length > 0}
-					<div class="mt-1 flex min-w-24 shrink-0 gap-2">
+					<div
+						class="mt-1 flex min-w-20 shrink-0 flex-col items-start gap-2 sm:min-w-24 sm:flex-row"
+					>
 						{#each badges as url (url)}
 							<img class="h-10 w-auto" src={url} alt="" />
 						{/each}
