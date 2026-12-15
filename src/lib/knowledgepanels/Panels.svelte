@@ -80,6 +80,11 @@ Props:
 		allCardsOpen = cardToggles().every((toggle) => toggle.checked);
 	}
 
+	$effect(() => {
+		void rootPanels;
+		updateAllCardsOpen();
+	});
+
 	function toggleAllCards() {
 		const open = !allCardsOpen;
 		for (const toggle of cardToggles()) toggle.checked = open;
