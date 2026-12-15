@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { resolve } from '#lib/paths.js';
 
 	import { _, getLocale } from '#lib/i18n/index.js';
@@ -12,6 +13,7 @@
 	import type { ProductAttributeForScoringGroup } from '#lib/api/product.js';
 
 	import Logo from '#lib/ui/Logo.svelte';
+	import JsonLd from '#lib/JsonLd.svelte';
 	import Metadata from '#lib/Metadata.svelte';
 	import ProductGrid from '#lib/ui/ProductGrid.svelte';
 	import PersonalizedSearchToggle from '../lib/ui/PersonalizedSearchToggle.svelte';
@@ -94,6 +96,28 @@
 	<!-- Preconnect to static assets -->
 	<link rel="preconnect" href="https://images.openfoodfacts.org" crossorigin="anonymous" />
 </svelte:head>
+
+<JsonLd
+	type="WebSite"
+	data={{
+		name: 'Open Food Facts',
+		url: page.url.origin,
+		potentialAction: {
+			'@type': 'SearchAction',
+			target: `${new URL(resolve('/search'), page.url.href).href}?q={search_term_string}`,
+			'query-input': 'required name=search_term_string'
+		}
+	}}
+/>
+<JsonLd
+	type="Organization"
+	data={{
+		name: 'Open Food Facts',
+		url: page.url.origin,
+		logo: 'https://static.openfoodfacts.org/images/logos/off-logo-vertical-light.svg',
+		sameAs: ['https://www.facebook.com/OpenFoodFacts', 'https://x.com/OpenFoodFacts']
+	}}
+/>
 
 <Metadata
 	title="Open Food Facts"

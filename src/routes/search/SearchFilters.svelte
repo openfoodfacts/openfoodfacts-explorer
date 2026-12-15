@@ -169,9 +169,11 @@
 				<span class="truncate" title={displayName}>{displayName}</span>
 				<span class="text-xs font-normal opacity-55">({facet.items.length})</span>
 				{#if activeCount > 0}
-					<span class="ml-0.5 badge h-4 min-h-4 px-1.5 badge-xs text-[10px] font-bold badge-primary"
-						>{activeCount}</span
+					<span
+						class="ml-0.5 badge h-4 min-h-4 px-1.5 badge-xs text-[10px] font-bold badge-primary"
 					>
+						{activeCount}
+					</span>
 				{/if}
 			</div>
 			<div class="flex items-center gap-1">
@@ -240,8 +242,9 @@
 										})}
 							>
 								<span>{item.name.toUpperCase()}</span>
-								<span class="ml-1 text-[10px] font-normal text-base-content/60">({item.count})</span
-								>
+								<span class="ml-1 text-[10px] font-normal text-base-content/60">
+									({item.count})
+								</span>
 							</button>
 
 							<!-- Include (+) Button -->
@@ -474,9 +477,11 @@
 			<div class="flex min-w-0 items-center gap-1.5 pr-1.5">
 				<span class="truncate" title={freeLabel}>{freeLabel}</span>
 				{#if activeCount > 0}
-					<span class="ml-0.5 badge h-4 min-h-4 px-1.5 badge-xs text-[10px] font-bold badge-primary"
-						>{activeCount}</span
+					<span
+						class="ml-0.5 badge h-4 min-h-4 px-1.5 badge-xs text-[10px] font-bold badge-primary"
 					>
+						{activeCount}
+					</span>
 				{/if}
 			</div>
 			<div class="flex items-center gap-1">
@@ -692,9 +697,9 @@
 			class="flex cursor-pointer items-center justify-between rounded-lg px-2 py-1.5 text-sm font-semibold text-base-content transition-all duration-150 select-none group-open:bg-base-200/50 group-open:text-primary hover:bg-base-200/60"
 		>
 			<div class="flex min-w-0 items-center gap-1.5 pr-1.5">
-				<span class="truncate" title={$_('search.add_facet_button', { default: 'Add facet' })}
-					>{$_('search.add_facet_button', { default: 'Add facet' })}</span
-				>
+				<span class="truncate" title={$_('search.add_facet_button', { default: 'Add facet' })}>
+					{$_('search.add_facet_button', { default: 'Add facet' })}
+				</span>
 				<span class="text-xs font-normal opacity-55">({availableCatalogFacets.length})</span>
 			</div>
 			<IconMdiChevronDown
