@@ -96,6 +96,15 @@ describe('calculateScore', () => {
 		expect(calculateScore(product, prefs).matchStatus).toBe('does_not_match');
 	});
 
+	it('puts a known mandatory mismatch before a mandatory unknown', () => {
+		const prefs = [pref('vegan', 'mandatory'), pref('organic', 'mandatory')];
+		const status = (vegan: number) =>
+			calculateScore(groups(attr('vegan', vegan), attr('organic', undefined, 'unknown')), prefs)
+				.matchStatus;
+		expect(status(10)).toBe('does_not_match');
+		expect(status(50)).toBe('may_not_match');
+	});
+
 	it('may not match when a known mandatory attribute matches 50 or less', () => {
 		const product = groups(attr('vegan', 50));
 		expect(calculateScore(product, [pref('vegan', 'mandatory')]).matchStatus).toBe('may_not_match');
