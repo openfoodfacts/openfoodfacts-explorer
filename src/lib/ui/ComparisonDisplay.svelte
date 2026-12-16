@@ -496,8 +496,8 @@
 										<button
 											class="btn btn-square btn-soft transition-all btn-error btn-sm"
 											onclick={() => onRemoveProduct(product.code)}
-											aria-label="Remove product"
-											title="Remove product"
+											aria-label={$_('compare.remove_product', { default: 'Remove product' })}
+											title={$_('compare.remove_product', { default: 'Remove product' })}
 										>
 											<IconMdiClose class="h-5 w-5" />
 										</button>
@@ -512,8 +512,8 @@
 											ondragend={() => {
 												dragSrcIndex = null;
 											}}
-											aria-label="Drag to reorder"
-											title="Drag to reorder"
+											aria-label={$_('compare.drag_to_reorder', { default: 'Drag to reorder' })}
+											title={$_('compare.drag_to_reorder', { default: 'Drag to reorder' })}
 										>
 											<IconMdiDrag class="h-5 w-5" />
 										</button>
