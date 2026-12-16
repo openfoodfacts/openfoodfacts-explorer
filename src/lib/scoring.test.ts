@@ -118,4 +118,22 @@ describe('calculateScore', () => {
 		expect(status(60, 30)).toBe('good_match');
 		expect(status(30, 30)).toBe('poor_match');
 	});
+
+	it('scores 0 when a mandatory attribute does not match', () => {
+		const product = groups(attr('vegan', 10), attr('organic', 100));
+		const prefs = [pref('vegan', 'mandatory'), pref('organic', 'important')];
+		expect(calculateScore(product, prefs)).toMatchObject({
+			score: 0,
+			matchStatus: 'does_not_match'
+		});
+	});
+
+	it('keeps the weighted score when a mandatory attribute may not match', () => {
+		const product = groups(attr('vegan', 11), attr('organic', 100));
+		const prefs = [pref('vegan', 'mandatory'), pref('organic', 'important')];
+		expect(calculateScore(product, prefs)).toMatchObject({
+			score: 41,
+			matchStatus: 'may_not_match'
+		});
+	});
 });
