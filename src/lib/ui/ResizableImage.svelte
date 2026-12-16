@@ -81,19 +81,19 @@
 		containerEl?.addEventListener('wheel', wheelListener);
 		containerEl?.addEventListener('mousedown', mouseDownListener);
 		containerEl?.addEventListener('touchstart', touchStartListener);
-		containerEl?.addEventListener('mousemove', mouseMoveListener);
-		containerEl?.addEventListener('touchmove', touchMoveListener);
-		containerEl?.addEventListener('mouseup', mouseUpListener);
-		containerEl?.addEventListener('touchend', touchEndListener);
+		window.addEventListener('mousemove', mouseMoveListener);
+		window.addEventListener('touchmove', touchMoveListener);
+		window.addEventListener('mouseup', mouseUpListener);
+		window.addEventListener('touchend', touchEndListener);
 
 		return () => {
 			containerEl?.removeEventListener('wheel', wheelListener);
 			containerEl?.removeEventListener('touchstart', touchStartListener);
 			containerEl?.removeEventListener('mousedown', mouseDownListener);
-			containerEl?.removeEventListener('mousemove', mouseMoveListener);
-			containerEl?.removeEventListener('touchmove', touchMoveListener);
-			containerEl?.removeEventListener('mouseup', mouseUpListener);
-			containerEl?.removeEventListener('touchend', touchEndListener);
+			window.removeEventListener('mousemove', mouseMoveListener);
+			window.removeEventListener('touchmove', touchMoveListener);
+			window.removeEventListener('mouseup', mouseUpListener);
+			window.removeEventListener('touchend', touchEndListener);
 		};
 	});
 
