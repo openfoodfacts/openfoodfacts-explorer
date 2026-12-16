@@ -47,6 +47,39 @@ describe('attributesToDefaultPreferences', () => {
 	});
 });
 
+describe('updateAttributePreference', () => {
+	const organicMandatory = {
+		type: 'attribute' as const,
+		groupId: 'labels',
+		attributeId: 'labels_organic',
+		value: 'mandatory'
+	};
+
+	beforeEach(() => {
+		personalizedSearch.set({ userPreferences: [], classifyProductsEnabled: true });
+	});
+
+	it('saves the defaults with the first change', () => {
+		const defaults = attributesToDefaultPreferences(GROUPS);
+		updateAttributePreference(organicMandatory, defaults);
+
+		expect(get(personalizedSearch).userPreferences).toEqual([
+			defaults[0],
+			defaults[1],
+			organicMandatory
+		]);
+		expect(defaults[2].value).toBe('not_important');
+	});
+
+	it('leaves saved preferences alone after the first change', () => {
+		const lowSalt = { ...attributesToDefaultPreferences(GROUPS)[1], value: 'important' };
+		updateAttributePreference(lowSalt);
+		updateAttributePreference(organicMandatory, attributesToDefaultPreferences(GROUPS));
+
+		expect(get(personalizedSearch).userPreferences).toEqual([lowSalt, organicMandatory]);
+	});
+});
+
 describe('resetToDefaults', () => {
 	beforeEach(() => {
 		personalizedSearch.set({ userPreferences: [], classifyProductsEnabled: true });
