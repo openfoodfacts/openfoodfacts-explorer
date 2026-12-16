@@ -13,7 +13,9 @@
 	} from '#lib/stores/preferencesStore.js';
 	import OverallScore from './OverallScore.svelte';
 	import IconMdiChevronDown from '@iconify-svelte/mdi/chevron-down';
+	import IconMdiChevronRight from '@iconify-svelte/mdi/chevron-right';
 	import IconMdiInformationOutline from '@iconify-svelte/mdi/information-outline';
+	import IconMdiTuneVariant from '@iconify-svelte/mdi/tune-variant';
 	import type { ProductGroupedAttributes } from './types';
 
 	type Props = {
@@ -130,19 +132,23 @@
 		>
 			{#snippet action()}
 				{#if !hasPreferences}
-					<div
-						class="flex basis-full items-center gap-3 rounded-box bg-secondary/15 py-2 pr-2 pl-3 sm:basis-auto"
+					<a
+						href={resolve('/settings')}
+						class="flex basis-full items-center gap-3 rounded-box bg-secondary/15 p-2 sm:basis-auto"
 					>
-						<span class="flex-1 text-sm font-semibold">
-							{$_('product.score.make_it_relevant', { default: 'Make it relevant to you' })}
-						</span>
-						<a
-							href={resolve('/settings')}
-							class="btn rounded-full btn-outline btn-secondary btn-sm"
+						<span
+							class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-base-100 text-secondary dark:bg-secondary dark:text-secondary-content"
 						>
-							{$_('product.score.set_preferences', { default: 'Set your preferences' })}
-						</a>
-					</div>
+							<IconMdiTuneVariant class="h-5 w-5" aria-hidden="true" />
+						</span>
+						<span class="flex flex-1 flex-col text-sm leading-tight font-semibold">
+							{$_('product.score.make_it_relevant', { default: 'Make it relevant to you' })}
+							<span class="text-secondary">
+								{$_('product.score.set_preferences', { default: 'Set your preferences' })}
+							</span>
+						</span>
+						<IconMdiChevronRight class="h-5 w-5 text-secondary" aria-hidden="true" />
+					</a>
 				{/if}
 			{/snippet}
 			{#if hasPreferences}
