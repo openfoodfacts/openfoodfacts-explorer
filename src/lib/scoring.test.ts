@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getMismatchedAttributes } from './scoring';
+import { calculateScore, getMismatchedAttributes } from './scoring';
 import type { UserPreference } from '#lib/stores/preferencesStore.js';
 
 const pref = (attributeId: string, value: string): UserPreference => ({
@@ -39,5 +39,32 @@ describe('getMismatchedAttributes', () => {
 
 	it('ignores attributes without a preference', () => {
 		expect(getMismatchedAttributes(groups, [])).toEqual([]);
+	});
+});
+
+describe('calculateScore', () => {
+	const prefs = [pref('vegan', 'mandatory'), pref('organic', 'important')];
+	const productWithVeganMatch = (match: number) => [
+		{
+			id: 'labels',
+			attributes: [
+				{ id: 'vegan', match, status: 'known' },
+				{ id: 'organic', match: 100, status: 'known' }
+			]
+		}
+	];
+
+	it('scores 0 when a mandatory attribute does not match', () => {
+		expect(calculateScore(productWithVeganMatch(10), prefs)).toMatchObject({
+			score: 0,
+			matchStatus: 'does_not_match'
+		});
+	});
+
+	it('keeps the weighted score when a mandatory attribute may not match', () => {
+		expect(calculateScore(productWithVeganMatch(11), prefs)).toMatchObject({
+			score: 41,
+			matchStatus: 'may_not_match'
+		});
 	});
 });
