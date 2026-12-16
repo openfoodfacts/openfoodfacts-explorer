@@ -5,12 +5,13 @@
 		score: number;
 		matches: boolean;
 		title: string;
-		linkLabel: string;
-		href: string;
+		subtitle?: string;
+		linkLabel?: string;
+		href?: string;
 		children?: Snippet;
 	};
 
-	let { score, matches, title, linkLabel, href, children }: Props = $props();
+	let { score, matches, title, subtitle, linkLabel, href, children }: Props = $props();
 
 	let tone = $derived<'error' | 'success' | 'warning'>(
 		!matches || score < 25 ? 'error' : score >= 50 ? 'success' : 'warning'
@@ -45,10 +46,15 @@
 		</div>
 		<div class="min-w-0 flex-1">
 			<h2 class="text-base font-bold">{title}</h2>
+			{#if subtitle}
+				<span class="mt-1 badge border-0 bg-base-content/10 badge-sm">{subtitle}</span>
+			{/if}
 		</div>
-		<a {href} class="max-w-[45%] text-right text-sm font-semibold text-secondary">
-			{linkLabel}&nbsp;›
-		</a>
+		{#if linkLabel && href}
+			<a {href} class="max-w-[45%] text-right text-sm font-semibold text-secondary">
+				{linkLabel}&nbsp;›
+			</a>
+		{/if}
 	</div>
 	{@render children?.()}
 </div>

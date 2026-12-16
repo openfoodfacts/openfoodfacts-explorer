@@ -3,7 +3,7 @@
 	import { _ } from '#lib/i18n/index.js';
 	import type { ProductAttributeForScoringGroup } from '#lib/api/product.js';
 	import { calculateScore } from '#lib/scoring.js';
-	import { getVisibleAttributes } from './visibleAttributes.js';
+	import { getScoringDefaults, getVisibleAttributes } from './visibleAttributes.js';
 	import { SCORE_TILE_IDS } from './scoreTiles.js';
 	import { getWebsiteCtx } from '#lib/stores/website.js';
 	import {
@@ -12,6 +12,8 @@
 		type AttributePreference
 	} from '#lib/stores/preferencesStore.js';
 	import OverallScore from './OverallScore.svelte';
+	import IconMdiChevronDown from '@iconify-svelte/mdi/chevron-down';
+	import IconMdiInformationOutline from '@iconify-svelte/mdi/information-outline';
 	import type { ProductGroupedAttributes } from './types';
 
 	type Props = {
@@ -45,6 +47,7 @@
 	let visibleAttributes = $derived(
 		getVisibleAttributes(groups, preferences, tileAttributeIds, hasPreferences)
 	);
+	let scoringDefaults = $derived(getScoringDefaults(groups, defaultPreferences));
 	let expanded = $state(false);
 	const INITIAL_ATTRIBUTES = 4;
 	let displayedAttributes = $derived(
@@ -117,13 +120,59 @@
 			title={hasPreferences
 				? MATCH_STATUS_LABELS[scoreData.matchStatus]
 				: $_('product.score.overall', { default: 'Overall score' })}
+			subtitle={hasPreferences
+				? undefined
+				: $_('product.score.default_preferences', { default: 'Default preferences' })}
 			linkLabel={hasPreferences
 				? $_('product.score.edit_preferences', { default: 'Edit your preferences' })
-				: $_('product.score.personalize', { default: 'Personalize' })}
+				: undefined}
 			href={resolve('/settings')}
 		>
-			{#if visibleAttributes.length > 0}
-				{@render attributeList(displayedAttributes)}
+			{#if hasPreferences}
+				{#if visibleAttributes.length > 0}
+					{@render attributeList(displayedAttributes)}
+				{/if}
+			{:else}
+				<div class="mt-3 flex items-center gap-3 rounded-box bg-secondary/15 py-2 pr-2 pl-3">
+					<span class="flex-1 text-sm font-semibold">
+						{$_('product.score.make_it_relevant', { default: 'Make it relevant to you' })}
+					</span>
+					<a href={resolve('/settings')} class="btn rounded-full btn-outline btn-secondary btn-sm">
+						{$_('product.score.set_preferences', { default: 'Set your preferences' })}
+					</a>
+				</div>
+				<details class="group mt-3 border-t border-base-content/15 pt-3">
+					<summary
+						class="flex cursor-pointer list-none items-center gap-2 text-sm text-base-content/70"
+					>
+						<IconMdiInformationOutline class="h-4 w-4 shrink-0" aria-hidden="true" />
+						<span class="flex-1">
+							{$_('product.score.how_it_works', { default: 'How this score works' })}
+						</span>
+						<IconMdiChevronDown class="h-5 w-5 group-open:rotate-180" aria-hidden="true" />
+					</summary>
+					<p class="mt-2 text-sm font-semibold">
+						{$_('product.score.based_on_defaults', { default: 'Based on default preferences' })}
+					</p>
+					<p class="text-sm text-base-content/70">
+						{$_('product.score.based_on_defaults_body', {
+							default:
+								'This score uses the product information available and the default preferences settings.'
+						})}
+					</p>
+					<ul class="mt-2 grid gap-1">
+						{#each scoringDefaults as preference (preference.name)}
+							<li
+								class="flex justify-between gap-3 rounded-field bg-base-content/5 px-3 py-1 text-sm"
+							>
+								<span>{preference.name}</span>
+								<span class="text-base-content/70">
+									{$_(`preferences.options.${preference.value}`) || preference.value}
+								</span>
+							</li>
+						{/each}
+					</ul>
+				</details>
 			{/if}
 		</OverallScore>
 	{:else}

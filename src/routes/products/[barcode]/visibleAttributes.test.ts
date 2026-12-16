@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getVisibleAttributes } from './visibleAttributes.js';
+import { getScoringDefaults, getVisibleAttributes } from './visibleAttributes.js';
 import type { UserPreference } from '#lib/stores/preferencesStore.js';
 
 const pref = (attributeId: string, value = 'important', groupId = 'labels'): UserPreference => ({
@@ -60,6 +60,31 @@ describe('getVisibleAttributes', () => {
 			'mandatory-bad',
 			'mandatory-good',
 			'bad'
+		]);
+	});
+});
+
+describe('getScoringDefaults', () => {
+	it('lists defaults that count, in server order, named after the product attributes', () => {
+		const groups = [
+			{ id: 'nutritional_quality', attributes: [{ id: 'nutriscore', name: 'Nutri-Score' }] },
+			{
+				id: 'processing',
+				attributes: [
+					{ id: 'nova', name: 'NOVA group' },
+					{ id: 'additives', name: 'Additives' }
+				]
+			}
+		];
+		const defaults = [
+			pref('nutriscore', 'very_important', 'nutritional_quality'),
+			pref('nova', 'important', 'processing'),
+			pref('additives', 'not_important', 'processing'),
+			pref('ecoscore', 'important', 'environment')
+		];
+		expect(getScoringDefaults(groups, defaults)).toEqual([
+			{ name: 'Nutri-Score', value: 'very_important' },
+			{ name: 'NOVA group', value: 'important' }
 		]);
 	});
 });
