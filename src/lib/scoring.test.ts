@@ -135,6 +135,14 @@ describe('calculateScore', () => {
 		expect(calculateScore(product, [pref('vegan', 'mandatory')]).matchStatus).toBe('may_not_match');
 	});
 
+	it('grades the weighted score before rounding it', () => {
+		const prefs = [pref('vegan', 'important'), pref('organic', 'important')];
+		const result = (vegan: number, organic: number) =>
+			calculateScore(groups(attr('vegan', vegan), attr('organic', organic)), prefs);
+		expect(result(74, 75)).toMatchObject({ score: 75, matchStatus: 'good_match' });
+		expect(result(49, 50)).toMatchObject({ score: 50, matchStatus: 'poor_match' });
+	});
+
 	it('grades known attributes by their weighted score', () => {
 		const prefs = [pref('vegan', 'very_important'), pref('organic', 'important')];
 		const status = (vegan: number, organic: number) =>

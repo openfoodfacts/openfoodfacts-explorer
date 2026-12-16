@@ -80,8 +80,8 @@ export function calculateScore(
 		}
 	}
 
-	// Normalize score to 0-100
-	const normalizedScore = totalWeights > 0 ? Math.round(totalWeightedScore / totalWeights) : 0;
+	// Normalize score to 0-100. Thresholds apply to the unrounded value, as on the server.
+	const normalizedScore = totalWeights > 0 ? totalWeightedScore / totalWeights : 0;
 
 	let matchStatus: MatchStatus;
 
@@ -102,7 +102,7 @@ export function calculateScore(
 
 	return {
 		// A failed mandatory preference overrides the weighted average
-		score: hasMandatoryMismatch ? 0 : normalizedScore,
+		score: hasMandatoryMismatch ? 0 : Math.round(normalizedScore),
 		matchStatus,
 		totalWeights,
 		totalWeightedScore
