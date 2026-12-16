@@ -81,19 +81,26 @@
 		containerEl?.addEventListener('wheel', wheelListener);
 		containerEl?.addEventListener('mousedown', mouseDownListener);
 		containerEl?.addEventListener('touchstart', touchStartListener);
+		// Mouse events go to whatever is under the pointer, so listen on window: a drag that leaves
+		// the image keeps panning and still ends when the button is released.
 		window.addEventListener('mousemove', mouseMoveListener);
-		window.addEventListener('touchmove', touchMoveListener);
 		window.addEventListener('mouseup', mouseUpListener);
-		window.addEventListener('touchend', touchEndListener);
+		// Touch events keep targeting the element where the touch started, so the container
+		// receives them even after the finger leaves it.
+		containerEl?.addEventListener('touchmove', touchMoveListener);
+		containerEl?.addEventListener('touchend', touchEndListener);
+		// A touch the browser cancels never fires touchend
+		containerEl?.addEventListener('touchcancel', touchEndListener);
 
 		return () => {
 			containerEl?.removeEventListener('wheel', wheelListener);
 			containerEl?.removeEventListener('touchstart', touchStartListener);
 			containerEl?.removeEventListener('mousedown', mouseDownListener);
 			window.removeEventListener('mousemove', mouseMoveListener);
-			window.removeEventListener('touchmove', touchMoveListener);
 			window.removeEventListener('mouseup', mouseUpListener);
-			window.removeEventListener('touchend', touchEndListener);
+			containerEl?.removeEventListener('touchmove', touchMoveListener);
+			containerEl?.removeEventListener('touchend', touchEndListener);
+			containerEl?.removeEventListener('touchcancel', touchEndListener);
 		};
 	});
 
