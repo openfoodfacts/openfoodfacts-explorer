@@ -15,6 +15,11 @@ describe('toWebsiteFlavor', () => {
 		expect(toWebsiteFlavor('')).toBe('food');
 	});
 
+	it('falls back to food for inherited object keys', () => {
+		expect(toWebsiteFlavor('constructor')).toBe('food');
+		expect(toWebsiteFlavor('__proto__')).toBe('food');
+	});
+
 	it('maps Open X Facts aliases to website flavors', () => {
 		expect(toWebsiteFlavor('off')).toBe('food');
 		expect(toWebsiteFlavor('obf')).toBe('beauty');
