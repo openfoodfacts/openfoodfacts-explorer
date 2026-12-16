@@ -403,11 +403,11 @@
 		{#if activeTab === 'move'}
 			<div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
 				<label class="input w-full">
-					<span class="label"
-						>{$_('product.moderator.image_manager_move_target_label', {
+					<span class="label">
+						{$_('product.moderator.image_manager_move_target_label', {
 							default: 'Destination Barcode'
-						})}</span
-					>
+						})}
+					</span>
 					<input
 						type="text"
 						bind:value={targetBarcode}

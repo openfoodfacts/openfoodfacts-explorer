@@ -401,6 +401,7 @@
 
 <Metadata
 	canonicalUrl={data.canonicalUrl}
+	alternates={data.alternates}
 	title={$_('product.title', {
 		default: '{productName}',
 		values: { productName: product.product_name }
@@ -508,9 +509,9 @@
 						{#await pricesPromise}
 							<div class="flex items-center justify-center py-8" role="status">
 								<span class="loading loading-lg loading-spinner"></span>
-								<span class="ml-2"
-									>{$_('product.prices.loading', { default: 'Loading prices…' })}</span
-								>
+								<span class="ml-2">
+									{$_('product.prices.loading', { default: 'Loading prices…' })}
+								</span>
 							</div>
 						{:then prices}
 							<Prices {prices} barcode={product.code} />
@@ -581,9 +582,9 @@
 								{#await folksonomyPromise}
 									<div class="flex items-center justify-center py-8" role="status">
 										<span class="loading loading-lg loading-spinner"></span>
-										<span class="ml-2"
-											>{$_('product.folksonomy.loading', { default: 'Loading properties…' })}</span
-										>
+										<span class="ml-2">
+											{$_('product.folksonomy.loading', { default: 'Loading properties…' })}
+										</span>
 									</div>
 								{:then folksonomy}
 									<Folksonomy

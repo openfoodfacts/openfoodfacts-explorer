@@ -12,5 +12,10 @@ vite.config.ts.timestamp-*
 
 .vercel/
 
+# Playwright
+/playwright-report
+/test-results
+/e2e/.auth
+
 # Sentry Config File
 .env.sentry-build-plugin
