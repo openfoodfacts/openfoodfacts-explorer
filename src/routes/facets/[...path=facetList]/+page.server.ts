@@ -1,6 +1,9 @@
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import { PUBLIC_QUERY_BASE_URL } from '$app/env/public';
 import { getFacetList } from '#lib/api/facets.js';
+import { getCanonicalPairs } from '#lib/api/taxonomy/canonical.js';
+import { facetPairsHref } from '#lib/ui/facets/facet-links.js';
+import { parseUrlLocation } from '#lib/url-location.js';
 import {
 	getQueryFilter,
 	isKnownFacet,
@@ -25,6 +28,16 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
 	const list = getFacetList(params.path);
 	if (list == null) {
 		error(404, 'Invalid facet path');
+	}
+
+	// Unprefixed values in a nested list like categories/breakfast-cereals/brands redirect once to their tag ids
+	if (list.pairs.length > 0) {
+		const lang = parseUrlLocation(url.pathname)?.language ?? 'en';
+		const canonicalPairs = await getCanonicalPairs(fetch, list.pairs, lang);
+		if (canonicalPairs) {
+			const options = { listFacet: list.listFacet, query: url.search };
+			redirect(308, facetPairsHref(canonicalPairs, url.pathname, options));
+		}
 	}
 
 	// On a nested list like brands/ferrero/categories, every facet must be known to Query

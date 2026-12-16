@@ -4,6 +4,7 @@ import { getFacet, getFacetForPairs, getFacetKnowledgePanels } from '#lib/api/fa
 import { getLocale } from '#lib/i18n/index.js';
 import type { FacetResponse, QueryFacetValue } from '@openfoodfacts/openfoodfacts-nodejs';
 import { facetSeo } from '#lib/canonical/facet.js';
+import type { Alternate } from '#lib/canonical/shared.js';
 import { getPairNames, toFacetResults } from '../facet-results';
 
 function toMapResults(values: QueryFacetValue[]): FacetResponse {
@@ -44,11 +45,13 @@ export const load: PageLoad = async ({ fetch, url, data }) => {
 		// Knowledge panels and the canonical URL describe a whole facet, so nested lists have none
 		let knowledgePanels = {};
 		let canonicalUrl: string | undefined = undefined;
+		let alternates: Alternate[] | undefined = undefined;
 		if (!isNested) {
 			const panelsResponse = await getFacetKnowledgePanels(fetch, list.listFacet);
 			knowledgePanels = panelsResponse.knowledge_panels;
 			const seo = facetSeo({ facet: list.listFacet }, url, page);
 			canonicalUrl = seo.canonicalUrl;
+			alternates = seo.alternates;
 		}
 
 		let pairNames: string[] = [];
@@ -66,7 +69,8 @@ export const load: PageLoad = async ({ fetch, url, data }) => {
 			pageSize,
 			page,
 			knowledgePanels,
-			canonicalUrl
+			canonicalUrl,
+			alternates
 		};
 	} catch (e) {
 		throw error(500, 'An error occurred while fetching the facet data', {

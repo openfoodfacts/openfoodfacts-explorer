@@ -38,4 +38,19 @@ describe('facet list page server load', () => {
 		expect(consoleError).toHaveBeenCalled();
 		consoleError.mockRestore();
 	});
+
+	it('redirects once when a value in the path has no language prefix', async () => {
+		const fetch = vi.fn(async () =>
+			Response.json({ canonical_tags: [{ tag: 'en:breakfast-cereals', exists_in_taxonomy: true }] })
+		);
+		const url = new URL('http://localhost/facets/categories/breakfast-cereals/brands?page_size=20');
+		const params = { path: 'categories/breakfast-cereals/brands' };
+
+		await expect(
+			load({ fetch, params, url } as unknown as Parameters<typeof load>[0])
+		).rejects.toMatchObject({
+			status: 308,
+			location: '/facets/categories/en%3Abreakfast-cereals/brands?page_size=20'
+		});
+	});
 });

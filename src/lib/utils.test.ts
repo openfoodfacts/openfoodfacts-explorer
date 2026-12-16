@@ -1,5 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { isHttpUrl } from './utils';
+import { isHttpUrl, requireInt } from './utils';
+
+describe('requireInt', () => {
+	const invalidPage = () => {
+		throw new Error('Invalid page number');
+	};
+
+	it.each([
+		['2', 2],
+		['005', 5],
+		[' +3 ', 3]
+	])('parses the complete integer %j', (input, expected) => {
+		expect(requireInt(input, invalidPage)).toBe(expected);
+	});
+
+	it.each([null, '', '2.5', '3items', '2e3', '9007199254740993'])(
+		'rejects invalid or unsafe integers: %j',
+		(input) => {
+			expect(() => requireInt(input, invalidPage)).toThrow('Invalid page number');
+		}
+	);
+});
 
 describe('isHttpUrl', () => {
 	it('accepts http and https links', () => {

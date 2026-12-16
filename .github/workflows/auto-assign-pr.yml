@@ -2,7 +2,7 @@
 name: '👩‍💻 Auto-assign Pull Request Author'
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened]
 
 concurrency:
