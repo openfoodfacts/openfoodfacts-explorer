@@ -52,14 +52,16 @@ export function getVisibleAttributes<T extends Attribute>(
 
 /** Default preferences that count towards the score, named after the product's attributes. */
 export function getScoringDefaults(
-	groups: { id: string; attributes: { id?: string; name?: string }[] }[],
+	groups: { id: string; attributes: { id?: string; name?: string; icon_url?: string }[] }[],
 	defaults: UserPreference[]
-): { name: string; value: string }[] {
+): { name: string; value: string; icon?: string }[] {
 	return defaults.flatMap((preference) => {
 		if (preference.type !== 'attribute' || preference.value === 'not_important') return [];
 		const attribute = groups
 			.find((group) => group.id === preference.groupId)
 			?.attributes.find((item) => item.id === preference.attributeId);
-		return attribute?.name ? [{ name: attribute.name, value: preference.value }] : [];
+		return attribute?.name
+			? [{ name: attribute.name, value: preference.value, icon: attribute.icon_url }]
+			: [];
 	});
 }

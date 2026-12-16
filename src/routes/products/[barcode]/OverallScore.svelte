@@ -8,10 +8,11 @@
 		subtitle?: string;
 		linkLabel?: string;
 		href?: string;
+		action?: Snippet;
 		children?: Snippet;
 	};
 
-	let { score, matches, title, subtitle, linkLabel, href, children }: Props = $props();
+	let { score, matches, title, subtitle, linkLabel, href, action, children }: Props = $props();
 
 	let tone = $derived<'error' | 'success' | 'warning'>(
 		!matches || score < 25 ? 'error' : score >= 50 ? 'success' : 'warning'
@@ -29,7 +30,7 @@
 		toneClasses[tone].background
 	]}
 >
-	<div class="flex items-center gap-3">
+	<div class="flex flex-wrap items-center gap-3">
 		<div
 			class={[
 				'radial-progress text-sm inset-ring-4 inset-ring-base-content/12 [--size:3rem] [--thickness:4px]',
@@ -55,6 +56,7 @@
 				{linkLabel}&nbsp;›
 			</a>
 		{/if}
+		{@render action?.()}
 	</div>
 	{@render children?.()}
 </div>

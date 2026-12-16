@@ -128,24 +128,31 @@
 				: undefined}
 			href={resolve('/settings')}
 		>
+			{#snippet action()}
+				{#if !hasPreferences}
+					<div
+						class="flex basis-full items-center gap-3 rounded-box bg-secondary/15 py-2 pr-2 pl-3 sm:basis-auto"
+					>
+						<span class="flex-1 text-sm font-semibold">
+							{$_('product.score.make_it_relevant', { default: 'Make it relevant to you' })}
+						</span>
+						<a
+							href={resolve('/settings')}
+							class="btn rounded-full btn-outline btn-secondary btn-sm"
+						>
+							{$_('product.score.set_preferences', { default: 'Set your preferences' })}
+						</a>
+					</div>
+				{/if}
+			{/snippet}
 			{#if hasPreferences}
 				{#if visibleAttributes.length > 0}
 					{@render attributeList(displayedAttributes)}
 				{/if}
 			{:else}
-				<div class="mt-3 flex items-center gap-3 rounded-box bg-secondary/15 py-2 pr-2 pl-3">
-					<span class="flex-1 text-sm font-semibold">
-						{$_('product.score.make_it_relevant', { default: 'Make it relevant to you' })}
-					</span>
-					<a href={resolve('/settings')} class="btn rounded-full btn-outline btn-secondary btn-sm">
-						{$_('product.score.set_preferences', { default: 'Set your preferences' })}
-					</a>
-				</div>
 				<details class="group mt-3 border-t border-base-content/15 pt-3">
-					<summary
-						class="flex cursor-pointer list-none items-center gap-2 text-sm text-base-content/70"
-					>
-						<IconMdiInformationOutline class="h-4 w-4 shrink-0" aria-hidden="true" />
+					<summary class="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold">
+						<IconMdiInformationOutline class="h-5 w-5 shrink-0 text-secondary" aria-hidden="true" />
 						<span class="flex-1">
 							{$_('product.score.how_it_works', { default: 'How this score works' })}
 						</span>
@@ -162,11 +169,17 @@
 					</p>
 					<ul class="mt-2 grid gap-1">
 						{#each scoringDefaults as preference (preference.name)}
-							<li
-								class="flex justify-between gap-3 rounded-field bg-base-content/5 px-3 py-1 text-sm"
-							>
-								<span>{preference.name}</span>
-								<span class="text-base-content/70">
+							<li class="flex items-center gap-3 rounded-field bg-base-100 px-3 py-1.5 text-sm">
+								{#if preference.icon}
+									<img src={preference.icon} alt="" class="h-6 w-6 shrink-0 object-contain" />
+								{/if}
+								<span class="flex-1">{preference.name}</span>
+								<span
+									class={[
+										'badge badge-sm badge-secondary',
+										preference.value === 'important' && 'badge-outline'
+									]}
+								>
 									{$_(`preferences.options.${preference.value}`) || preference.value}
 								</span>
 							</li>

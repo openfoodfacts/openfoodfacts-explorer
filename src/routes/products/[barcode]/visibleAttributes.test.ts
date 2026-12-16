@@ -67,7 +67,10 @@ describe('getVisibleAttributes', () => {
 describe('getScoringDefaults', () => {
 	it('lists defaults that count, in server order, named after the product attributes', () => {
 		const groups = [
-			{ id: 'nutritional_quality', attributes: [{ id: 'nutriscore', name: 'Nutri-Score' }] },
+			{
+				id: 'nutritional_quality',
+				attributes: [{ id: 'nutriscore', name: 'Nutri-Score', icon_url: 'nutriscore-e.svg' }]
+			},
 			{
 				id: 'processing',
 				attributes: [
@@ -83,7 +86,7 @@ describe('getScoringDefaults', () => {
 			pref('ecoscore', 'important', 'environment')
 		];
 		expect(getScoringDefaults(groups, defaults)).toEqual([
-			{ name: 'Nutri-Score', value: 'very_important' },
+			{ name: 'Nutri-Score', value: 'very_important', icon: 'nutriscore-e.svg' },
 			{ name: 'NOVA group', value: 'important' }
 		]);
 	});
