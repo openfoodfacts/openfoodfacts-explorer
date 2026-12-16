@@ -102,7 +102,8 @@ export function calculateScore(
 	}
 
 	return {
-		score: normalizedScore,
+		// A failed mandatory preference overrides the weighted average
+		score: hasMandatoryMismatch ? 0 : normalizedScore,
 		matchStatus,
 		totalWeights,
 		totalWeightedScore
