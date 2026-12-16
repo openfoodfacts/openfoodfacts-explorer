@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 afterEach(() => {
+	vi.useRealTimers();
 	vi.doUnmock('$app/env/public');
 	vi.resetModules();
 });
@@ -37,6 +38,16 @@ describe('sitemap.xml', () => {
 		const { GET } = await import('./+server.js');
 		await GET({ fetch } as unknown as Parameters<typeof GET>[0]);
 		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+
+	it('rebuilds after a day', async () => {
+		const fetch = vi.fn(async () => Response.json({ hits: [{ code: '3017620422003' }] }));
+		await get('explorer', fetch);
+		vi.useFakeTimers();
+		vi.setSystemTime(Date.now() + 86_400_001);
+		const { GET } = await import('./+server.js');
+		await GET({ fetch } as unknown as Parameters<typeof GET>[0]);
+		expect(fetch).toHaveBeenCalledTimes(2);
 	});
 
 	it('shares one build between concurrent requests', async () => {

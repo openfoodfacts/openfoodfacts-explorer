@@ -20,6 +20,7 @@ async function buildSitemap(fetch: typeof globalThis.fetch) {
 	});
 	if (!data || !('hits' in data)) error(502, 'Search API unavailable');
 
+	// Other languages are reached through each page's hreflang alternates.
 	const home = explorerUrl('/world-en');
 	const urls = [
 		home.href,
@@ -35,11 +36,10 @@ ${urls.map((url) => `<url><loc>${url}</loc></url>`).join('\n')}
 `;
 }
 
-/** Home page and most scanned products, in English for the world; hreflang alternates on each page list the other languages. */
 export const GET: RequestHandler = async ({ fetch }) => {
 	if (SEO_CANONICAL_TARGET !== 'explorer') error(404);
 
-	// Each build is one ~8 s search query: concurrent requests share it, and it is kept for the cache lifetime.
+	// Cache the promise so concurrent requests share one slow search query.
 	if (!cached || Date.now() - cached.at > MAX_AGE_SECONDS * 1000) {
 		const body = buildSitemap(fetch);
 		cached = { at: Date.now(), body };
