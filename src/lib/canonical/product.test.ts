@@ -2,9 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('$app/env/public', () => ({
 	ORIGIN: 'https://explorer.example.org',
+	PUBLIC_OFF_BASE_URL: 'https://world.openfoodfacts.net',
 	SEO_CANONICAL_TARGET: 'explorer'
 }));
-import { productOpenerCanonicalUrl, productSeo } from './product-canonical.js';
+import { productOpenerCanonicalUrl, productSeo } from './product.js';
 
 const product = {
 	code: '3017620422003',
@@ -22,7 +23,7 @@ describe('Product Opener product canonicals', () => {
 		['GB', 'en', 'uk-en']
 	])('maps %s and %s to the %s subdomain', (country, language, subdomain) => {
 		expect(productOpenerCanonicalUrl(product, { country, language })).toBe(
-			`https://${subdomain}.openfoodfacts.org/product/3017620422003`
+			`https://${subdomain}.openfoodfacts.net/product/3017620422003`
 		);
 	});
 

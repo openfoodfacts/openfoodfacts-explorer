@@ -29,11 +29,11 @@
 
 	<div class="alert text-sm leading-relaxed alert-warning">
 		<span>
-			<strong class="font-bold"
-				>{$_('product.moderator.obsolete_important_note_prefix', {
+			<strong class="font-bold">
+				{$_('product.moderator.obsolete_important_note_prefix', {
 					default: 'Important note:'
-				})}</strong
-			>{$_('product.moderator.obsolete_important_note_body', {
+				})}
+			</strong>{$_('product.moderator.obsolete_important_note_body', {
 				default:
 					' This product is no longer sold. The data is kept for reference only. This product does not appear in regular searches and is not taken into account for statistics.'
 			})}
@@ -49,21 +49,21 @@
 					checked={isObsolete}
 					onchange={handleToggle}
 				/>
-				<span class="label-text"
-					>{$_('product.moderator.obsolete_checkbox_label', {
+				<span class="label-text">
+					{$_('product.moderator.obsolete_checkbox_label', {
 						default: 'Product taken off the market'
-					})}</span
-				>
+					})}
+				</span>
 			</label>
 		</div>
 
 		{#if product.obsolete === 'on'}
 			<div class="alert py-2 text-sm alert-warning">
-				<span
-					>{$_('product.moderator.obsolete_badge', {
+				<span>
+					{$_('product.moderator.obsolete_badge', {
 						default: 'Product taken off the market'
-					})}</span
-				>
+					})}
+				</span>
 			</div>
 		{/if}
 	</div>

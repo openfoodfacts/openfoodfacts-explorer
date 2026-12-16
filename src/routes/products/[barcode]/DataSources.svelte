@@ -264,8 +264,8 @@
 					href={resolve('/facets/[facet]/[value]', { facet: 'states', value: state.key })}
 					class="badge badge-secondary"
 				>
-					{state.label}</a
-				>
+					{state.label}
+				</a>
 			{/each}
 		</div>
 	{/if}
@@ -278,8 +278,8 @@
 					href={resolve('/facets/[facet]/[value]', { facet: 'states', value: state.key })}
 					class="badge badge-secondary"
 				>
-					{state.label}</a
-				>
+					{state.label}
+				</a>
 			{/each}
 		</div>
 	{/if}

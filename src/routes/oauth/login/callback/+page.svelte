@@ -8,6 +8,7 @@
 	import { createKeycloakApi } from '#lib/api.js';
 	import { getSafeRedirectUrl } from '#lib/utils.js';
 	import { trackOffEvent } from '#lib/analytics.js';
+	import { _ } from '#lib/i18n/index.js';
 
 	async function doPkceExchange() {
 		const url = new URL(page.url.href);
@@ -67,17 +68,31 @@
 	<div class="text-center">
 		{#if loginResult}
 			{#await loginResult}
-				<div class="mb-4 text-4xl font-bold">Logging in...</div>
+				<div class="mb-4 text-4xl font-bold">
+					{$_('oauth.login_callback.in_progress', { default: 'Logging in...' })}
+				</div>
 				<progress class="progress my-3 w-56 progress-primary"></progress>
-				<p class="text-lg text-gray-600">You will be redirected shortly.</p>
-			{:then _}
-				<div class="mb-4 text-4xl font-bold text-green-600">Login Successful</div>
-				<p class="text-lg text-gray-600">Redirecting...</p>
+				<p class="text-lg text-gray-600">
+					{$_('oauth.login_callback.redirect_shortly', {
+						default: 'You will be redirected shortly.'
+					})}
+				</p>
+			{:then}
+				<div class="mb-4 text-4xl font-bold text-green-600">
+					{$_('oauth.login_callback.success', { default: 'Login Successful' })}
+				</div>
+				<p class="text-lg text-gray-600">
+					{$_('oauth.login_callback.redirecting', { default: 'Redirecting...' })}
+				</p>
 			{:catch error}
-				<div class="mb-4 text-4xl font-bold text-red-600">Login Failed</div>
+				<div class="mb-4 text-4xl font-bold text-red-600">
+					{$_('oauth.login_callback.failed', { default: 'Login Failed' })}
+				</div>
 				<p class="text-lg text-base-content">{error.message}</p>
 
-				<a class="btn mt-4 btn-outline btn-primary" href={resolve('oauth/login')}>Try Again</a>
+				<a class="btn mt-4 btn-outline btn-primary" href={resolve('oauth/login')}>
+					{$_('oauth.login_callback.try_again', { default: 'Try Again' })}
+				</a>
 			{/await}
 		{/if}
 	</div>

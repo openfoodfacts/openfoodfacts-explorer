@@ -300,8 +300,8 @@
 								</ul>
 							{/if}
 						</div>
-					</div></td
-				>
+					</div>
+				</td>
 				<td>
 					<button
 						class="btn btn-primary"

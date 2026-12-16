@@ -63,9 +63,9 @@
 	<!-- Manufacturing Places -->
 	<div class="form-control w-full">
 		<label class="label" for="manufacturing_places">
-			<span class="label-text flex items-center gap-2 text-sm font-medium sm:text-base"
-				>{$_('product.edit.manufacturing_places')}</span
-			>
+			<span class="label-text flex items-center gap-2 text-sm font-medium sm:text-base">
+				{$_('product.edit.manufacturing_places')}
+			</span>
 			<InfoTooltip
 				text={$_('product.edit.tooltips.manufacturing_places', {
 					default:

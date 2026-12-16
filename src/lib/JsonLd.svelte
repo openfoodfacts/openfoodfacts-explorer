@@ -17,5 +17,5 @@
 </script>
 
 <svelte:head>
-	<svelte:element this={"script"} type="application/ld+json">{escapedJson}</svelte:element>
+	<svelte:element this={'script'} type="application/ld+json">{escapedJson}</svelte:element>
 </svelte:head>

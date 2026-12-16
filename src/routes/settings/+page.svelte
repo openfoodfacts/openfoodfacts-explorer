@@ -345,8 +345,9 @@
 
 					<div class="form-control">
 						<label class="label cursor-pointer">
-							<span class="label-text font-semibold">{$_('settings.display_prices_in_search')}</span
-							>
+							<span class="label-text font-semibold">
+								{$_('settings.display_prices_in_search')}
+							</span>
 							<input
 								id="display-prices"
 								type="checkbox"
