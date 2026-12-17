@@ -50,7 +50,7 @@
 			// Verify the destination is same-origin
 			const targetPath = getSafeRedirectUrl(redirectUrl, url.origin);
 
-			await goto(targetPath, { replaceState: true });
+			await goto(targetPath, { replace: true });
 		} catch (error) {
 			console.error('Token exchange failed:', error);
 			throw new Error('Authentication failed: Token exchange error', { cause: error });
