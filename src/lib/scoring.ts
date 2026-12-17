@@ -27,7 +27,7 @@ const PREF_WEIGHTS = {
 	not_important: 0
 } as const;
 
-const MISMATCH_MAX_MATCH = 10;
+export const MISMATCH_MAX_MATCH = 10;
 
 // Get weight for preference importance
 const getWeight = (importance: string): number =>
