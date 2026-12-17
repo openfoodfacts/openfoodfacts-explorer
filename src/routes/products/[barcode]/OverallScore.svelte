@@ -16,20 +16,14 @@
 	let { score, matches, title, eyebrow, subtitle, linkLabel, href, action, children }: Props =
 		$props();
 
-	let tone = $derived<'error' | 'neutral' | 'success' | 'warning'>(
-		score == null
-			? 'neutral'
-			: !matches || score < 25
-				? 'error'
-				: score >= 50
-					? 'success'
-					: 'warning'
+	let tone = $derived<'error' | 'info' | 'success' | 'warning'>(
+		score == null ? 'info' : !matches || score < 25 ? 'error' : score >= 50 ? 'success' : 'warning'
 	);
 	const toneClasses = {
 		error: { text: 'text-error', background: '[--score-accent:var(--color-error)]' },
 		success: { text: 'text-success', background: '[--score-accent:var(--color-success)]' },
 		warning: { text: 'text-warning', background: '[--score-accent:var(--color-warning)]' },
-		neutral: { text: 'text-base-content', background: '[--score-accent:var(--color-base-content)]' }
+		info: { text: 'text-info', background: '[--score-accent:var(--color-info)]' }
 	};
 </script>
 
@@ -42,7 +36,7 @@
 	<div class="flex flex-wrap items-center gap-3">
 		{#if score == null}
 			<div
-				class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-base-content/10 text-lg font-bold"
+				class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-info/15 text-lg font-bold text-[color-mix(in_oklab,var(--color-info)_55%,var(--color-base-content))]"
 				aria-hidden="true"
 			>
 				?
@@ -69,7 +63,16 @@
 			{/if}
 			<h2 class="text-base font-bold">{title}</h2>
 			{#if subtitle}
-				<span class="mt-1 badge border-0 bg-base-content/10 badge-sm">{subtitle}</span>
+				<span
+					class={[
+						'mt-1 badge border-0 badge-sm',
+						score == null
+							? 'bg-info/10 text-[color-mix(in_oklab,var(--color-info)_55%,var(--color-base-content))]'
+							: 'bg-base-content/10'
+					]}
+				>
+					{subtitle}
+				</span>
 			{/if}
 		</div>
 		{#if linkLabel && href}

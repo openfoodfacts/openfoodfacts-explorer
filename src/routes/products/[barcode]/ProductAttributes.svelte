@@ -57,7 +57,7 @@
 	const VERDICT_STYLES: Record<PreferenceVerdict, string> = {
 		no_match: 'text-[color-mix(in_oklab,var(--color-error)_55%,var(--color-base-content))]',
 		may_not_match: 'text-[color-mix(in_oklab,var(--color-warning)_55%,var(--color-base-content))]',
-		unknown: 'text-base-content/70',
+		unknown: 'text-[color-mix(in_oklab,var(--color-info)_55%,var(--color-base-content))]',
 		match: 'text-[color-mix(in_oklab,var(--color-success)_55%,var(--color-base-content))]'
 	};
 </script>
@@ -205,7 +205,12 @@
 							<img src={preference.icon} alt="" class="h-6 w-6 shrink-0 object-contain" />
 						{/if}
 						<span class="flex-1">{preference.name}</span>
-						<span class="text-xs text-base-content/70">
+						<span
+							class={[
+								'badge badge-sm badge-secondary',
+								preference.value !== 'very_important' && 'badge-outline'
+							]}
+						>
 							{$_(`preferences.options.${preference.value}`, { default: preference.value })}
 						</span>
 					</li>
