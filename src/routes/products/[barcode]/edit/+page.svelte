@@ -42,6 +42,12 @@
 
 	let { data }: Props = $props();
 
+	let packagingTextBaseline: Parameters<typeof getChangedPackagingTexts>[0] = undefined;
+
+	$effect(() => {
+		packagingTextBaseline = 'product' in data.state ? data.state.product : undefined;
+	});
+
 	const toastCtx = getToastCtx();
 	const shortcutCtx = getShortcutCtx();
 
@@ -340,8 +346,7 @@
 			}
 
 			// Submit packaging data via V3 API
-			const initialProduct = 'product' in data.state ? data.state.product : undefined;
-			const packagingTexts = getChangedPackagingTexts(initialProduct, product);
+			const packagingTexts = getChangedPackagingTexts(packagingTextBaseline, product);
 
 			if (
 				(product.packagings && product.packagings.length > 0) ||
@@ -363,6 +368,23 @@
 					return;
 				} else {
 					console.debug('Packaging updated successfully');
+					if (Object.keys(packagingTexts).length > 0) {
+						const nextLanguagesCodes = {
+							...(packagingTextBaseline?.languages_codes ?? {})
+						};
+						const updatedPackagingFields: Partial<Record<`packaging_text_${string}`, string>> = {};
+						for (const [lang, text] of Object.entries(packagingTexts)) {
+							updatedPackagingFields[`packaging_text_${lang}`] = text;
+							if (text) {
+								nextLanguagesCodes[lang] = product.languages_codes?.[lang] ?? 1;
+							}
+						}
+						packagingTextBaseline = {
+							...(packagingTextBaseline ?? {}),
+							languages_codes: nextLanguagesCodes,
+							...updatedPackagingFields
+						};
+					}
 				}
 				console.groupEnd();
 			}
