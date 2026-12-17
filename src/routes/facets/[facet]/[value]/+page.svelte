@@ -246,6 +246,7 @@
 						class:btn-primary={!listView}
 						class:btn-outline={listView}
 						onclick={() => (listView = false)}
+						aria-pressed={!listView}
 					>
 						<IconMdiViewGrid class="h-4 w-4" />
 						{$_('search.grid_view', { default: 'Grid view' })}
@@ -256,6 +257,7 @@
 						class:btn-primary={listView}
 						class:btn-outline={!listView}
 						onclick={() => (listView = true)}
+						aria-pressed={listView}
 					>
 						<IconMdiViewList class="h-4 w-4" />
 						{$_('search.list_view', { default: 'List view' })}
