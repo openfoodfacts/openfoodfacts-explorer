@@ -354,13 +354,18 @@
 			) {
 				console.group('Packaging update (V3)');
 				console.debug('Submitting packaging data');
+				const submittedBarcode = product.code;
 				const packResult = await updatePackagingsV3(
 					fetch,
-					product.code,
+					submittedBarcode,
 					product.packagings || [],
 					product.packagings_complete,
 					packagingTexts
 				);
+				if (page.params.barcode !== submittedBarcode) {
+					console.groupEnd();
+					return;
+				}
 				if (packResult.error) {
 					trackOffEvent('contribution', 'edit_failed');
 					console.error('Packaging update failed:', packResult.error);
