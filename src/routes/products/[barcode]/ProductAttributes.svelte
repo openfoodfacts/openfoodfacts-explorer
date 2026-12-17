@@ -206,7 +206,7 @@
 						{/if}
 						<span class="flex-1">{preference.name}</span>
 						<span class="text-xs text-base-content/70">
-							{$_(`preferences.options.${preference.value}`) || preference.value}
+							{$_(`preferences.options.${preference.value}`, { default: preference.value })}
 						</span>
 					</li>
 				{/each}
