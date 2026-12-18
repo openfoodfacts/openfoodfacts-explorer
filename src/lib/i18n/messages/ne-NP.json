@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "अन्वेषण गर्दै {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "ओपन फूड फ्याक्ट्स एक्सप्लोररमा {facet} श्रेणी पत्ता लगाउनुहोस्।",
-		"facet_value_website_title": "अन्वेषण गर्दै {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "ओपन फूड फ्याक्ट्स एक्सप्लोररमा {value} श्रेणी पत्ता लगाउनुहोस्।",
 		"facet_back_to_list": "पक्षहरूमा फर्कनुहोस्",
 		"facet_back_to_overview": "{facet} सिंहावलोकनमा फर्कनुहोस्",
@@ -1192,7 +1192,9 @@
 		"random_product": "अनियमित उत्पादन",
 		"random_product_desc": "भाग्यमानी महसुस गर्दै हुनुहुन्छ? हाम्रो डाटाबेसबाट एउटा अनियमित उत्पादन पत्ता लगाउनुहोस्।",
 		"learn_more": "थप जान्नुहोस्",
-		"learn_more_desc": "ओपन फूड फ्याक्ट्सले कसरी काम गर्छ र तपाईं कसरी मद्दत गर्न सक्नुहुन्छ भनेर पत्ता लगाउनुहोस्।"
+		"learn_more_desc": "ओपन फूड फ्याक्ट्सले कसरी काम गर्छ र तपाईं कसरी मद्दत गर्न सक्नुहुन्छ भनेर पत्ता लगाउनुहोस्।",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
