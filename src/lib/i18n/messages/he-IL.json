@@ -1013,9 +1013,9 @@
 			"photographers": "למשל: שם משתמש…",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "חקירה {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "גלו את הקטגוריה {facet} ב-Open Food Facts Explorer.",
-		"facet_value_website_title": "חקירה של {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "גלו את הקטגוריה {value} ב-Open Food Facts Explorer.",
 		"facet_back_to_list": "חזרה להיבטים",
 		"facet_back_to_overview": "חזרה לסקירה הכללית {facet}",
@@ -1192,7 +1192,9 @@
 		"random_product": "מוצר אקראי",
 		"random_product_desc": "מרגישים ברי מזל? גלו מוצר אקראי ממאגר הנתונים שלנו.",
 		"learn_more": "למידע נוסף",
-		"learn_more_desc": "גלו כיצד פועלת Open Food Facts וכיצד תוכלו לעזור."
+		"learn_more_desc": "גלו כיצד פועלת Open Food Facts וכיצד תוכלו לעזור.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
