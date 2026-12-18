@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Objavujeme {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Objavte kategóriu {facet} na stránke Open Food Facts Explorer.",
-		"facet_value_website_title": "Prieskum {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Objavte kategóriu {value} na stránke Open Food Facts Explorer.",
 		"facet_back_to_list": "Späť k fazetám",
 		"facet_back_to_overview": "Späť na prehľad {facet}",
@@ -1192,7 +1192,9 @@
 		"random_product": "Náhodný produkt",
 		"random_product_desc": "Máte šťastie? Objavte náhodný produkt z našej databázy.",
 		"learn_more": "Zistite viac",
-		"learn_more_desc": "Zistite, ako funguje Open Food Facts a ako môžete pomôcť."
+		"learn_more_desc": "Zistite, ako funguje Open Food Facts a ako môžete pomôcť.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
