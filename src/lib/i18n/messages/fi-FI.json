@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Tutkimusmatkalla {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Tutustu {facet} -kategoriaan Open Food Facts Explorerissa.",
-		"facet_value_website_title": "Tutkimusmatkalla {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Tutustu {value} -kategoriaan Open Food Facts Explorerissa.",
 		"facet_back_to_list": "Takaisin fasetteihin",
 		"facet_back_to_overview": "Takaisin {facet} yleiskatsaukseen",
@@ -1192,7 +1192,9 @@
 		"random_product": "Satunnainen tuote",
 		"random_product_desc": "Tunnetko olosi onnekkaaksi? Löydä satunnainen tuote tietokannastamme.",
 		"learn_more": "Lue lisää",
-		"learn_more_desc": "Ota selvää, miten Open Food Facts toimii ja miten voit auttaa."
+		"learn_more_desc": "Ota selvää, miten Open Food Facts toimii ja miten voit auttaa.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
