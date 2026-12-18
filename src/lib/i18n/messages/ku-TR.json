@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Lêkolîna {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Kategoriya {facet} li ser Open Food Facts Explorer kifş bikin.",
-		"facet_value_website_title": "Lêkolîna {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Kategoriya {value} li ser Open Food Facts Explorer kifş bikin.",
 		"facet_back_to_list": "Vegere bo aliyên",
 		"facet_back_to_overview": "Vegere bo pêşdîtina {facet}",
@@ -1192,7 +1192,9 @@
 		"random_product": "Berhema Rasthatî",
 		"random_product_desc": "Hest bi şens dikî? Berhemeke rasthatî ji databasa me kifş bike.",
 		"learn_more": "Bêtir hîn bibin",
-		"learn_more_desc": "Bibînin ka Open Food Facts çawa dixebite û hûn çawa dikarin alîkariyê bikin."
+		"learn_more_desc": "Bibînin ka Open Food Facts çawa dixebite û hûn çawa dikarin alîkariyê bikin.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
