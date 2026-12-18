@@ -1013,7 +1013,7 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet} - Тамак",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Open Food Facts Explorerде {facet} категориясын табыңыз.",
 		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Open Food Facts Explorerде {value} категориясын табыңыз.",
@@ -1192,7 +1192,9 @@
 		"random_product": "Random Product",
 		"random_product_desc": "Өзүңүздү бактылуу сезесизби? Биздин маалымат базасынан туш келди продукт таап.",
 		"learn_more": "Көбүрөөк билүү",
-		"learn_more_desc": "Open Food Facts кантип иштээрин жана кантип жардам бере аларыңызды билип алыңыз."
+		"learn_more_desc": "Open Food Facts кантип иштээрин жана кантип жардам бере аларыңызды билип алыңыз.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
