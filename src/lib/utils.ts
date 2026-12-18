@@ -36,23 +36,30 @@ export function getImageFieldName(
 	}
 }
 
+/**
+ * Deduplicate elements in an array based on a key function, preserving order
+ *
+ * The default policy is to keep the first occurrence of each unique key.
+ * If you need to keep the last occurrence, you can reverse the array before
+ * calling this function and then reverse the result.
+ *
+ * @param array - The array of elements to deduplicate
+ * @param key - A function that returns a string key for each element
+ */
 export function deduplicate<T>(array: T[], key: (el: T) => string): T[] {
 	const seen = new Set<string>();
 	return array.filter((el) => {
-		if (seen.has(key(el))) return false;
-		seen.add(key(el));
+		const value = key(el);
+		if (seen.has(value)) return false;
+		seen.add(value);
 		return true;
 	});
 }
 
 export function requireInt(value: string | null, error: () => never) {
-	if (value == null) {
-		error();
-	}
-	const intValue = parseInt(value, 10);
-	if (isNaN(intValue)) {
-		error();
-	}
+	if (value === null || !/^[+-]?\d+$/.test(value.trim())) return error();
+	const intValue = Number(value);
+	if (!Number.isSafeInteger(intValue)) return error();
 	return intValue;
 }
 
@@ -88,4 +95,11 @@ export function getSafeRedirectUrl(redirectUrl: string | null | undefined, origi
 	} catch {
 		return '/';
 	}
+}
+
+/**
+ * @returns Whether the URL is an absolute http or https link, safe to use as a link target
+ */
+export function isHttpUrl(url: string | undefined): url is string {
+	return url != null && /^https?:\/\//.test(url);
 }

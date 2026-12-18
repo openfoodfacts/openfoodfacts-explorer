@@ -6,8 +6,8 @@
 	import type { Product, ProductImage } from '#lib/api.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { getLanguageName } from '#lib/languages.js';
-	import { _, getDateFormatter } from 'svelte-i18n';
-	import { resolve } from '$app/paths';
+	import { _, getDateFormatter } from '#lib/i18n/index.js';
+	import { resolve } from '#lib/paths.js';
 
 	import IconMdiUpload from '@iconify-svelte/mdi/upload';
 	import IconMdiImageRemove from '@iconify-svelte/mdi/image-remove';
@@ -212,17 +212,17 @@
 				>
 					{#if isUploading}
 						<span class="loading h-3 w-3 loading-spinner sm:h-4 sm:w-4"></span>
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.uploading', { default: 'Uploading...' })}</span
-						>
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.uploading', { default: 'Uploading...' })}
+						</span>
 					{:else}
 						<IconMdiUpload class="h-3 w-3 sm:h-4 sm:w-4" />
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.upload_type', {
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.upload_type', {
 								values: { type: sectionType.label },
 								default: 'Upload ' + sectionType.label
-							})}</span
-						>
+							})}
+						</span>
 					{/if}
 				</button>
 			{/if}
@@ -234,9 +234,9 @@
 					onclick={() => triggerFileInput(inputId)}
 				>
 					<IconMdiUpload class="h-3 w-3 sm:h-4 sm:w-4" />
-					<span class="text-xs sm:text-sm"
-						>{$_('product.edit.images.replace', { default: 'Replace' })}</span
-					>
+					<span class="text-xs sm:text-sm">
+						{$_('product.edit.images.replace', { default: 'Replace' })}
+					</span>
 				</button>
 				<button
 					type="button"
@@ -247,17 +247,17 @@
 				>
 					{#if isUnselecting}
 						<span class="loading h-3 w-3 loading-spinner sm:h-4 sm:w-4"></span>
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.unselecting', { default: 'Unselecting...' })}</span
-						>
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.unselecting', { default: 'Unselecting...' })}
+						</span>
 					{:else}
 						<IconMdiImageRemove class="h-3 w-3 sm:h-4 sm:w-4" />
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.unselect_type', {
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.unselect_type', {
 								values: { type: sectionType.label },
 								default: 'Unselect ' + sectionType.label
-							})}</span
-						>
+							})}
+						</span>
 					{/if}
 				</button>
 			{/if}
@@ -268,14 +268,14 @@
 					disabled={isUploading}
 					onclick={() => onToggleExpansion(sectionType.label)}
 				>
-					<span class="text-xs sm:text-sm"
-						>{isExpanded
+					<span class="text-xs sm:text-sm">
+						{isExpanded
 							? $_('product.edit.images.show_less', { default: 'Show Less' })
 							: $_('product.edit.images.see_all', {
 									values: { count: imagesOfType.length },
 									default: 'See All (' + imagesOfType.length + ')'
-								})}</span
-					>
+								})}
+					</span>
 				</button>
 			{/if}
 		</div>
@@ -298,13 +298,14 @@
 					<div>
 						<button
 							type="button"
-							class="group relative aspect-square cursor-pointer overflow-hidden rounded border bg-transparent p-0 transition-shadow hover:shadow-lg"
+							class="group relative aspect-square w-full cursor-pointer overflow-hidden rounded border bg-transparent p-0 transition-shadow hover:shadow-lg"
 							disabled={isUploading || isUnselecting}
 							onclick={() => onImageEdit?.(image.url, image.alt)}
 							title="Click to edit this image"
 						>
 							<img
 								src={image.url}
+								loading="lazy"
 								alt={image.alt}
 								class="h-full w-full object-cover transition-transform group-hover:scale-105"
 							/>
@@ -375,17 +376,17 @@
 				>
 					{#if isSelectingImage}
 						<span class="loading h-3 w-3 loading-spinner sm:h-4 sm:w-4"></span>
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.selecting', { default: 'Selecting...' })}</span
-						>
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.selecting', { default: 'Selecting...' })}
+						</span>
 					{:else}
 						<IconMdiImagePlus class="h-3 w-3 sm:h-4 sm:w-4" />
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.select_type', {
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.select_type', {
 								values: { type: sectionType.label },
 								default: 'Select ' + sectionType.label
-							})}</span
-						>
+							})}
+						</span>
 					{/if}
 				</button>
 			{/if}

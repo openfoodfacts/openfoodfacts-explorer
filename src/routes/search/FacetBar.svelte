@@ -138,7 +138,7 @@
 </script>
 
 <div
-	class="flex w-full max-w-full scrollbar-none items-center gap-2 pb-0.5 max-md:flex-nowrap max-md:overflow-x-auto max-md:has-[details[open]]:overflow-x-hidden md:flex-wrap md:justify-center md:gap-4 md:overflow-visible"
+	class="flex w-full max-w-full scrollbar-none items-center gap-2 pb-0.5 max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4 max-md:has-[details[open]]:overflow-x-hidden md:flex-wrap md:justify-center md:gap-4 md:overflow-visible"
 >
 	{#each Object.entries(allAggregatedFacets) as [facetKey, facet] (facetKey)}
 		{@const sel = selectedFacets[facetKey]}
@@ -210,10 +210,10 @@
 				bind:this={addPickerSummaryElement}
 				class="sm:rounded-btn btn flex w-auto min-w-[130px] shrink-0 items-center justify-between gap-1.5 rounded-full px-3 text-xs sm:text-sm md:w-60 md:px-4"
 			>
-				<span
-					>{$_('search.add_facet_button', { default: 'Add facet' })}
-					({availableCatalogFacets.length})</span
-				>
+				<span>
+					{$_('search.add_facet_button', { default: 'Add facet' })}
+					({availableCatalogFacets.length})
+				</span>
 				<IconMdiChevronDown class="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
 			</summary>
 

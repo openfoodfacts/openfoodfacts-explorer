@@ -617,9 +617,9 @@
 					aria-label="Rotate image left by 90 degrees"
 				>
 					<IconMdiRotateLeft class="h-4 w-4" aria-hidden="true" />
-					<span class="hidden sm:inline"
-						>{$_('product.edit.images.rotate_left', { default: 'Rotate Left' })}</span
-					>
+					<span class="hidden sm:inline">
+						{$_('product.edit.images.rotate_left', { default: 'Rotate Left' })}
+					</span>
 				</button>
 
 				<!-- Center controls -->
@@ -634,9 +634,9 @@
 							aria-label="Zoom out of image"
 						>
 							<IconMdiMagnifyMinus class="h-4 w-4" aria-hidden="true" />
-							<span class="hidden sm:inline"
-								>{$_('product.edit.images.zoom_out', { default: 'Zoom Out' })}</span
-							>
+							<span class="hidden sm:inline">
+								{$_('product.edit.images.zoom_out', { default: 'Zoom Out' })}
+							</span>
 						</button>
 						<button
 							type="button"
@@ -647,9 +647,9 @@
 							aria-label="Zoom into image"
 						>
 							<IconMdiMagnifyPlus class="h-4 w-4" aria-hidden="true" />
-							<span class="hidden sm:inline"
-								>{$_('product.edit.images.zoom_in', { default: 'Zoom In' })}</span
-							>
+							<span class="hidden sm:inline">
+								{$_('product.edit.images.zoom_in', { default: 'Zoom In' })}
+							</span>
 						</button>
 					</div>
 
@@ -663,9 +663,9 @@
 						aria-label="Reset image to original state"
 					>
 						<IconMdiRestore class="h-4 w-4" aria-hidden="true" />
-						<span class="hidden sm:inline"
-							>{$_('product.edit.images.reset', { default: 'Reset' })}</span
-						>
+						<span class="hidden sm:inline">
+							{$_('product.edit.images.reset', { default: 'Reset' })}
+						</span>
 					</button>
 				</div>
 
@@ -679,9 +679,9 @@
 					aria-label="Rotate image right by 90 degrees"
 				>
 					<IconMdiRotateRight class="h-4 w-4" aria-hidden="true" />
-					<span class="hidden sm:inline"
-						>{$_('product.edit.images.rotate_right', { default: 'Rotate Right' })}</span
-					>
+					<span class="hidden sm:inline">
+						{$_('product.edit.images.rotate_right', { default: 'Rotate Right' })}
+					</span>
 				</button>
 			</div>
 		</div>

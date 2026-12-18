@@ -97,6 +97,10 @@ updates:
     labels:
       - 'dependencies'
       - 'GitHub Actions'
+    groups:
+      github-actions:
+        patterns:
+          - '*'
 
   - package-ecosystem: 'docker'
     directory: '/'

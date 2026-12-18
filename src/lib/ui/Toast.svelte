@@ -31,6 +31,7 @@
 
 <div class="toast toast-end toast-top z-50">
 	{#each toastCtx.toasts as toastItem (toastItem.id)}
+		{@const Icon = toastTypeIcon[toastItem.type]}
 		<div
 			class={`alert max-w-sm shadow-lg ${toastTypeClass[toastItem.type]}`}
 			transition:fly={{ x: 300, duration: 200 }}
@@ -38,11 +39,7 @@
 			aria-live="polite"
 		>
 			<div class="flex items-center gap-2">
-				<svelte:component
-					this={toastTypeIcon[toastItem.type]}
-					class="h-5 w-5 flex-shrink-0"
-					aria-hidden="true"
-				/>
+				<Icon class="h-5 w-5 shrink-0" aria-hidden="true" />
 				<span class="text-sm">{toastItem.message}</span>
 				<button
 					type="button"

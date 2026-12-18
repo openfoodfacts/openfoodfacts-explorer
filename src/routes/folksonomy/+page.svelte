@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '#lib/paths.js';
 	import { onMount } from 'svelte';
 	import { fly, fade } from 'svelte/transition';
 
@@ -16,7 +17,7 @@
 
 	// Ensure data.keys exists and has a default empty array if undefined
 	let sortedTags = $derived.by(() => {
-		return data.keys != null ? [...data.keys].sort((a, b) => a.k.localeCompare(b.k)) : [];
+		return data.keys != null ? data.keys.toSorted((a, b) => a.k.localeCompare(b.k)) : [];
 	});
 
 	// Search functionality
@@ -36,18 +37,10 @@
 
 	// Create a function to get the grouped tags to use in derived
 	function getGroupedTags(tags: FolksonomyKey[]): [string, FolksonomyKey[]][] {
-		const groups: Record<string, FolksonomyKey[]> = {};
-
-		tags.forEach((key) => {
-			const prefix = getKeyPrefix(key.k);
-			if (groups[prefix] == null) {
-				groups[prefix] = [];
-			}
-			groups[prefix].push(key);
-		});
+		const groups = Map.groupBy(tags, (key) => getKeyPrefix(key.k));
 
 		// Sort groups by name
-		return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
+		return [...groups].sort(([a], [b]) => a.localeCompare(b));
 	}
 
 	// Fix the typing for groupedTags to be the actual grouped array
@@ -158,7 +151,7 @@
 			class="key-card rounded-lg border border-base-300 bg-base-100 p-3 transition-all duration-300 hover:shadow-lg"
 		>
 			<a
-				href="/folksonomy/{key.k}"
+				href={resolve('/folksonomy/[key]', { key: key.k })}
 				class="flex h-full flex-col font-mono transition-colors hover:text-primary"
 			>
 				<div class="mb-2 flex items-start justify-between gap-2">

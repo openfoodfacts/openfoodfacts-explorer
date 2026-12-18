@@ -1,9 +1,11 @@
 <script lang="ts">
+	import { resolve } from '#lib/paths.js';
 	import { slide } from 'svelte/transition';
 	import { tracker, trackOffEvent, trackOffSiteSearch } from '#lib/analytics.js';
 
 	import { navigating, page } from '$app/state';
-	import { beforeNavigate, goto } from '$app/navigation';
+	import { beforeNavigate } from '$app/navigation';
+	import { goto } from '#lib/navigation.js';
 	import { onDestroy } from 'svelte';
 
 	import { _ } from '#lib/i18n/index.js';
@@ -32,6 +34,7 @@
 	import IconMdiChartBar from '@iconify-svelte/mdi/chart-bar';
 	import IconMdiCog from '@iconify-svelte/mdi/cog';
 	import IconMdiDownload from '@iconify-svelte/mdi/download';
+	import IconMdiShareVariant from '@iconify-svelte/mdi/share-variant';
 	import IconMdiDatabase from '@iconify-svelte/mdi/database';
 	import type { PageProps } from './$types';
 	import FacetBar from './FacetBar.svelte';
@@ -42,6 +45,8 @@
 	import type { SearchResult } from '#lib/api/search.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { exportSearchResultsCsv } from '#lib/utils/searchCsvExport.js';
+	import { shareContent } from '#lib/utils/webShare.js';
+	import { SvelteURLSearchParams } from 'svelte/reactivity';
 
 	let { data }: PageProps = $props();
 	let { search: searchResult } = $derived(data);
@@ -99,18 +104,19 @@
 		const nextSort = SORT_OPTIONS.find((opt) => opt.value === value) || SORT_OPTIONS[0];
 		const newUrl = new URL(page.url.href);
 		newUrl.searchParams.set('sort_by', nextSort.value);
-		goto(newUrl.toString());
+		window.scrollTo(0, 0);
+		goto(newUrl.toString(), { reset: false });
 	}
 
 	function getSearchPageUrl(nextPage: number) {
-		const newUrl = new URL(page.url.href);
-		newUrl.searchParams.set('page', nextPage.toString());
-		return newUrl.toString();
+		const params = new SvelteURLSearchParams(page.url.search);
+		params.set('page', nextPage.toString());
+		return `${resolve('search')}?${params}`;
 	}
 
 	function navigateToSearchPage(nextPage: number) {
 		window.scrollTo(0, 0);
-		void goto(getSearchPageUrl(nextPage), { reset: true });
+		void goto(getSearchPageUrl(nextPage), { reset: false });
 	}
 
 	// Local state for UI facet toggling, synced with data.query from server
@@ -205,13 +211,38 @@
 		if (searchResult.count === 0) trackOffEvent('search', 'no_results');
 	});
 
+	async function shareSearch() {
+		await shareContent(
+			{
+				url: page.url.href,
+				title: $_('search.title', {
+					values: { query: data.query },
+					default: 'Search - {query}'
+				}),
+				text: $_('search.share_text', {
+					values: { query: mainSearchTerm },
+					default: 'Check out these search results on Open Food Facts: {query}'
+				})
+			},
+			{
+				onClipboard: () =>
+					toastCtx.success(
+						$_('product.toast.copied_link', { default: 'Link copied to clipboard!' })
+					),
+				onError: () =>
+					toastCtx.error($_('product.toast.failed_copy', { default: 'Failed to copy link' }))
+			}
+		);
+	}
+
 	async function handleExportCsv() {
 		if (isExportingCsv || visibleProducts.length === 0) return;
 
 		isExportingCsv = true;
 		try {
 			const exportedCount = await exportSearchResultsCsv(
-				visibleProducts.map(({ product }) => product)
+				visibleProducts.map(({ product }) => product),
+				(barcode) => resolve('/products/[barcode]', { barcode })
 			);
 
 			toastCtx.success(
@@ -308,17 +339,20 @@
 			</span>
 		{/if}
 	</h2>
-	<div class="flex items-center gap-2">
+	<div class="flex w-full items-center gap-2 sm:w-auto">
 		<!-- Sort By Dropdown -->
-		<details class="dropdown relative dropdown-end shrink-0 open:z-50" bind:this={sortDropdown}>
+		<details
+			class="dropdown relative dropdown-end min-w-0 flex-1 open:z-50 sm:flex-none"
+			bind:this={sortDropdown}
+		>
 			<summary
-				class="sm:rounded-btn btn flex w-60 shrink-0 items-center justify-between gap-2 rounded-full btn-outline px-4 text-xs btn-sm sm:w-64 sm:text-sm"
+				class="sm:rounded-btn btn flex w-full items-center justify-between gap-2 rounded-full btn-outline px-4 text-xs btn-sm sm:w-64 sm:text-sm"
 			>
 				<span class="truncate">{getSelectedSortLabel()}</span>
 				<IconMdiChevronDown class="h-4 w-4 shrink-0" />
 			</summary>
 			<ul
-				class="menu dropdown-content absolute top-full right-0 z-50 mt-1 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl sm:w-64"
+				class="menu dropdown-content absolute top-full right-0 z-50 mt-1 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl max-sm:right-auto max-sm:left-0 sm:w-64"
 			>
 				{#each SORT_OPTIONS as { label, value } (value)}
 					<li>
@@ -335,7 +369,7 @@
 
 		<!-- Advanced Options Toggle -->
 		<button
-			class="btn gap-2 btn-sm"
+			class="btn shrink-0 gap-2 btn-sm"
 			class:btn-primary={showAdvancedOptions}
 			class:btn-outline={!showAdvancedOptions}
 			onclick={() => (showAdvancedOptions = !showAdvancedOptions)}
@@ -373,10 +407,10 @@
 				</span>
 				<div class="flex flex-wrap gap-2">
 					<a
-						href="https://world.openfoodfacts.org/cgi/search.pl?action=display&sort_by=unique_scans_n&page_size=20&graph=1&search_terms={encodedMainSearchTerm}"
+						href={`https://world.openfoodfacts.org/cgi/search.pl?action=display&sort_by=unique_scans_n&page_size=20&graph=1&search_terms=${encodedMainSearchTerm}`}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="btn w-full btn-soft btn-sm md:w-fit"
+						class="btn h-auto w-full btn-soft py-1.5 btn-sm md:w-fit"
 					>
 						{$_('search.generate_graphs_classic', {
 							values: { term: mainSearchTerm },
@@ -385,10 +419,10 @@
 						<IconMdiOpenInNew class="h-4 w-4" />
 					</a>
 					<a
-						href="https://world.openfoodfacts.org/cgi/search.pl?action=display&sort_by=unique_scans_n&page_size=20&search_terms={encodedMainSearchTerm}"
+						href={`https://world.openfoodfacts.org/cgi/search.pl?action=display&sort_by=unique_scans_n&page_size=20&search_terms=${encodedMainSearchTerm}`}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="btn w-full btn-soft btn-sm md:w-fit"
+						class="btn h-auto w-full btn-soft py-1.5 btn-sm md:w-fit"
 					>
 						{$_('search.advanced_search_classic', {
 							values: { term: mainSearchTerm },
@@ -532,7 +566,7 @@
 
 	<div class="flex w-full min-w-0 flex-col">
 		<!-- Mobile/Tablet Facet Bar (Only visible on < lg) -->
-		<div class="mt-2 mb-1 lg:hidden" id="facets">
+		<div class="mt-2 mb-1 max-md:-mx-4 lg:hidden" id="facets">
 			<FacetBar
 				facets={searchResult.facets}
 				selectedFacets={localFacets}
@@ -604,18 +638,24 @@
 						default: '{count} products displayed on this page'
 					})}
 				</p>
-				<button
-					type="button"
-					class="btn gap-2 btn-soft btn-sm max-sm:w-full"
-					onclick={handleExportCsv}
-					disabled={isExportingCsv}
-					aria-busy={isExportingCsv}
-				>
-					<IconMdiDownload class="h-5 w-5" />
-					{isExportingCsv
-						? $_('search.export_csv_exporting', { default: 'Exporting…' })
-						: $_('search.export_csv', { default: 'Export CSV' })}
-				</button>
+				<div class="flex gap-2 max-sm:flex-col">
+					<button type="button" class="btn gap-2 btn-soft btn-sm" onclick={shareSearch}>
+						<IconMdiShareVariant class="h-5 w-5" aria-hidden="true" />
+						{$_('search.share', { default: 'Share' })}
+					</button>
+					<button
+						type="button"
+						class="btn gap-2 btn-soft btn-sm max-sm:w-full"
+						onclick={handleExportCsv}
+						disabled={isExportingCsv}
+						aria-busy={isExportingCsv}
+					>
+						<IconMdiDownload class="h-5 w-5" />
+						{isExportingCsv
+							? $_('search.export_csv_exporting', { default: 'Exporting…' })
+							: $_('search.export_csv', { default: 'Export CSV' })}
+					</button>
+				</div>
 			</div>
 
 			<div class="max-md:me-4">
@@ -659,7 +699,7 @@
 							</p>
 							<div class="mt-4 card-actions flex w-full flex-col gap-3">
 								<a
-									href="/products/{cleanedQuery}/edit"
+									href={resolve('/products/[barcode]/edit', { barcode: cleanedQuery })}
 									class="btn w-full font-bold text-primary-content shadow-md btn-lg btn-primary"
 								>
 									<span class="text-xl">➕</span>

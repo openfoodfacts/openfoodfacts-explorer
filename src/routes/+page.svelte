@@ -1,14 +1,19 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { resolve } from '#lib/paths.js';
 
-	import { _ } from '#lib/i18n/index.js';
+	import { _, getLocale } from '#lib/i18n/index.js';
+	import { getLanguageCode, preferences } from '#lib/settings.js';
+	import { formatUrlLocation } from '#lib/url-location.js';
 	import { createRobotoffApi, getBulkProductAttributes, getBulkProductCards } from '#lib/api.js';
 	import { deduplicate } from '#lib/utils.js';
 	import { personalizedSearch } from '#lib/stores/preferencesStore.js';
 	import type { ProductAttributeForScoringGroup } from '#lib/api/product.js';
 
 	import Logo from '#lib/ui/Logo.svelte';
+	import JsonLd from '#lib/JsonLd.svelte';
 	import Metadata from '#lib/Metadata.svelte';
 	import ProductGrid from '#lib/ui/ProductGrid.svelte';
 	import PersonalizedSearchToggle from '../lib/ui/PersonalizedSearchToggle.svelte';
@@ -70,6 +75,19 @@
 	}
 
 	onMount(() => {
+		if (window.location.pathname === '/') {
+			const language = $preferences.locale
+				? getLanguageCode($preferences.locale)
+				: getLanguageCode(getLocale());
+			const location = formatUrlLocation($preferences.country, language);
+			void goto(`/${location}${window.location.search}${window.location.hash}`, {
+				replaceState: true
+			}).then(() => {
+				products = getProducts();
+			});
+			return;
+		}
+
 		products = getProducts();
 	});
 </script>
@@ -79,8 +97,30 @@
 	<link rel="preconnect" href="https://images.openfoodfacts.org" crossorigin="anonymous" />
 </svelte:head>
 
+<JsonLd
+	type="WebSite"
+	data={{
+		name: 'Open Food Facts',
+		url: page.url.origin,
+		potentialAction: {
+			'@type': 'SearchAction',
+			target: `${new URL(resolve('/search'), page.url.href).href}?q={search_term_string}`,
+			'query-input': 'required name=search_term_string'
+		}
+	}}
+/>
+<JsonLd
+	type="Organization"
+	data={{
+		name: 'Open Food Facts',
+		url: page.url.origin,
+		logo: 'https://static.openfoodfacts.org/images/logos/off-logo-vertical-light.svg',
+		sameAs: ['https://www.facebook.com/OpenFoodFacts', 'https://x.com/OpenFoodFacts']
+	}}
+/>
+
 <Metadata
-	title={$_('landing.title', { default: 'Open Food Facts Explorer' })}
+	title="Open Food Facts"
 	description={$_('landing.subtitle', {
 		default:
 			'A collaborative, free and open database of food products from around the world. Discover, search, and contribute to food transparency for everyone.'
@@ -105,7 +145,7 @@
 		class="flex w-full max-w-2xl flex-col items-center rounded-3xl border border-base-200/40 bg-white/90 p-6 shadow-xl backdrop-blur-md lg:p-8 dark:bg-base-300/90"
 	>
 		<div class="mb-4 h-14 w-full scale-100 px-4 drop-shadow-lg md:h-20 lg:scale-110 lg:px-16">
-			<Logo class="h-full w-full" />
+			<Logo class="h-full w-full" fetchpriority="high" />
 		</div>
 
 		<p class="mb-6 max-w-xl text-center text-lg font-medium text-base-content/80 md:text-xl">
