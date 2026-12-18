@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "ការរុករក {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "ស្វែងយល់ពីប្រភេទ {facet} នៅលើ Open Food Facts Explorer ។",
-		"facet_value_website_title": "រុករក {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "ស្វែងយល់ពីប្រភេទ {value} នៅលើ Open Food Facts Explorer ។",
 		"facet_back_to_list": "ត្រលប់ទៅផ្នែក",
 		"facet_back_to_overview": "ត្រឡប់ទៅ {facet} ទិដ្ឋភាពទូទៅ",
@@ -1192,7 +1192,9 @@
 		"random_product": "ផលិតផលចៃដន្យ",
 		"random_product_desc": "មានអារម្មណ៍ថាមានសំណាង? ស្វែងរកផលិតផលចៃដន្យពីមូលដ្ឋានទិន្នន័យរបស់យើង។",
 		"learn_more": "ស្វែងយល់បន្ថែម",
-		"learn_more_desc": "ស្វែងយល់ពីរបៀបដែល Open Food Facts ដំណើរការ និងរបៀបដែលអ្នកអាចជួយបាន។"
+		"learn_more_desc": "ស្វែងយល់ពីរបៀបដែល Open Food Facts ដំណើរការ និងរបៀបដែលអ្នកអាចជួយបាន។",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
