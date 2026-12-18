@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Khám phá {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Khám phá danh mục {facet} trên Open Food Facts Explorer.",
-		"facet_value_website_title": "Khám phá {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Khám phá danh mục {value} trên Open Food Facts Explorer.",
 		"facet_back_to_list": "Quay lại các khía cạnh",
 		"facet_back_to_overview": "Quay lại tổng quan {facet}",
@@ -1192,7 +1192,9 @@
 		"random_product": "Sản phẩm ngẫu nhiên",
 		"random_product_desc": "Bạn có cảm thấy may mắn không? Khám phá một sản phẩm ngẫu nhiên từ cơ sở dữ liệu của chúng tôi.",
 		"learn_more": "Tìm hiểu thêm",
-		"learn_more_desc": "Tìm hiểu cách thức hoạt động của Open Food Facts và cách bạn có thể giúp đỡ."
+		"learn_more_desc": "Tìm hiểu cách thức hoạt động của Open Food Facts và cách bạn có thể giúp đỡ.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
