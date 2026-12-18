@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "探索 {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "在 Open Food Facts Explorer 上發現 {facet} 類別。",
-		"facet_value_website_title": "探索 {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "在 Open Food Facts Explorer 上發現 {value} 類別。",
 		"facet_back_to_list": "回到方面",
 		"facet_back_to_overview": "返回 {facet} 概覽",
@@ -1192,7 +1192,9 @@
 		"random_product": "隨機產品",
 		"random_product_desc": "感覺很幸運？從我們的資料庫中隨機發現一款產品。",
 		"learn_more": "了解更多",
-		"learn_more_desc": "了解 Open Food Facts 的運作方式以及您可以如何提供協助。"
+		"learn_more_desc": "了解 Open Food Facts 的運作方式以及您可以如何提供協助。",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
