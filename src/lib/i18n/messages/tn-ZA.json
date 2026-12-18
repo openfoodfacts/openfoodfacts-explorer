@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Go Batlisisa {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Ribolola setlhopha sa {facet} mo Motlhotlhomisi wa Dintlha tsa Dijo tse di Buletsweng.",
-		"facet_value_website_title": "Go Batlisisa {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Ribolola setlhopha sa {value} mo Motlhotlhomisi wa Dintlha tsa Dijo tse di Buletsweng.",
 		"facet_back_to_list": "Boela kwa dikarolong",
 		"facet_back_to_overview": "Boela kwa {facet} kakaretso",
@@ -1192,7 +1192,9 @@
 		"random_product": "Kumo e e sa Rulaganngwang",
 		"random_product_desc": "A o ikutlwa o le lesego? Ribolola sedirisiwa se se sa rulaganngwang go tswa mo polokelotshedimosetsong ya rona.",
 		"learn_more": "Ithute go le gontsi",
-		"learn_more_desc": "Batlisisa gore Open Food Facts e dira jang le gore o ka thusa jang."
+		"learn_more_desc": "Batlisisa gore Open Food Facts e dira jang le gore o ka thusa jang.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
