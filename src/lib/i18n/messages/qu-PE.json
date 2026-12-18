@@ -1192,7 +1192,9 @@
 		"random_product": "Producto Aleatorio nisqa",
 		"random_product_desc": "¿Suerteyoqchu sientekunki? Willayniykumanta huk random ruruta tariy.",
 		"learn_more": "Astawan Yachay",
-		"learn_more_desc": "Yachay imayna Open Food Facts llamkan chaymanta imayna yanapayta atiwaq."
+		"learn_more_desc": "Yachay imayna Open Food Facts llamkan chaymanta imayna yanapayta atiwaq.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
