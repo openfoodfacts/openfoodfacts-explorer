@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "{facet} की खोज",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "ओपन फूड फैक्ट्स एक्सप्लोरर पर {facet} श्रेणी खोजें।",
-		"facet_value_website_title": "{facet}: {value} की खोज",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "ओपन फूड फैक्ट्स एक्सप्लोरर पर {value} श्रेणी खोजें।",
 		"facet_back_to_list": "पहलुओं पर वापस",
 		"facet_back_to_overview": "{facet} अवलोकन पर वापस जाएं",
@@ -1192,7 +1192,9 @@
 		"random_product": "यादृच्छिक उत्पाद",
 		"random_product_desc": "क्या आप भाग्यशाली महसूस कर रहे हैं? हमारे डेटाबेस से कोई यादृच्छिक उत्पाद खोजें।",
 		"learn_more": "और अधिक जानें",
-		"learn_more_desc": "जानें कि ओपन फूड फैक्ट्स कैसे काम करता है और आप इसमें कैसे मदद कर सकते हैं।"
+		"learn_more_desc": "जानें कि ओपन फूड फैक्ट्स कैसे काम करता है और आप इसमें कैसे मदद कर सकते हैं।",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
