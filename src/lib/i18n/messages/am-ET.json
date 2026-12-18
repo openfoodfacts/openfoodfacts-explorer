@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "ማሰስ {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "በ Open Food Facts Explorer ላይ የ {facet} ምድብ ያግኙ።",
-		"facet_value_website_title": "ማሰስ {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "በ Open Food Facts Explorer ላይ የ {value} ምድብ ያግኙ።",
 		"facet_back_to_list": "ወደ ገጽታዎች ተመለስ",
 		"facet_back_to_overview": "ወደ {facet} አጠቃላይ እይታ ተመለስ",
@@ -1192,7 +1192,9 @@
 		"random_product": "የዘፈቀደ ምርት",
 		"random_product_desc": "እድለኛ ነኝ? ከውሂብ ጎታችን የዘፈቀደ ምርት ያግኙ።",
 		"learn_more": "የበለጠ ተማር",
-		"learn_more_desc": "ክፍት የምግብ እውነታዎች እንዴት እንደሚሰራ እና እንዴት መርዳት እንደሚችሉ ይወቁ።"
+		"learn_more_desc": "ክፍት የምግብ እውነታዎች እንዴት እንደሚሰራ እና እንዴት መርዳት እንደሚችሉ ይወቁ።",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
