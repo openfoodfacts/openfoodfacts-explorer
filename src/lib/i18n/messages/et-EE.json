@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Avastades {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Avasta {facet} kategooria Open Food Facts Exploreris.",
-		"facet_value_website_title": "Avastades {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Avasta {value} kategooria Open Food Facts Exploreris.",
 		"facet_back_to_list": "Tagasi tahkude juurde",
 		"facet_back_to_overview": "Tagasi {facet} ülevaate juurde",
@@ -1192,7 +1192,9 @@
 		"random_product": "Juhuslik toode",
 		"random_product_desc": "Kas tunned end õnnelikuna? Avasta meie andmebaasist juhuslik toode.",
 		"learn_more": "Lisateave",
-		"learn_more_desc": "Uurige, kuidas Open Food Facts töötab ja kuidas saate aidata."
+		"learn_more_desc": "Uurige, kuidas Open Food Facts töötab ja kuidas saate aidata.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
