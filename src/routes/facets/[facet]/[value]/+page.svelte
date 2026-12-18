@@ -238,31 +238,29 @@
 				</select>
 			</label>
 
-			<div class="flex flex-col gap-1">
-				<div class="join" role="group">
-					<button
-						type="button"
-						class="btn join-item gap-2"
-						class:btn-primary={!listView}
-						class:btn-outline={listView}
-						onclick={() => (listView = false)}
-						aria-pressed={!listView}
-					>
-						<IconMdiViewGrid class="h-4 w-4" />
-						{$_('search.grid_view', { default: 'Grid view' })}
-					</button>
-					<button
-						type="button"
-						class="btn join-item gap-2"
-						class:btn-primary={listView}
-						class:btn-outline={!listView}
-						onclick={() => (listView = true)}
-						aria-pressed={listView}
-					>
-						<IconMdiViewList class="h-4 w-4" />
-						{$_('search.list_view', { default: 'List view' })}
-					</button>
-				</div>
+			<div class="join" role="group" aria-label={$_('search.view_mode', { default: 'View' })}>
+				<button
+					type="button"
+					class="btn join-item gap-2"
+					class:btn-primary={!listView}
+					class:btn-outline={listView}
+					onclick={() => (listView = false)}
+					aria-pressed={!listView}
+				>
+					<IconMdiViewGrid class="h-4 w-4" />
+					{$_('search.grid_view', { default: 'Grid view' })}
+				</button>
+				<button
+					type="button"
+					class="btn join-item gap-2"
+					class:btn-primary={listView}
+					class:btn-outline={!listView}
+					onclick={() => (listView = true)}
+					aria-pressed={listView}
+				>
+					<IconMdiViewList class="h-4 w-4" />
+					{$_('search.list_view', { default: 'List view' })}
+				</button>
 			</div>
 		</div>
 	</div>

@@ -111,8 +111,7 @@
 		"remove_exclude_name": "Remove exclude {name} filter",
 		"see_all_count": "See all ({count})",
 		"sort_popularity": "Popularity",
-		"off": "Off",
-		"on": "On"
+		"view_mode": "View"	
 	},
 	"auth": {
 		"username": "Username",
