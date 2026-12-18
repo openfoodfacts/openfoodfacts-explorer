@@ -41,7 +41,7 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'github/gh-aw@main'
     '.github/workflows/release-please.yml':
-        - 'googleapis/release-please-action@v5.0.0'
+        - 'googleapis/release-please-action@v5.0.3'
     '.github/workflows/semantic-pr.yml':
         - 'amannn/action-semantic-pull-request@v6.1.4'
     '.github/workflows/weekly-issue-summary.yml':
@@ -134,9 +134,9 @@ dependencies:
         commit: 'sha1-8320375318b28229673a6b518c5208d774f7f30c'
         owner_id: 9919
         repo_id: 1036865607
-    'googleapis/release-please-action@v5.0.0':
-        ref: 'v5.0.0'
-        commit: 'sha1-45996ed1f6d02564a971a2fa1b5860e934307cf7'
+    'googleapis/release-please-action@v5.0.3':
+        ref: 'v5.0.3'
+        commit: 'sha1-551209b7dd10cb61b2fbcdce28aa097d1e689759'
         owner_id: 16785467
         repo_id: 262236530
     'pnpm/setup@v3.2.0':
