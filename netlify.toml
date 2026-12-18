@@ -1,5 +1,6 @@
 [build]
   command = "node scripts/fetch-build-history.mjs && pnpm build"
+  publish = "build"
   # Exit 0 to skip the build, exit 1 to proceed.
   # Only build PR Deploy Previews, excluding translation (l10n_*), Dependabot, and Release Please PRs.
   ignore = """
