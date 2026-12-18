@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Дослідження {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Відкрийте для себе категорію {facet} на Open Food Facts Explorer.",
-		"facet_value_website_title": "Дослідження {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Відкрийте для себе категорію {value} на Open Food Facts Explorer.",
 		"facet_back_to_list": "Повернутися до граней",
 		"facet_back_to_overview": "Повернутися до огляду {facet}",
@@ -1192,7 +1192,9 @@
 		"random_product": "Випадковий продукт",
 		"random_product_desc": "Відчуваєте себе щасливчиком? Знайдіть випадковий продукт з нашої бази даних.",
 		"learn_more": "Дізнатися більше",
-		"learn_more_desc": "Дізнайтеся, як працює Open Food Facts і як ви можете допомогти."
+		"learn_more_desc": "Дізнайтеся, як працює Open Food Facts і як ви можете допомогти.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
