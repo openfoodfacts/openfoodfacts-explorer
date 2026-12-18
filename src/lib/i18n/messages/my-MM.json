@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "{facet} ကိုရှာဖွေနေသည်",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Open Food Facts Explorer တွင် {facet} အမျိုးအစားကို ရှာဖွေပါ။",
-		"facet_value_website_title": "{facet}: {value} စူးစမ်းလေ့လာခြင်း",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Open Food Facts Explorer တွင် {value} အမျိုးအစားကို ရှာဖွေပါ။",
 		"facet_back_to_list": "မျက်နှာစာများ သို့ ပြန်သွားရန်",
 		"facet_back_to_overview": "{facet} ခြုံငုံသုံးသပ်ချက်သို့ ပြန်သွားရန်",
@@ -1192,7 +1192,9 @@
 		"random_product": "ကျပန်းထုတ်ကုန်",
 		"random_product_desc": "ကံကောင်းတယ်လို့ ခံစားရလား။ ကျွန်ုပ်တို့၏ဒေတာဘေ့စ်မှ ကျပန်းထုတ်ကုန်တစ်ခုကို ရှာဖွေပါ။",
 		"learn_more": "ပိုမိုသိရှိရန်",
-		"learn_more_desc": "Open Food Facts အလုပ်လုပ်ပုံနှင့် သင်ကူညီနိုင်ပုံကို ရှာဖွေပါ။"
+		"learn_more_desc": "Open Food Facts အလုပ်လုပ်ပုံနှင့် သင်ကူညီနိုင်ပုံကို ရှာဖွေပါ။",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
