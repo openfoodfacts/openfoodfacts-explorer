@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Duke eksploruar {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Zbuloni kategorinë {facet} në Open Food Facts Explorer.",
-		"facet_value_website_title": "Duke eksploruar {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Zbuloni kategorinë {value} në Open Food Facts Explorer.",
 		"facet_back_to_list": "Kthehu te aspektet",
 		"facet_back_to_overview": "Kthehu te përmbledhja {facet}",
@@ -1192,7 +1192,9 @@
 		"random_product": "Produkt i rastësishëm",
 		"random_product_desc": "Ndiheni me fat? Zbuloni një produkt të rastësishëm nga baza jonë e të dhënave.",
 		"learn_more": "Mëso më shumë",
-		"learn_more_desc": "Zbuloni se si funksionon Open Food Facts dhe si mund të ndihmoni."
+		"learn_more_desc": "Zbuloni se si funksionon Open Food Facts dhe si mund të ndihmoni.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
