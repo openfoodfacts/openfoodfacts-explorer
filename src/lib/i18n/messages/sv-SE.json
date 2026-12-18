@@ -1013,9 +1013,9 @@
 			"photographers": "t.ex. användarnamn …",
 			"entry_dates": "t.ex. 2024-01 …"
 		},
-		"facet_website_title": "Utforskar {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Upptäck kategorin {facet} på Open Food Facts Explorer.",
-		"facet_value_website_title": "Utforskar {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Upptäck kategorin {value} på Open Food Facts Explorer.",
 		"facet_back_to_list": "Tillbaka till fasetterna",
 		"facet_back_to_overview": "Tillbaka till översikt över {facet}",
@@ -1192,7 +1192,9 @@
 		"random_product": "Slumpmässig produkt",
 		"random_product_desc": "Känner du dig tursam? Upptäck en slumpmässigt vald produkt i vår databas.",
 		"learn_more": "Läs mer",
-		"learn_more_desc": "Ta reda på hur Open Food Facts fungerar och hur du kan hjälpa till."
+		"learn_more_desc": "Ta reda på hur Open Food Facts fungerar och hur du kan hjälpa till.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Jämför produkter",
