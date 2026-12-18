@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Mikaroka {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Jereo ny sokajy {facet} ao amin'ny Open Food Facts Explorer.",
-		"facet_value_website_title": "Mikaroka {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Jereo ny sokajy {value} ao amin'ny Open Food Facts Explorer.",
 		"facet_back_to_list": "Hiverina any amin'ny facets",
 		"facet_back_to_overview": "Miverina amin'ny {facet} topimaso",
@@ -1192,7 +1192,9 @@
 		"random_product": "vokatra kisendrasendra",
 		"random_product_desc": "Mahatsiaro ho tsara vintana? Mitadiava vokatra kisendrasendra avy amin'ny angonay.",
 		"learn_more": "Hamantatra bebe kokoa",
-		"learn_more_desc": "Fantaro ny fomba fiasan'ny Open Food Facts sy ny fomba ahafahanao manampy."
+		"learn_more_desc": "Fantaro ny fomba fiasan'ny Open Food Facts sy ny fomba ahafahanao manampy.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
