@@ -1015,7 +1015,7 @@
 		},
 		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Open Food Facts Explorer сайтында {facet} санатын ашыңыз.",
-		"facet_value_website_title": "Exploring {facet}: {value} - Food Facts Explorer",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Open Food Facts Explorer сайтында {value} санатын ашыңыз.",
 		"facet_back_to_list": "Фасеттерге оралу",
 		"facet_back_to_overview": "{facet} шолуға оралу",
@@ -1192,7 +1192,9 @@
 		"random_product": "Кездейсоқ өнім",
 		"random_product_desc": "Өзіңізді бақытты сезінесіз бе? Біздің дерекқордан кездейсоқ өнімді табыңыз.",
 		"learn_more": "Көбірек білу үшін",
-		"learn_more_desc": "Open Food Facts қалай жұмыс істейтінін және қалай көмектесе алатыныңызды біліңіз."
+		"learn_more_desc": "Open Food Facts қалай жұмыс істейтінін және қалай көмектесе алатыныңызды біліңіз.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
