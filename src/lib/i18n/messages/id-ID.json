@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Menjelajahi {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Temukan kategori {facet} di Open Food Facts Explorer.",
-		"facet_value_website_title": "Menjelajahi {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Temukan kategori {value} di Open Food Facts Explorer.",
 		"facet_back_to_list": "Kembali ke aspek",
 		"facet_back_to_overview": "Kembali ke ikhtisar {facet}",
@@ -1192,7 +1192,9 @@
 		"random_product": "Produk Acak",
 		"random_product_desc": "Merasa beruntung? Temukan produk acak dari basis data kami.",
 		"learn_more": "Pelajari Lebih Lanjut",
-		"learn_more_desc": "Cari tahu cara kerja Open Food Facts dan bagaimana Anda dapat membantu."
+		"learn_more_desc": "Cari tahu cara kerja Open Food Facts dan bagaimana Anda dapat membantu.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
