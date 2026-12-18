@@ -1192,7 +1192,9 @@
 		"random_product": "Очраклы продукт",
 		"random_product_desc": "Сез үзегезне бәхетле хис итәсезме? Безнең базадан очраклы продукт табыгыз.",
 		"learn_more": "Күбрәк белү",
-		"learn_more_desc": "Ачык азык фактларының ничек эшләвен һәм ничек ярдәм итә алуыгызны ачыклагыз."
+		"learn_more_desc": "Ачык азык фактларының ничек эшләвен һәм ничек ярдәм итә алуыгызны ачыклагыз.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
