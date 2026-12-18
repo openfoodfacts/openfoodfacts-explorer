@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "ዳህሳስ {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "ኣብ ክፉት ሓቅታት መግቢ ዳህሳሲ {facet} ዝብል ምድብ ርኸቡ።",
-		"facet_value_website_title": "ዳህሳስ {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "ኣብ ክፉት ሓቅታት መግቢ ዳህሳሲ {value} ዝብል ምድብ ርኸቡ።",
 		"facet_back_to_list": "ናብ ገጻት ክንምለስ",
 		"facet_back_to_overview": "ናብ {facet} ሓፈሻዊ ትሕዝቶ ንመለስ",
@@ -1192,7 +1192,9 @@
 		"random_product": "ዕድመ ንእስነት ፍርያት",
 		"random_product_desc": "ዕድለኛ ኮይኑ ይስምዓካ? ካብ ዳታቤዝና ብሃንደበት ዝመጽእ ፍርያት ርኸቡ።",
 		"learn_more": "ተወሳኺ ፍለጥ",
-		"learn_more_desc": "Open Food Facts ከመይ ከም ዝሰርሕን ብኸመይ ክትሕግዙ ከም እትኽእሉን ፍለጥ።"
+		"learn_more_desc": "Open Food Facts ከመይ ከም ዝሰርሕን ብኸመይ ክትሕግዙ ከም እትኽእሉን ፍለጥ።",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
