@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Utforsker {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Oppdag kategorien {facet} på Open Food Facts Explorer.",
-		"facet_value_website_title": "Utforsker {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Oppdag kategorien {value} på Open Food Facts Explorer.",
 		"facet_back_to_list": "Tilbake til fasetter",
 		"facet_back_to_overview": "Tilbake til {facet} oversikt",
@@ -1192,7 +1192,9 @@
 		"random_product": "Tilfeldig produkt",
 		"random_product_desc": "Føler du deg heldig? Oppdag et tilfeldig produkt fra databasen vår.",
 		"learn_more": "Lær mer",
-		"learn_more_desc": "Finn ut hvordan Open Food Facts fungerer og hvordan du kan hjelpe."
+		"learn_more_desc": "Finn ut hvordan Open Food Facts fungerer og hvordan du kan hjelpe.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
