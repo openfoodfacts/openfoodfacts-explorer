@@ -157,7 +157,7 @@
 	beforeNavigate(({ shallow, from, to }) => {
 		if (shallow) return;
 		// A chart selection change must not cancel a pending filter update.
-		if (from && to && sameExceptCharts(from.url, to.url)) return;
+		if (from && to && from.url.href !== to.url.href && sameExceptCharts(from.url, to.url)) return;
 
 		clearPendingTimer();
 	});
