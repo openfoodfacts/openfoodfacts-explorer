@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "अन्वेषण {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Open Food Facts Explorer इत्यत्र {facet} श्रेणीं अन्वेष्टुम्।",
-		"facet_value_website_title": "अन्वेषण {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Open Food Facts Explorer इत्यत्र {value} श्रेणीं अन्वेष्टुम्।",
 		"facet_back_to_list": "पक्षेषु पुनः",
 		"facet_back_to_overview": "{facet} अवलोकनं प्रति पुनः",
@@ -1192,7 +1192,9 @@
 		"random_product": "यादृच्छिक उत्पाद",
 		"random_product_desc": "भाग्यशाली इति भावः ? अस्माकं दत्तांशकोशात् यादृच्छिकं उत्पादं अन्वेष्टुम्।",
 		"learn_more": "अधिकं ज्ञातुं",
-		"learn_more_desc": "Open Food Facts कथं कार्यं करोति तथा च भवान् कथं साहाय्यं कर्तुं शक्नोति इति ज्ञातव्यम्।"
+		"learn_more_desc": "Open Food Facts कथं कार्यं करोति तथा च भवान् कथं साहाय्यं कर्तुं शक्नोति इति ज्ञातव्यम्।",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
