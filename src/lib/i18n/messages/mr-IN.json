@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "एक्सप्लोरिंग {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "ओपन फूड फॅक्ट्स एक्सप्लोरर वर {facet} श्रेणी शोधा.",
-		"facet_value_website_title": "एक्सप्लोर करणे {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "ओपन फूड फॅक्ट्स एक्सप्लोरर वर {value} श्रेणी शोधा.",
 		"facet_back_to_list": "पैलूंकडे परत",
 		"facet_back_to_overview": "{facet} विहंगावलोकन वर परत जा",
@@ -1192,7 +1192,9 @@
 		"random_product": "रँडम उत्पादन",
 		"random_product_desc": "भाग्यवान वाटत आहात का? आमच्या डेटाबेसमधून एक यादृच्छिक उत्पादन शोधा.",
 		"learn_more": "अधिक जाणून घ्या",
-		"learn_more_desc": "ओपन फूड फॅक्ट्स कसे काम करते आणि तुम्ही कशी मदत करू शकता ते शोधा."
+		"learn_more_desc": "ओपन फूड फॅक्ट्स कसे काम करते आणि तुम्ही कशी मदत करू शकता ते शोधा.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
