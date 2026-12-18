@@ -81,7 +81,7 @@
 				: getLanguageCode(getLocale());
 			const location = formatUrlLocation($preferences.country, language);
 			void goto(`/${location}${window.location.search}${window.location.hash}`, {
-				replaceState: true
+				replace: true
 			}).then(() => {
 				products = getProducts();
 			});
