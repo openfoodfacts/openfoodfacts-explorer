@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Erkunden {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Entdecken Sie die Kategorie {facet} auf Open Food Facts Explorer.",
-		"facet_value_website_title": "Erkunden {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Entdecken Sie die Kategorie {value} auf Open Food Facts Explorer.",
 		"facet_back_to_list": "Zurück zu den Facetten",
 		"facet_back_to_overview": "Zurück zur Übersicht {facet}",
@@ -1192,7 +1192,9 @@
 		"random_product": "Zufällige Produkte",
 		"random_product_desc": "Haben Sie Glück? Entdecken Sie ein zufälliges Produkt aus unserer Datenbank.",
 		"learn_more": "Mehr erfahren",
-		"learn_more_desc": "Erfahren Sie, wie Open Food Facts funktioniert und wie Sie helfen können."
+		"learn_more_desc": "Erfahren Sie, wie Open Food Facts funktioniert und wie Sie helfen können.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
