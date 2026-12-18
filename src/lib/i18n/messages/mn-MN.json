@@ -1015,7 +1015,7 @@
 		},
 		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Open Food Facts Explorer дээрх {facet} ангиллыг олж мэдээрэй.",
-		"facet_value_website_title": "{facet}судлах: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Open Food Facts Explorer дээрх {value} ангиллыг олж мэдээрэй.",
 		"facet_back_to_list": "Нүүр хуудас руу буцах",
 		"facet_back_to_overview": "{facet} тойм руу буцах",
@@ -1192,7 +1192,9 @@
 		"random_product": "Санамсаргүй бүтээгдэхүүн",
 		"random_product_desc": "Азтай санагдаж байна уу? Манай мэдээллийн сангаас санамсаргүй бүтээгдэхүүнийг олж мэдээрэй.",
 		"learn_more": "Илүү ихийг мэдэж аваарай",
-		"learn_more_desc": "Open Food Facts хэрхэн ажилладаг, мөн та хэрхэн тусалж болохыг олж мэдээрэй."
+		"learn_more_desc": "Open Food Facts хэрхэн ажилладаг, мөн та хэрхэн тусалж болохыг олж мэдээрэй.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
