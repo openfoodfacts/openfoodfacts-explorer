@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Eksplore {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Dekouvri kategori {facet} la sou Open Food Facts Explorer.",
-		"facet_value_website_title": "Eksplore {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Dekouvri kategori {value} la sou Open Food Facts Explorer.",
 		"facet_back_to_list": "Retounen nan aspè yo",
 		"facet_back_to_overview": "Retounen nan apèsi sou {facet}",
@@ -1192,7 +1192,9 @@
 		"random_product": "Pwodwi o aza",
 		"random_product_desc": "Ou santi w gen chans? Dekouvri yon pwodwi o aza nan baz done nou an.",
 		"learn_more": "Aprann plis",
-		"learn_more_desc": "Chèche konnen kijan Open Food Facts fonksyone e kijan ou ka ede."
+		"learn_more_desc": "Chèche konnen kijan Open Food Facts fonksyone e kijan ou ka ede.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
