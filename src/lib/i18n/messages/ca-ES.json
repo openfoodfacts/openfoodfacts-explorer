@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Explorant {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Descobreix la categoria {facet} a l'Open Food Facts Explorer.",
-		"facet_value_website_title": "Explorant {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Descobreix la categoria {value} a l'Open Food Facts Explorer.",
 		"facet_back_to_list": "Torna a les facetes",
 		"facet_back_to_overview": "Torna a la descripció general de {facet}",
@@ -1192,7 +1192,9 @@
 		"random_product": "Producte aleatori",
 		"random_product_desc": "Et sents afortunat/ada? Descobreix un producte aleatori de la nostra base de dades.",
 		"learn_more": "Més informació",
-		"learn_more_desc": "Descobreix com funciona Open Food Facts i com pots ajudar."
+		"learn_more_desc": "Descobreix com funciona Open Food Facts i com pots ajudar.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
