@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Torotoro {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Tirohia te waahanga {facet} i Open Food Facts Explorer.",
-		"facet_value_website_title": "Torotoro {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Tirohia te waahanga {value} i Open Food Facts Explorer.",
 		"facet_back_to_list": "Hoki ki nga waahanga",
 		"facet_back_to_overview": "Hoki ki {facet} tirohanga whānui",
@@ -1192,7 +1192,9 @@
 		"random_product": "Hua Matapōkere",
 		"random_product_desc": "Kei te waimarie koe? Tirohia tetahi hua matapōkere mai i ta maatau papaa raraunga.",
 		"learn_more": "Ako Anō",
-		"learn_more_desc": "Tirohia te mahi a Open Food Facts me pehea koe e awhina ai."
+		"learn_more_desc": "Tirohia te mahi a Open Food Facts me pehea koe e awhina ai.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
