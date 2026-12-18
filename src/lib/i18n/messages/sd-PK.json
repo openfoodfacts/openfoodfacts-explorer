@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "{facet} جي ڳولا",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "اوپن فوڊ فيڪٽس ايڪسپلورر تي {facet} ڪيٽيگري ڳوليو.",
-		"facet_value_website_title": "{facet}جي ڳولا : {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "اوپن فوڊ فيڪٽس ايڪسپلورر تي {value} ڪيٽيگري ڳوليو.",
 		"facet_back_to_list": "پهلوئن ڏانهن واپس",
 		"facet_back_to_overview": "{facet} جي جائزي ڏانهن واپس وڃو",
@@ -1192,7 +1192,9 @@
 		"random_product": "بي ترتيب پيداوار",
 		"random_product_desc": "خوش قسمت محسوس ڪري رهيا آهيو؟ اسان جي ڊيٽابيس مان هڪ بي ترتيب پراڊڪٽ ڳوليو.",
 		"learn_more": "وڌيڪ سکو",
-		"learn_more_desc": "ڳولهيو ته اوپن فوڊ فيڪٽس ڪيئن ڪم ڪري ٿو ۽ توهان ڪيئن مدد ڪري سگهو ٿا."
+		"learn_more_desc": "ڳولهيو ته اوپن فوڊ فيڪٽس ڪيئن ڪم ڪري ٿو ۽ توهان ڪيئن مدد ڪري سگهو ٿا.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
