@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Εξερευνώντας {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Ανακαλύψτε την κατηγορία {facet} στον Εξερευνητή Open Food Facts.",
-		"facet_value_website_title": "Εξερευνώντας {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Ανακαλύψτε την κατηγορία {value} στον Εξερευνητή Open Food Facts.",
 		"facet_back_to_list": "Επιστροφή στις όψεις",
 		"facet_back_to_overview": "Επιστροφή στην επισκόπηση {facet}",
@@ -1192,7 +1192,9 @@
 		"random_product": "Τυχαίο Προϊόν",
 		"random_product_desc": "Νιώθετε τυχεροί; Ανακαλύψτε ένα τυχαίο προϊόν από τη βάση δεδομένων μας.",
 		"learn_more": "Μάθετε περισσότερα",
-		"learn_more_desc": "Μάθετε πώς λειτουργεί το Open Food Facts και πώς μπορείτε να βοηθήσετε."
+		"learn_more_desc": "Μάθετε πώς λειτουργεί το Open Food Facts και πώς μπορείτε να βοηθήσετε.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
