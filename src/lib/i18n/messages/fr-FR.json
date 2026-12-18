@@ -1192,7 +1192,9 @@
 		"random_product": "Produit aléatoire",
 		"random_product_desc": "Vous avez de la chance ? Découvrez un produit au hasard dans notre base de données.",
 		"learn_more": "Apprendre encore plus",
-		"learn_more_desc": "Découvrez comment fonctionne Open Food Facts et comment vous pouvez aider."
+		"learn_more_desc": "Découvrez comment fonctionne Open Food Facts et comment vous pouvez aider.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Comparer des produits",
