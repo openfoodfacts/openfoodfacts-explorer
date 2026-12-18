@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Explorând {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Descoperă categoria {facet} pe Open Food Facts Explorer.",
-		"facet_value_website_title": "Explorând {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Descoperă categoria {value} pe Open Food Facts Explorer.",
 		"facet_back_to_list": "Înapoi la fațete",
 		"facet_back_to_overview": "Înapoi la prezentarea generală {facet}",
@@ -1192,7 +1192,9 @@
 		"random_product": "Produs aleatoriu",
 		"random_product_desc": "Te simți norocos? Descoperă un produs aleatoriu din baza noastră de date.",
 		"learn_more": "Află mai multe",
-		"learn_more_desc": "Află cum funcționează Open Food Facts și cum poți ajuta."
+		"learn_more_desc": "Află cum funcționează Open Food Facts și cum poți ajuta.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
