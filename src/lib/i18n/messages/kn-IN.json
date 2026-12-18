@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "{facet} ಅನ್ವೇಷಿಸಲಾಗುತ್ತಿದೆ",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "ಓಪನ್ ಫುಡ್ ಫ್ಯಾಕ್ಟ್ಸ್ ಎಕ್ಸ್‌ಪ್ಲೋರರ್‌ನಲ್ಲಿ {facet} ವರ್ಗವನ್ನು ಅನ್ವೇಷಿಸಿ.",
-		"facet_value_website_title": "{facet}ಅನ್ವೇಷಿಸಲಾಗುತ್ತಿದೆ : {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "ಓಪನ್ ಫುಡ್ ಫ್ಯಾಕ್ಟ್ಸ್ ಎಕ್ಸ್‌ಪ್ಲೋರರ್‌ನಲ್ಲಿ {value} ವರ್ಗವನ್ನು ಅನ್ವೇಷಿಸಿ.",
 		"facet_back_to_list": "ಅಂಶಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
 		"facet_back_to_overview": "{facet} ಅವಲೋಕನಕ್ಕೆ ಹಿಂತಿರುಗಿ",
@@ -1192,7 +1192,9 @@
 		"random_product": "ಯಾದೃಚ್ಛಿಕ ಉತ್ಪನ್ನ",
 		"random_product_desc": "ಅದೃಷ್ಟ ಅನಿಸುತ್ತಿದೆಯೇ? ನಮ್ಮ ಡೇಟಾಬೇಸ್‌ನಿಂದ ಯಾದೃಚ್ಛಿಕ ಉತ್ಪನ್ನವನ್ನು ಅನ್ವೇಷಿಸಿ.",
 		"learn_more": "ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ",
-		"learn_more_desc": "ಓಪನ್ ಫುಡ್ ಫ್ಯಾಕ್ಟ್ಸ್ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ ಮತ್ತು ನೀವು ಹೇಗೆ ಸಹಾಯ ಮಾಡಬಹುದು ಎಂಬುದನ್ನು ಕಂಡುಕೊಳ್ಳಿ."
+		"learn_more_desc": "ಓಪನ್ ಫುಡ್ ಫ್ಯಾಕ್ಟ್ಸ್ ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ ಮತ್ತು ನೀವು ಹೇಗೆ ಸಹಾಯ ಮಾಡಬಹುದು ಎಂಬುದನ್ನು ಕಂಡುಕೊಳ್ಳಿ.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
