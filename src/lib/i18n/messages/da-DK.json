@@ -1192,7 +1192,9 @@
 		"random_product": "Tilfældigt produkt",
 		"random_product_desc": "Føler du dig heldig? Opdag et tilfældigt produkt fra vores database.",
 		"learn_more": "Lær mere",
-		"learn_more_desc": "Find ud af, hvordan Open Food Facts fungerer, og hvordan du kan hjælpe."
+		"learn_more_desc": "Find ud af, hvordan Open Food Facts fungerer, og hvordan du kan hjælpe.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
