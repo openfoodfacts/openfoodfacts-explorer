@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Истраживање {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Откријте категорију {facet} на Open Food Facts Explorer-у.",
-		"facet_value_website_title": "Истраживање {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Откријте категорију {value} на Open Food Facts Explorer-у.",
 		"facet_back_to_list": "Назад на фасете",
 		"facet_back_to_overview": "Назад на преглед {facet}",
@@ -1192,7 +1192,9 @@
 		"random_product": "Случајни производ",
 		"random_product_desc": "Осећате се срећно? Откријте случајни производ из наше базе података.",
 		"learn_more": "Сазнајте више",
-		"learn_more_desc": "Сазнајте како функционише Open Food Facts и како можете помоћи."
+		"learn_more_desc": "Сазнајте како функционише Open Food Facts и како можете помоћи.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
