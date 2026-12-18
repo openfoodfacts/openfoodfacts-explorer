@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Nhwehwɛmu {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Hwehwɛ {facet} ɔfa no wɔ Open Food Facts Explorer so.",
-		"facet_value_website_title": "Nhwehwɛmu {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Hwehwɛ {value} ɔfa no wɔ Open Food Facts Explorer so.",
 		"facet_back_to_list": "San kɔ afã horow so",
 		"facet_back_to_overview": "San kɔ {facet} nsɛm a wɔaka abom so",
@@ -1192,7 +1192,9 @@
 		"random_product": "Nneɛma a Wɔyɛ no Random",
 		"random_product_desc": "Wote nka sɛ wowɔ anigye? Hu random product bi fi yɛn database no mu.",
 		"learn_more": "Sua Pii",
-		"learn_more_desc": "Hwehwɛ sɛnea Open Food Facts yɛ adwuma ne sɛnea wubetumi aboa."
+		"learn_more_desc": "Hwehwɛ sɛnea Open Food Facts yɛ adwuma ne sɛnea wubetumi aboa.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
