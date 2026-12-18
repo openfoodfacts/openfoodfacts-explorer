@@ -1013,9 +1013,9 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Esplorante {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Malkovru la kategorion {facet} ĉe Open Food Facts Explorer.",
-		"facet_value_website_title": "Esplorante {facet}: {value}",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Malkovru la kategorion {value} ĉe Open Food Facts Explorer.",
 		"facet_back_to_list": "Reen al facetoj",
 		"facet_back_to_overview": "Reen al la superrigardo de {facet}",
@@ -1192,7 +1192,9 @@
 		"random_product": "Hazarda Produkto",
 		"random_product_desc": "Ĉu vi sentas vin bonŝanca? Malkovru hazardan produkton el nia datumbazo.",
 		"learn_more": "Lernu Pli",
-		"learn_more_desc": "Eksciu kiel funkcias Open Food Facts kaj kiel vi povas helpi."
+		"learn_more_desc": "Eksciu kiel funkcias Open Food Facts kaj kiel vi povas helpi.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
