@@ -1192,7 +1192,9 @@
 		"random_product": "Təsadüfi məhsul",
 		"random_product_desc": "Özünüzü şanslı hiss edirsiniz? Məlumat bazamızdan təsadüfi bir məhsul kəşf edin.",
 		"learn_more": "Ətraflı məlumat əldə edin",
-		"learn_more_desc": "Open Food Facts-ın necə işlədiyini və necə kömək edə biləcəyinizi öyrənin."
+		"learn_more_desc": "Open Food Facts-ın necə işlədiyini və necə kömək edə biləcəyinizi öyrənin.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
