@@ -1013,7 +1013,7 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Ho Fuputsa {facet}",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Fumana sehlopha sa {facet} ho Open Food Facts Explorer.",
 		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Fumana sehlopha sa {value} ho Open Food Facts Explorer.",
@@ -1192,7 +1192,9 @@
 		"random_product": "Sehlahisoa sa Random",
 		"random_product_desc": "U ikutloa u le lehlohonolo? Fumana sehlahisoa se sa reroang ho tsoa ho database ea rona.",
 		"learn_more": "Ithute haholoanyane",
-		"learn_more_desc": "Fumana hore na Open Food Facts e sebetsa joang le hore na u ka thusa joang."
+		"learn_more_desc": "Fumana hore na Open Food Facts e sebetsa joang le hore na u ka thusa joang.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
