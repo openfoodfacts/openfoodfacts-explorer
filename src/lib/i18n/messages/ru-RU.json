@@ -1192,7 +1192,9 @@
 		"random_product": "Случайный продукт",
 		"random_product_desc": "Чувствуете удачу? Найдите случайный продукт из нашей базы данных.",
 		"learn_more": "Узнать больше",
-		"learn_more_desc": "Узнайте, как работает Open Food Facts и как вы можете помочь."
+		"learn_more_desc": "Узнайте, как работает Open Food Facts и как вы можете помочь.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",
