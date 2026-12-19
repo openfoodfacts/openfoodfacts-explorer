@@ -21,7 +21,11 @@
 		type FacetsSelection
 	} from '#lib/search/facet-selection.js';
 	import { extractQuery, parseLuceneFacets, toLuceneString } from '#lib/search/lucene.js';
-	import { personalizedSearch, type AttributeGroup } from '#lib/stores/preferencesStore.js';
+	import {
+		attributesToDefaultPreferences,
+		personalizedSearch,
+		type AttributeGroup
+	} from '#lib/stores/preferencesStore.js';
 	import { personalizeSearchResults } from '#lib/productScoring.js';
 	import Pagination from '#lib/Pagination.svelte';
 	import Metadata from '#lib/Metadata.svelte';
@@ -53,6 +57,13 @@
 	let isExportingCsv = $state(false);
 	let isNavigatingToSearch = $derived(navigating.to?.route.id === '/search');
 
+	// Score with the server defaults until the user saves preferences, like the product page.
+	let scoringPreferences = $derived(
+		$personalizedSearch.userPreferences.length > 0
+			? $personalizedSearch.userPreferences
+			: attributesToDefaultPreferences((data.attributeGroups ?? []) as AttributeGroup[])
+	);
+
 	let sortedProducts = $derived.by(() => {
 		if (!searchResult?.hits || searchResult.hits.length === 0 || !data.attributesByCode) return [];
 
@@ -64,7 +75,7 @@
 		const productsWithAttributes = searchResult.hits.map(associateAttributes);
 		const personalizedResults = personalizeSearchResults(
 			productsWithAttributes,
-			$personalizedSearch.userPreferences,
+			scoringPreferences,
 			$personalizedSearch.classifyProductsEnabled
 		);
 
