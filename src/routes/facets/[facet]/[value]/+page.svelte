@@ -23,6 +23,9 @@
 		sortByCount,
 		type HierarchyItem
 	} from '#lib/api/taxonomy/hierarchy.js';
+	import IconMdiSortVariant from '@iconify-svelte/mdi/sort-variant';
+	import IconMdiViewGrid from '@iconify-svelte/mdi/view-grid';
+	import IconMdiViewList from '@iconify-svelte/mdi/view-list';
 
 	let { data }: PageProps = $props();
 	let {
@@ -213,7 +216,10 @@
 			</label>
 
 			<label class="select w-full">
-				<span class="label w-50">{$_('search.sort_by_label')}</span>
+				<span class="label w-50 gap-1">
+					<IconMdiSortVariant class="h-4 w-4" />
+					{$_('search.sort_by_label')}
+				</span>
 				<select
 					value={searchOptions.sortBy || 'last_modified_t'}
 					oninput={(e) => {
@@ -232,18 +238,30 @@
 				</select>
 			</label>
 
-			<label class="select w-full">
-				<span class="label w-50">{$_('search.advanced_view')}</span>
-				<select
-					value={`${listView}`}
-					oninput={(e) => {
-						listView = e.currentTarget.value === 'true';
-					}}
+			<div class="join" role="group" aria-label={$_('search.view_mode', { default: 'View' })}>
+				<button
+					type="button"
+					class="btn join-item gap-2"
+					class:btn-primary={!listView}
+					class:btn-outline={listView}
+					onclick={() => (listView = false)}
+					aria-pressed={!listView}
 				>
-					<option value="false">{$_('search.off', { default: 'Off' })}</option>
-					<option value="true">{$_('search.on', { default: 'On' })}</option>
-				</select>
-			</label>
+					<IconMdiViewGrid class="h-4 w-4" />
+					{$_('search.grid_view', { default: 'Grid view' })}
+				</button>
+				<button
+					type="button"
+					class="btn join-item gap-2"
+					class:btn-primary={listView}
+					class:btn-outline={!listView}
+					onclick={() => (listView = true)}
+					aria-pressed={listView}
+				>
+					<IconMdiViewList class="h-4 w-4" />
+					{$_('search.list_view', { default: 'List view' })}
+				</button>
+			</div>
 		</div>
 	</div>
 </div>
