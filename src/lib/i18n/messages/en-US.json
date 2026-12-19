@@ -267,7 +267,17 @@
 			"progress_bar": "The progress bar represents how commonly the key is used relative to other keys"
 		},
 		"no_keys_available": "No Folksonomy keys available. Keys will appear here once they are created.",
-		"no_keys_found": "No keys found with the current search query."
+		"no_keys_found": "No keys found with the current search query.",
+		"tag_page": {
+			"title": "Folksonomy tag: {key}",
+			"description": "Products tagged with the {key} Folksonomy property.",
+			"heading": "Folksonomy tag:",
+			"table": {
+				"product": "Product",
+				"barcode": "Barcode",
+				"value": "Value"
+			}
+		}
 	},
 	"home": {
 		"welcome": "Welcome to",
