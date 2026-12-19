@@ -44,8 +44,7 @@
 
 	const heroIcons = [chocoBarIcon, cheeseIcon, butterIcon, eggIcon, pastaIcon];
 
-	// random icons
-	heroIcons.sort(() => Math.random() - 0.5);
+	let selectedHeroIcons = $state([heroIcons[0], heroIcons[1]]);
 
 	const INSIGHT_COUNT = 12;
 	const SKELETON_COUNT = 6;
@@ -75,6 +74,11 @@
 	}
 
 	onMount(() => {
+		const first = Math.floor(Math.random() * heroIcons.length);
+		const second =
+			(first + 1 + Math.floor(Math.random() * (heroIcons.length - 1))) % heroIcons.length;
+		selectedHeroIcons = [heroIcons[first], heroIcons[second]];
+
 		if (window.location.pathname === '/') {
 			const language = $preferences.locale
 				? getLanguageCode($preferences.locale)
@@ -132,10 +136,15 @@
 >
 	<!-- Decorative SVG assets -->
 
-	<img src={heroIcons[0]} alt="" aria-hidden="true" class="decorative-svg -top-10 -left-10 w-40" />
+	<img
+		src={selectedHeroIcons[0]}
+		alt=""
+		aria-hidden="true"
+		class="decorative-svg -top-10 -left-10 w-40"
+	/>
 
 	<img
-		src={heroIcons[1]}
+		src={selectedHeroIcons[1]}
 		alt=""
 		aria-hidden="true"
 		class="decorative-svg -right-10 -bottom-10 w-40"
