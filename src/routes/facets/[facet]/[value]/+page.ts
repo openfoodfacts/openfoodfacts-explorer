@@ -1,6 +1,12 @@
+import { error, isHttpError } from '@sveltejs/kit';
 import type { FacetValueResponse } from '@openfoodfacts/openfoodfacts-nodejs';
 import type { PageLoad } from './$types';
-import { getFacetKnowledgePanels, getFacetValue, getTagKnowledgePanels } from '#lib/api/facets.js';
+import {
+	FacetHttpError,
+	getFacetKnowledgePanels,
+	getFacetValue,
+	getTagKnowledgePanels
+} from '#lib/api/facets.js';
 import { getBulkProductAttributesAndImages } from '#lib/api/bulk-product-details.js';
 import { getTaxo } from '#lib/api/taxonomy/api.js';
 import { getOrDefault } from '#lib/api/taxonomy/types.js';
@@ -29,21 +35,42 @@ export const load: PageLoad = async ({ fetch, params, data, url }) => {
 
 	// Use Query products when configured, or fall back to Product Opener.
 	const results = (async (): Promise<FacetValueResponse> => {
-		const empty = {
-			products: [],
-			count: 0,
-			page: 1,
-			page_count: 0,
-			page_size: searchOptions.pageSize
-		};
 		try {
 			const response = queryProducts ?? (await getFacetValue(fetch, facet, value, searchOptions));
-			// Product Opener answers some values it doesn't know (e.g. /facets/nova-groups/4)
-			// with the facet's tag list, `{ count, tags }`, instead of a product list.
-			return Array.isArray(response.products) ? response : empty;
-		} catch (error) {
-			console.error('Product fetch failed:', error);
-			return empty;
+			// Product Opener answers unknown facet values (e.g. /facets/nova-groups/4 instead
+			// of en:4-ultra-processed-food-and-drink-products) with the facet's tag list,
+			// `{ count, tags }`, instead of a product list.
+			if (
+				response &&
+				typeof response === 'object' &&
+				!('products' in response) &&
+				'tags' in response &&
+				Array.isArray((response as { tags: unknown }).tags)
+			) {
+				error(404, 'Facet value not found');
+			}
+			if (
+				!response ||
+				typeof response !== 'object' ||
+				!('products' in response) ||
+				!Array.isArray(response.products) ||
+				typeof response.count !== 'number'
+			) {
+				throw new Error('Malformed facet value response received from upstream');
+			}
+			if (response.count === 0) {
+				error(404, 'Facet value not found');
+			}
+			return response;
+		} catch (err) {
+			if (isHttpError(err)) throw err;
+			if (err instanceof FacetHttpError && err.status === 404) {
+				error(404, 'Facet value not found');
+			}
+			console.error('Product fetch failed:', err);
+			error(500, 'An error occurred while fetching the facet data', {
+				errors: [err instanceof Error ? err.message : 'Unknown error']
+			});
 		}
 	})();
 
