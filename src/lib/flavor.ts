@@ -42,12 +42,13 @@ const WEBSITE_FLAVOR_ALIASES: Record<string, WebsiteFlavor> = {
 };
 
 export function toWebsiteFlavor(value: string): WebsiteFlavor {
-	return WEBSITE_FLAVOR_ALIASES[value.trim().toLowerCase()] ?? 'food';
+	const alias = value.trim().toLowerCase();
+	return Object.hasOwn(WEBSITE_FLAVOR_ALIASES, alias) ? WEBSITE_FLAVOR_ALIASES[alias] : 'food';
 }
 
 export function getWebsiteFlavorFromParam(flavorParam: string | null): WebsiteFlavor | undefined {
 	if (flavorParam == null || flavorParam.trim() === '') return undefined;
 
-	const flavor = WEBSITE_FLAVOR_ALIASES[flavorParam.trim().toLowerCase()];
-	return flavor;
+	const alias = flavorParam.trim().toLowerCase();
+	return Object.hasOwn(WEBSITE_FLAVOR_ALIASES, alias) ? WEBSITE_FLAVOR_ALIASES[alias] : undefined;
 }
