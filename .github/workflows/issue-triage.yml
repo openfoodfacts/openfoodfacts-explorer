@@ -168,7 +168,7 @@ jobs:
           REPOSITORY: '${{ github.repository }}'
         with:
           gemini_cli_version: '${{ vars.GEMINI_CLI_VERSION }}'
-          gemini_model: "${{ vars.GEMINI_TRIAGE_MODEL || 'gemini-2.5-flash' }}"
+          gemini_model: "${{ vars.GEMINI_TRIAGE_MODEL || 'gemini-3.5-flash-lite' }}"
           github_issue_number: '${{ matrix.issue_number }}'
           gcp_workload_identity_provider: '${{ vars.GCP_WIF_PROVIDER }}'
           gcp_project_id: '${{ vars.GOOGLE_CLOUD_PROJECT }}'
