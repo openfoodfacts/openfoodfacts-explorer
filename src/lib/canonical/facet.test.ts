@@ -54,3 +54,24 @@ describe('Explorer facet canonicals', () => {
 		expect(facetSeo({ facet: 'brands' }, new URL('https://example.org/facets/brands'))).toEqual({});
 	});
 });
+
+describe('Explorer facet alternates', () => {
+	it('lists each language for the request country and an English x-default', () => {
+		const url = new URL('https://preview.example.org/ch-de/facets/categories?page=2');
+		const { alternates = [] } = facetSeo({ facet: 'categories' }, url, 2);
+		const byLang = Object.fromEntries(alternates.map(({ hreflang, href }) => [hreflang, href]));
+
+		expect(byLang['fr-CH']).toBe('https://explorer.example.org/ch-fr/facets/categories?page=2');
+		expect(byLang['de-CH']).toBe('https://explorer.example.org/ch-de/facets/categories?page=2');
+		expect(byLang['x-default']).toBe('https://explorer.example.org/ch-en/facets/categories?page=2');
+		expect(new Set(alternates.map(({ hreflang }) => hreflang)).size).toBe(alternates.length);
+	});
+
+	it('uses language-only codes for the world', () => {
+		const url = new URL('https://preview.example.org/world-fr/facets/brands');
+		const hreflangs = (facetSeo({ facet: 'brands' }, url).alternates ?? []).map((a) => a.hreflang);
+		expect(hreflangs).toContain('fr');
+		expect(hreflangs).not.toContain('kmr');
+		expect(hreflangs.every((code) => code === 'x-default' || /^[a-z]{2}$/.test(code))).toBe(true);
+	});
+});

@@ -1191,7 +1191,9 @@
 		"random_product": "Random Product",
 		"random_product_desc": "Feeling lucky? Discover a random product from our database.",
 		"learn_more": "Learn More",
-		"learn_more_desc": "Find out how Open Food Facts works and how you can help."
+		"learn_more_desc": "Find out how Open Food Facts works and how you can help.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",

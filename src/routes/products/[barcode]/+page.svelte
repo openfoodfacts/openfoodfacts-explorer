@@ -401,6 +401,7 @@
 
 <Metadata
 	canonicalUrl={data.canonicalUrl}
+	alternates={data.alternates}
 	title={$_('product.title', {
 		default: '{productName}',
 		values: { productName: product.product_name }
