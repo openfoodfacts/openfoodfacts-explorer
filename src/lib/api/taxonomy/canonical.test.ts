@@ -1,5 +1,5 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
-import { getCanonicalTagId } from './canonical';
+import { getCanonicalPairs, getCanonicalTagId } from './canonical';
 
 const canonicalFetch = (body: unknown) => vi.fn<typeof fetch>(async () => Response.json(body));
 
@@ -96,5 +96,31 @@ describe('getCanonicalTagId', () => {
 
 		expect(await lookup).toBe(undefined);
 		expect(timeoutSpy.mock.calls[0][0]).toBeLessThanOrEqual(2000);
+	});
+});
+
+describe('getCanonicalPairs', () => {
+	it('replaces only the values that have a different tag id', async () => {
+		const fetch = canonicalFetch(answer('en:breakfast-cereals'));
+		const pairs = [
+			{ facet: 'categories', value: 'breakfast-cereals' },
+			{ facet: 'brands', value: 'kellogg-s' }
+		];
+
+		expect(await getCanonicalPairs(fetch, pairs, 'en')).toEqual([
+			{ facet: 'categories', value: 'en:breakfast-cereals' },
+			{ facet: 'brands', value: 'kellogg-s' }
+		]);
+	});
+
+	it('returns undefined when every value is already a tag id', async () => {
+		const fetch = canonicalFetch(answer('en:breakfast-cereals'));
+		const pairs = [
+			{ facet: 'categories', value: 'en:breakfast-cereals' },
+			{ facet: 'labels', value: 'en:organic' }
+		];
+
+		expect(await getCanonicalPairs(fetch, pairs, 'en')).toBeUndefined();
+		expect(fetch).not.toHaveBeenCalled();
 	});
 });

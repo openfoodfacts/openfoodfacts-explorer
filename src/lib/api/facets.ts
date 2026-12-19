@@ -1,7 +1,10 @@
 import type { KnowledgePanels } from './knowledgepanels';
-import type { FacetSortOption as ProductFacetsSortOption } from '@openfoodfacts/openfoodfacts-nodejs';
-import { createProductsApi } from './product';
+import type {
+	FacetResponse,
+	FacetSortOption as ProductFacetsSortOption
+} from '@openfoodfacts/openfoodfacts-nodejs';
 import { API_HOST } from '#lib/const.js';
+import { createProductsApi } from './product';
 
 export type FacetSortOption = ProductFacetsSortOption;
 
@@ -13,6 +16,122 @@ export const FACETS_SORT_OPTIONS = [
 	'nutriscore_score'
 ] as const satisfies readonly FacetSortOption[];
 
+export type FacetPair = { facet: string; value: string };
+
+/**
+ * Turn path parts into facet/value pairs.
+ *
+ * @returns the pairs, or null when a facet has no value, a part is empty or a facet repeats
+ */
+function partsToPairs(parts: string[]): FacetPair[] | null {
+	// Every facet needs a value after it
+	if (parts.length % 2 !== 0) {
+		return null;
+	}
+	if (parts.includes('')) {
+		return null;
+	}
+
+	const pairs: FacetPair[] = [];
+	const seenFacets: string[] = [];
+	for (let i = 0; i < parts.length; i += 2) {
+		const facet = parts[i];
+		const value = parts[i + 1];
+
+		// The same facet twice, like brands/a/brands/b, is not allowed
+		if (seenFacets.includes(facet)) {
+			return null;
+		}
+		seenFacets.push(facet);
+
+		pairs.push({ facet: facet, value: value });
+	}
+	return pairs;
+}
+
+/**
+ * Read the facet/value pairs of a facet value page, e.g. /facets/brands/ferrero/categories/en:spreads.
+ *
+ * @param path the path after /facets, such as "brands/ferrero/categories/en:spreads"
+ * @returns at least one pair, or null when the path is not made of facet/value pairs
+ */
+export function getFacetPairs(path: string): FacetPair[] | null {
+	const parts = path.split('/');
+	const pairs = partsToPairs(parts);
+	if (pairs == null) {
+		return null;
+	}
+	if (pairs.length === 0) {
+		return null;
+	}
+	return pairs;
+}
+
+export type FacetList = { pairs: FacetPair[]; listFacet: string };
+
+/**
+ * Read a facet list path, which lists the values of one facet, either for all products
+ * (/facets/brands) or for the products of some pairs (/facets/brands/ferrero/categories).
+ *
+ * @param path the path after /facets, such as "brands" or "brands/ferrero/categories"
+ * @returns the pairs (empty for a plain facet) and the facet to list, or null for an invalid path
+ */
+export function getFacetList(path: string): FacetList | null {
+	const parts = path.split('/');
+
+	// The last part is the facet to list, the parts before it are the pairs
+	const listFacet = parts[parts.length - 1];
+	if (listFacet === '') {
+		return null;
+	}
+	const pairParts = parts.slice(0, parts.length - 1);
+
+	const pairs = partsToPairs(pairParts);
+	if (pairs == null) {
+		return null;
+	}
+
+	// Listing a facet that is already filtered on would only show its own value
+	for (const pair of pairs) {
+		if (pair.facet === listFacet) {
+			return null;
+		}
+	}
+	return { pairs, listFacet };
+}
+
+// Build the page path for facet/value pairs
+export function getFacetPairsPath(pairs: FacetPair[]): string {
+	let path = '/facets';
+	for (const pair of pairs) {
+		path += `/${encodeURIComponent(pair.facet)}/${encodeURIComponent(pair.value)}`;
+	}
+	return path;
+}
+
+/**
+ * Load the products matching every facet/value pair from Product Opener.
+ * Used for nested facet pages when Query is not available.
+ */
+export async function getProductsForFacetFilter(
+	fetch: typeof window.fetch,
+	filter: Record<string, string>,
+	opts: { page: number; pageSize: number; sortBy?: FacetSortOption }
+) {
+	const client = createProductsApi(fetch);
+	const sortBy = opts.sortBy ?? 'last_modified_t';
+	const params: Record<string, string> = {
+		...filter,
+		page: String(opts.page),
+		page_size: String(opts.pageSize),
+		sort_by: sortBy
+	};
+
+	const { data, error } = await client.apiv2.search(params);
+	if (!data) throw new Error(`Facet search failed: ${error || 'unknown error'}`);
+	return data;
+}
+
 export async function getFacet(
 	fetch: typeof window.fetch,
 	facet: string,
@@ -20,6 +139,26 @@ export async function getFacet(
 ) {
 	const client = createProductsApi(fetch);
 	return client.getFacet(facet, opts);
+}
+
+/**
+ * Load the values of a facet for the products of some pairs from Product Opener,
+ * e.g. /facets/brands/ferrero/categories.json. Used when Query is not available.
+ */
+export async function getFacetForPairs(
+	fetch: typeof window.fetch,
+	list: FacetList,
+	opts: { page: number; pageSize: number }
+): Promise<FacetResponse> {
+	const params = new URLSearchParams({
+		page: String(opts.page),
+		page_size: String(opts.pageSize)
+	});
+	const path = `${getFacetPairsPath(list.pairs)}/${encodeURIComponent(list.listFacet)}`;
+
+	const response = await fetch(`${API_HOST}${path}.json?${params}`);
+	if (!response.ok) throw new Error(`Facet request failed: HTTP ${response.status}`);
+	return (await response.json()) as FacetResponse;
 }
 
 export async function getFacetValue(
