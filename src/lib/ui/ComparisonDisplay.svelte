@@ -7,9 +7,11 @@
 	import BlurredImageDisplay from '#lib/ui/BlurredImageDisplay.svelte';
 	import {
 		calculatePercentageDiff,
+		formatBrandAndQuantity,
 		getBestValue,
 		getDirection,
 		getNutrientValue,
+		getProductDisplayName,
 		getRank
 	} from './comparison';
 
@@ -349,6 +351,8 @@
 <div class="block lg:hidden">
 	<div class="flex flex-col gap-4">
 		{#each products as product, index (product.code)}
+			{@const brandAndQuantity = formatBrandAndQuantity(product)}
+			{@const productName = getProductDisplayName(product)}
 			<div class="relative rounded-lg border-2 p-4 shadow-md">
 				{#if !readonly && onRemoveProduct}
 					<button
@@ -365,20 +369,20 @@
 						<img
 							src={product.image_front_small_url}
 							loading="lazy"
-							alt={product.product_name ?? product.code}
+							alt={productName}
 							class="mb-2 h-24 object-contain"
 						/>
 					{/if}
 					<h3 class="mt-2 text-center font-semibold">
 						<a href={resolve('/products/[barcode]', { barcode: product.code })} class="link">
-							{product.product_name ?? product.code}
+							{productName}
 						</a>
 					</h3>
-					<p class="mt-1 text-center text-sm text-base-content/70">
-						{product.brands ?? ''}
-						{#if product.brands && product.quantity},{/if}
-						{product.quantity ?? ''}
-					</p>
+					{#if brandAndQuantity}
+						<p class="mt-0.5 text-center text-sm text-base-content/70">
+							{brandAndQuantity}
+						</p>
+					{/if}
 				</div>
 
 				{#if product.nutriscore_grade || product.nova_group || product.ecoscore_grade}
@@ -472,9 +476,11 @@
 			<tr>
 				<th class="sticky left-0 z-10 w-40 bg-base-100"></th>
 				{#each products as product, index (product.code)}
+					{@const brandAndQuantity = formatBrandAndQuantity(product)}
+					{@const productName = getProductDisplayName(product)}
 					<th
 						animate:flip={{ duration: 300 }}
-						class="relative min-w-40"
+						class="relative min-w-40 align-top"
 						ondragover={(e) => {
 							if (
 								!readonly &&
@@ -524,14 +530,32 @@
 								<a
 									href={resolve('/products/[barcode]', { barcode: product.code })}
 									class="contents"
-									aria-label={product.product_name ?? product.code}
+									aria-label={productName}
 								>
 									<BlurredImageDisplay
 										src={product.image_front_small_url}
-										alt={product.product_name ?? product.code}
+										alt={productName}
 										class="mx-auto mb-2 aspect-square w-8/12 rounded-xl"
 									/>
 								</a>
+							{/if}
+						</div>
+						<div class="mt-2 text-center whitespace-normal">
+							<a
+								href={resolve('/products/[barcode]', { barcode: product.code })}
+								class="block text-sm leading-snug font-semibold text-base-content no-underline hover:text-primary"
+							>
+								{productName}
+							</a>
+							{#if brandAndQuantity}
+								<p class="mt-0.5 text-xs font-normal text-base-content/70">
+									{brandAndQuantity}
+								</p>
+							{/if}
+							{#if productName !== product.code}
+								<p class="mt-0.5 font-mono text-xs font-normal text-base-content/50">
+									{product.code}
+								</p>
 							{/if}
 						</div>
 					</th>
@@ -539,43 +563,6 @@
 			</tr>
 		</thead>
 		<tbody>
-			<tr>
-				<td class="sticky left-0 w-40 bg-base-100 font-semibold">{$_('compare.name')}</td>
-				{#each products as product (product.code)}
-					<td class="text-center text-sm" animate:flip={{ duration: 300 }}>
-						<a
-							href={resolve('/products/[barcode]', { barcode: product.code })}
-							class="no-underline hover:text-primary"
-						>
-							{product.product_name ?? '-'}
-						</a>
-					</td>
-				{/each}
-			</tr>
-			<tr>
-				<td class="sticky left-0 w-40 bg-base-100 font-semibold">{$_('compare.code_barcode')}</td>
-				{#each products as product (product.code)}
-					<td class="text-center font-mono text-sm" animate:flip={{ duration: 300 }}>
-						{product.code}
-					</td>
-				{/each}
-			</tr>
-			<tr>
-				<td class="sticky left-0 w-40 bg-base-100 font-semibold">{$_('compare.brand')}</td>
-				{#each products as product (product.code)}
-					<td class="text-center text-sm" animate:flip={{ duration: 300 }}>
-						{product.brands ?? '-'}
-					</td>
-				{/each}
-			</tr>
-			<tr>
-				<td class="sticky left-0 w-40 bg-base-100 font-semibold">{$_('compare.quantity')}</td>
-				{#each products as product (product.code)}
-					<td class="text-center text-sm" animate:flip={{ duration: 300 }}>
-						{product.quantity ?? '-'}
-					</td>
-				{/each}
-			</tr>
 			<tr>
 				<td class="sticky left-0 w-40 bg-base-100 font-semibold">{$_('nutriscore')}</td>
 				{#each products as product (product.code)}

@@ -146,3 +146,13 @@ export function calculatePercentageDiff(value: number, reference: number): numbe
 	const difference = value - reference;
 	return (difference / reference) * 100;
 }
+
+/** Format a product's brand and quantity for display, omitting missing parts. */
+export function formatBrandAndQuantity(product: Product): string {
+	return [product.brands?.trim(), product.quantity?.trim()].filter(Boolean).join(' · ');
+}
+
+/** Return the product's trimmed display name, falling back to its barcode. */
+export function getProductDisplayName(product: Product): string {
+	return product.product_name?.trim() || product.code;
+}
