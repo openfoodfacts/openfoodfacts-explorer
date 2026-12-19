@@ -13,6 +13,96 @@ type ServingSizeValidationResult = 'valid' | 'missing-number' | 'missing-unit' |
 
 type AnalysisFunc = (product: Product) => Issue[];
 
+const GRAMS_PER_UNIT: Record<string, number> = { g: 1, mg: 0.001, µg: 0.000001 };
+
+export function nutrientAmountInGrams(
+	value: number | string,
+	unit: string | number = 'g'
+): number | string {
+	if (value === '') return '';
+	return Number((Number(value) * (GRAMS_PER_UNIT[unit] ?? 1)).toPrecision(15));
+}
+
+export function nutrientAmountForDisplay(
+	value: number | string | undefined,
+	unit: string | number = 'g'
+) {
+	if (value == null || value === '') return '';
+	return Number((Number(value) / (GRAMS_PER_UNIT[unit] ?? 1)).toPrecision(15));
+}
+
+export function nutrimentsForSave(product: Product, original?: Product['nutriments']) {
+	const suffix = `_${product.nutrition_data_per ?? '100g'}`;
+	const entries: Product['nutriments'] = { ...product.nutriments };
+
+	// The v2 SDK infers the serving basis from suffixed keys and pairs those
+	// values with the declared units. Restore the label amount only if the amount and unit are unchanged.
+	for (const [key, value] of Object.entries(product.nutriments)) {
+		if ((key.endsWith('_100g') || key.endsWith('_serving')) && !key.endsWith(suffix)) {
+			delete entries[key];
+		} else if (key.endsWith(suffix)) {
+			const nutrient = key.slice(0, -suffix.length);
+			if (nutrient === 'energy-kj' || nutrient === 'energy-kcal') continue;
+			const unitKey = `${nutrient}_unit`;
+			if (value === original?.[key] && product.nutriments[unitKey] === original?.[unitKey]) {
+				entries[key] = product.nutriments[`${nutrient}_value`] ?? value;
+			} else {
+				entries[key] = nutrientAmountForDisplay(value, product.nutriments[unitKey]);
+			}
+		}
+	}
+
+	for (const [key, value] of Object.entries(product.nutriments)) {
+		if (
+			!key.includes('_') &&
+			!['energy', 'energy-kj', 'energy-kcal'].includes(key) &&
+			(value !== original?.[key] ||
+				product.nutriments[`${key}${suffix}`] !== original?.[`${key}${suffix}`])
+		) {
+			// The write endpoint treats an explicit blank as a clear and an omitted field as unchanged.
+			entries[`${key}${suffix}`] = nutrientAmountForDisplay(
+				value,
+				product.nutriments[`${key}_unit`]
+			);
+		}
+	}
+
+	// The server maps the legacy energy field to the unit-specific field on write.
+	const legacyUnit = entries.energy_unit?.toLowerCase() || 'kj';
+	if (entries[`energy-${legacyUnit}${suffix}`] !== undefined) {
+		delete entries[`energy${suffix}`];
+	}
+
+	return entries;
+}
+
+function readAmount(value: string | number | undefined): number | undefined {
+	if (value == null || (typeof value === 'string' && value.trim() === '')) return undefined;
+	const amount = Number(value);
+	return Number.isFinite(amount) ? amount : undefined;
+}
+
+function readEnergy(product: Product, basis = product.nutrition_data_per ?? '100g') {
+	return {
+		kj: readAmount(
+			product.nutriments?.[`energy-kj_${basis}`] ?? product.nutriments?.[`energy_${basis}`]
+		),
+		kcal: readAmount(product.nutriments?.[`energy-kcal_${basis}`])
+	};
+}
+
+export function isMacronutrientEnergyCheckSkipped(product: Product): boolean {
+	const { kj, kcal } = readEnergy(product);
+	return (
+		product.nutrition_data_per === 'serving' &&
+		kj == null &&
+		kcal == null &&
+		['proteins', 'carbohydrates', 'fat', 'fibers', 'alcohol'].some(
+			(key) => (readAmount(product.nutriments?.[key]) ?? 0) > 0
+		)
+	);
+}
+
 // Match numeric tokens so we can inspect the surrounding text for units.
 const NUMBER_PATTERN = /\.\d+|\d+(?:[,.]\d+)?/g;
 // Match characters that are letters in any language.
@@ -85,8 +175,13 @@ export function getServingSizeValidationResult(
 
 const energyMismatchAnalysis: AnalysisFunc = (product) => {
 	const kcalToKjFactor = 4.184;
-	const energyKj = product.nutriments?.['energy-kj_100g'] ?? product.nutriments?.['energy_100g'];
-	const energyKcal = product.nutriments?.['energy-kcal_100g'];
+	const declared = readEnergy(product);
+	// Older serving products can lack serving energy. Check a per-100g pair
+	// in that case, without mixing amounts from different bases.
+	const { kj: energyKj, kcal: energyKcal } =
+		product.nutrition_data_per === 'serving' && declared.kj == null && declared.kcal == null
+			? readEnergy(product, '100g')
+			: declared;
 
 	if (energyKj != null && energyKcal != null) {
 		// Convert kJ to kcal: 1 kcal = 4.184 kJ
@@ -113,21 +208,16 @@ const energyMismatchAnalysis: AnalysisFunc = (product) => {
 };
 
 const energyFromMacronutrientsAnalysis: AnalysisFunc = (product) => {
-	const protein = product.nutriments?.['proteins'] ?? 0;
-	const carbs = product.nutriments?.['carbohydrates'] ?? 0;
-	const fat = product.nutriments?.['fat'] ?? 0;
-	const fiber = product.nutriments?.['fibers'] ?? 0;
-	const alcohol = product.nutriments?.['alcohol'] ?? 0;
+	const protein = readAmount(product.nutriments?.proteins) ?? 0;
+	const carbs = readAmount(product.nutriments?.carbohydrates) ?? 0;
+	const fat = readAmount(product.nutriments?.fat) ?? 0;
+	const fiber = readAmount(product.nutriments?.fibers) ?? 0;
+	const alcohol = readAmount(product.nutriments?.alcohol) ?? 0;
 
 	const calculatedKcal = protein * 4 + carbs * 4 + fat * 9 + fiber * 2 + alcohol * 7;
 
-	let energyKcal = product.nutriments?.['energy-kcal_100g'];
-	if (energyKcal == null) {
-		const energyKj = product.nutriments?.['energy-kj_100g'] ?? product.nutriments?.['energy_100g'];
-		if (energyKj != null) {
-			energyKcal = energyKj / 4.184;
-		}
-	}
+	const { kj, kcal } = readEnergy(product);
+	const energyKcal = kcal ?? (kj == null ? undefined : kj / 4.184);
 
 	if (energyKcal != null && energyKcal > 0 && calculatedKcal > 0) {
 		const mismatch = Math.abs(calculatedKcal - energyKcal) / ((calculatedKcal + energyKcal) / 2);
@@ -154,12 +244,12 @@ const energyFromMacronutrientsAnalysis: AnalysisFunc = (product) => {
 };
 
 const sumOfMacroLessThan100g: AnalysisFunc = (product) => {
-	const protein = product.nutriments?.['proteins'] ?? 0;
-	const carbs = product.nutriments?.['carbohydrates'] ?? 0;
-	const fat = product.nutriments?.['fat'] ?? 0;
-	const fiber = product.nutriments?.['fibers'] ?? 0;
-	const alcohol = product.nutriments?.['alcohol'] ?? 0;
-	const salt = product.nutriments?.['salt'] ?? 0;
+	const protein = readAmount(product.nutriments?.proteins) ?? 0;
+	const carbs = readAmount(product.nutriments?.carbohydrates) ?? 0;
+	const fat = readAmount(product.nutriments?.fat) ?? 0;
+	const fiber = readAmount(product.nutriments?.fibers) ?? 0;
+	const alcohol = readAmount(product.nutriments?.alcohol) ?? 0;
+	const salt = readAmount(product.nutriments?.salt) ?? 0;
 
 	const total = protein + carbs + fat + fiber + alcohol + salt;
 
@@ -191,7 +281,7 @@ const singleFieldLessThan100g: AnalysisFunc = (product) => {
 		'sugars'
 	] as const;
 	for (const field of fields) {
-		const value = product.nutriments?.[field] ?? 0;
+		const value = readAmount(product.nutriments?.[field]) ?? 0;
 		if (value > 100) {
 			issues.push({
 				severity: 'error',
@@ -205,9 +295,9 @@ const singleFieldLessThan100g: AnalysisFunc = (product) => {
 };
 
 function sugarsLessThanCarbs(product: Product): Issue[] {
-	const sugars = product.nutriments?.['sugars'] ?? 0;
-	const carbs = product.nutriments?.['carbohydrates'] ?? 0;
-	if (sugars > carbs) {
+	const sugars = readAmount(product.nutriments?.sugars);
+	const carbs = readAmount(product.nutriments?.carbohydrates);
+	if (sugars !== undefined && carbs !== undefined && sugars > carbs) {
 		return [
 			{
 				title: 'Sugars cannot be greater than total carbohydrates',

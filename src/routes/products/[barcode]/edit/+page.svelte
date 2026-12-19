@@ -24,6 +24,10 @@
 	import { getLanguageCode } from '#lib/settings.js';
 	import EditProductForm from '#lib/ui/EditProductForm.svelte';
 	import AddProductForm from '#lib/ui/AddProductForm.svelte';
+	import {
+		nutrimentsForSave,
+		nutrientAmountInGrams
+	} from '#lib/ui/edit-product-steps/nutrition.js';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
 	import { userInfo } from '#lib/stores/user.js';
 
@@ -314,7 +318,13 @@
 
 	function handleNutrimentInput(e: Event, key: string) {
 		const target = e.currentTarget as HTMLInputElement;
-		updateNutriment(key, target.value !== '' ? Number(target.value) : '');
+		const value = target.value !== '' ? Number(target.value) : '';
+		updateNutriment(
+			key,
+			key.startsWith('energy')
+				? value
+				: nutrientAmountInGrams(value, product.nutriments[`${key}_unit`])
+		);
 	}
 
 	async function submit() {
@@ -327,6 +337,7 @@
 			console.debug('Submitting', product);
 			const submittedOk = await addOrEditProductV2(fetch, {
 				...product,
+				nutriments: nutrimentsForSave(product, createProductStore(data).nutriments),
 				comment: commentValue
 			});
 			console.debug('Submitted successfully: ', submittedOk);
