@@ -1,4 +1,5 @@
 import vercelAdapter from '@sveltejs/adapter-vercel';
+import netlifyAdapter from '@sveltejs/adapter-netlify';
 import nodejsAdapter from '@sveltejs/adapter-node';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { execFileSync } from 'node:child_process';
@@ -26,7 +27,8 @@ function resolveBuildVersion(): string {
 
 // Docker builds receive GIT_COMMIT_SHA as a build arg, since .git is excluded from the build context
 function resolveBuildCommitSha(): string {
-	const fromEnv = process.env.GIT_COMMIT_SHA || process.env.VERCEL_GIT_COMMIT_SHA;
+	const fromEnv =
+		process.env.GIT_COMMIT_SHA || process.env.VERCEL_GIT_COMMIT_SHA || process.env.COMMIT_REF;
 	if (fromEnv) return fromEnv;
 	try {
 		return (
@@ -43,7 +45,15 @@ function runningOnVercel() {
 	return 'VERCEL' in process.env;
 }
 
-const adapter = runningOnVercel() ? vercelAdapter() : nodejsAdapter();
+function runningOnNetlify() {
+	return 'NETLIFY' in process.env;
+}
+
+const adapter = runningOnVercel()
+	? vercelAdapter()
+	: runningOnNetlify()
+		? netlifyAdapter()
+		: nodejsAdapter();
 
 export default defineConfig({
 	server: {

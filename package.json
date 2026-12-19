@@ -49,6 +49,7 @@
 		"@iconify-svelte/simple-icons": "^1.0.44",
 		"@openfoodfacts/openfoodfacts-nodejs": "2.0.0-alpha.36",
 		"@playwright/test": "^1.66.0",
+		"@sveltejs/adapter-netlify": "^7.1.1",
 		"@sveltejs/adapter-node": "^6.0.7",
 		"@sveltejs/adapter-vercel": "^7.0.5",
 		"@sveltejs/kit": "^3.5.3",
