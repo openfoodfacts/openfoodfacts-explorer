@@ -10,6 +10,7 @@ import {
 	OpenFoodFacts
 } from '@openfoodfacts/openfoodfacts-nodejs';
 import { wrapFetchWithAuth } from '#lib/stores/auth.js';
+import type { BulkTagField } from '#lib/bulkActions.js';
 
 export type { PackagingTaxonomyTag, PackagingComponent };
 
@@ -357,6 +358,166 @@ export async function updateObsoleteStatusV3(
 	}
 
 	return { data };
+}
+
+/** Tag fields the v3 API can add values to with `<field>_tags_add`. Packaging is not one of them. */
+export type V3AddableTagField = Exclude<BulkTagField, 'packaging'>;
+
+/**
+ * Add values to a tag field of a product (e.g. categories, labels, stores) without touching anything else.
+ *
+ * Uses the v3 `<field>_tags_add` field, which keeps the existing values.
+ * Do not use `addOrEditProductV2` for this: it sends every main field, and empty
+ * values in those fields would erase the product's data.
+ * @param fetch - The fetch function
+ * @param code - The barcode of the product
+ * @param field - The tag field, e.g. "categories"
+ * @param entries - Values to add, e.g. "en:green-teas" or "Green teas" in the `tagsLc` language
+ * @param tagsLc - The language of entries that have no language prefix
+ * @param comment - The edit comment saved in the product history
+ * @returns An object with `error` set when the server did not apply the change
+ */
+export async function addTagsV3(
+	fetch: typeof window.fetch,
+	code: string,
+	field: V3AddableTagField,
+	entries: string[],
+	tagsLc: string,
+	comment: string
+): Promise<{ error?: string }> {
+	if (entries.length === 0) {
+		return { error: 'No values to add' };
+	}
+
+	const off = createProductsApi(fetch);
+	// `comment` is read by the server but missing from the SDK request type.
+	const body = {
+		lc: tagsLc,
+		tags_lc: tagsLc,
+		fields: 'none',
+		comment,
+		product: { [`${field}_tags_add`]: entries }
+	};
+
+	const { data, error } = await off.apiv3.client.PATCH('/api/v3/product/{code}', {
+		params: { path: { code } },
+		body
+	});
+
+	if (error) {
+		return { error: `Failed to add ${field}: ${JSON.stringify(error)}` };
+	}
+
+	// The server answers 200 with `success_with_errors` when it ignored a field.
+	const status = (data as { status?: string } | undefined)?.status;
+	if (status !== 'success' && status !== 'success_with_warnings') {
+		const errors = (data as { errors?: unknown } | undefined)?.errors;
+		return {
+			error: `Failed to add ${field} (${status ?? 'no status'}): ${JSON.stringify(errors)}`
+		};
+	}
+
+	return {};
+}
+
+/**
+ * Add values to the packaging field of a product without touching anything else.
+ *
+ * The v3 API has no `packaging_tags_add` (packaging is not a writable tags field there),
+ * so this sends the v2 `add_packaging` parameter, as the OFFMassUpdate extension does.
+ * Only `code`, `lc`, `comment` and `add_packaging` are posted: unlike `addOrEditProductV2`,
+ * no other field is sent, so nothing can be erased.
+ * @returns An object with `error` set when the server did not apply the change
+ */
+export async function addPackagingV2(
+	fetch: typeof window.fetch,
+	code: string,
+	entries: string[],
+	lc: string,
+	comment: string
+): Promise<{ error?: string }> {
+	if (entries.length === 0) {
+		return { error: 'No values to add' };
+	}
+
+	const fields: Record<string, string> = {
+		code,
+		lc,
+		comment,
+		add_packaging: entries.join(', ')
+	};
+	const form = new FormData();
+	for (const [key, value] of Object.entries(fields)) form.append(key, value);
+
+	const off = createProductsApi(fetch);
+	const { data, error, response } = await off.apiv2.client.POST('/cgi/product_jqm2.pl', {
+		// The SDK type asks for `user_id` and `password`, but the OAuth token added by
+		// `wrapFetchWithAuth` identifies the user, as for every other write in Explorer.
+		body: fields as unknown as { code: string; user_id: string; password: string },
+		bodySerializer: () => form
+	});
+
+	if (error || !response.ok) {
+		return { error: `Failed to add packaging: ${JSON.stringify(error ?? response.status)}` };
+	}
+
+	// The v2 API answers `status: 1` when the product was saved.
+	const status = (data as { status?: number; status_verbose?: string } | undefined)?.status;
+	if (status !== 1) {
+		const verbose = (data as { status_verbose?: string } | undefined)?.status_verbose;
+		return { error: `Failed to add packaging: ${verbose ?? 'no status'}` };
+	}
+
+	return {};
+}
+
+/**
+ * Add values to any bulk-editable tag field, choosing the API that can add to it.
+ * @see addTagsV3
+ * @see addPackagingV2
+ */
+export function addToTagField(
+	fetch: typeof window.fetch,
+	code: string,
+	field: BulkTagField,
+	entries: string[],
+	tagsLc: string,
+	comment: string
+): Promise<{ error?: string }> {
+	if (field === 'packaging') {
+		return addPackagingV2(fetch, code, entries, tagsLc, comment);
+	}
+	return addTagsV3(fetch, code, field, entries, tagsLc, comment);
+}
+
+/**
+ * Fetch the ingredients list of a product, to help a moderator decide whether it belongs
+ * in a bulk edit (the OFFMassUpdate extension's "i" button).
+ * @returns The ingredients text in `lc` if there is one, else in the product's main language
+ */
+export async function getIngredientsText(
+	fetch: typeof window.fetch,
+	code: string,
+	lc: string
+): Promise<{ text?: string; error?: string }> {
+	const off = createProductsApi(fetch);
+	const localized = `ingredients_text_${lc}`;
+	const { data, error } = await off.apiv3.client.GET('/api/v3/product/{code}', {
+		params: {
+			path: { code },
+			query: { fields: `ingredients_text,${localized}` }
+		}
+	});
+
+	if (error || !data?.product) {
+		return { error: `Failed to load the ingredients: ${JSON.stringify(error ?? 'no product')}` };
+	}
+
+	const product = data.product as Record<string, unknown>;
+	const text = [product[localized], product.ingredients_text].find(
+		(value): value is string => typeof value === 'string' && value.trim() !== ''
+	);
+	return { text };
 }
 
 /**

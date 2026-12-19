@@ -81,4 +81,86 @@ describe('folksonomy API service', () => {
 			consoleSpy.mockRestore();
 		});
 	});
+
+	describe('getFolksonomyKeys', () => {
+		it('returns the key names', async () => {
+			mockEnv.PUBLIC_FOLKSONOMY_API_URL = 'https://api.folksonomy.openfoodfacts.org';
+			const mockFetch = vi
+				.fn()
+				.mockResolvedValue(Response.json([{ k: 'vegan', count: 3, values: 2 }, { k: 'color' }]));
+
+			const { getFolksonomyKeys } = await import('./folksonomy');
+
+			expect(await getFolksonomyKeys(asFetch(mockFetch))).toEqual(['vegan', 'color']);
+		});
+
+		it('returns no key when the request fails', async () => {
+			mockEnv.PUBLIC_FOLKSONOMY_API_URL = 'https://api.folksonomy.openfoodfacts.org';
+			const mockFetch = vi.fn().mockResolvedValue(Response.json({}, { status: 500 }));
+
+			const { getFolksonomyKeys } = await import('./folksonomy');
+
+			expect(await getFolksonomyKeys(asFetch(mockFetch))).toEqual([]);
+		});
+	});
+
+	describe('addFolksonomyProperty', () => {
+		const requestOf = (mockFetch: ReturnType<typeof vi.fn>) => {
+			const [input, init] = mockFetch.mock.calls[0] as [RequestInfo | URL, RequestInit | undefined];
+			return input instanceof Request ? input : new Request(String(input), init);
+		};
+
+		it('creates a public property with version 1', async () => {
+			mockEnv.PUBLIC_FOLKSONOMY_API_URL = 'https://api.folksonomy.openfoodfacts.org';
+			const mockFetch = vi.fn().mockResolvedValue(Response.json('ok'));
+
+			const { addFolksonomyProperty } = await import('./folksonomy');
+			const result = await addFolksonomyProperty(
+				asFetch(mockFetch),
+				'3017620422003',
+				' vegan ',
+				'yes ',
+				'[Explorer bulk] test'
+			);
+
+			expect(result).toEqual({});
+			const request = requestOf(mockFetch);
+			expect(request.method).toBe('POST');
+			expect(request.url).toBe('https://api.folksonomy.openfoodfacts.org/product');
+			expect(await request.json()).toEqual({
+				product: '3017620422003',
+				k: 'vegan',
+				v: 'yes',
+				owner: '',
+				version: 1,
+				comment: '[Explorer bulk] test'
+			});
+		});
+
+		it('reports a refused request, e.g. when the product already has this key', async () => {
+			mockEnv.PUBLIC_FOLKSONOMY_API_URL = 'https://api.folksonomy.openfoodfacts.org';
+			const mockFetch = vi
+				.fn()
+				.mockResolvedValue(Response.json({ detail: 'Key exists' }, { status: 422 }));
+
+			const { addFolksonomyProperty } = await import('./folksonomy');
+			const result = await addFolksonomyProperty(asFetch(mockFetch), '1', 'vegan', 'yes', 'c');
+
+			expect(result.error).toContain('Key exists');
+		});
+
+		it('sends nothing without a key or a value', async () => {
+			const mockFetch = vi.fn();
+
+			const { addFolksonomyProperty } = await import('./folksonomy');
+
+			expect(
+				(await addFolksonomyProperty(asFetch(mockFetch), '1', 'vegan', ' ', 'c')).error
+			).toBeDefined();
+			expect(
+				(await addFolksonomyProperty(asFetch(mockFetch), '1', '', 'yes', 'c')).error
+			).toBeDefined();
+			expect(mockFetch).not.toHaveBeenCalled();
+		});
+	});
 });

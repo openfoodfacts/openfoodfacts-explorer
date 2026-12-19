@@ -162,6 +162,7 @@
 	// == Global User Permissions Context ==
 
 	import { setPermissionsCtx, type UserPermissionsContext } from '#lib/stores/user.js';
+	import { bulkSelection } from '#lib/stores/bulkSelectionStore.js';
 	import { fetchCurrentUserPermissions } from '#lib/api/permissions.js';
 	import { wrapFetchWithAuth } from '#lib/stores/auth.js';
 
@@ -171,6 +172,11 @@
 	});
 
 	setPermissionsCtx(() => permissionsCtx);
+
+	// Bulk actions are for moderators: drop any selection when the user is no longer one.
+	$effect(() => {
+		if (!permissionsCtx.isModerator) bulkSelection.clear();
+	});
 
 	$effect(() => {
 		// Runs whenever the derived $userInfo changes (i.e. user logs in or logs out)
