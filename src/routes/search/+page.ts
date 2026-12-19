@@ -75,15 +75,25 @@ export const load: PageLoad = async ({ fetch, url }) => {
 		redirect(308, resolveForUrl(url, '/products/[barcode]', { barcode: query }));
 	}
 
-	const page = parseInt(url.searchParams.get('page') || '1', 10);
+	const rawPage = url.searchParams.get('page') || '1';
+	if (!/^-?\d+$/.test(rawPage)) error(400, 'Invalid page number');
+	const requestedPage = Number(rawPage);
+
+	const rawPageSize = url.searchParams.get('page_size') || '24';
+	if (!/^-?\d+$/.test(rawPageSize)) error(400, 'Invalid page size');
+	const requestedPageSize = Number(rawPageSize);
+
+	if (requestedPage < 1 || requestedPageSize < 1) {
+		error(400, 'Page and page size must be positive');
+	}
+
 	// Product details are fetched in one request, so do not ask for more results than it can return
-	const requestedPageSize = parseInt(url.searchParams.get('page_size') || '24', 10);
 	const pageSize = Math.min(requestedPageSize, MAX_PRODUCTS_PER_REQUEST);
 
 	const { data: searchData, error: searchError } = await compatSearch(fetch, {
 		q: query,
 		langs: [parseUrlLocation(url.pathname)?.language ?? 'en'],
-		page,
+		page: requestedPage,
 		page_size: pageSize,
 		sort_by: sortBy
 	});
