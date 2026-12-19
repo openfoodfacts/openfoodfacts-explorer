@@ -230,7 +230,7 @@
 		try {
 			const exportedCount = await exportSearchResultsCsv(
 				visibleProducts.map(({ product }) => product),
-				(barcode) => resolve('/products/[barcode]', { barcode })
+				(barcode) => new URL(resolve('/products/[barcode]', { barcode }), page.url.origin).href
 			);
 
 			toastCtx.success(
