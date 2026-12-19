@@ -8,12 +8,27 @@ on:
   workflow_dispatch:
     inputs:
       issue_number:
-        description: 'Issue number to triage and auto-label'
-        required: true
+        description: 'Issue number to triage (leave empty to backfill open issues)'
+        required: false
+        type: string
+      only_unlabeled:
+        description: 'When backfilling, only process issues with no labels'
+        required: false
+        type: boolean
+        default: true
+      limit:
+        description: 'Maximum number of open issues to process during backfill (max 256)'
+        required: false
         type: number
+        default: 50
+      dry_run:
+        description: 'Log suggested labels and report without modifying issues'
+        required: false
+        type: boolean
+        default: false
 
 concurrency:
-  group: '${{ github.workflow }}-${{ github.event.issue.number || inputs.issue_number }}'
+  group: "${{ github.workflow }}-${{ github.event.issue.number || inputs.issue_number || 'backfill' }}"
   cancel-in-progress: false
 
 defaults:
@@ -26,7 +41,7 @@ permissions:
   issues: write
 
 jobs:
-  triage-issue:
+  resolve-targets:
     if: |-
       github.event_name == 'workflow_dispatch' ||
       github.event_name == 'issues' ||
@@ -36,8 +51,91 @@ jobs:
         contains(github.event.comment.body, '@gemini-cli /triage') &&
         contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
       )
+    timeout-minutes: 5
+    runs-on: 'ubuntu-latest'
+    outputs:
+      targets: '${{ steps.resolve.outputs.targets }}'
+      has_targets: '${{ steps.resolve.outputs.has_targets }}'
+
+    steps:
+      - name: 'Generate GitHub App Token'
+        id: 'generate_token'
+        if: |-
+          ${{ vars.APP_ID }}
+        uses: 'actions/create-github-app-token@v3.4.0'
+        with:
+          app-id: '${{ vars.APP_ID }}'
+          private-key: '${{ secrets.APP_PRIVATE_KEY }}'
+
+      - name: 'Resolve target issue numbers'
+        id: 'resolve'
+        env:
+          EVENT_NAME: '${{ github.event_name }}'
+          EVENT_PAYLOAD: '${{ toJSON(github.event) }}'
+          INPUT_ISSUE_NUMBER: '${{ inputs.issue_number }}'
+          ONLY_UNLABELED: '${{ inputs.only_unlabeled }}'
+          LIMIT: '${{ inputs.limit }}'
+          GITHUB_TOKEN: '${{ steps.generate_token.outputs.token || secrets.GITHUB_TOKEN }}'
+          REPOSITORY: '${{ github.repository }}'
+        run: |-
+          set -euo pipefail
+
+          TARGETS="[]"
+
+          if [[ "${EVENT_NAME}" == "issues" || "${EVENT_NAME}" == "issue_comment" ]]; then
+            ISSUE_NUMBER=$(echo "${EVENT_PAYLOAD}" | jq -r .issue.number)
+            TARGETS=$(jq -cn --argjson n "${ISSUE_NUMBER}" '[$n]')
+          elif [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+            if [[ -n "${INPUT_ISSUE_NUMBER}" ]]; then
+              if gh pr view "${INPUT_ISSUE_NUMBER}" --repo "${REPOSITORY}" --json number >/dev/null 2>&1; then
+                echo "Target #${INPUT_ISSUE_NUMBER} is a pull request, skipping issue triage."
+                TARGETS="[]"
+              else
+                TARGETS=$(jq -cn --argjson n "${INPUT_ISSUE_NUMBER}" '[$n]')
+              fi
+            else
+              MAX_LIMIT="${LIMIT:-50}"
+              if (( MAX_LIMIT > 256 )); then
+                MAX_LIMIT=256
+              elif (( MAX_LIMIT < 1 )); then
+                MAX_LIMIT=1
+              fi
+
+              if [[ "${ONLY_UNLABELED}" == "true" ]]; then
+                TARGETS=$(gh issue list --repo "${REPOSITORY}" --state open --limit 500 --json number,labels \
+                  | jq -c --argjson limit "${MAX_LIMIT}" '[.[] | select((.labels | length) == 0) | .number] | .[0:$limit]')
+              else
+                TARGETS=$(gh issue list --repo "${REPOSITORY}" --state open --limit 500 --json number \
+                  | jq -c --argjson limit "${MAX_LIMIT}" '[.[] | .number] | .[0:$limit]')
+              fi
+            fi
+          fi
+
+          COUNT=$(echo "${TARGETS}" | jq 'length')
+          HAS_TARGETS="false"
+          if (( COUNT > 0 )); then
+            HAS_TARGETS="true"
+          fi
+
+          echo "Resolved ${COUNT} issue(s) to triage: ${TARGETS}"
+          echo "### Issue Triage Targets (${COUNT})" >> "${GITHUB_STEP_SUMMARY}"
+          echo "\`${TARGETS}\`" >> "${GITHUB_STEP_SUMMARY}"
+
+          {
+            echo "targets=${TARGETS}"
+            echo "has_targets=${HAS_TARGETS}"
+          } >> "${GITHUB_OUTPUT}"
+
+  triage-issue:
+    needs: resolve-targets
+    if: needs.resolve-targets.outputs.has_targets == 'true'
     timeout-minutes: 10
     runs-on: 'ubuntu-latest'
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        issue_number: ${{ fromJSON(needs.resolve-targets.outputs.targets) }}
 
     steps:
       - name: 'Checkout repository'
@@ -52,50 +150,26 @@ jobs:
           app-id: '${{ vars.APP_ID }}'
           private-key: '${{ secrets.APP_PRIVATE_KEY }}'
 
-      - name: 'Get issue context and existing labels'
-        id: 'get_context'
+      - name: 'Fetch existing labels'
         env:
-          EVENT_NAME: '${{ github.event_name }}'
-          EVENT_PAYLOAD: '${{ toJSON(github.event) }}'
-          INPUT_ISSUE_NUMBER: '${{ inputs.issue_number }}'
           GITHUB_TOKEN: '${{ steps.generate_token.outputs.token || secrets.GITHUB_TOKEN }}'
           REPOSITORY: '${{ github.repository }}'
         run: |-
           set -euo pipefail
-
-          ISSUE_NUMBER=""
-          SKIP="false"
-
-          if [[ "${EVENT_NAME}" == "issues" || "${EVENT_NAME}" == "issue_comment" ]]; then
-            ISSUE_NUMBER=$(echo "${EVENT_PAYLOAD}" | jq -r .issue.number)
-          elif [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
-            ISSUE_NUMBER="${INPUT_ISSUE_NUMBER}"
-            if gh pr view "${ISSUE_NUMBER}" --repo "${REPOSITORY}" --json number >/dev/null 2>&1; then
-              echo "Target #${ISSUE_NUMBER} is a pull request, skipping issue triage."
-              SKIP="true"
-            fi
-          fi
-
-          if [[ "${SKIP}" == "false" ]]; then
-            gh label list --repo "${REPOSITORY}" --limit 200 --json name,description > triage_labels_available.json
-          fi
-
-          {
-            echo "issue_number=${ISSUE_NUMBER}"
-            echo "skip=${SKIP}"
-          } >> "${GITHUB_OUTPUT}"
+          gh label list --repo "${REPOSITORY}" --limit 200 --json name,description > triage_labels_available.json
 
       - name: 'Run Gemini Issue Triage'
         id: 'gemini_triage'
-        if: steps.get_context.outputs.skip == 'false'
         uses: 'google-github-actions/run-gemini-cli@v0.1.22'
         env:
           GEMINI_CLI_TRUST_WORKSPACE: 'true'
           GITHUB_TOKEN: '${{ steps.generate_token.outputs.token || secrets.GITHUB_TOKEN }}'
-          ISSUE_NUMBER: '${{ steps.get_context.outputs.issue_number }}'
+          ISSUE_NUMBER: '${{ matrix.issue_number }}'
           REPOSITORY: '${{ github.repository }}'
         with:
           gemini_cli_version: '${{ vars.GEMINI_CLI_VERSION }}'
+          gemini_model: "${{ vars.GEMINI_TRIAGE_MODEL || 'gemini-2.5-flash' }}"
+          github_issue_number: '${{ matrix.issue_number }}'
           gcp_workload_identity_provider: '${{ vars.GCP_WIF_PROVIDER }}'
           gcp_project_id: '${{ vars.GOOGLE_CLOUD_PROJECT }}'
           gcp_location: '${{ vars.GOOGLE_CLOUD_LOCATION }}'
@@ -218,13 +292,16 @@ jobs:
             - **Shell variables**: Reference all shell variables as `"${VAR}"` (with quotes and braces).
 
       - name: 'Apply validated labels and post triage report'
-        if: steps.get_context.outputs.skip == 'false' && steps.gemini_triage.outcome == 'success'
+        if: steps.gemini_triage.outcome == 'success'
         uses: 'actions/github-script@v9.0.0'
+        env:
+          DRY_RUN: '${{ inputs.dry_run || false }}'
         with:
           github-token: '${{ steps.generate_token.outputs.token || secrets.GITHUB_TOKEN }}'
           script: |-
             const fs = require('fs');
-            const issueNumber = Number('${{ steps.get_context.outputs.issue_number }}');
+            const issueNumber = Number('${{ matrix.issue_number }}');
+            const dryRun = process.env.DRY_RUN === 'true';
             const { owner, repo } = context.repo;
             const MAX_LABELS = 4;
             const BLOCKED_LABELS = new Set([
@@ -247,6 +324,7 @@ jobs:
               return;
             }
 
+            let validLabels = [];
             if (fs.existsSync('triage_labels.json')) {
               let requested = [];
               try {
@@ -273,7 +351,6 @@ jobs:
                 });
                 const currentLabels = new Set(issue.labels.map((l) => (typeof l === 'string' ? l : l.name)));
 
-                const validLabels = [];
                 for (const label of requested) {
                   if (!existingNames.has(label)) {
                     core.warning(`Ignoring non-existent label: ${label}`);
@@ -291,13 +368,17 @@ jobs:
                 }
 
                 if (validLabels.length > 0) {
-                  await github.rest.issues.addLabels({
-                    owner,
-                    repo,
-                    issue_number: issueNumber,
-                    labels: validLabels,
-                  });
-                  core.info(`Added labels to #${issueNumber}: ${validLabels.join(', ')}`);
+                  if (dryRun) {
+                    core.info(`[DRY RUN] Would add labels to #${issueNumber}: ${validLabels.join(', ')}`);
+                  } else {
+                    await github.rest.issues.addLabels({
+                      owner,
+                      repo,
+                      issue_number: issueNumber,
+                      labels: validLabels,
+                    });
+                    core.info(`Added labels to #${issueNumber}: ${validLabels.join(', ')}`);
+                  }
                 } else {
                   core.info(`No new valid labels to add to #${issueNumber}.`);
                 }
@@ -306,9 +387,14 @@ jobs:
               core.warning('triage_labels.json was not generated.');
             }
 
-            if (fs.existsSync('triage_report.md')) {
-              const body = fs.readFileSync('triage_report.md', 'utf8').trim();
-              if (body.length > 0) {
+            const body = fs.existsSync('triage_report.md')
+              ? fs.readFileSync('triage_report.md', 'utf8').trim()
+              : '';
+
+            if (body.length > 0) {
+              if (dryRun) {
+                core.info(`[DRY RUN] Would post triage report on #${issueNumber}:\n${body}`);
+              } else {
                 await github.rest.issues.createComment({
                   owner,
                   repo,
@@ -318,5 +404,11 @@ jobs:
                 core.info(`Posted triage report comment on #${issueNumber}.`);
               }
             } else {
-              core.warning('triage_report.md was not generated.');
+              core.warning('triage_report.md was not generated or is empty.');
             }
+
+            await core.summary
+              .addHeading(`Issue #${issueNumber}${dryRun ? ' (dry run)' : ''}`, 3)
+              .addRaw(`**Labels:** ${validLabels.length > 0 ? validLabels.join(', ') : 'none'}\n\n`)
+              .addRaw(body || '_No triage report generated._')
+              .write();
