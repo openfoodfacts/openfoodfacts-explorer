@@ -22,13 +22,24 @@ You can test it in the staging environment at [https://beta.openfoodfacts.net](h
 >
 > For more information, see the [Contribution Guidelines](docs/CONTRIBUTING.md).
 
-## Contributing
+## Documentation & Contributing
 
-| Guide                                   | Audience                                 |
-| --------------------------------------- | ---------------------------------------- |
-| [CONTRIBUTING.md](docs/CONTRIBUTING.md) | Humans contributing code                 |
-| [AGENTS.md](AGENTS.md)                  | AI agents (Claude, Copilot, Codex, etc.) |
-| [DESIGN.md](docs/DESIGN.md)             | Anyone building or reviewing UI          |
+Start with the **[Documentation Hub](docs/README.md)** (organized with [Diátaxis](https://diataxis.fr/): Tutorials, How-to Guides, Explanation, and Reference).
+
+| Guide                                                                 | Diátaxis / Audience                      |
+| --------------------------------------------------------------------- | ---------------------------------------- |
+| [Documentation Hub](docs/README.md)                                   | Overview & full index                    |
+| [Tutorial: Your First Contribution](docs/tutorial-getting-started.md) | Tutorial — local setup & first PR        |
+| [How-to: Engineering Best Practices](docs/best-practices.md)          | How-to — Svelte 5, security & i18n       |
+| [How-to: Testing & Quality Gates](docs/testing-and-quality.md)        | How-to — Vitest, linting & pre-PR checks |
+| [Explanation: Architecture Overview](docs/architecture.md)            | Explanation — lifecycle & subsystems     |
+| [Explanation: Routing, Location & i18n](docs/routing-and-i18n.md)     | Explanation — `/{country}-{language}`    |
+| [Explanation: State & Auth](docs/state-and-auth.md)                   | Explanation — Keycloak PKCE & stores     |
+| [Reference: API Integration](docs/api-integration.md)                 | Reference — OFF SDK, Search, Prices      |
+| [Reference: Deployment & Observability](docs/deployment.md)           | Reference — Env vars, Docker & Sentry    |
+| [CONTRIBUTING.md](docs/CONTRIBUTING.md)                               | Humans contributing code                 |
+| [AGENTS.md](AGENTS.md)                                                | AI agents (Claude, Copilot, Codex, etc.) |
+| [DESIGN.md](docs/DESIGN.md)                                           | Anyone building or reviewing UI          |
 
 ## Design
 
