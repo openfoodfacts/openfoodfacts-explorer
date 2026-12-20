@@ -196,6 +196,12 @@ test.describe('image viewer pan', () => {
 				new MouseEvent('mousemove', { clientX: x, clientY: y, buttons: 0, bubbles: true })
 			);
 		}, landed);
+		// The listener must end the drag and return before the pan math, so the image stays at
+		// the last button-down position rather than jumping to the buttons=0 coordinates.
+		expect(await readTranslation(image), 'buttons=0 move does not pan the image').toEqual({
+			x: 30,
+			y: 0
+		});
 		await expect(container, 'drag ends on a buttons=0 move').not.toHaveClass(/cursor-grabbing/);
 
 		// Playwright still thinks the button is down; releasing clears its internal state without

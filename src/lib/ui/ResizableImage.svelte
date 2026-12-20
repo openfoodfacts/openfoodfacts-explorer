@@ -27,6 +27,10 @@
 	let containerEl: HTMLElement | undefined;
 
 	let isDragging = $state(false);
+	// Which input started the current drag. Used so the mouse buttons=0 end-drag path only runs
+	// for mouse-initiated drags; otherwise a mouse move with no button pressed during a touch drag
+	// on a hybrid device would clear the shared isDragging flag and freeze the touch pan.
+	let dragPointer = $state<'mouse' | 'touch' | null>(null);
 	let prev = $state({ x: 0, y: 0 });
 
 	onMount(() => {
@@ -41,12 +45,14 @@
 
 		const mouseDownListener = (e: MouseEvent) => {
 			isDragging = true;
+			dragPointer = 'mouse';
 			prev = { x: e.clientX, y: e.clientY };
 		};
 
 		const touchStartListener = (e: TouchEvent) => {
 			if (e.touches.length === 1) {
 				isDragging = true;
+				dragPointer = 'touch';
 				prev = { x: e.touches[0].clientX, y: e.touches[0].clientY };
 			}
 		};
@@ -56,9 +62,11 @@
 				// If the button was released without a mouseup reaching us (released
 				// outside the browser viewport, a context menu taking over the event,
 				// or the primary button swapped away), e.buttons is 0 and the drag
-				// should end on the next move the window sees.
-				if (e.buttons === 0) {
+				// should end on the next move the window sees. Scoped to mouse drags
+				// so a hybrid-device mouse move during a touch drag can't freeze the pan.
+				if (dragPointer === 'mouse' && e.buttons === 0) {
 					isDragging = false;
+					dragPointer = null;
 					return;
 				}
 				const dx = e.clientX - prev.x;
@@ -80,10 +88,12 @@
 
 		const mouseUpListener = () => {
 			isDragging = false;
+			dragPointer = null;
 		};
 
 		const touchEndListener = () => {
 			isDragging = false;
+			dragPointer = null;
 		};
 
 		containerEl?.addEventListener('wheel', wheelListener);
