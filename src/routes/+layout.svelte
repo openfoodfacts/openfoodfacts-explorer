@@ -144,7 +144,7 @@
 		[
 			'Shift+?',
 			{
-				description: 'Show this help modal',
+				description: $_('help.show_shortcuts', { default: 'Show this help modal' }),
 				action: () => shortcutsComp.show()
 			}
 		]
