@@ -153,4 +153,58 @@ test.describe('image viewer pan', () => {
 		await touch.cancel();
 		await expect(container, 'drag ends on touchcancel').not.toHaveClass(/cursor-grabbing/);
 	});
+
+	// Covers Alt-Tab, switching browser windows, and fullscreen-handoff cases. The OS gets the
+	// mouseup so the window never does; a window blur event lets the viewer end the drag anyway.
+	test('losing window focus mid-drag ends the drag', async ({ page }) => {
+		const { image, container, center } = await openViewer(page);
+
+		await page.mouse.move(center.x, center.y);
+		await page.mouse.down();
+		await page.mouse.move(center.x + 40, center.y, { steps: 4 });
+		expect(await readTranslation(image)).toEqual({ x: 40, y: 0 });
+
+		// The window loses focus while the button is still held. Chromium does not fire blur on
+		// context.setOffline or newContext.focus in a headless run, so dispatch it explicitly.
+		await page.evaluate(() => window.dispatchEvent(new FocusEvent('blur')));
+		await expect(container, 'drag ends on window blur').not.toHaveClass(/cursor-grabbing/);
+
+		// Pointer-up fires only to clean up the browser's own button state; without the blur
+		// handler the image would have followed every subsequent mouse move.
+		await page.mouse.up();
+		const afterBlur = await readTranslation(image);
+		await page.mouse.move(center.x + 100, center.y + 100, { steps: 4 });
+		expect(await readTranslation(image), 'image stays put after the blur').toEqual(afterBlur);
+	});
+
+	// Covers releasing the button outside the browser viewport and the context-menu cases: the
+	// window never sees the mouseup, but the next mousemove arrives with e.buttons === 0.
+	test('a mouse move with buttons released ends the drag', async ({ page }) => {
+		const { image, container, center } = await openViewer(page);
+
+		await page.mouse.move(center.x, center.y);
+		await page.mouse.down();
+		await page.mouse.move(center.x + 30, center.y, { steps: 4 });
+		expect(await readTranslation(image)).toEqual({ x: 30, y: 0 });
+
+		// A mousemove with buttons: 0 is what the window receives on the first move after the
+		// button was released outside the viewport. Dispatch it directly; Playwright's mouse.move
+		// infers buttons from mouse.down state and cannot produce this shape on its own.
+		const landed = { x: center.x + 50, y: center.y };
+		await page.evaluate(({ x, y }) => {
+			window.dispatchEvent(
+				new MouseEvent('mousemove', { clientX: x, clientY: y, buttons: 0, bubbles: true })
+			);
+		}, landed);
+		await expect(container, 'drag ends on a buttons=0 move').not.toHaveClass(/cursor-grabbing/);
+
+		// Playwright still thinks the button is down; releasing clears its internal state without
+		// moving the image, because isDragging is already false.
+		await page.mouse.up();
+		const afterRelease = await readTranslation(image);
+		await page.mouse.move(center.x + 200, center.y + 200, { steps: 4 });
+		expect(await readTranslation(image), 'image stays put after the stale release').toEqual(
+			afterRelease
+		);
+	});
 });

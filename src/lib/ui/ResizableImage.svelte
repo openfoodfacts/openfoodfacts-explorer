@@ -53,6 +53,14 @@
 
 		const mouseMoveListener = (e: MouseEvent) => {
 			if (isDragging) {
+				// If the button was released without a mouseup reaching us (released
+				// outside the browser viewport, a context menu taking over the event,
+				// or the primary button swapped away), e.buttons is 0 and the drag
+				// should end on the next move the window sees.
+				if (e.buttons === 0) {
+					isDragging = false;
+					return;
+				}
 				const dx = e.clientX - prev.x;
 				const dy = e.clientY - prev.y;
 				translation = { x: translation.x + dx, y: translation.y + dy };
@@ -85,6 +93,9 @@
 		// the image keeps panning and still ends when the button is released.
 		window.addEventListener('mousemove', mouseMoveListener);
 		window.addEventListener('mouseup', mouseUpListener);
+		// Alt-Tab, switching browser windows, or a fullscreen handoff can take focus away mid-drag
+		// without ever delivering a mouseup. Treat loss of window focus as the end of the drag.
+		window.addEventListener('blur', mouseUpListener);
 		// Touch events keep targeting the element where the touch started, so the container
 		// receives them even after the finger leaves it.
 		containerEl?.addEventListener('touchmove', touchMoveListener);
@@ -98,6 +109,7 @@
 			containerEl?.removeEventListener('mousedown', mouseDownListener);
 			window.removeEventListener('mousemove', mouseMoveListener);
 			window.removeEventListener('mouseup', mouseUpListener);
+			window.removeEventListener('blur', mouseUpListener);
 			containerEl?.removeEventListener('touchmove', touchMoveListener);
 			containerEl?.removeEventListener('touchend', touchEndListener);
 			containerEl?.removeEventListener('touchcancel', touchEndListener);
