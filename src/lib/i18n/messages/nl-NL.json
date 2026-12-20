@@ -132,7 +132,10 @@
 		}
 	},
 	"help": {
-		"button": "Hulp en sneltoetsen"
+		"button": "Hulp en sneltoetsen",
+		"shortcuts_title": "Keyboard Shortcuts",
+		"show_shortcuts": "Show this help modal",
+		"close": "Sluit"
 	},
 	"general": {
 		"language": "Talen",
@@ -245,7 +248,9 @@
 		},
 		"moderator_mode": "Moderatormodus",
 		"dev_access_denied": "Toegang geweigerd",
-		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator."
+		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator.",
+		"search_options": "Search {label}",
+		"no_matching_options": "No matching options"
 	},
 	"folksonomy": {
 		"title": "Folksonomy-engine",
@@ -608,6 +613,8 @@
 			"ingredients": "Ingrediënten",
 			"ingredients_list": "Ingrediëntenlijst",
 			"no_ingredients_image": "Geen ingrediëntenafbeelding",
+			"monospace_font": "Monospace font",
+			"monospace_tooltip": "Switch to monospace font to spot OCR errors (e.g. 'rn' vs 'm', 'I' vs 'l')",
 			"nutritional_information": "Voedingswaarde-informatie",
 			"no_nutrition_image": "Geen voedingswaarde-afbeelding voor taal {language}",
 			"serving_size": "Portiegrootte",
@@ -665,6 +672,8 @@
 			},
 			"add_nutrient": "Voedingsstof toevoegen",
 			"remove_nutrient": "Voedingsstof verwijderen",
+			"search_nutrients": "Search nutrients",
+			"no_nutrients_found": "No nutrients found",
 			"debug": "Foutopsporing",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
