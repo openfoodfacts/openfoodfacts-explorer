@@ -62,28 +62,7 @@ e2e/                  # Playwright tests, mock server and fixtures
 
 ---
 
-## Contributing Rules
-
-### Community Comments
-
-- **Do not draft or rewrite community comments using an LLM.** This includes comments on issues, pull requests, and other community discussions.
-- Leave comments to the human contributor, including comments claiming issues.
-
-### Issues
-
-- **Features require an issue before you start.** If no issue exists for a feature, create one first.
-- If the issue is underspecified, post a comment asking for clarification before writing any code.
-- If the issue is clear but you have implementation questions, ask before starting.
-- Bug fixes, docs changes, and refactors may be submitted without a prior issue.
-
 ## Code rules
-### Branches & Commits
-
-- Branch off `main`.
-- Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, etc.
-
-### Pull Requests
-
 
 ### UI and design
 
@@ -122,11 +101,16 @@ This applies only to `$bindable()` props. Properties of a component-local `$stat
 
 ## Workflow
 
+### Community comments
+
+- **Do not draft or rewrite community comments using an LLM.** This includes comments on issues, pull requests, and other community discussions.
+- Leave comments to the human contributor, including comments claiming issues.
+
 ### 1. Before writing code: issues
 
 - **A feature needs an issue before you start.** If none exists, create one. Bug fixes, docs changes and refactors may go straight to a PR.
-- If the issue is underspecified, comment to ask for clarification before writing any code. If it is clear but you have implementation questions, ask before starting.
-- **Disclose that you are an AI agent** in every issue you create and every comment you post, including when you claim an issue.
+- If the issue is underspecified or you have implementation questions, stop and ask the human contributor to clarify before writing any code.
+- **Disclose that you are an AI agent** in every issue you create.
 - **Fill in the issue template completely.** For a feature, preferably sketch how it could look before and after.
 - The issue templates have no LLM disclosure field: add one yourself (for example under "Additional context") with your agent name, model version, how you were used (agentic / autocomplete / review) and the prompt, with credentials, tokens and private information replaced by a redacted summary.
 
