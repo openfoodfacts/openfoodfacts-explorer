@@ -7,12 +7,13 @@ import { parseUrlLocation } from '#lib/url-location.js';
 import { resolveAvailableLocale } from '#lib/i18n/index.js';
 import { withRequestLocale } from '#lib/server/request-locale.js';
 import { locationRedirect } from '#lib/server/location-redirect.js';
+import { createIndexingHandle } from '#lib/server/indexing.js';
 import { ServerTiming } from '#lib/server/timing.ts';
 import { withClientIp } from '#lib/server/client-ip.js';
 import { dev } from '$app/env';
 import { CLIENT_IP_ALLOWED_ORIGINS } from '$app/env/private';
 
-export const handle: Handle = sequence(Sentry.sentryHandle(), async ({ event, resolve }) => {
+const handleRequest: Handle = async ({ event, resolve }) => {
 	// Server timing setup
 	const startTime = performance.now();
 
@@ -59,7 +60,13 @@ export const handle: Handle = sequence(Sentry.sentryHandle(), async ({ event, re
 	clearWindow();
 
 	return resolved;
-});
+};
+
+export const handle: Handle = sequence(
+	Sentry.sentryHandle(),
+	handleRequest,
+	createIndexingHandle()
+);
 
 export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
 	const url = new URL(request.url);
