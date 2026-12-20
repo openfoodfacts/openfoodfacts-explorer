@@ -132,7 +132,10 @@
 		}
 	},
 	"help": {
-		"button": "עזרה ומקשי קיצור"
+		"button": "עזרה ומקשי קיצור",
+		"shortcuts_title": "Keyboard Shortcuts",
+		"show_shortcuts": "Show this help modal",
+		"close": "סגירה"
 	},
 	"general": {
 		"language": "שפות",
@@ -245,7 +248,9 @@
 		},
 		"moderator_mode": "Moderator Mode",
 		"dev_access_denied": "Access Denied",
-		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator."
+		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator.",
+		"search_options": "Search {label}",
+		"no_matching_options": "No matching options"
 	},
 	"folksonomy": {
 		"title": "מנוע פולקסונומיה",
@@ -608,6 +613,8 @@
 			"ingredients": "רכיבים",
 			"ingredients_list": "רשימת רכיבים",
 			"no_ingredients_image": "תמונה ללא מרכיבים",
+			"monospace_font": "Monospace font",
+			"monospace_tooltip": "Switch to monospace font to spot OCR errors (e.g. 'rn' vs 'm', 'I' vs 'l')",
 			"nutritional_information": "מידע תזונתי",
 			"no_nutrition_image": "אין תמונת ערכים תזונתיים ב{language}",
 			"serving_size": "גודל מנה",
@@ -665,6 +672,8 @@
 			},
 			"add_nutrient": "הוסף חומר מזין",
 			"remove_nutrient": "Remove nutrient",
+			"search_nutrients": "Search nutrients",
+			"no_nutrients_found": "No nutrients found",
 			"debug": "לְנַפּוֹת",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
