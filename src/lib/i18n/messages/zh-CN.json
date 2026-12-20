@@ -132,7 +132,10 @@
 		}
 	},
 	"help": {
-		"button": "帮助和快捷键"
+		"button": "帮助和快捷键",
+		"shortcuts_title": "Keyboard Shortcuts",
+		"show_shortcuts": "Show this help modal",
+		"close": "关闭"
 	},
 	"general": {
 		"language": "语言",
@@ -245,7 +248,9 @@
 		},
 		"moderator_mode": "版主模式",
 		"dev_access_denied": "拒绝访问",
-		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator."
+		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator.",
+		"search_options": "Search {label}",
+		"no_matching_options": "No matching options"
 	},
 	"folksonomy": {
 		"title": "大众分类引擎",
@@ -608,6 +613,8 @@
 			"ingredients": "成分",
 			"ingredients_list": "成分列表：",
 			"no_ingredients_image": "无成分图像",
+			"monospace_font": "Monospace font",
+			"monospace_tooltip": "Switch to monospace font to spot OCR errors (e.g. 'rn' vs 'm', 'I' vs 'l')",
 			"nutritional_information": "营养信息",
 			"no_nutrition_image": "没有 {language} 的营养成分图片",
 			"serving_size": "份量",
@@ -665,6 +672,8 @@
 			},
 			"add_nutrient": "添加营养素",
 			"remove_nutrient": "移除营养素",
+			"search_nutrients": "Search nutrients",
+			"no_nutrients_found": "No nutrients found",
 			"debug": "调试",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
