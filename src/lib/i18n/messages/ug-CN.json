@@ -132,7 +132,10 @@
 		}
 	},
 	"help": {
-		"button": "Help and Shortcuts"
+		"button": "Help and Shortcuts",
+		"shortcuts_title": "Keyboard Shortcuts",
+		"show_shortcuts": "Show this help modal",
+		"close": "Close"
 	},
 	"general": {
 		"language": "Languages",
@@ -245,7 +248,9 @@
 		},
 		"moderator_mode": "Moderator Mode",
 		"dev_access_denied": "Access Denied",
-		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator."
+		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator.",
+		"search_options": "Search {label}",
+		"no_matching_options": "No matching options"
 	},
 	"folksonomy": {
 		"title": "Folksonomy Engine",
@@ -608,6 +613,8 @@
 			"ingredients": "Ingredients",
 			"ingredients_list": "Ingredients list",
 			"no_ingredients_image": "ھېچقانداق تەركىبلىك رەسىم يوق",
+			"monospace_font": "Monospace font",
+			"monospace_tooltip": "Switch to monospace font to spot OCR errors (e.g. 'rn' vs 'm', 'I' vs 'l')",
 			"nutritional_information": "ئوزۇقلۇق ئۇچۇرى",
 			"no_nutrition_image": "No nutrition image for language {language}",
 			"serving_size": "مۇلازىمەت چوڭلۇقى",
@@ -665,6 +672,8 @@
 			},
 			"add_nutrient": "ئوزۇقلۇق قوشۇڭ",
 			"remove_nutrient": "Remove nutrient",
+			"search_nutrients": "Search nutrients",
+			"no_nutrients_found": "No nutrients found",
 			"debug": "Debug",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
