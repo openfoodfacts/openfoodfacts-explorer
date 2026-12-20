@@ -132,7 +132,10 @@
 		}
 	},
 	"help": {
-		"button": "Hjælp og genveje"
+		"button": "Hjælp og genveje",
+		"shortcuts_title": "Keyboard Shortcuts",
+		"show_shortcuts": "Show this help modal",
+		"close": "Luk"
 	},
 	"general": {
 		"language": "Sprog",
@@ -245,7 +248,9 @@
 		},
 		"moderator_mode": "Moderator Mode",
 		"dev_access_denied": "Adgang nægtet",
-		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator."
+		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator.",
+		"search_options": "Search {label}",
+		"no_matching_options": "No matching options"
 	},
 	"folksonomy": {
 		"title": "Folksonomy-motor",
@@ -608,6 +613,8 @@
 			"ingredients": "Ingredienser",
 			"ingredients_list": "Liste over ingredienser",
 			"no_ingredients_image": "Billede uden ingredienser",
+			"monospace_font": "Monospace font",
+			"monospace_tooltip": "Switch to monospace font to spot OCR errors (e.g. 'rn' vs 'm', 'I' vs 'l')",
 			"nutritional_information": "Næringsinformation",
 			"no_nutrition_image": "Intet ernæringsbillede for sprog {language}",
 			"serving_size": "Serveringsstørrelse",
@@ -665,6 +672,8 @@
 			},
 			"add_nutrient": "Tilsæt næringsstof",
 			"remove_nutrient": "Remove nutrient",
+			"search_nutrients": "Search nutrients",
+			"no_nutrients_found": "No nutrients found",
 			"debug": "Fejlfinding",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
