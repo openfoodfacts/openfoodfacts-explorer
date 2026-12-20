@@ -73,11 +73,15 @@
 		return attrs;
 	}
 
-	onMount(() => {
+	function pickRandomHeroIcons() {
 		const first = Math.floor(Math.random() * heroIcons.length);
 		const second =
 			(first + 1 + Math.floor(Math.random() * (heroIcons.length - 1))) % heroIcons.length;
-		selectedHeroIcons = [heroIcons[first], heroIcons[second]];
+		return [heroIcons[first], heroIcons[second]];
+	}
+
+	onMount(() => {
+		selectedHeroIcons = pickRandomHeroIcons();
 
 		if (window.location.pathname === '/') {
 			const language = $preferences.locale
