@@ -132,7 +132,10 @@
 		}
 	},
 	"help": {
-		"button": "Help and Shortcuts"
+		"button": "Help and Shortcuts",
+		"shortcuts_title": "Keyboard Shortcuts",
+		"show_shortcuts": "Show this help modal",
+		"close": "Закрити"
 	},
 	"general": {
 		"language": "Мови",
@@ -245,7 +248,9 @@
 		},
 		"moderator_mode": "Moderator Mode",
 		"dev_access_denied": "Access Denied",
-		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator."
+		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator.",
+		"search_options": "Search {label}",
+		"no_matching_options": "No matching options"
 	},
 	"folksonomy": {
 		"title": "Двигун фолксономії",
@@ -608,6 +613,8 @@
 			"ingredients": "Інгредієнти",
 			"ingredients_list": "Список інгредієнтів",
 			"no_ingredients_image": "Зображення без інгредієнтів",
+			"monospace_font": "Monospace font",
+			"monospace_tooltip": "Switch to monospace font to spot OCR errors (e.g. 'rn' vs 'm', 'I' vs 'l')",
 			"nutritional_information": "Інформація про харчову цінність",
 			"no_nutrition_image": "No nutrition image for language {language}",
 			"serving_size": "Розмір порції",
@@ -665,6 +672,8 @@
 			},
 			"add_nutrient": "Додати поживні речовини",
 			"remove_nutrient": "Remove nutrient",
+			"search_nutrients": "Search nutrients",
+			"no_nutrients_found": "No nutrients found",
 			"debug": "Налагодження",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
