@@ -132,7 +132,10 @@
 		}
 	},
 	"help": {
-		"button": "Guida e scorciatoie"
+		"button": "Guida e scorciatoie",
+		"shortcuts_title": "Keyboard Shortcuts",
+		"show_shortcuts": "Show this help modal",
+		"close": "Chiudi"
 	},
 	"general": {
 		"language": "Lingue",
@@ -245,7 +248,9 @@
 		},
 		"moderator_mode": "Modalità moderatore",
 		"dev_access_denied": "Accesso negato",
-		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator."
+		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator.",
+		"search_options": "Search {label}",
+		"no_matching_options": "No matching options"
 	},
 	"folksonomy": {
 		"title": "Motore di folksonomia",
@@ -608,6 +613,8 @@
 			"ingredients": "Ingredienti",
 			"ingredients_list": "Lista degli ingredienti",
 			"no_ingredients_image": "Immagine senza ingredienti",
+			"monospace_font": "Monospace font",
+			"monospace_tooltip": "Switch to monospace font to spot OCR errors (e.g. 'rn' vs 'm', 'I' vs 'l')",
 			"nutritional_information": "Informazioni nutrizionali",
 			"no_nutrition_image": "No nutrition image for language {language}",
 			"serving_size": "Porzione",
@@ -665,6 +672,8 @@
 			},
 			"add_nutrient": "Aggiungi nutrienti",
 			"remove_nutrient": "Remove nutrient",
+			"search_nutrients": "Search nutrients",
+			"no_nutrients_found": "No nutrients found",
 			"debug": "Debug",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
