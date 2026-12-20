@@ -62,7 +62,28 @@ e2e/                  # Playwright tests, mock server and fixtures
 
 ---
 
+## Contributing Rules
+
+### Community Comments
+
+- **Do not draft or rewrite community comments using an LLM.** This includes comments on issues, pull requests, and other community discussions.
+- Leave comments to the human contributor, including comments claiming issues.
+
+### Issues
+
+- **Features require an issue before you start.** If no issue exists for a feature, create one first.
+- If the issue is underspecified, post a comment asking for clarification before writing any code.
+- If the issue is clear but you have implementation questions, ask before starting.
+- Bug fixes, docs changes, and refactors may be submitted without a prior issue.
+
 ## Code rules
+### Branches & Commits
+
+- Branch off `main`.
+- Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, etc.
+
+### Pull Requests
+
 
 ### UI and design
 
