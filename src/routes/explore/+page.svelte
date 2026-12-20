@@ -39,14 +39,22 @@
 	{#if data.sections}
 		{#each data.sections as section (section.category)}
 			<section class="mb-12">
-				<h2 class="mb-4 text-2xl font-bold text-primary">Most popular {section.category}</h2>
+				<h2 class="mb-4 text-2xl font-bold text-primary">
+					{$_('explore.most_popular', {
+						values: { category: section.category },
+						default: 'Most popular {category}'
+					})}
+				</h2>
 				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{#each section.products as product (product.code)}
 						<div>
 							<div class="indicator w-full indicator-center indicator-bottom">
 								{#if product.scans_n != null}
 									<p class="indicator-item badge text-xs badge-info select-none">
-										{product.scans_n} scans
+										{$_('explore.scans_count', {
+											values: { count: product.scans_n },
+											default: '{count} scans'
+										})}
 									</p>
 								{/if}
 								<WcProductCard product={data.productCardsByCode[product.code] ?? product} />
