@@ -102,8 +102,9 @@
 		<a
 			href={resolve('/facets/[facet]/[value]', { facet: 'editors', value: user })}
 			class="btn mt-4 w-full btn-outline"
-			>{$_('dashboard.view_all_edits', { default: 'View all edits' })}</a
 		>
+			{$_('dashboard.view_all_edits', { default: 'View all edits' })}
+		</a>
 	</section>
 {/if}
 
@@ -121,7 +122,8 @@
 		<a
 			href={resolve('/facets/[facet]/[value]', { facet: 'photographers', value: user })}
 			class="btn mt-4 w-full btn-outline"
-			>{$_('dashboard.view_all_photographs', { default: 'View all photographs' })}</a
 		>
+			{$_('dashboard.view_all_photographs', { default: 'View all photographs' })}
+		</a>
 	</section>
 {/if}

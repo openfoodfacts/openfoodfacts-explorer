@@ -1,65 +1,43 @@
 # Agent Guide — Open Food Facts Explorer
 
-This is the canonical guide for AI agents working on this repository.
-**Read this file before doing anything else.**
+This is the canonical guide for AI agents working on this repository. **Read it before doing anything else.**
+Humans should read [CONTRIBUTING.md](docs/CONTRIBUTING.md) instead.
 
-> Humans contributing code should read [CONTRIBUTING.md](docs/CONTRIBUTING.md) instead.
-> This file is intentionally structured for machine consumption.
+Open Food Facts Explorer is a responsive, mobile-first **SvelteKit** frontend for browsing, searching and editing Open Food Facts product data.
 
----
-
-## Project Overview
-
-Open Food Facts Explorer is a **SvelteKit** frontend for the Open Food Facts database.
-It provides a responsive, mobile-first interface for browsing, searching, and editing food product data.
-
-**Stack:** SvelteKit · TypeScript · Vite · TailwindCSS v4 · DaisyUI v5 · pnpm · svelte-i18n · Iconify
+**Stack:** SvelteKit · Svelte 5 (runes) · TypeScript · Vite · TailwindCSS v4 · DaisyUI v5 · pnpm · svelte-i18n · Iconify · Vitest · Playwright
 
 ---
 
-## Bootstrap
+## Setup
 
-Run these commands in order every time you start work in a fresh environment:
+Run once in every fresh environment:
 
 ```bash
+# Create the local environment file (the app does not start without it)
 cp .env.example .env
+
+# Install dependencies exactly as locked
 pnpm install --frozen-lockfile
 ```
 
----
+Calls to the real Open Food Facts APIs fail in sandboxed environments. This is expected: focus on UI and code correctness. The e2e tests use a local mock API and work offline.
 
-## Key Commands
+## Commands
 
-| Command         | Purpose                                                  | Approx. time       |
-| --------------- | -------------------------------------------------------- | ------------------ |
-| `pnpm dev`      | Start dev server at <http://localhost:5173>              | ~3s (runs forever) |
-| `pnpm build`    | Production build                                         | ~20s               |
-| `pnpm check`    | TypeScript + Svelte type check                           | ~10s               |
-| `pnpm lint`     | Prettier + ESLint                                        | ~15s               |
-| `pnpm format`   | Auto-format all files                                    | ~5s                |
-| `pnpm test:e2e` | Playwright smoke tests against a mocked API (see `e2e/`) | ~1min              |
+| Command         | Purpose                                                    | Approx. time       |
+| --------------- | ---------------------------------------------------------- | ------------------ |
+| `pnpm dev`      | Dev server at <http://localhost:5173>                      | ~3s (runs forever) |
+| `pnpm format`   | Auto-format all files (Prettier)                           | ~5s                |
+| `pnpm lint`     | `prettier --check` + ESLint                                | ~15s               |
+| `pnpm check`    | TypeScript + Svelte type check                             | ~10s               |
+| `pnpm test`     | Vitest unit tests (`*.test.ts` next to the source)         | ~5s                |
+| `pnpm build`    | Production build                                           | ~20s               |
+| `pnpm test:e2e` | Playwright tests in `e2e/` (`*.e2e.ts`) against a mock API | ~1min              |
 
-> External API calls to OpenFoodFacts will fail in sandboxed environments — this is expected. Focus on UI and code correctness.
+`pnpm test:e2e` builds the app itself. Before the first run, install the browser with `pnpm exec playwright install chromium`. Set `E2E_SKIP_BUILD=1` to reuse an existing `build/`.
 
----
-
-## Pre-PR Validation (mandatory)
-
-Before opening any pull request, run all of the following and fix every error:
-
-```bash
-pnpm format
-pnpm lint
-pnpm check
-pnpm test
-pnpm build
-```
-
-No PR should be opened with lint errors, type errors, or build failures.
-
----
-
-## Source Structure
+## Source structure
 
 ```text
 src/
@@ -67,96 +45,48 @@ src/
 ├── lib/
 │   ├── api/          # External API integration (OFF, Folksonomy, Prices, Search)
 │   ├── ui/           # Reusable Svelte components and forms
-│   ├── i18n/         # svelte-i18n messages and setup
-│   └── stores/       # Svelte stores for state management
-├── params/           # SvelteKit parameter matchers
+│   ├── i18n/         # svelte-i18n setup; messages/ holds the locale files
+│   ├── knowledgepanels/  # Knowledge panel components
+│   └── stores/       # Svelte stores
+├── params.ts         # SvelteKit parameter matchers (e.g. barcode)
 └── app.html          # HTML shell
+e2e/                  # Playwright tests, mock server and fixtures
 ```
 
-**Key areas:**
-
-| Path                             | Purpose                    |
-| -------------------------------- | -------------------------- |
-| `src/routes/products/[barcode]/` | Product detail pages       |
-| `src/routes/search/`             | Search                     |
-| `src/routes/settings/`           | User preferences           |
-| `src/lib/ui/edit-product-steps/` | Product editing forms      |
-| `src/lib/knowledgepanels/`       | Knowledge panel components |
+| Path                             | Purpose               |
+| -------------------------------- | --------------------- |
+| `src/routes/products/[barcode]/` | Product detail pages  |
+| `src/routes/search/`             | Search                |
+| `src/routes/settings/`           | User preferences      |
+| `src/lib/ui/edit-product-steps/` | Product editing forms |
 
 ---
 
-## Contributing Rules
+## Code rules
 
-### Issues
+### UI and design
 
-- **Features require an issue before you start.** If no issue exists for a feature, create one first.
-- If the issue is underspecified, post a comment asking for clarification before writing any code.
-- If the issue is clear but you have implementation questions, ask before starting.
-- Bug fixes, docs changes, and refactors may be submitted without a prior issue.
-
-### Branches & Commits
-
-- Branch off `main`.
-- Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, etc.
-
-### Issues
-
-- **Always fill in the Issue template completely** — every section, including the LLM disclosure.
-- Preferably, propose a sketch of how the feature could look like before and after
-- In the LLM disclosure section, state your agent name, model version, and how it was used (agentic / autocomplete / review) with the prompt you used. Replace credentials, tokens, and private information in the prompt with a redacted summary.
-- **Always disclose that you are an AI agent** on the issue (when creating it or commenting it).
-
-### Pull Requests
-
-- **If your PR addresses an issue, link it** using a closing keyword: `Fixes: #N` or `Closes: #N`.
-- **Always fill in the PR template completely** — every section, including the LLM disclosure.
-- In the LLM disclosure section, state your agent name, model version, and how it was used (agentic / autocomplete / review) with the prompt you used
-- **Always disclose that you are an AI agent** both on the issue (when claiming it) and in the PR.
-- Do not open a PR with failing lint, type errors, or build failures.
-- Add a before/after screenshot if your change is visual
-- Format your PR title according to semantic best practises (for example: fix(product-page): Repair this broken button )
-
-### UI & Design
-
-- **Read [DESIGN.md](docs/DESIGN.md) before writing any UI code.** It defines the component patterns, colour tokens, button hierarchy, and responsive conventions.
-- Always use DaisyUI semantic tokens (`bg-primary`, `text-base-content`) — never hardcode hex values.
-- Follow the button priority hierarchy defined in DESIGN.md.
+- **Read [docs/DESIGN.md](docs/DESIGN.md) before writing any UI code.** It defines component patterns, colour tokens, the button priority hierarchy and responsive conventions; follow them.
+- Use DaisyUI semantic tokens (`bg-primary`, `text-base-content`). Never hardcode hex values.
 
 ### Internationalisation
 
-- **All user-facing strings must go through svelte-i18n.**
-- Always provide a `default` fallback: `$_('some.key', { default: 'Fallback text' })`.
-- Add new keys to `src/lib/i18n/messages/en-US.json` first.
+- **Every user-facing string goes through svelte-i18n**, always with a `default` fallback: `$_('some.key', { default: 'Fallback text' })`. Import `_` from `#lib/i18n/index.js`.
+- Add new keys to `src/lib/i18n/messages/en-US.json` first. It is the Crowdin source file; the other locale files are synced from Crowdin.
 
-### Internal paths
+### Internal links
 
-- Use `resolve` from `#lib/paths.js` for internal links instead of SvelteKit's `$app/paths` resolver. It preserves the active language and region prefix.
-- When resolving a path from a request URL outside a page component, use `resolveForUrl` from `#lib/paths.js`.
-- OAuth callback URLs are fixed, allowlisted endpoints: use `resolve` from `$app/paths` without a location prefix for these paths.
-
----
-
-## Common Issues
-
-| Problem                             | Cause                                             | Fix                                                                          |
-| ----------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `Internal Error` or fetch failures  | External APIs blocked in sandbox                  | Expected — ignore for UI work                                                |
-| Build fails after dependency change | Stale lockfile                                    | `rm -rf node_modules pnpm-lock.yaml && pnpm install`                         |
-| App won't start                     | Missing `.env`                                    | `cp .env.example .env`                                                       |
-| CI fails on lint/format             | Unformatted code                                  | `pnpm format && pnpm lint`                                                   |
-| `binding_property_non_reactive`     | `bind:prop={obj.subprop}` on a `$bindable()` prop | Use one-way `value` + `oninput` that reassigns the parent object (see below) |
+- Use `resolve` from `#lib/paths.js`, not SvelteKit's `$app/paths`: it keeps the active language and region prefix.
+- Outside a page component, to resolve a path from a request URL, use `resolveForUrl` from `#lib/paths.js`.
+- Exception: OAuth callback URLs are fixed, allowlisted endpoints. Build them with `resolve` from `$app/paths`, without a location prefix.
 
 ### Svelte 5: `binding_property_non_reactive`
 
-In Svelte 5 runes mode, `bind:` on a child component cannot target a sub-property of a `$bindable()` prop. For example, `bind:packagings={product.packagings}` warns because `product` is a `$bindable()` proxy — its sub-properties are not individually reactive binding targets.
+In runes mode, `bind:` on a child component cannot target a sub-property of a `$bindable()` prop. For example, `bind:packagings={product.packagings}` warns because `product` is a `$bindable()` proxy whose sub-properties are not reactive binding targets. Pick the simplest fix:
 
-**Fix patterns (pick the simplest that fits):**
+1. **Pass the whole object** (preferred when the child needs several sub-properties): make the child accept `product` as a `$bindable()` prop, read sub-properties inside it, and update with `product = { ...product, subprop: newValue }`.
+2. **One-way value + `oninput`** for native elements: replace ``bind:value={product[`key_${dynamic}`]}`` with
 
-1. **Pass the whole object:**
-   Change the child component to accept `product` as a `$bindable()` prop and access sub-properties internally. Mutate via `product = { ...product, subprop: newValue }`. This is the preferred approach when the child needs multiple sub-properties.
-
-2. **One-way value + oninput:**
-   For native elements (e.g. `<textarea>`), replace ``bind:value={product[`key_${dynamic}`]}`` with a controlled input:
    ```svelte
    <textarea
    	value={product[`key_${dynamic}`] ?? ''}
@@ -165,10 +95,69 @@ In Svelte 5 runes mode, `bind:` on a child component cannot target a sub-propert
    	}}></textarea>
    ```
 
-**Note:** This limitation applies only to `$bindable()` props. Properties of a component-local `$state({...})` object are reactive and can be used as `bind:` targets directly.
+This applies only to `$bindable()` props. Properties of a component-local `$state({...})` object can be `bind:` targets directly.
 
 ---
 
-## What This Project Does Not Have
+## Workflow
 
-- **Limited test coverage.** The project has a test runner (Vitest) but few tests currently exist. Always run `pnpm test` before opening a PR to ensure consistency with CI. Supplement automated tests with manual validation: run the dev server and verify that navigation, search UI, and settings page work without console errors.
+### 1. Before writing code: issues
+
+- **A feature needs an issue before you start.** If none exists, create one. Bug fixes, docs changes and refactors may go straight to a PR.
+- If the issue is underspecified, comment to ask for clarification before writing any code. If it is clear but you have implementation questions, ask before starting.
+- **Disclose that you are an AI agent** in every issue you create and every comment you post, including when you claim an issue.
+- **Fill in the issue template completely.** For a feature, preferably sketch how it could look before and after.
+- The issue templates have no LLM disclosure field: add one yourself (for example under "Additional context") with your agent name, model version, how you were used (agentic / autocomplete / review) and the prompt, with credentials, tokens and private information replaced by a redacted summary.
+
+### 2. Branches and commits
+
+- Branch off `main`.
+- Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (`feat:`, `fix:`, `docs:`, `refactor:`, `chore:`, …).
+- The Husky pre-commit hook formats staged files. Do not skip it.
+
+### 3. Before opening a PR (mandatory)
+
+Run everything CI runs, and fix every error. **Never open a PR with failing format, lint, type check, tests or build.**
+
+```bash
+# Format, then run the same checks as CI
+pnpm format
+pnpm lint
+pnpm check
+pnpm test
+pnpm build
+pnpm test:e2e
+```
+
+Then validate manually: run `pnpm dev` and check that navigation, the search UI, the settings page and whatever you changed work without console errors.
+
+### 4. Opening the PR
+
+- **Title:** semantic, as in `fix(product-page): Repair this broken button`. CI checks it; allowed types are `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore`, `revert`, `l10n`, `taxonomy`.
+- **Body: always use the PR template, filled in completely.** `gh pr create --body` and the API skip the template, so never write the body from scratch: copy [`.github/pull_request_template.md`](.github/pull_request_template.md) to a temporary file outside the repository, fill it in, and pass it with `--body-file`:
+
+  ```bash
+  # Copy the template outside the repository, then fill in every section
+  cp .github/pull_request_template.md "${TMPDIR:-/tmp}/pr-body.md"
+
+  # Open the PR with the filled-in template as its body
+  gh pr create --title "fix(scope): Short summary" --body-file "${TMPDIR:-/tmp}/pr-body.md"
+  ```
+
+- Keep all the headings. Write `N/A` in a section that does not apply, and tick only the checkboxes that are true.
+- **Related issue:** if the PR addresses an issue, link it with a closing keyword (`Fixes: #N` or `Closes: #N`). Every feature PR must link its issue.
+- **LLM disclosure:** tick "I used an LLM / AI agent" and state your agent name, model version, how you were used (agentic / autocomplete / review) and the prompt you used, redacted as for issues.
+- **Screenshot or video:** add before/after screenshots if the change is visual.
+- Outside contributors may have at most 3 open PRs; a workflow closes any extra one automatically.
+
+---
+
+## Troubleshooting
+
+| Problem                                 | Cause                               | Fix                                                                         |
+| --------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------- |
+| `Internal Error` or fetch failures      | External APIs blocked in sandbox    | Expected; ignore for UI work                                                |
+| App won't start                         | Missing `.env`                      | `cp .env.example .env`                                                      |
+| CI fails on lint/format                 | Unformatted code                    | `pnpm format`, then `pnpm lint`                                             |
+| Build fails after a dependency change   | Stale `node_modules`                | `rm -rf node_modules`, then `pnpm install`; commit `pnpm-lock.yaml` changes |
+| `binding_property_non_reactive` warning | `bind:` on a `$bindable()` sub-prop | See [Svelte 5](#svelte-5-binding_property_non_reactive) above               |

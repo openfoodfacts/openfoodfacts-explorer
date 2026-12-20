@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import type { Alternate } from '#lib/canonical/shared.js';
 
 	type Props = {
 		title: string;
@@ -7,6 +8,7 @@
 		imageUrl?: string;
 		url?: string;
 		canonicalUrl?: string;
+		alternates?: Alternate[];
 		type?: 'website' | 'product' | 'article' | 'profile';
 	};
 
@@ -16,6 +18,7 @@
 		imageUrl = '',
 		url = page.url.toString(),
 		canonicalUrl,
+		alternates = [],
 		type = 'website'
 	}: Props = $props();
 
@@ -29,6 +32,9 @@
 	{#if canonicalUrl}
 		<link rel="canonical" href={canonicalUrl} />
 	{/if}
+	{#each alternates as { hreflang, href } (hreflang)}
+		<link rel="alternate" {hreflang} {href} />
+	{/each}
 	<meta property="og:logo" content="/favicon.ico" />
 	<meta name="description" content={description} />
 

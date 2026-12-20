@@ -27,6 +27,14 @@
 		"dashboard": "Dashboard"
 	},
 	"oauth": {
+		"login_callback": {
+			"in_progress": "Logging in...",
+			"redirect_shortly": "You will be redirected shortly.",
+			"success": "Login Successful",
+			"redirecting": "Redirecting...",
+			"failed": "Login Failed",
+			"try_again": "Try Again"
+		},
 		"logout": {
 			"in_progress": "Logging out…",
 			"failed": "Logout could not be verified. Please try again.",
@@ -1186,7 +1194,9 @@
 		"random_product": "Random Product",
 		"random_product_desc": "Feeling lucky? Discover a random product from our database.",
 		"learn_more": "Learn More",
-		"learn_more_desc": "Find out how Open Food Facts works and how you can help."
+		"learn_more_desc": "Find out how Open Food Facts works and how you can help.",
+		"most_popular": "Most popular {category}",
+		"scans_count": "{count} scans"
 	},
 	"compare": {
 		"page_title": "Compare Products",

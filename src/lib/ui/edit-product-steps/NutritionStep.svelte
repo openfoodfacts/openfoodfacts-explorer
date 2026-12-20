@@ -388,9 +388,9 @@
 				<IconMdiClose class="h-5 w-5 text-primary" />
 			</button>
 			<IconMdiInformation class="mt-0.5 h-6 w-6 flex-shrink-0 text-primary" />
-			<span class="p-6 text-sm text-base-content/80 sm:text-base"
-				>{$_('product.edit.info.nutrition')}</span
-			>
+			<span class="p-6 text-sm text-base-content/80 sm:text-base">
+				{$_('product.edit.info.nutrition')}
+			</span>
 		</div>
 	{/if}
 {/if}
@@ -525,8 +525,10 @@
 							<span class="flex min-w-0 grow items-center gap-1 sm:gap-2">
 								<span
 									class="min-w-0 leading-tight break-words hyphens-auto whitespace-normal sm:truncate"
-									title={label}>{label}</span
+									title={label}
 								>
+									{label}
+								</span>
 
 								{#if EMPTY_NUTRIENT_TOOLTIPS[nutrient] && (product.nutriments?.[nutrient] === undefined || product.nutriments?.[nutrient] === null || (product.nutriments?.[nutrient] as unknown) === '')}
 									<InfoTooltip text={$_(EMPTY_NUTRIENT_TOOLTIPS[nutrient])} />
@@ -578,8 +580,10 @@
 							>
 								<span
 									class="min-w-0 leading-tight break-words hyphens-auto whitespace-normal sm:truncate"
-									title={label}>{label}</span
+									title={label}
 								>
+									{label}
+								</span>
 							</span>
 							<input
 								id={`${nutrient}-input`}
