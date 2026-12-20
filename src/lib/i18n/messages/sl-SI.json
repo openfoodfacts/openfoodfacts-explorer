@@ -132,7 +132,10 @@
 		}
 	},
 	"help": {
-		"button": "Help and Shortcuts"
+		"button": "Help and Shortcuts",
+		"shortcuts_title": "Keyboard Shortcuts",
+		"show_shortcuts": "Show this help modal",
+		"close": "Zapri"
 	},
 	"general": {
 		"language": "Jeziki",
@@ -245,7 +248,9 @@
 		},
 		"moderator_mode": "Moderator Mode",
 		"dev_access_denied": "Access Denied",
-		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator."
+		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator.",
+		"search_options": "Search {label}",
+		"no_matching_options": "No matching options"
 	},
 	"folksonomy": {
 		"title": "Folksonomski mehanizem",
@@ -608,6 +613,8 @@
 			"ingredients": "Sestavine",
 			"ingredients_list": "Seznam sestavin",
 			"no_ingredients_image": "Slika brez sestavin",
+			"monospace_font": "Monospace font",
+			"monospace_tooltip": "Switch to monospace font to spot OCR errors (e.g. 'rn' vs 'm', 'I' vs 'l')",
 			"nutritional_information": "Hranilne informacije",
 			"no_nutrition_image": "No nutrition image for language {language}",
 			"serving_size": "Velikost serviranja",
@@ -665,6 +672,8 @@
 			},
 			"add_nutrient": "Dodajte hranilo",
 			"remove_nutrient": "Remove nutrient",
+			"search_nutrients": "Search nutrients",
+			"no_nutrients_found": "No nutrients found",
 			"debug": "Odpravljanje napak",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
