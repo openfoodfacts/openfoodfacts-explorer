@@ -5,7 +5,7 @@
 	import { _ } from '#lib/i18n/index.js';
 	import type { PageProps } from './$types';
 	import WcProductCard from '#lib/ui/WcProductCard.svelte';
-	import { goto } from '$app/navigation';
+	import { goto } from '#lib/navigation.js';
 
 	let { data }: PageProps = $props();
 	let searchQuery = $state('');
@@ -23,7 +23,7 @@
 />
 
 <section class="flex flex-col items-center justify-center bg-base-100 px-4 py-12">
-	<Logo />
+	<Logo fetchpriority="high" />
 	<h1 class="mb-2 text-center text-4xl font-bold text-primary drop-shadow-lg sm:text-5xl">
 		{$_('explore.title')}
 	</h1>
@@ -39,14 +39,24 @@
 	{#if data.sections}
 		{#each data.sections as section (section.category)}
 			<section class="mb-12">
-				<h2 class="mb-4 text-2xl font-bold text-primary">Most popular {section.category}</h2>
+				<h2 class="mb-4 text-2xl font-bold text-primary">
+					{$_('explore.most_popular', {
+						values: { category: section.category },
+						default: 'Most popular {category}'
+					})}
+				</h2>
 				<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 					{#each section.products as product (product.code)}
 						<div>
 							<div class="indicator w-full indicator-center indicator-bottom">
-								<p class="indicator-item badge text-xs badge-info select-none">
-									{product.scans_n} scans
-								</p>
+								{#if product.scans_n != null}
+									<p class="indicator-item badge text-xs badge-info select-none">
+										{$_('explore.scans_count', {
+											values: { count: product.scans_n },
+											default: '{count} scans'
+										})}
+									</p>
+								{/if}
 								<WcProductCard product={data.productCardsByCode[product.code] ?? product} />
 							</div>
 						</div>

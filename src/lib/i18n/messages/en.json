@@ -18,7 +18,7 @@
 		"welcome": "User Menu"
 	},
 	"search": {
-		"title": "Search - {query} - Open Food Facts Explorer",
+		"title": "Search - {query}",
 		"placeholder": "Query or barcode",
 		"go": "Go",
 		"scan": "Scan a barcode",
@@ -77,6 +77,9 @@
 		"remove_include_name": "Remove {name} filter",
 		"remove_exclude_name": "Remove exclude {name} filter",
 		"see_all_count": "See all ({count})",
+		"sort_popularity": "Popularity",
+		"off": "Off",
+		"on": "On",
 		"barcode_placeholder": "Barcode (e.g. 1234567890123)",
 		"barcode_validation_title": "Barcode must contain digits only",
 		"enter_barcode_below": "Enter the barcode below.",
@@ -215,6 +218,9 @@
 		"not_logged_in": "Not logged in",
 		"github_link": "GitHub",
 		"github_cta": "Help us improve Explorer on GitHub",
+		"recent_commits": "Recent commits in this version",
+		"commits_loading": "Loading commits…",
+		"commits_unavailable": "Commit history is unavailable.",
 		"github_help_text": "Help us improve Open Food Facts Explorer!",
 		"admin_tools": {
 			"title": "Admin tools",
@@ -264,6 +270,12 @@
 		"classify_products_desc": "Enable personalized product classification based on your preferences.",
 		"use_default": "Use default preferences",
 		"default_description": "Nutri-Score, Green-Score and food processing level (NOVA)",
+		"loading": "Loading preferences…",
+		"expand_all": "Expand all",
+		"collapse_all": "Collapse all",
+		"reset_confirm_title": "Use default preferences?",
+		"reset_confirm_body": "Your current choices will be replaced with the default preferences.",
+		"reset_confirm_action": "Use defaults",
 		"options": {
 			"not_important": "Not important",
 			"important": "Important",
@@ -272,8 +284,12 @@
 		}
 	},
 	"product": {
-		"title": "{productName} - Open Food Facts Explorer",
+		"title": "{productName}",
 		"description": "Product page for {productName} on Open Food Facts Explorer",
+		"app_strip": {
+			"text": "Scan barcodes to get the Nutri-Score, the Green-Score and more!",
+			"get_app": "Get the app"
+		},
 		"card": {
 			"aria_label": "Go to product {productName} with code {productCode}",
 			"aria_label_no_name": "Go to product with code {productCode}"
@@ -399,6 +415,7 @@
 			"report_problem": "Report a Problem"
 		},
 		"edit": {
+			"food_only": "Editing is currently available only for food products.",
 			"sidebar_navigation": "Product edit sections",
 			"sidebar": {
 				"collapse_all": "Collapse All",
@@ -579,6 +596,7 @@
 				"vitamin-d": "Vitamin D"
 			},
 			"additional_nutrients": "Additional nutrients",
+			"other_nutrients": "Others",
 			"nutrients_load_failed": "The complete nutrient list could not be loaded.",
 			"comment": "Comment",
 			"comment_placeholder": "Add a comment to this edit",
@@ -592,6 +610,7 @@
 			"debug": "Debug",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
+			"swap_energy_units": "Swap units",
 			"si_grams": "g",
 			"si_milligrams": "mg",
 			"si_micrograms": "µg",
@@ -848,6 +867,41 @@
 		"mobile_nav": "Mobile navigation menu"
 	},
 	"facets": {
+		"names": {
+			"countries": "Countries",
+			"nutrition-grades": "Nutrition grades",
+			"nova-groups": "NOVA groups",
+			"environmental-score": "Green-Score",
+			"brands": "Brands",
+			"categories": "Categories",
+			"labels": "Labels",
+			"packaging": "Packaging",
+			"origins": "Origins of ingredients",
+			"manufacturing-places": "Manufacturing or processing places",
+			"packager-codes": "Traceability codes",
+			"ingredients": "Ingredients",
+			"additives": "Additives",
+			"vitamins": "Added vitamins",
+			"minerals": "Added minerals",
+			"amino-acids": "Added amino acids",
+			"nucleotides": "Added nucleotides",
+			"other-nutritional-substances": "Other nutritional substances added",
+			"allergens": "Allergens",
+			"traces": "Traces",
+			"misc": "Miscellaneous",
+			"languages": "Languages",
+			"contributors": "Contributors",
+			"editors": "Editors",
+			"photographers": "Photographers",
+			"states": "States",
+			"data-sources": "Data sources",
+			"entry-dates": "Entry dates",
+			"last-edit-dates": "Last edit dates",
+			"last-check-dates": "Last check dates",
+			"teams": "Teams"
+		},
+		"heading": "Exploring {facet}",
+		"value_heading": "Exploring {facet}: {value}",
 		"category_general": "General",
 		"category_nutrition": "Nutrition & Health",
 		"category_packaging": "Packaging & Origin",
@@ -921,12 +975,17 @@
 			"photographers": "e.g. username...",
 			"entry_dates": "e.g. 2024-01..."
 		},
-		"facet_website_title": "Exploring {facet} - Open Food Facts Explorer",
+		"facet_website_title": "Exploring {facet}",
 		"facet_website_description": "Discover the {facet} category on Open Food Facts Explorer.",
-		"facet_value_website_title": "Exploring {facet}: {value} - Open Food Facts Explorer",
+		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Discover the {value} category on Open Food Facts Explorer.",
 		"facet_back_to_list": "Back to facets",
-		"facet_back_to_overview": "Back to {facet} overview"
+		"facet_back_to_overview": "Back to {facet} overview",
+		"knowledge_panels": "Knowledge panels",
+		"search_options": "Search options",
+		"products": "Products",
+		"name": "Name",
+		"code": "Code"
 	},
 	"landing": {
 		"title": "Open Food Facts Explorer",
@@ -946,7 +1005,7 @@
 	"dashboard": {
 		"products_created": "Products created",
 		"products_edited": "Products edited",
-		"html_title": "User Profile - {user} - Open Food Facts Explorer",
+		"html_title": "User Profile - {user}",
 		"title": "User Profile of {user}",
 		"has_created": "Has Created",
 		"has_edited": "Has Edited",
