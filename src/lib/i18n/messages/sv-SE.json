@@ -132,7 +132,10 @@
 		}
 	},
 	"help": {
-		"button": "Hjälp och genvägar"
+		"button": "Hjälp och genvägar",
+		"shortcuts_title": "Keyboard Shortcuts",
+		"show_shortcuts": "Show this help modal",
+		"close": "Stäng"
 	},
 	"general": {
 		"language": "Språk",
@@ -245,7 +248,9 @@
 		},
 		"moderator_mode": "Moderatorläge",
 		"dev_access_denied": "Åtkomst nekad",
-		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator."
+		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator.",
+		"search_options": "Search {label}",
+		"no_matching_options": "No matching options"
 	},
 	"folksonomy": {
 		"title": "Folksonomy Engine",
@@ -608,6 +613,8 @@
 			"ingredients": "Ingredienser",
 			"ingredients_list": "Ingredienslista",
 			"no_ingredients_image": "Ingen ingrediensbild",
+			"monospace_font": "Monospace font",
+			"monospace_tooltip": "Switch to monospace font to spot OCR errors (e.g. 'rn' vs 'm', 'I' vs 'l')",
 			"nutritional_information": "Näringsinformation",
 			"no_nutrition_image": "Ingen näringsbild för språket {language}",
 			"serving_size": "Portionsstorlek",
@@ -665,6 +672,8 @@
 			},
 			"add_nutrient": "Lägg till näringsämne",
 			"remove_nutrient": "Ta bort näringsämne",
+			"search_nutrients": "Search nutrients",
+			"no_nutrients_found": "No nutrients found",
 			"debug": "Felsök",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
