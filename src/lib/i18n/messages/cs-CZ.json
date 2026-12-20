@@ -132,7 +132,10 @@
 		}
 	},
 	"help": {
-		"button": "Nápověda a zkratky"
+		"button": "Nápověda a zkratky",
+		"shortcuts_title": "Keyboard Shortcuts",
+		"show_shortcuts": "Show this help modal",
+		"close": "Zavřít"
 	},
 	"general": {
 		"language": "Jazyky",
@@ -245,7 +248,9 @@
 		},
 		"moderator_mode": "Režim moderátora",
 		"dev_access_denied": "Přístup odepřen",
-		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator."
+		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator.",
+		"search_options": "Search {label}",
+		"no_matching_options": "No matching options"
 	},
 	"folksonomy": {
 		"title": "Folksonomický motor",
@@ -608,6 +613,8 @@
 			"ingredients": "Složení",
 			"ingredients_list": "Složení",
 			"no_ingredients_image": "Obrázek bez ingrediencí",
+			"monospace_font": "Monospace font",
+			"monospace_tooltip": "Switch to monospace font to spot OCR errors (e.g. 'rn' vs 'm', 'I' vs 'l')",
 			"nutritional_information": "Nutriční informace",
 			"no_nutrition_image": "Pro jazyk {language} chybí obrázek o výživě",
 			"serving_size": "Velikost porce",
@@ -665,6 +672,8 @@
 			},
 			"add_nutrient": "Přidejte živiny",
 			"remove_nutrient": "Odstranit živinu",
+			"search_nutrients": "Search nutrients",
+			"no_nutrients_found": "No nutrients found",
 			"debug": "Ladit",
 			"si_kilojoules": "kJ",
 			"si_kilocalories": "kcal",
