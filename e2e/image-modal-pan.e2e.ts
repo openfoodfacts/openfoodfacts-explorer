@@ -177,6 +177,51 @@ test.describe('image viewer pan', () => {
 		expect(await readTranslation(image), 'image stays put after the blur').toEqual(afterBlur);
 	});
 
+	// Covers the hybrid-device case flagged in review: a physical mouse moves with no button
+	// pressed while a touch drag is live. The window listener used to reach the pan math and
+	// jump the image because prev still held the touch coordinates. mouseMoveListener now
+	// returns early when dragPointer !== 'mouse'.
+	test('a bare mouse move during a touch drag does not disrupt the pan', async ({
+		page,
+		hasTouch
+	}) => {
+		test.skip(!hasTouch, 'Needs touch input');
+		const { image, container, center } = await openViewer(page);
+		const touch = await touchscreen(page);
+
+		await touch.start(center.x, center.y);
+		await touch.move(center.x + 40, center.y);
+		await expect.poll(() => readTranslation(image)).toEqual({ x: 40, y: 0 });
+
+		// Dispatch a synthetic unbuttoned mouse move far from the touch point. The listener
+		// must ignore it because dragPointer is 'touch', not mix its coordinates into prev.
+		await page.evaluate(() => {
+			window.dispatchEvent(
+				new MouseEvent('mousemove', {
+					clientX: 9999,
+					clientY: 9999,
+					buttons: 0,
+					bubbles: true
+				})
+			);
+		});
+		expect(
+			await readTranslation(image),
+			'mouse move during a touch drag must not pan'
+		).toEqual({ x: 40, y: 0 });
+		await expect(container, 'touch drag must stay active').toHaveClass(/cursor-grabbing/);
+
+		// Next touch move continues from the real touch position, not from the stray mouse coords.
+		await touch.move(center.x + 60, center.y);
+		await expect
+			.poll(() => readTranslation(image), {
+				message: 'touch drag continues normally after a stray mouse move'
+			})
+			.toEqual({ x: 60, y: 0 });
+
+		await touch.end();
+	});
+
 	// Covers releasing the button outside the browser viewport and the context-menu cases: the
 	// window never sees the mouseup, but the next mousemove arrives with e.buttons === 0.
 	test('a mouse move with buttons released ends the drag', async ({ page }) => {

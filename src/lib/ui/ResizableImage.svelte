@@ -58,22 +58,26 @@
 		};
 
 		const mouseMoveListener = (e: MouseEvent) => {
-			if (isDragging) {
-				// If the button was released without a mouseup reaching us (released
-				// outside the browser viewport, a context menu taking over the event,
-				// or the primary button swapped away), e.buttons is 0 and the drag
-				// should end on the next move the window sees. Scoped to mouse drags
-				// so a hybrid-device mouse move during a touch drag can't freeze the pan.
-				if (dragPointer === 'mouse' && e.buttons === 0) {
-					isDragging = false;
-					dragPointer = null;
-					return;
-				}
-				const dx = e.clientX - prev.x;
-				const dy = e.clientY - prev.y;
-				translation = { x: translation.x + dx, y: translation.y + dy };
-				prev = { x: e.clientX, y: e.clientY };
+			// Only a mouse-owned drag reads this listener. A touch drag also sets
+			// isDragging, and on a hybrid device a bare mouse move during a touch
+			// drag would otherwise reach the pan math below with e.clientX/Y
+			// measured against prev's touch coordinates, jumping the image.
+			if (!isDragging || dragPointer !== 'mouse') {
+				return;
 			}
+			// If the button was released without a mouseup reaching us (released
+			// outside the browser viewport, a context menu taking over the event,
+			// or the primary button swapped away), e.buttons is 0 and the drag
+			// should end on the next move the window sees.
+			if (e.buttons === 0) {
+				isDragging = false;
+				dragPointer = null;
+				return;
+			}
+			const dx = e.clientX - prev.x;
+			const dy = e.clientY - prev.y;
+			translation = { x: translation.x + dx, y: translation.y + dy };
+			prev = { x: e.clientX, y: e.clientY };
 		};
 
 		const touchMoveListener = (e: TouchEvent) => {
