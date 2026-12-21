@@ -401,7 +401,9 @@
 		"sections": {
 			"product": "Product",
 			"barcode_info": "Barcode information",
-			"health": "Health & Nutrition",
+			"ingredients": "Ingredients",
+			"nutrition": "Nutrition",
+			"health_card": "Health",
 			"environment": "Environment & Sustainability",
 			"knowledge_panels": "Analysis & Insights",
 			"datasources": "Data Sources",
@@ -732,7 +734,9 @@
 				"add_packaging_image": "Add a photo of the packaging",
 				"add_ingredients_image": "Add a photo of the ingredients",
 				"add_nutrition_facts": "Add nutrition facts"
-			}
+			},
+			"expand_all": "Expand all",
+			"collapse_all": "Collapse all"
 		},
 		"external_sources": {
 			"title": "External sources",
