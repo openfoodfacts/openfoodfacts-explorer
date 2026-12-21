@@ -473,12 +473,7 @@
 			{$_('contribute_link')}
 		</a>
 
-		<a
-			class="btn link btn-outline"
-			href={proPlatformUrl}
-			target="_blank"
-			rel="noopener noreferrer"
-		>
+		<a class="btn link btn-outline" href={proPlatformUrl} target="_blank" rel="noopener noreferrer">
 			{$_('producers_link')}
 		</a>
 
