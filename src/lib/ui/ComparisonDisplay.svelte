@@ -328,7 +328,7 @@
 					<button
 						class="btn absolute top-2 right-2 z-10 btn-circle btn-soft btn-error btn-sm"
 						onclick={() => onRemoveProduct(product.code)}
-						aria-label="Remove product from comparison"
+						aria-label={$_('compare.remove_product', { default: 'Remove product' })}
 					>
 						<IconMdiClose class="block h-4 w-4" />
 					</button>
