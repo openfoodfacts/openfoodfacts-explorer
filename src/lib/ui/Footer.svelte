@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 	import Logo from './Logo.svelte';
 	import { shouldBeContainer } from '#lib/layout.js';
+	import { OPEN_PRICES_BASE_URL } from '#lib/const.js';
 
 	import IconSimpleIconsX from '@iconify-svelte/simple-icons/x';
 	import IconSimpleIconsMastodon from '@iconify-svelte/simple-icons/mastodon';
@@ -131,7 +132,12 @@
 		}
 	]);
 
-	const LINKS_OPEN_X_FACTS = [
+	const LINKS_OPEN_X_FACTS: Array<
+		{
+			key: string;
+			default: string;
+		} & ({ flavor: string; url?: never } | { url: string; flavor?: never })
+	> = [
 		{
 			flavor: 'off',
 			key: 'footer.open_x_facts.open_food_facts',
@@ -151,6 +157,11 @@
 			flavor: 'opf',
 			key: 'footer.open_x_facts.open_products_facts',
 			default: 'Open Products Facts'
+		},
+		{
+			url: OPEN_PRICES_BASE_URL,
+			key: 'footer.open_x_facts.open_prices',
+			default: 'Open Prices'
 		}
 	];
 
@@ -226,9 +237,11 @@
 			})}
 		</p>
 		<div class="mt-2 flex flex-wrap gap-2">
-			{#each LINKS_OPEN_X_FACTS as link (link.flavor)}
+			{#each LINKS_OPEN_X_FACTS as link (link.key)}
 				<a
-					href={`${resolve('/')}?flavor=${link.flavor}`}
+					href={link.url ?? `${resolve('/')}?flavor=${link.flavor}`}
+					target={link.url ? '_blank' : undefined}
+					rel={link.url ? 'noopener noreferrer' : undefined}
 					class="rounded-full bg-secondary-content px-4 py-2 text-primary transition-opacity hover:opacity-80"
 				>
 					{$_(link.key, { default: link.default })}
