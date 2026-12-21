@@ -10,6 +10,7 @@
 
 	import type { FolksonomyKey } from '@openfoodfacts/openfoodfacts-nodejs';
 	import { _ } from '#lib/i18n/index.js';
+	import Metadata from '#lib/Metadata.svelte';
 
 	import type { PageProps } from './$types';
 
@@ -99,6 +100,8 @@
 		return 'badge-ghost';
 	}
 </script>
+
+<Metadata title={$_('folksonomy.title')} description={$_('folksonomy.description')} />
 
 <div class="folksonomy-container flex flex-col gap-6 sm:p-4" transition:fade={{ duration: 500 }}>
 	{#snippet headerSection()}
