@@ -10,7 +10,7 @@ import {
 	getBulkProductCardsAndAttributes,
 	MAX_PRODUCTS_PER_REQUEST
 } from '#lib/api/bulk-product-details.js';
-import { normalizeBarcodeQuery } from './barcode.js';
+import { Gs1Barcode } from '#lib/barcodes/gs1.js';
 
 function isValidEAN13(code: string): boolean {
 	if (!/^\d{13}$/.test(code)) {
@@ -25,6 +25,19 @@ function isValidEAN13(code: string): boolean {
 
 	const checkDigit = (10 - checksum) % 10;
 	return checkDigit === digits[12];
+}
+
+/**
+ * Normalizes a 12-digit UPC-A search query to its 13-digit zero-prefixed EAN-13 form.
+ */
+export function _normalizeBarcodeQuery(query: string): string | null {
+	const trimmed = query.trim();
+	if (!/^\d{12}$/.test(trimmed)) {
+		return null;
+	}
+
+	const barcode = Gs1Barcode.parse(trimmed);
+	return barcode?.isUPC() ? `0${trimmed}` : null;
 }
 
 /** Returns the number of prices for each barcode, using one Prices API request per 100 codes. */
@@ -76,7 +89,7 @@ export const load: PageLoad = async ({ fetch, url }) => {
 		redirect(308, resolveForUrl(url, '/products/[barcode]', { barcode: query }));
 	}
 
-	const normalizedBarcode = normalizeBarcodeQuery(query);
+	const normalizedBarcode = _normalizeBarcodeQuery(query);
 	if (normalizedBarcode !== null) {
 		redirect(308, resolveForUrl(url, '/products/[barcode]', { barcode: normalizedBarcode }));
 	}
