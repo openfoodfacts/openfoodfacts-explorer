@@ -29,6 +29,14 @@ const routes = [
 		body: () => fixture('product-not-found')
 	},
 	{
+		match: (url) => url.pathname === '/.json',
+		body: () => ({ count: 0, page: 1, page_count: 0, page_size: 24, products: [] })
+	},
+	{
+		match: (url) => /^\/facets\/[^/]+\.json$/.test(url.pathname),
+		body: () => ({ count: 0, tags: [] })
+	},
+	{
 		match: (url) => url.pathname.startsWith('/search') || url.pathname.startsWith('/cgi/search'),
 		body: () => ({ hits: [], count: 0, page: 1, page_count: 0, page_size: 24 })
 	}

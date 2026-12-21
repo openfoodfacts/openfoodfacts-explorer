@@ -24,13 +24,8 @@ async function quantityField(page: Page) {
 	// The page renders client-side: wait for the form before deciding whether it is collapsed
 	await quantity.waitFor({ state: 'attached' });
 	if (!(await quantity.isVisible())) {
-		// DaisyUI draws the accordion's checkbox over its title, so toggle the checkbox itself
-		await page
-			.getByText('Basic Information', { exact: true })
-			.filter({ visible: true })
-			.first()
-			.locator('xpath=preceding-sibling::input[@type="checkbox"]')
-			.check();
+		// Scope to #basic-info because the desktop sidebar renders the section title earlier in the DOM
+		await page.locator('#basic-info').getByRole('checkbox').first().check();
 	}
 	return quantity;
 }
