@@ -16,6 +16,7 @@ describe('location redirects', () => {
 		'/oauth/logout/callback',
 		'/contents/preview',
 		'/health',
+		'/sitemap.xml',
 		'/_app/file.js'
 	])('leaves %s unchanged', (path) => {
 		expect(locationRedirect(new URL(path, 'https://example.com'), 'fr')).toBeUndefined();
