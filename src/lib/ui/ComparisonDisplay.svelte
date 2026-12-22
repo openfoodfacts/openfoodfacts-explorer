@@ -12,7 +12,8 @@
 		getDirection,
 		getNutrientValue,
 		getProductDisplayName,
-		getRank
+		getRank,
+		getScoreComparison
 	} from './comparison';
 
 	import IconMdiClose from '@iconify-svelte/mdi/close';
@@ -221,33 +222,6 @@
 		signDisplay: 'exceptZero'
 	});
 
-	// Get score comparison
-	function getScoreComparison(
-		grade: string | undefined,
-		products: Product[],
-		scoreType: 'nutriscore' | 'ecoscore'
-	): { isBest: boolean; isWorst: boolean } {
-		if (!grade) return { isBest: false, isWorst: false };
-
-		const grades = products
-			.map((p) => (scoreType === 'nutriscore' ? p.nutriscore_grade : p.ecoscore_grade))
-			.filter((g): g is string => g != null);
-
-		if (grades.length <= 1) return { isBest: false, isWorst: false };
-
-		const gradeOrder = ['a', 'b', 'c', 'd', 'e'];
-		const currentIndex = gradeOrder.indexOf(grade.toLowerCase());
-		const indices = grades.map((g) => gradeOrder.indexOf(g.toLowerCase()));
-
-		const bestIndex = Math.min(...indices);
-		const worstIndex = Math.max(...indices);
-
-		return {
-			isBest: currentIndex === bestIndex && currentIndex !== -1,
-			isWorst: currentIndex === worstIndex && currentIndex !== -1 && grades.length > 1
-		};
-	}
-
 	// Get Nova score comparison (lower is better)
 	function getNovaComparison(
 		novaGroup: number | undefined,
@@ -435,11 +409,11 @@
 							}}
 							aria-expanded={expandedNutrients[product.code] ?? false}
 						>
-							<span
-								>{$_('compare.nutrients_per_100g', {
+							<span>
+								{$_('compare.nutrients_per_100g', {
 									default: 'Nutrients /100g:'
-								})}</span
-							>
+								})}
+							</span>
 							<span>{expandedNutrients[product.code] ? '▲' : '▼'}</span>
 						</button>
 
@@ -581,9 +555,9 @@
 				{/each}
 			</tr>
 			<tr>
-				<td class="sticky left-0 w-40 bg-base-100 font-semibold"
-					>{$_('compare.nova_group', { default: 'Ultra-processing level' })}</td
-				>
+				<td class="sticky left-0 w-40 bg-base-100 font-semibold">
+					{$_('compare.nova_group', { default: 'Ultra-processing level' })}
+				</td>
 				{#each products as product (product.code)}
 					{@const comparison = getNovaComparison(product.nova_group, products)}
 					<td class="text-center" animate:flip={{ duration: 300 }}>
@@ -634,8 +608,9 @@
 				<tr>
 					<td
 						class="sticky left-0 w-40 overflow-hidden bg-base-100 leading-tight font-semibold break-words whitespace-normal"
-						>{nutrient.label}</td
 					>
+						{nutrient.label}
+					</td>
 					{#each products as product, index (product.code)}
 						{@const comparison = getNutrientComparison(product, nutrient.key, products, index)}
 						<td animate:flip={{ duration: 300 }}>

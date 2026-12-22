@@ -31,8 +31,10 @@
 				{#if href}
 					<a
 						class="badge h-auto badge-ghost text-base-content/70 transition-colors hover:badge-soft hover:text-base-content focus-visible:outline-2 focus-visible:outline-offset-2"
-						{href}>{name}</a
+						{href}
 					>
+						{name}
+					</a>
 				{:else}
 					<span aria-current="page" class="badge h-auto badge-ghost wrap-anywhere">
 						{name}

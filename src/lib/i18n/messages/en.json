@@ -77,6 +77,9 @@
 		"remove_include_name": "Remove {name} filter",
 		"remove_exclude_name": "Remove exclude {name} filter",
 		"see_all_count": "See all ({count})",
+		"sort_popularity": "Popularity",
+		"off": "Off",
+		"on": "On",
 		"barcode_placeholder": "Barcode (e.g. 1234567890123)",
 		"barcode_validation_title": "Barcode must contain digits only",
 		"enter_barcode_below": "Enter the barcode below.",
@@ -398,7 +401,9 @@
 		"sections": {
 			"product": "Product",
 			"barcode_info": "Barcode information",
-			"health": "Health & Nutrition",
+			"ingredients": "Ingredients",
+			"nutrition": "Nutrition",
+			"health_card": "Health",
 			"environment": "Environment & Sustainability",
 			"knowledge_panels": "Analysis & Insights",
 			"datasources": "Data Sources",
@@ -547,6 +552,8 @@
 			"ingredients": "Ingredients",
 			"ingredients_list": "Ingredients list",
 			"no_ingredients_image": "No ingredients image",
+			"monospace_font": "Monospace font",
+			"monospace_tooltip": "Switch to monospace font to spot OCR errors (e.g. 'rn' vs 'm', 'I' vs 'l')",
 			"nutritional_information": "Nutritional Information",
 			"no_nutrition_image": "No nutrition image for language {language}",
 			"serving_size": "Serving Size",
@@ -727,7 +734,9 @@
 				"add_packaging_image": "Add a photo of the packaging",
 				"add_ingredients_image": "Add a photo of the ingredients",
 				"add_nutrition_facts": "Add nutrition facts"
-			}
+			},
+			"expand_all": "Expand all",
+			"collapse_all": "Collapse all"
 		},
 		"external_sources": {
 			"title": "External sources",
@@ -888,6 +897,8 @@
 			"misc": "Miscellaneous",
 			"languages": "Languages",
 			"contributors": "Contributors",
+			"editors": "Editors",
+			"photographers": "Photographers",
 			"states": "States",
 			"data-sources": "Data sources",
 			"entry-dates": "Entry dates",
@@ -975,7 +986,12 @@
 		"facet_value_website_title": "Exploring {facet}: {value}",
 		"facet_value_website_description": "Discover the {value} category on Open Food Facts Explorer.",
 		"facet_back_to_list": "Back to facets",
-		"facet_back_to_overview": "Back to {facet} overview"
+		"facet_back_to_overview": "Back to {facet} overview",
+		"knowledge_panels": "Knowledge panels",
+		"search_options": "Search options",
+		"products": "Products",
+		"name": "Name",
+		"code": "Code"
 	},
 	"landing": {
 		"title": "Open Food Facts Explorer",

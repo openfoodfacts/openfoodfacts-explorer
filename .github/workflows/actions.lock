@@ -6,7 +6,7 @@ workflows:
     '.github/workflows/actions-lock.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/auto-assign-pr.yml':
-        - 'toshimaru/auto-author-assign@v3.1.1'
+        - 'actions/github-script@v9.0.0'
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/dependency-review-action@v5.0.1'
@@ -23,10 +23,17 @@ workflows:
         - 'tomchv/wait-my-workflow@v1.1.0'
     '.github/workflows/copilot-setup-steps.yml':
         - 'actions/checkout@v7.0.1'
-        - 'github/gh-aw@v1.2.2'
+        - 'github/gh-aw@v1.4.10'
     '.github/workflows/github-projects.yml':
         - 'actions/add-to-project@v2.0.1'
+        - 'actions/github-script@v9.0.0'
+    '.github/workflows/issue-triage.yml':
+        - 'actions/checkout@v7.0.1'
+        - 'actions/create-github-app-token@v3.4.0'
+        - 'actions/github-script@v9.0.0'
+        - 'google-github-actions/run-gemini-cli@v0.1.22'
     '.github/workflows/label.yml':
+        - 'actions/github-script@v9.0.0'
         - 'actions/labeler@v7.0.0'
     '.github/workflows/limit-contributor-prs.yml':
         - 'actions/github-script@v9.0.0'
@@ -39,9 +46,9 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'github/gh-aw@main'
     '.github/workflows/release-please.yml':
-        - 'googleapis/release-please-action@v5.0.0'
+        - 'googleapis/release-please-action@v5.0.3'
     '.github/workflows/semantic-pr.yml':
-        - 'amannn/action-semantic-pull-request@v6.1.3'
+        - 'amannn/action-semantic-pull-request@v6.1.4'
     '.github/workflows/weekly-issue-summary.yml':
         - 'actions/checkout@v7.0.1'
 dependencies:
@@ -67,6 +74,11 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
+    'actions/create-github-app-token@v3.4.0':
+        ref: 'v3.4.0'
+        commit: 'sha1-f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc'
+        owner_id: 44036562
+        repo_id: 642580244
     'actions/dependency-review-action@v5.0.1':
         ref: 'v5.0.1'
         commit: 'sha1-bbc44d14a204704ccc493733616cd1e93a0321ec'
@@ -87,14 +99,19 @@ dependencies:
         commit: 'sha1-bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13'
         owner_id: 44036562
         repo_id: 177139928
+    'actions/upload-artifact@v6':
+        ref: 'v6'
+        commit: 'sha1-b7c566a772e6b6bfb58ed0dc250532a479d7789f'
+        owner_id: 44036562
+        repo_id: 192625955
     'actions/upload-artifact@v7.0.2':
         ref: 'v7.0.2'
         commit: 'sha1-cf430e030ddbb5b0abf93d22962f4752f3646cd9'
         owner_id: 44036562
         repo_id: 192625955
-    'amannn/action-semantic-pull-request@v6.1.3':
-        ref: 'v6.1.3'
-        commit: 'sha1-c5e23b7e584519ee15caa684cf60d056aa9f035f'
+    'amannn/action-semantic-pull-request@v6.1.4':
+        ref: 'v6.1.4'
+        commit: 'sha1-66e72920af32222769c386d81f89656ebcb6d6d5'
         owner_id: 4038316
         repo_id: 220418983
     'appleboy/ssh-action@v1.2.5':
@@ -127,16 +144,35 @@ dependencies:
         commit: 'sha1-659a35a406812c494292238e24a71993179c01c3'
         owner_id: 9919
         repo_id: 1036865607
-    'github/gh-aw@v1.2.2':
-        ref: 'v1.2.2'
-        commit: 'sha1-399a445fe2d8926c616b54b1b82a16b5b2be4445'
+    'github/gh-aw@v1.4.10':
+        ref: 'v1.4.10'
+        commit: 'sha1-3b881d0d905b233d6051ea3db0b5b96578eb94f5'
         owner_id: 9919
         repo_id: 1036865607
-    'googleapis/release-please-action@v5.0.0':
-        ref: 'v5.0.0'
-        commit: 'sha1-45996ed1f6d02564a971a2fa1b5860e934307cf7'
+    'google-github-actions/auth@v3':
+        ref: 'v3'
+        commit: 'sha1-9f7340860df7cdfaba9f643d21e26ff0024a5e77'
+        owner_id: 71461757
+        repo_id: 407242578
+    'google-github-actions/run-gemini-cli@v0.1.22':
+        ref: 'v0.1.22'
+        commit: 'sha1-f77273f4c914e4bf38440cf36a0369cb64a37489'
+        owner_id: 71461757
+        repo_id: 1018098280
+        uses:
+            - 'actions/upload-artifact@v6'
+            - 'google-github-actions/auth@v3'
+            - 'pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061'
+    'googleapis/release-please-action@v5.0.3':
+        ref: 'v5.0.3'
+        commit: 'sha1-551209b7dd10cb61b2fbcdce28aa097d1e689759'
         owner_id: 16785467
         repo_id: 262236530
+    'pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061':
+        ref: 'v4.2.0'
+        commit: 'sha1-41ff72655975bd51cab0327fa583b6e92b6d3061'
+        owner_id: 21320719
+        repo_id: 262289747
     'pnpm/setup@v3.2.0':
         ref: 'v3.2.0'
         commit: 'sha1-731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1'
@@ -147,8 +183,3 @@ dependencies:
         commit: 'sha1-15c168cfa0cf8d5234974e0047908173d3ab39a1'
         owner_id: 61683879
         repo_id: 283534087
-    'toshimaru/auto-author-assign@v3.1.1':
-        ref: 'v3.1.1'
-        commit: 'sha1-415448809ea5ba0e171b251632720b009df3d8d6'
-        owner_id: 803398
-        repo_id: 255515795
