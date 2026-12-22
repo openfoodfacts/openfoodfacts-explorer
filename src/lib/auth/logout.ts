@@ -1,8 +1,9 @@
 import { createKeycloakApi } from '#lib/api.js';
 import { OAUTH_LOGOUT_REDIRECT_URI } from '#lib/const.js';
 import { trackOffEvent } from '#lib/analytics.js';
+import { withLocationPrefix } from '#lib/location-link.js';
 import { clearAuthTokens } from '#lib/stores/auth.js';
-import { formatUrlLocation, parseUrlLocation, stripUrlLocation } from '#lib/url-location.js';
+import { parseUrlLocation, stripUrlLocation } from '#lib/url-location.js';
 import { getSafeRedirectUrl } from '#lib/utils.js';
 
 function base64UrlEncode(bytes: Uint8Array): string {
@@ -12,11 +13,10 @@ function base64UrlEncode(bytes: Uint8Array): string {
 
 /** The page to show after logout: the current one, or the closest page that works without an account. */
 function getLogoutRedirect(url: URL): string {
-	const location = parseUrlLocation(url.pathname);
 	const path = stripUrlLocation(url.pathname);
 
-	if (path === '/dashboard' || path.startsWith('/oauth/')) {
-		return location ? `/${formatUrlLocation(location.country, location.language)}` : '/';
+	if (path === '/dashboard' || path === '/loginrequired' || path.startsWith('/oauth/')) {
+		return withLocationPrefix('/', parseUrlLocation(url.pathname));
 	}
 	if (/^\/products\/[^/]+\/edit$/.test(path)) {
 		return url.pathname.slice(0, -'/edit'.length);

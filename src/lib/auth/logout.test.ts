@@ -80,6 +80,7 @@ describe('completeLogout', () => {
 		['/fr-fr', '/fr-fr'],
 		// These pages need an account.
 		['/fr-fr/dashboard', '/fr-fr'],
+		['/fr-fr/loginrequired?redirect=%2Ffr-fr%2Fdashboard', '/fr-fr'],
 		['/fr-fr/products/3017620422003/edit', '/fr-fr/products/3017620422003'],
 		// A used callback URL fails when it is opened again.
 		['/oauth/logout/callback?state=used', '/'],
