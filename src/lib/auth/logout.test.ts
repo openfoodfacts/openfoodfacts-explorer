@@ -2,10 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('#lib/analytics.js', () => ({ trackOffEvent: vi.fn() }));
 vi.mock('#lib/stores/auth.js', () => ({ clearAuthTokens: vi.fn() }));
+vi.mock('#lib/api.js', () => ({
+	createKeycloakApi: () => ({
+		logoutUrl: ({ state }: { state: string }) => `https://auth.example.org/logout?state=${state}`
+	})
+}));
 
 import { trackOffEvent } from '#lib/analytics.js';
 import { clearAuthTokens } from '#lib/stores/auth.js';
-import { completeLogout } from './logout';
+import { completeLogout, startLogout } from './logout';
 
 const storedValues = new Map<string, string>();
 
@@ -20,6 +25,7 @@ describe('completeLogout', () => {
 		storedValues.clear();
 		vi.clearAllMocks();
 		vi.stubGlobal('sessionStorage', sessionStorageMock);
+		vi.stubGlobal('window', { location: { origin: 'https://explorer.example.org' } });
 	});
 
 	afterEach(() => {
@@ -67,5 +73,28 @@ describe('completeLogout', () => {
 		);
 		expect(clearAuthTokens).toHaveBeenCalledOnce();
 		expect(trackOffEvent).toHaveBeenCalledOnce();
+	});
+
+	it.each([
+		['/fr-fr/products/3017620422003?x=1', '/fr-fr/products/3017620422003?x=1'],
+		['/fr-fr', '/fr-fr'],
+		// The dashboard sends anonymous visitors to the login page.
+		['/fr-fr/dashboard', '/fr-fr']
+	])('returns to the localized page after logging out from %s', (from, expected) => {
+		const origin = 'https://explorer.example.org';
+		const assign = vi.fn();
+		vi.stubGlobal('window', { location: { origin, href: origin + from, assign } });
+
+		startLogout();
+		const state = new URL(assign.mock.calls[0][0]).searchParams.get('state');
+
+		expect(completeLogout(state)).toBe(expected);
+		expect(sessionStorageMock.getItem('logoutRedirect')).toBeNull();
+	});
+
+	it('returns to the home page when no return page was stored', () => {
+		sessionStorageMock.setItem('logoutState', 'expected-state');
+
+		expect(completeLogout('expected-state')).toBe('/');
 	});
 });
