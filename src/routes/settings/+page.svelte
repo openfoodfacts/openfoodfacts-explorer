@@ -284,12 +284,21 @@
 								{$_('general.currency')}
 							</span>
 						</label>
-						<SearchableSelect
-							label={$_('general.currency', { default: 'Currency' })}
-							options={data.currencies.map((code) => ({ code, label: code }))}
-							value={$preferences.currency}
-							onchange={(currency) => ($preferences.currency = currency)}
-						/>
+						{#await data.currencies}
+							<SearchableSelect
+								label={$_('general.currency', { default: 'Currency' })}
+								options={[]}
+								value={$preferences.currency}
+								onchange={(currency) => ($preferences.currency = currency)}
+							/>
+						{:then currencies}
+							<SearchableSelect
+								label={$_('general.currency', { default: 'Currency' })}
+								options={currencies.map((code) => ({ code, label: code }))}
+								value={$preferences.currency}
+								onchange={(currency) => ($preferences.currency = currency)}
+							/>
+						{/await}
 					</div>
 				</div>
 			</div>
