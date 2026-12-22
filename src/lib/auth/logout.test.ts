@@ -78,9 +78,13 @@ describe('completeLogout', () => {
 	it.each([
 		['/fr-fr/products/3017620422003?x=1', '/fr-fr/products/3017620422003?x=1'],
 		['/fr-fr', '/fr-fr'],
-		// The dashboard sends anonymous visitors to the login page.
-		['/fr-fr/dashboard', '/fr-fr']
-	])('returns to the localized page after logging out from %s', (from, expected) => {
+		// These pages need an account.
+		['/fr-fr/dashboard', '/fr-fr'],
+		['/fr-fr/products/3017620422003/edit', '/fr-fr/products/3017620422003'],
+		// A used callback URL fails when it is opened again.
+		['/oauth/logout/callback?state=used', '/'],
+		['/oauth/login/callback?code=used&state=used', '/']
+	])('after logging out from %s returns to %s', (from, expected) => {
 		const origin = 'https://explorer.example.org';
 		const assign = vi.fn();
 		vi.stubGlobal('window', { location: { origin, href: origin + from, assign } });
@@ -92,8 +96,9 @@ describe('completeLogout', () => {
 		expect(sessionStorageMock.getItem('logoutRedirect')).toBeNull();
 	});
 
-	it('returns to the home page when no return page was stored', () => {
+	it.each([null, '//evil.example'])('returns to the home page when %s was stored', (stored) => {
 		sessionStorageMock.setItem('logoutState', 'expected-state');
+		if (stored) sessionStorageMock.setItem('logoutRedirect', stored);
 
 		expect(completeLogout('expected-state')).toBe('/');
 	});

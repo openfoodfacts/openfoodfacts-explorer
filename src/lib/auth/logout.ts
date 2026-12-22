@@ -10,11 +10,16 @@ function base64UrlEncode(bytes: Uint8Array): string {
 	return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 }
 
-/** The page to show after logout: the current one, or the localized home for the login-only dashboard. */
+/** The page to show after logout: the current one, or the closest page that works without an account. */
 function getLogoutRedirect(url: URL): string {
 	const location = parseUrlLocation(url.pathname);
-	if (location && stripUrlLocation(url.pathname) === '/dashboard') {
-		return `/${formatUrlLocation(location.country, location.language)}`;
+	const path = stripUrlLocation(url.pathname);
+
+	if (path === '/dashboard' || path.startsWith('/oauth/')) {
+		return location ? `/${formatUrlLocation(location.country, location.language)}` : '/';
+	}
+	if (/^\/products\/[^/]+\/edit$/.test(path)) {
+		return url.pathname.slice(0, -'/edit'.length);
 	}
 	return url.pathname + url.search;
 }

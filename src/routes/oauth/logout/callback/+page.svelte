@@ -7,7 +7,7 @@
 
 	async function doLogout() {
 		const returnedState = page.url.searchParams.get('state');
-		await goto(completeLogout(returnedState));
+		await goto(completeLogout(returnedState), { replace: true });
 	}
 
 	let logoutResult: Promise<void> | null = $state(null);
