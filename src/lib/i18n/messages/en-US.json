@@ -666,8 +666,8 @@
 			"comment": "Comment",
 			"comment_placeholder": "Add a comment to this edit",
 			"save_btn": "Save",
-			"licence_notice": "By adding information, data and/or images, you accept to place irrevocably your contribution under the {data_licence} licence for information and data, and under the {photo_licence} licence for images.",
-			"data_licence": "Database Contents Licence 1.0",
+			"licence_notice": "By adding information, data and/or images, you agree to irrevocably place your contribution under the {data_licence} for information and data, and under the {photo_licence} for images.",
+			"data_licence": "Database Contents License 1.0",
 			"photo_licence": "Creative Commons Attribution - ShareAlike 3.0",
 			"toast": {
 				"save_success": "Product saved successfully!",
