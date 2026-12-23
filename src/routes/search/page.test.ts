@@ -86,6 +86,24 @@ describe('search page loader', () => {
 		);
 	});
 
+	it('redirects a valid EAN-13 query to its product page', async () => {
+		await expect(load(makeEvent('q=5000159484695'))).rejects.toMatchObject({
+			status: 308,
+			location: '/world-en/products/5000159484695'
+		});
+		expect(compatSearch).not.toHaveBeenCalled();
+	});
+
+	it('searches for 13 digits with a wrong check digit', async () => {
+		mockSearchResponse(1);
+		await load(makeEvent('q=5000159484690'));
+
+		expect(compatSearch).toHaveBeenCalledWith(
+			fetch,
+			expect.objectContaining({ q: '5000159484690' })
+		);
+	});
+
 	it('forwards sort_by values outside SORT_OPTIONS as-is', async () => {
 		mockSearchResponse(1);
 		await load(makeEvent('q=chocolate&sort_by=nutriscore_score'));

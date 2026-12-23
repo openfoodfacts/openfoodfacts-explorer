@@ -2,6 +2,7 @@ import { error, redirect } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 
 import { compatSearch, type SearchResult } from '#lib/api/search.js';
+import { Gs1Barcode } from '#lib/barcodes/gs1.js';
 import { resolveForUrl } from '#lib/paths.js';
 import { parseUrlLocation } from '#lib/url-location.js';
 import { createPricesApi, isConfigured as isPricesConfigured } from '#lib/api/prices.js';
@@ -10,21 +11,6 @@ import {
 	getBulkProductCardsAndAttributes,
 	MAX_PRODUCTS_PER_REQUEST
 } from '#lib/api/bulk-product-details.js';
-
-function isValidEAN13(code: string): boolean {
-	if (!/^\d{13}$/.test(code)) {
-		return false;
-	}
-
-	const digits = code.split('').map(Number);
-	const checksum =
-		digits.slice(0, 12).reduce((sum, digit, index) => {
-			return sum + digit * (index % 2 === 0 ? 1 : 3);
-		}, 0) % 10;
-
-	const checkDigit = (10 - checksum) % 10;
-	return checkDigit === digits[12];
-}
 
 /** Returns the number of prices for each barcode, using one Prices API request per 100 codes. */
 async function getPrices(
@@ -71,7 +57,8 @@ export const load: PageLoad = async ({ fetch, url }) => {
 	}
 
 	// If the code is an EAN13 code, we can directly fetch the product
-	if (isValidEAN13(query)) {
+	// The digits-only check keeps GS1 Digital Link URLs, which the parser also accepts, as searches
+	if (/^\d{13}$/.test(query) && Gs1Barcode.parse(query)) {
 		redirect(308, resolveForUrl(url, '/products/[barcode]', { barcode: query }));
 	}
 
