@@ -5,6 +5,7 @@
 	import { _ } from '#lib/i18n/index.js';
 	import { createSearchApi, type SearchResult } from '#lib/api/search.js';
 	import { CHART_FIELDS, parseChartFields, rejectedChartFields } from '#lib/search/chart-fields.js';
+	import { parseUrlLocation } from '#lib/url-location.js';
 	import VegaChart from '#lib/ui/charts/VegaChart.svelte';
 	import IconMdiClose from '@iconify-svelte/mdi/close';
 	import IconMdiChevronDown from '@iconify-svelte/mdi/chevron-down';
@@ -17,6 +18,7 @@
 	let loading = $state(false);
 	let latestRequest = 0;
 	let addMenu: HTMLDetailsElement | null = $state(null);
+	let language = $derived(parseUrlLocation(page.url.pathname)?.language ?? 'en');
 
 	let addableFields = $derived(CHART_FIELDS.filter((field) => !fields.includes(field)));
 	let shownFields = $derived(loading ? fields.filter((field) => charts[field]) : fields);
@@ -29,12 +31,16 @@
 		if (fromUrl.join() !== current.join()) fields = fromUrl;
 	});
 
-	async function loadCharts(q: string, requested: string[]): Promise<SearchResult['charts']> {
+	async function loadCharts(
+		q: string,
+		lang: string,
+		requested: string[]
+	): Promise<SearchResult['charts']> {
 		const api = createSearchApi(fetch);
 		const ask = (list: string[]) =>
 			api.search({
 				q,
-				langs: ['en'],
+				langs: [lang],
 				page: 1,
 				page_size: 1,
 				charts: list.map((field) => ({ chart_type: 'DistributionChart', field }))
@@ -50,8 +56,8 @@
 		return (data as SearchResult | undefined)?.charts ?? {};
 	}
 
-	// Fetches the selected charts when the selection or the query changes, and ignores a response
-	// that arrives after a newer request.
+	// Fetches the selected charts when the selection, query or language changes, and ignores a
+	// response that arrives after a newer request.
 	$effect(() => {
 		const request = ++latestRequest;
 		if (fields.length === 0) {
@@ -61,9 +67,10 @@
 		}
 		loading = true;
 		const q = query;
+		const lang = language;
 		const requested = [...fields];
 		// Untracked: Sentry's fetch wrapper reads the navigation state, which would refetch on every navigation.
-		untrack(() => loadCharts(q, requested))
+		untrack(() => loadCharts(q, lang, requested))
 			.catch((err) => {
 				console.error('Chart search failed:', err);
 				return {};
