@@ -1,0 +1,22 @@
+[build]
+  command = "node scripts/fetch-build-history.mjs && pnpm build"
+  publish = "build"
+  # Exit 0 to skip the build, exit 1 to proceed.
+  # Only build PR Deploy Previews, excluding translation (l10n_*), Dependabot, and Release Please PRs.
+  ignore = """
+    if [ "$CONTEXT" != "deploy-preview" ]; then
+      exit 0
+    fi
+    case "$HEAD" in
+      l10n_*|dependabot/*|release-please--*)
+        exit 0
+        ;;
+    esac
+    if git log -1 --pretty='%an%n%s' | grep -qiE 'dependabot|crowdin|^l10n:'; then
+      exit 0
+    fi
+    exit 1
+  """
+
+[build.environment]
+  NODE_VERSION = "24"

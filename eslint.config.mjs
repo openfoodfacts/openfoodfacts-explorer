@@ -72,7 +72,8 @@ export default [
 			'**/pnpm-lock.yaml',
 			'**/package-lock.json',
 			'**/yarn.lock',
-			'.vercel'
+			'.vercel',
+			'.netlify'
 		]
 	},
 	{
