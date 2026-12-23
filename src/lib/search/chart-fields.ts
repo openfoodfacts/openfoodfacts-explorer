@@ -21,6 +21,16 @@ export function rejectedChartFields(error: unknown): string[] {
 	return [...text.matchAll(/in facets\/charts: ([\w.]+)/g)].map((match) => match[1]);
 }
 
+/** Whether two URLs differ at most in their chart selection. */
+export function sameExceptCharts(from: { href: string }, to: { href: string }): boolean {
+	const withoutCharts = (url: { href: string }) => {
+		const copy = new URL(url.href);
+		copy.searchParams.delete('charts');
+		return copy.href;
+	};
+	return withoutCharts(from) === withoutCharts(to);
+}
+
 /**
  * Parses the `charts` URL parameter into the chart fields to show, dropping unknown fields and
  * duplicates. Returns the default fields when the parameter is missing.

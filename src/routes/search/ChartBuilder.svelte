@@ -4,7 +4,12 @@
 	import { untrack } from 'svelte';
 	import { _ } from '#lib/i18n/index.js';
 	import { createSearchApi, type SearchResult } from '#lib/api/search.js';
-	import { CHART_FIELDS, parseChartFields, rejectedChartFields } from '#lib/search/chart-fields.js';
+	import {
+		CHART_FIELDS,
+		parseChartFields,
+		rejectedChartFields,
+		sameExceptCharts
+	} from '#lib/search/chart-fields.js';
 	import { parseUrlLocation } from '#lib/url-location.js';
 	import VegaChart from '#lib/ui/charts/VegaChart.svelte';
 	import IconMdiClose from '@iconify-svelte/mdi/close';
@@ -13,23 +18,19 @@
 	type Props = { query: string };
 	let { query }: Props = $props();
 
-	let fields = $state(parseChartFields(page.url.searchParams.get('charts')));
+	// A string, so that the URL catching up with our own click does not fetch the charts again.
+	let selection = $derived(parseChartFields(page.url.searchParams.get('charts')).join());
+	let fields = $derived(selection ? selection.split(',') : []);
 	let charts = $state<SearchResult['charts']>({});
 	let loading = $state(false);
 	let latestRequest = 0;
 	let addMenu: HTMLDetailsElement | null = $state(null);
+	// The page data is replaced on every navigation, even when the query stays the same
+	let searchQuery = $derived(query);
 	let language = $derived(parseUrlLocation(page.url.pathname)?.language ?? 'en');
 
 	let addableFields = $derived(CHART_FIELDS.filter((field) => !fields.includes(field)));
 	let shownFields = $derived(loading ? fields.filter((field) => charts[field]) : fields);
-
-	// Follows a selection that arrives through the URL (back/forward, a shared link). The comparison
-	// skips the URL change setFields itself caused, so the charts are not fetched twice.
-	$effect(() => {
-		const fromUrl = parseChartFields(page.url.searchParams.get('charts'));
-		const current = untrack(() => fields);
-		if (fromUrl.join() !== current.join()) fields = fromUrl;
-	});
 
 	async function loadCharts(
 		q: string,
@@ -66,7 +67,7 @@
 			return;
 		}
 		loading = true;
-		const q = query;
+		const q = searchQuery;
 		const lang = language;
 		const requested = [...fields];
 		// Untracked: Sentry's fetch wrapper reads the navigation state, which would refetch on every navigation.
@@ -83,14 +84,14 @@
 	});
 
 	function setFields(next: string[]) {
-		fields = next;
+		// Shown right away, before the navigation ends
+		selection = next.join();
 		// Build on a navigation still in flight (e.g. a filter change) so it is not lost.
-		const url = new URL((navigating.to?.url ?? page.url).href);
+		const pending = navigating.to?.url;
+		const url = new URL((pending ?? page.url).href);
 		url.searchParams.set('charts', next.join(','));
-		const current = new URL(page.url.href);
-		current.searchParams.set('charts', next.join(','));
 		// Replacing while another page is loading would drop the current one from history.
-		goto(url, { reset: false, replace: url.href === current.href });
+		goto(url, { reset: false, replace: !pending || sameExceptCharts(page.url, pending) });
 	}
 
 	function label(field: string) {

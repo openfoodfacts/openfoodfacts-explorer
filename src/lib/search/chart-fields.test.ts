@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseChartFields, rejectedChartFields } from './search/chart-fields';
+import { parseChartFields, rejectedChartFields } from './chart-fields';
 
 describe('parseChartFields', () => {
 	it('returns the default charts when the parameter is missing', () => {

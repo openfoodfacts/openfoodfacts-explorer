@@ -41,6 +41,7 @@
 	import SearchSidebar from './SearchSidebar.svelte';
 	import ActiveFiltersBar from './ActiveFiltersBar.svelte';
 	import ChartBuilder from './ChartBuilder.svelte';
+	import { sameExceptCharts } from '#lib/search/chart-fields.js';
 	import WcProductCard from '#lib/ui/WcProductCard.svelte';
 	import type { SearchResult } from '#lib/api/search.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
@@ -143,15 +144,6 @@
 			clearTimeout(debounceTimer);
 			debounceTimer = null;
 		}
-	}
-
-	function sameExceptCharts(from: URL, to: URL) {
-		const withoutCharts = (url: URL) => {
-			const copy = new URL(url);
-			copy.searchParams.delete('charts');
-			return copy.href;
-		};
-		return withoutCharts(from) === withoutCharts(to);
 	}
 
 	beforeNavigate(({ shallow, from, to }) => {

@@ -6,6 +6,7 @@
 
 	import * as compat from '#lib/compat.js';
 	import { patchMarksForDarkMode, withReadableBandLabels } from './vega-spec.js';
+	import { findBandAxis, keepLabelsReadable } from './label-fitting.js';
 
 	type Props = { spec: Spec | TopLevelSpec; title?: string; height?: number };
 	let { spec, title, height }: Props = $props();
@@ -35,11 +36,6 @@
 			view: { stroke: 'transparent' }
 		};
 	}
-
-	const LABEL_FONT = '10px sans-serif';
-	const LABEL_GAP = 10;
-
-	import { neighbourLabelWidth } from '#lib/ui/browser-utils.js';
 
 	async function updateSpec(spec: Spec | TopLevelSpec) {
 		// Only run in the browser with a valid chart container and spec
@@ -120,40 +116,10 @@
 			await view.runAsync();
 			if (isStale()) return;
 
-			// Turns the labels sideways when neighbours would overlap at the
-			// drawn bar width. Reads view.data() because the spec's rows
-			// include values its transforms filter out.
-			const axisScale = compiledSpec.axes?.find((a) => bandScales.has(a.scale))?.scale;
-			const domain = (
-				compiledSpec.scales?.find((s) => s.name === axisScale) as
-					{ domain?: { data?: string; field?: string } } | undefined
-			)?.domain;
-
-			if (axisScale && domain?.data && domain.field) {
-				const { data, field } = domain;
-				const fitLabels = () => {
-					if (isStale()) return;
-					const labels = view.data(data).map((row) => String(row[field]));
-					const step = (view.scale(axisScale) as unknown as { step(): number }).step();
-
-					const labelsWithoutLanguagePrefix = labels.map((label) =>
-						label.replace(/^[a-z]{2}:/, '')
-					);
-
-					const labelsSideways =
-						step < neighbourLabelWidth(labelsWithoutLanguagePrefix, LABEL_FONT) + LABEL_GAP;
-
-					return view.signal('labelsSideways', labelsSideways).runAsync();
-				};
-				await fitLabels();
+			const bandAxis = findBandAxis(compiledSpec);
+			if (bandAxis) {
+				await keepLabelsReadable(view, bandAxis, isStale);
 				if (isStale()) return;
-				let fittedWidth = view.width();
-				view.addResizeListener((width) => {
-					// A label flip fires this at the same width; skip it so one flip cannot cause another.
-					if (width === fittedWidth) return;
-					fittedWidth = width;
-					fitLabels();
-				});
 			}
 			isLoading = false;
 		} catch (err) {
