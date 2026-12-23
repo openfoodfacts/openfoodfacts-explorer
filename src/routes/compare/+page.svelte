@@ -25,6 +25,7 @@
 	});
 
 	let comparisonTitle = $state('');
+	let draftTitle = $state('');
 	let isEditingTitle = $state(false);
 	let titleInput: HTMLInputElement | null = $state(null);
 
@@ -58,13 +59,14 @@
 	}
 
 	function startEditingTitle() {
+		draftTitle = comparisonTitle;
 		isEditingTitle = true;
 		setTimeout(() => titleInput?.focus(), 0);
 	}
 
 	function finishEditingTitle() {
 		isEditingTitle = false;
-		comparisonTitle = comparisonTitle.trim();
+		comparisonTitle = draftTitle.trim();
 	}
 </script>
 
@@ -82,7 +84,7 @@
 				{#if isEditingTitle}
 					<input
 						bind:this={titleInput}
-						bind:value={comparisonTitle}
+						bind:value={draftTitle}
 						type="text"
 						placeholder={$_('compare.title_placeholder')}
 						class="input-bordered input w-full max-w-md text-2xl font-bold input-lg"
@@ -90,8 +92,8 @@
 						onkeydown={(e) => {
 							if (e.key === 'Enter') finishEditingTitle();
 							if (e.key === 'Escape') {
-								comparisonTitle = '';
-								finishEditingTitle();
+								draftTitle = comparisonTitle;
+								isEditingTitle = false;
 							}
 						}}
 					/>
