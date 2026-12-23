@@ -87,7 +87,10 @@
 		// Build on a navigation still in flight (e.g. a filter change) so it is not lost.
 		const url = new URL((navigating.to?.url ?? page.url).href);
 		url.searchParams.set('charts', next.join(','));
-		goto(url, { reset: false, replace: true });
+		const current = new URL(page.url.href);
+		current.searchParams.set('charts', next.join(','));
+		// Replacing while another page is loading would drop the current one from history.
+		goto(url, { reset: false, replace: url.href === current.href });
 	}
 
 	function label(field: string) {
