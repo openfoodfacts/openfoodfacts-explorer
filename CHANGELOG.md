@@ -1,5 +1,83 @@
 # Changelog
 
+## [0.4.0](https://github.com/openfoodfacts/openfoodfacts-explorer/compare/v0.3.0...v0.4.0) (2026-12-23)
+
+
+### Features
+
+* add nested facet pages ([#2212](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2212)) ([ba0b363](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/ba0b363125fccb6b9cd7c0f7332a6ac19170f1cc))
+* **analytics:** enable Matomo link tracking ([2f783c1](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/2f783c166922f04d4530edeb25e52f1c7a49f17d))
+* **analytics:** track knowledge panel unfolding and product actions ([#2035](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2035)) ([057efe5](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/057efe59f6db84e3f232ee3a9718c2adb2d9eee9))
+* **ci:** add Gemini issue triage and auto-labeling workflow ([#2420](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2420)) ([bfefcb4](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/bfefcb4be1db0268ef0d63ebecac69e0630106f2))
+* **ci:** add issue backfill mode and default to gemini-2.5-flash ([#2421](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2421)) ([2bb1be7](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/2bb1be7fb317c5e88c4c5816798a02ebfe2b445f))
+* **dashboard:** add the contributor dashboard - [#2245](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2245)⁠ ([deb4a02](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/deb4a02cda8595b50a7f4cbec3536dfe52466f2b))
+* **edit:** add monospace font toggle for ingredients textarea ([#2065](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2065)) ([66ef217](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/66ef217dfc1e66d916e116e0d8d5431a78a8660a))
+* **facets:** add breadcrumbs ([ce34f1f](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/ce34f1fb86ce6e5e38cf4be25bf322e5a16eb0c5))
+* **facets:** add canonical url with product-opener and explorer strategies ([#2288](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2288)) ([65a0770](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/65a0770f1efe9b05798c91753287f64314464ab6))
+* **facets:** show the tag knowledge panels on facet value pages ([#2297](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2297)) ([a0a7be9](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/a0a7be9155f7cb275b41b3cc98b5632628676b04))
+* make the additional nutrients picker searchable and filterable ([#2135](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2135)) ([fcc7f75](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/fcc7f753d8ed91444fc944e1317f770d99031670))
+* open the product page on ingredients and nutrition ([#2284](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2284)) ([c4a3844](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/c4a38442ebc750ffbdbffeda4e80f035c8f4e711))
+* **preferences:** add expand all, collapse all and reset to defaults ([#2181](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2181)) ([089d4c2](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/089d4c25d11c36ad40e9c8b1b5d9f5050a64fd0a))
+* **product:** show an old revision of a product from ?rev=N - [#2265](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2265)⁠ ([e951dcd](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/e951dcdf6c9c9ccfff198c703ee87dd56ffaa74c))
+* **product:** show storage, customer service and manufacturer note panels - [#2211](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2211)⁠ ([ad5c0c3](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/ad5c0c3a652c7fe92b752d2aed0066fa0d80830f))
+* **search:** add share button to search results ([#2287](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2287)) ([722ca44](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/722ca445ecc6978c29ee895faf6fef78725bc73f))
+* **search:** let users choose which bar charts to show ([#2031](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2031)) ([80449d8](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/80449d8dcb90f69c6d40f1a38e6787b12dbbd1dd))
+* **seo:** add hreflang alternates ([#2309](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2309)) ([7b56620](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/7b566200f470c6fb75e3e01de8fea7c46bcc2e9e))
+* **seo:** add product canonical URLs ([#2237](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2237)) ([986f864](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/986f864447d9947cc6c8d08f4de5f4dd489523f1))
+* **seo:** add sitemap.xml ([#2396](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2396)) ([203b991](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/203b991696fc2259059640a7214e1471cb3ad07c))
+* **seo:** add WebSite and Organization structured data on the home page ([#2319](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2319)) ([3b0e370](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/3b0e370b9a2f59fc9012e76c4770c9404ede3250))
+* **settings:** make language country and currency searchable ([#2061](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2061)) ([7ef14d1](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/7ef14d1a1dfb30b01526b6630a900b4fb943fc01))
+
+
+### Bug Fixes
+
+* **a11y:** give the product More menu a fallback accessible name ([f7d180a](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/f7d180a0bfdbf24e29cdfc55239d937ebe4f5c54))
+* **auth:** replace login callback history entry ([#2240](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2240)) ([1a957ce](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/1a957cef8ddcd2eb2bf07f5751b264c8936cccc8))
+* **barcodes:** preserve leading zeros in GS1 prefix matching ([7f3d90a](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/7f3d90a7e21503443908ffecab4892dbf9cfeff2))
+* **barcodes:** skip the indicator digit in GTIN-14 prefix lookups ([097639f](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/097639fc3e7b2c4314bd33eefd3a7b302f0d16a1))
+* **ci:** handle large lookback_hours in GitHub Projects sync ([#2391](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2391)) ([f40bb76](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/f40bb766c892c011b02d7a593fbd2257d28d1e66))
+* **ci:** update default triage model to gemini-3.5-flash-lite ([a1362c4](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/a1362c464906df665080769047b7c1c876da3b13))
+* compare nutrient amounts in grams during validation ([#2127](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2127)) ([9189725](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/9189725578a524432747d613af3b6f3b5ddd0c04))
+* **compare:** preserve the previous title when cancelling a rename ([1e75c68](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/1e75c686bdedbb7860ae31ea22a482bd60db0838))
+* **compare:** rank Green-Score A+ to F and ignore unranked grades ([#2324](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2324)) ([4d5bf8e](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/4d5bf8e9f1a2fdf7d7e821e102014b383bf90644))
+* configure client IP origins for staging ([14ba6f4](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/14ba6f4610fe6a1a0d98ba3e14771b9befc0e52f))
+* **deps:** ship @sentry/sveltekit at runtime ([#2387](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2387)) ([3519c97](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/3519c97586af59486c86f1662ac7771556775adf))
+* **deps:** update vulnerable dependencies ([9feae6c](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/9feae6c8e85ce1716918ebacdec3bc97d11531b4))
+* **edit:** align nutrient issue icons in the label column ([#2125](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2125)) ([ec6258f](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/ec6258fffd734dcf9c0a2dcd77c0a732603fadf0))
+* **edit:** stop truncating the energy inputs in the nutrition step - [#2075](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2075)⁠ ([75ec1e1](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/75ec1e196065a48e1c1fe6f4fabafd4c6f1fd6d0))
+* **explore:** localize hardcoded section heading and scan count badge ([e01faab](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/e01faab78c23d862abde189365099a6ab767991f))
+* **facets:** localize facet value page strings ([7b59519](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/7b59519a89855182e8829bd040f6f691b5ee178c))
+* **facets:** redirect unprefixed facet values to their tag id ([#2354](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2354)) ([2b89c74](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/2b89c741f9d3f90ad3c5ec695d4088728c837dcb))
+* **facets:** reject malformed pagination integers ([886946c](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/886946c7c75b21345cdf4b69440a1330d6190279))
+* **folksonomy:** localize tag detail page and add page metadata ([#2404](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2404)) ([bbb33e1](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/bbb33e1041c8a3746536f11ff7f40959c1bb7ca3))
+* forward client IP to trusted APIs during SSR ([eef5126](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/eef5126cb8d33d5186d2a59d35933559bfa76665))
+* hide match tag when there is no personal score ([#2189](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2189)) ([5edc63c](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/5edc63c590a2f596b3130c31914f67cbc1233b51))
+* localize external source metadata ([c7336c5](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/c7336c5107ff502991656ba8a596e7add6dda959))
+* **oauth:** localize login callback strings ([#2367](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2367)) ([db01736](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/db01736248efb2c989c13a30e35c803f96660081))
+* open product history revision links in Explorer ([#2314](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2314)) ([1e45840](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/1e45840e2c294f678a84e821b4c6b8e80155f2ec))
+* preflight knowledge panel references ([61059ac](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/61059ac6cdb5a2d25080e1ca55a3ac298fb19cd8))
+* **product:** keep the selected revision for attributes and Share ([#2275](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2275)) ([38a7b0a](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/38a7b0a91a942730417914f16d40d7c577af312b))
+* **product:** no attribute list under the score without preferences - [#2197](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2197)⁠ ([7a3446d](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/7a3446d78fdf5845cb4fa53cc285cec2b80083c0))
+* randomize hero icons in onMount to avoid hydration mismatch ([#2422](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2422)) ([c6c52cb](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/c6c52cbce5cbc04ebd3f3942a9ea95f1cb9086d7))
+* remove decorative info icon from BasicInfoStep heading ([#2070](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2070)) ([0aa745d](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/0aa745dafca621f0c77bee371ed5f9fe4bfe53d0))
+* **scoring:** apply match thresholds to the unrounded score ([fc47def](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/fc47def0a9121e5f93fff96ddb120e329fe5fba0))
+* **scoring:** follow the server rules for unknown matches ([8c532dc](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/8c532dc7cdeda4daf09206c6db0fc417e1f3a9d9)), refs [#2301](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2301)
+* **scoring:** rank products by the unrounded score ([62f1f3f](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/62f1f3fed6061185fd506146c04071c875743faa))
+* **scoring:** Score 0 when a mandatory preference does not match ([#2401](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2401)) ([33c1aee](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/33c1aee184cf77a2ab5b3b9251ab9a49ee7a67f0))
+* **search:** reject invalid page and page_size parameters ([#2372](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2372)) ([fb0ba05](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/fb0ba056967733fe4f88fb6349a0129b959f2f4c))
+* **seo:** derive twitter:domain from page url instead of hardcoding - [#2220](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2220)⁠ ([bca2527](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/bca2527aebc1fa2961289c5cb5955b7d415f868a))
+* **seo:** remove duplicate meta description from root layout ([8417591](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/8417591deee3c64c3c80ff1a8f18f0dc9ca41637))
+* **shortcuts:** keep help shortcut description in sync with locale ([4d0d25c](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/4d0d25c080a4d1ae3a4cc01a37648ad4ef7c3013))
+* **shortcuts:** localize the keyboard shortcuts dialog ([86f8c35](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/86f8c35c07a750f538aeeac8d6924e6d5431dc1a))
+* show fiber, hide 0% from a zero reference, and skip badges on ties ([#2243](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2243)) ([e7b31c3](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/e7b31c393f2a21fd20873cc69748475fbdc069aa))
+* use a consistent page title suffix ([74022ab](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/74022abc30787cc2be772ce2886f00d72833fa23))
+* use the products URL helper for the Open Prices link ([#2361](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2361)) ([c43692c](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/c43692c97f50cee949540d604b0608f6d31a68e5))
+
+
+### Performance Improvements
+
+* **explore:** load popular products from query ([bb417f3](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/bb417f34e96d5e9a4f4ec8e598404e7796d35fb5))
+
 ## [0.3.0](https://github.com/openfoodfacts/openfoodfacts-explorer/compare/v0.2.0...v0.3.0) (2026-11-19)
 
 
