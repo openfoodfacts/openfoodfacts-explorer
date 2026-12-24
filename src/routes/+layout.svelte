@@ -370,7 +370,7 @@
 							<li>
 								<button
 									type="button"
-									onclick={startLogout}
+									onclick={() => startLogout(page.data.logoutRedirect)}
 									class="flex gap-2 px-4 py-2 text-error hover:bg-error/10 active:bg-error active:text-error-content"
 								>
 									<IconMdiLogout class="h-5 w-5" />
@@ -522,7 +522,7 @@
 
 						<button
 							type="button"
-							onclick={startLogout}
+							onclick={() => startLogout(page.data.logoutRedirect)}
 							class="btn gap-2 btn-outline btn-error btn-sm"
 						>
 							<IconMdiLogout class="h-4 w-4" />
