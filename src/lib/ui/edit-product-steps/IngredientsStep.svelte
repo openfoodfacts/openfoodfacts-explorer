@@ -163,7 +163,7 @@
 		<div class="form-control tab-content border-base-300 bg-base-100 p-6">
 			<div class="mb-4">
 				<FieldImageEditor
-					{product}
+					bind:product
 					imageType="ingredients"
 					language={code}
 					imageUrl={getIngredientsImage(code)}

@@ -680,7 +680,7 @@
 			<div class="tab-content p-6">
 				<div class="sticky top-4">
 					<FieldImageEditor
-						{product}
+						bind:product
 						imageType="nutrition"
 						language={code}
 						imageUrl={nutritionImage}
