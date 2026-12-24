@@ -188,3 +188,22 @@ export function getScoreComparison(
 		isWorst: currentIndex === worstIndex
 	};
 }
+
+/** Rank NOVA groups by processing level, with lower groups preferred. */
+export function getNovaComparison(novaGroup: number | undefined, products: Product[]): Rank {
+	const noRank: Rank = { isBest: false, isWorst: false };
+	if (!novaGroup) return noRank;
+
+	const groups = products.map((p) => p.nova_group).filter((g): g is number => g != null);
+	if (groups.length <= 1) return noRank;
+
+	const bestGroup = Math.min(...groups);
+	const worstGroup = Math.max(...groups);
+
+	if (bestGroup === worstGroup) return noRank;
+
+	return {
+		isBest: novaGroup === bestGroup,
+		isWorst: novaGroup === worstGroup
+	};
+}

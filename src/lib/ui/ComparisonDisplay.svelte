@@ -9,6 +9,7 @@
 		calculatePercentageDiff,
 		getBestValue,
 		getDirection,
+		getNovaComparison,
 		getNutrientValue,
 		getRank,
 		getScoreComparison
@@ -219,26 +220,6 @@
 		maximumFractionDigits: 0,
 		signDisplay: 'exceptZero'
 	});
-
-	// Get Nova score comparison (lower is better)
-	function getNovaComparison(
-		novaGroup: number | undefined,
-		products: Product[]
-	): { isBest: boolean; isWorst: boolean } {
-		if (!novaGroup) return { isBest: false, isWorst: false };
-
-		const groups = products.map((p) => p.nova_group).filter((g): g is number => g != null);
-
-		if (groups.length <= 1) return { isBest: false, isWorst: false };
-
-		const bestGroup = Math.min(...groups);
-		const worstGroup = Math.max(...groups);
-
-		return {
-			isBest: novaGroup === bestGroup,
-			isWorst: novaGroup === worstGroup
-		};
-	}
 
 	let dragSrcIndex: { code: string; idx: number } | null = null;
 	let expandedNutrients = $state<Record<string, boolean>>({});

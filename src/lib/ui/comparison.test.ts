@@ -5,6 +5,7 @@ import {
 	calculatePercentageDiff,
 	getBestValue,
 	getDirection,
+	getNovaComparison,
 	getNutrientValue,
 	getRank,
 	getScoreComparison,
@@ -279,5 +280,39 @@ describe('getScoreComparison', () => {
 			isBest: false,
 			isWorst: false
 		});
+	});
+});
+
+describe('getNovaComparison', () => {
+	function productWithNova(nova_group?: number): Product {
+		return { nova_group } as Product;
+	}
+
+	const noRank = { isBest: false, isWorst: false };
+
+	it('does not rank products when all NOVA groups are equal', () => {
+		const products = [productWithNova(4), productWithNova(4)];
+
+		expect(getNovaComparison(4, products)).toEqual(noRank);
+	});
+
+	it('ignores missing groups when checking for a tie', () => {
+		const products = [productWithNova(1), productWithNova(), productWithNova(1)];
+
+		expect(getNovaComparison(1, products)).toEqual(noRank);
+	});
+
+	it('does not rank a missing group or a single known group', () => {
+		const products = [productWithNova(), productWithNova(3)];
+
+		expect(getNovaComparison(undefined, products)).toEqual(noRank);
+		expect(getNovaComparison(3, products)).toEqual(noRank);
+	});
+
+	it('keeps a shared best group when a higher group is present', () => {
+		const products = [productWithNova(2), productWithNova(2), productWithNova(4)];
+
+		expect(getNovaComparison(2, products)).toEqual({ isBest: true, isWorst: false });
+		expect(getNovaComparison(4, products)).toEqual({ isBest: false, isWorst: true });
 	});
 });
