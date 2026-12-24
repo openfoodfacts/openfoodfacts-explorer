@@ -27,7 +27,7 @@
 	import IconMdiSwapHorizontal from '@iconify-svelte/mdi/swap-horizontal';
 	import IconMdiDeleteSweep from '@iconify-svelte/mdi/delete-sweep';
 
-	import ImageButton from '../ImageButton.svelte';
+	import FieldImageEditor from '../images/FieldImageEditor.svelte';
 	import {
 		getServingSizeValidationResult,
 		getNutritionIssues,
@@ -678,21 +678,18 @@
 				checked={code === product.lang}
 			/>
 			<div class="tab-content p-6">
-				{#if nutritionImage == null}
-					<p class="mb-4 alert text-sm alert-warning sm:text-base">
-						{$_('product.edit.no_nutrition_image', {
+				<div class="sticky top-4">
+					<FieldImageEditor
+						{product}
+						imageType="nutrition"
+						language={code}
+						imageUrl={nutritionImage}
+						alt={`Nutrition facts for ${getLanguageName(code)}`}
+						emptyMessage={$_('product.edit.no_nutrition_image', {
 							values: { language: getLanguageName(code) }
 						})}
-					</p>
-				{:else}
-					<div class="sticky top-4">
-						<ImageButton
-							src={nutritionImage ?? undefined}
-							alt={`Nutrition facts for ${getLanguageName(code)}`}
-							productCode={product.code}
-						/>
-					</div>
-				{/if}
+					/>
+				</div>
 			</div>
 		{/each}
 		{#if Object.keys(product.languages_codes ?? {}).length === 0}

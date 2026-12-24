@@ -4,7 +4,7 @@
 	import { getLanguageName } from '#lib/languages.js';
 
 	import InfoTooltip from '../InfoTooltip.svelte';
-	import ImageButton from '../ImageButton.svelte';
+	import FieldImageEditor from '../images/FieldImageEditor.svelte';
 
 	import IconMdiFormatListBulleted from '@iconify-svelte/mdi/format-list-bulleted';
 	import IconMdiHelpCircleOutline from '@iconify-svelte/mdi/help-circle-outline';
@@ -162,31 +162,31 @@
 		/>
 		<div class="form-control tab-content border-base-300 bg-base-100 p-6">
 			<div class="mb-4">
+				<FieldImageEditor
+					{product}
+					imageType="ingredients"
+					language={code}
+					imageUrl={getIngredientsImage(code)}
+					alt={`Ingredients for ${getLanguageName(code)}`}
+					emptyMessage={$_('product.edit.no_ingredients_image')}
+				/>
 				{#if getIngredientsImage(code) != null}
-					<div class="flex flex-col gap-3">
-						<ImageButton src={getIngredientsImage(code) ?? undefined} productCode={product.code} />
-
-						<!-- OCR Button -->
-						<button
-							type="button"
-							class="btn self-start btn-outline btn-sm"
-							class:loading={ocrLoading}
-							disabled={ocrLoading}
-							onclick={() => performOCR(code)}
-						>
-							{#if ocrLoading}
-								<span class="loading h-4 w-4 loading-spinner"></span>
-								<span>Extracting ingredients...</span>
-							{:else}
-								<IconMdiTextRecognition class="h-4 w-4" />
-								<span>Extract ingredients from image</span>
-							{/if}
-						</button>
-					</div>
-				{:else}
-					<p class="mb-4 alert text-sm alert-warning sm:text-base">
-						{$_('product.edit.no_ingredients_image')}
-					</p>
+					<!-- OCR Button -->
+					<button
+						type="button"
+						class="btn mt-3 self-start btn-outline btn-sm"
+						class:loading={ocrLoading}
+						disabled={ocrLoading}
+						onclick={() => performOCR(code)}
+					>
+						{#if ocrLoading}
+							<span class="loading h-4 w-4 loading-spinner"></span>
+							<span>Extracting ingredients...</span>
+						{:else}
+							<IconMdiTextRecognition class="h-4 w-4" />
+							<span>Extract ingredients from image</span>
+						{/if}
+					</button>
 				{/if}
 			</div>
 
