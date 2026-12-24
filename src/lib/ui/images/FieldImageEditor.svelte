@@ -1,17 +1,9 @@
 <script lang="ts">
-	import { refreshAll } from '$app/navigation';
 	import { tick } from 'svelte';
 	import IconMdiCrop from '@iconify-svelte/mdi/crop';
 	import IconMdiImagePlus from '@iconify-svelte/mdi/image-plus';
 
-	import {
-		createImageSelectionWithCrop,
-		createSimpleImageSelection,
-		selectAndCropImagesV3,
-		unselectImageV3,
-		type Product,
-		type ProductImage
-	} from '#lib/api.js';
+	import type { Product, ProductImage } from '#lib/api.js';
 	import { getImageFieldName } from '#lib/utils.js';
 	import type { ImageEditData } from '#lib/utils/imageEdit.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
@@ -19,6 +11,7 @@
 	import ImageButton from '../ImageButton.svelte';
 	import PhotoEditDialog from './PhotoEditDialog.svelte';
 	import PhotoSelectDialog from './PhotoSelectDialog.svelte';
+	import { cropProductImage, selectProductImage, unselectProductImage } from './imageActions.js';
 
 	type Props = {
 		product: Product;
@@ -95,29 +88,10 @@
 	async function handleSelectImage(image: ProductImage) {
 		isSaving = true;
 		try {
-			const selectionData = createSimpleImageSelection(imageType, language, image.imgid);
-			const result = await selectAndCropImagesV3(fetch, product.code, selectionData);
-			if (result.error || result.data?.status !== 'success') {
-				toast.error(
-					$_('product.edit.images.toast.select_failed', {
-						default: 'Failed to select image'
-					})
-				);
-				return;
-			}
-			toast.success(
-				$_('product.edit.images.toast.select_success', {
-					default: 'Image selected'
-				})
-			);
-			await refreshAll();
-		} catch (err) {
-			console.error('Failed to select image:', err);
-			toast.error(
-				$_('product.edit.images.toast.select_failed', {
-					default: 'Failed to select image'
-				})
-			);
+			await selectProductImage(product.code, imageType, language, image.imgid, toast, {
+				success: $_('product.edit.images.toast.select_success', { default: 'Image selected' }),
+				error: $_('product.edit.images.toast.select_failed', { default: 'Failed to select image' })
+			});
 		} finally {
 			isSaving = false;
 		}
@@ -127,47 +101,19 @@
 		if (!editingImage) return;
 		isSaving = true;
 		try {
-			const hasCropData = data.cropData.width > 0 && data.cropData.height > 0;
-			const params = {
-				angle: data.rotationAngle,
-				normalize: true,
-				white_magic: false,
-				...(hasCropData && {
-					x1: Math.round(data.cropData.x),
-					y1: Math.round(data.cropData.y),
-					x2: Math.round(data.cropData.x + data.cropData.width),
-					y2: Math.round(data.cropData.y + data.cropData.height)
-				})
-			};
-			const selectionData = createImageSelectionWithCrop(
+			const ok = await cropProductImage(
+				product.code,
 				imageType,
 				language,
 				editingImage.imgid,
-				params
+				data,
+				toast,
+				{
+					success: $_('product.edit.images.toast.crop_success', { default: 'Image cropped' }),
+					error: $_('product.edit.images.toast.crop_failed', { default: 'Failed to crop image' })
+				}
 			);
-			const result = await selectAndCropImagesV3(fetch, product.code, selectionData);
-			if (result.error || result.data?.status !== 'success') {
-				toast.error(
-					$_('product.edit.images.toast.crop_failed', {
-						default: 'Failed to crop image'
-					})
-				);
-				return;
-			}
-			toast.success(
-				$_('product.edit.images.toast.crop_success', {
-					default: 'Image cropped'
-				})
-			);
-			editingImage = undefined;
-			await refreshAll();
-		} catch (err) {
-			console.error('Failed to crop image:', err);
-			toast.error(
-				$_('product.edit.images.toast.crop_failed', {
-					default: 'Failed to crop image'
-				})
-			);
+			if (ok) editingImage = undefined;
 		} finally {
 			isSaving = false;
 		}
@@ -176,29 +122,15 @@
 	async function handleUnselect() {
 		isSaving = true;
 		try {
-			const result = await unselectImageV3(fetch, product.code, imageType, language);
-			if (result.error || result.data?.status !== 'success') {
-				toast.error(
-					$_('product.edit.images.toast.unselect_failed', {
-						default: 'Failed to unselect image'
-					})
-				);
-				return;
-			}
-			toast.success(
-				$_('product.edit.images.toast.unselect_success', {
+			const ok = await unselectProductImage(product.code, imageType, language, toast, {
+				success: $_('product.edit.images.toast.unselect_success', {
 					default: 'Image unselected'
-				})
-			);
-			editingImage = undefined;
-			await refreshAll();
-		} catch (err) {
-			console.error('Failed to unselect image:', err);
-			toast.error(
-				$_('product.edit.images.toast.unselect_failed', {
+				}),
+				error: $_('product.edit.images.toast.unselect_failed', {
 					default: 'Failed to unselect image'
 				})
-			);
+			});
+			if (ok) editingImage = undefined;
 		} finally {
 			isSaving = false;
 		}
