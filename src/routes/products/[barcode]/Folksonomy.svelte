@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { _ } from '#lib/i18n/index.js';
 	import { resolve } from '#lib/paths.js';
 	import type { FolksonomyKey, FolksonomyTag } from '@openfoodfacts/openfoodfacts-nodejs';
 	import { createFolksonomyApi, getFolksonomyValues } from '#lib/api/folksonomy.js';
@@ -181,8 +182,8 @@
 <table class="table-compact table w-full">
 	<thead>
 		<tr class="bg-base-200">
-			<th>Key</th>
-			<th>Value</th>
+			<th>{$_('product.folksonomy.tags.key', { default: 'Key' })}</th>
+			<th>{$_('product.folksonomy.tags.value', { default: 'Value' })}</th>
 			<th></th>
 		</tr>
 	</thead>
@@ -190,16 +191,20 @@
 		{#if tags.length === 0}
 			<tr>
 				<td colspan="3" class="text-center">
-					<p class="mb-4">No tags found</p>
+					<p class="mb-4">{$_('product.folksonomy.tags.no_tags', { default: 'No tags found' })}</p>
 					{#if loggedIn}
-						<p class="mb-4">You can create a new tag below</p>
+						<p class="mb-4">
+							{$_('product.folksonomy.tags.create_hint', {
+								default: 'You can create a new tag below'
+							})}
+						</p>
 					{/if}
 				</td>
 			</tr>
 		{/if}
 		{#each tags as tag, i (tag.k)}
 			<tr transition:slide>
-				<td aria-label="Key">
+				<td aria-label={$_('product.folksonomy.tags.key', { default: 'Key' })}>
 					<div class="flex w-full">
 						<a
 							href={resolve('/folksonomy/[key]', { key: tag.k })}
@@ -210,7 +215,10 @@
 						</a>
 					</div>
 				</td>
-				<td class="flex gap-2" aria-label="Value">
+				<td
+					class="flex gap-2"
+					aria-label={$_('product.folksonomy.tags.value', { default: 'Value' })}
+				>
 					<textarea
 						class="textarea grow break-words whitespace-pre-wrap max-sm:w-20"
 						readonly={!loggedIn || isLoading}
@@ -226,7 +234,7 @@
 								removeTag(tag);
 							}}
 						>
-							Delete
+							{$_('product.folksonomy.tags.delete', { default: 'Delete' })}
 						</button>
 					</td>
 				{/if}
@@ -240,7 +248,7 @@
 						<input
 							type="text"
 							class="input grow max-sm:w-20"
-							placeholder="New key"
+							placeholder={$_('product.folksonomy.tags.new_key', { default: 'New key' })}
 							readonly={!loggedIn}
 							bind:value={newKey}
 						/>
@@ -250,7 +258,9 @@
 								<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 								<ul tabindex="0" class="menu rounded-b-box bg-base-100 p-2 shadow-sm">
 									{#if filteredKeys.length === 0}
-										<li>No results found</li>
+										<li>
+											{$_('product.folksonomy.tags.no_results', { default: 'No results found' })}
+										</li>
 									{:else}
 										{#each filteredKeys as key (key)}
 											<li>
@@ -274,7 +284,7 @@
 						<input
 							type="text"
 							class="input grow max-sm:w-20"
-							placeholder="New value"
+							placeholder={$_('product.folksonomy.tags.new_value', { default: 'New value' })}
 							readonly={!loggedIn}
 							bind:value={newValue}
 						/>
@@ -295,7 +305,9 @@
 											</li>
 										{/each}
 									{:else}
-										<li>No results found</li>
+										<li>
+											{$_('product.folksonomy.tags.no_results', { default: 'No results found' })}
+										</li>
 									{/if}
 								</ul>
 							{/if}
@@ -308,21 +320,29 @@
 						onclick={createNewTag}
 						disabled={isLoading || !loggedIn}
 						title={!loggedIn
-							? 'You must be logged in to create a new tag'
+							? $_('product.folksonomy.tags.login_required', {
+									default: 'You must be logged in to create a new tag'
+								})
 							: isLoading
-								? 'Creating...'
+								? $_('product.folksonomy.tags.creating', { default: 'Creating...' })
 								: undefined}
 						class:loading={isLoading}
 					>
-						Create
+						{$_('product.folksonomy.tags.create', { default: 'Create' })}
 					</button>
 				</td>
 			</tr>
 		{:else}
 			<tr>
 				<td colspan="3" class="text-center">
-					<p class="mb-4">You must be logged in to create a new tag</p>
-					<a href={resolve('settings')} class="btn w-1/4 btn-primary">Login</a>
+					<p class="mb-4">
+						{$_('product.folksonomy.tags.login_required', {
+							default: 'You must be logged in to create a new tag'
+						})}
+					</p>
+					<a href={resolve('settings')} class="btn w-1/4 btn-primary">
+						{$_('product.folksonomy.tags.login', { default: 'Login' })}
+					</a>
 				</td>
 			</tr>
 		{/if}
