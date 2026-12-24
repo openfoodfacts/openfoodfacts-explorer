@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
+	import { page } from '$app/state';
 	import IconMdiCrop from '@iconify-svelte/mdi/crop';
 	import IconMdiImagePlus from '@iconify-svelte/mdi/image-plus';
 
 	import type { Product, ProductImage } from '#lib/api.js';
+	import { PRODUCT_IMAGE_URL } from '#lib/const.js';
 	import { getImageFieldName } from '#lib/utils.js';
 	import type { ImageEditData } from '#lib/utils/imageEdit.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
@@ -22,7 +25,14 @@
 		emptyMessage: string;
 	};
 
-	let { product, imageType, language, imageUrl, alt = '', emptyMessage }: Props = $props();
+	let {
+		product = $bindable(),
+		imageType,
+		language,
+		imageUrl,
+		alt = '',
+		emptyMessage
+	}: Props = $props();
 
 	const toast = getToastCtx();
 
@@ -41,10 +51,12 @@
 		return null;
 	});
 
+	const barcodePath = $derived(product.code.replace(/^(...)(...)(...)(.*)$/, '$1/$2/$3/$4'));
+
 	const selectableImages = $derived.by((): ProductImage[] => {
 		const images = product.images ?? {};
 		const result: ProductImage[] = [];
-		const seen = new Set<number>();
+		const seen = new SvelteSet<number>();
 
 		for (const [key, value] of Object.entries(images)) {
 			if (!/^\d+$/.test(key) || value == null || typeof value !== 'object') continue;
@@ -54,7 +66,7 @@
 			const sizes = 'sizes' in value && value.sizes ? value.sizes : undefined;
 			const url =
 				sizes && '400' in sizes && sizes['400']
-					? `https://images.openfoodfacts.org/images/products/${product.code.replace(/^(...)(...)(...)(.*)$/, '$1/$2/$3/$4')}/${key}.400.jpg`
+					? PRODUCT_IMAGE_URL(`${barcodePath}/${key}.400.jpg`)
 					: '';
 			if (!url) continue;
 			result.push({
@@ -70,13 +82,20 @@
 		return result;
 	});
 
+	function syncRefreshedImages() {
+		const refreshedImages = page.data?.product?.images;
+		if (refreshedImages != null) {
+			product = { ...product, images: refreshedImages };
+		}
+	}
+
 	async function openCropDialog() {
 		if (!imageUrl || selectedImgId == null) return;
 		editingImage = {
 			typeId: imageType,
 			type: imageType,
 			imgid: selectedImgId,
-			url: imageUrl,
+			url: PRODUCT_IMAGE_URL(`${barcodePath}/${selectedImgId}.400.jpg`),
 			alt,
 			uploaded_t: 0,
 			uploader: ''
@@ -88,10 +107,11 @@
 	async function handleSelectImage(image: ProductImage) {
 		isSaving = true;
 		try {
-			await selectProductImage(product.code, imageType, language, image.imgid, toast, {
+			const ok = await selectProductImage(product.code, imageType, language, image.imgid, toast, {
 				success: $_('product.edit.images.toast.select_success', { default: 'Image selected' }),
 				error: $_('product.edit.images.toast.select_failed', { default: 'Failed to select image' })
 			});
+			if (ok) syncRefreshedImages();
 		} finally {
 			isSaving = false;
 		}
@@ -113,7 +133,10 @@
 					error: $_('product.edit.images.toast.crop_failed', { default: 'Failed to crop image' })
 				}
 			);
-			if (ok) editingImage = undefined;
+			if (ok) {
+				editingImage = undefined;
+				syncRefreshedImages();
+			}
 		} finally {
 			isSaving = false;
 		}
@@ -130,7 +153,10 @@
 					default: 'Failed to unselect image'
 				})
 			});
-			if (ok) editingImage = undefined;
+			if (ok) {
+				editingImage = undefined;
+				syncRefreshedImages();
+			}
 		} finally {
 			isSaving = false;
 		}
