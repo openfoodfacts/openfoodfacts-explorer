@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { toCsv } from './csv';
+import { downloadCsv, toCsv } from './csv';
 import { productToCsvRow, productsToCsv, SEARCH_CSV_HEADERS } from './searchCsvExport';
 
 const resolveProductUrl = (barcode: string) => `/world-en/products/${barcode}`;
@@ -22,6 +22,31 @@ describe('toCsv', () => {
 		expect(await toCsv(['h'], [['-2+2']])).toBe("h\r\n'-2+2\r\n");
 		expect(await toCsv(['h'], [['@SUM(A1)']])).toBe("h\r\n'@SUM(A1)\r\n");
 		expect(await toCsv(['h'], [[null, undefined]])).toBe('h\r\n,\r\n');
+	});
+});
+
+describe('downloadCsv', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+	});
+
+	it('starts the file with a UTF-8 byte order mark so Excel reads accents correctly', async () => {
+		const anchor = { click: vi.fn(), remove: vi.fn() };
+		vi.stubGlobal('document', {
+			createElement: () => anchor,
+			body: { appendChild: vi.fn() }
+		});
+		const createObjectURL = vi.spyOn(URL, 'createObjectURL');
+
+		downloadCsv('products.csv', 'name\r\nCafé\r\n');
+
+		const blob = createObjectURL.mock.calls[0][0] as Blob;
+		// Compare bytes, because Blob.text() drops the byte order mark.
+		expect(new Uint8Array(await blob.arrayBuffer())).toEqual(
+			new TextEncoder().encode('\uFEFFname\r\nCafé\r\n')
+		);
+		expect(anchor.click).toHaveBeenCalledOnce();
 	});
 });
 
