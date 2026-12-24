@@ -144,7 +144,9 @@
 		[
 			'Shift+?',
 			{
-				description: 'Show this help modal',
+				get description() {
+					return $_('help.show_shortcuts', { default: 'Show this help modal' });
+				},
 				action: () => shortcutsComp.show()
 			}
 		]
@@ -452,24 +454,26 @@
 		class:hidden={!accordionOpen}
 		class="mt-3 flex flex-col gap-2 md:flex-row md:flex-wrap md:justify-center"
 	>
-		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'discover' })}
-			>{$_('discover_link')}</a
-		>
+		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'discover' })}>
+			{$_('discover_link')}
+		</a>
 
-		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'contribute' })}
-			>{$_('contribute_link')}</a
-		>
+		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'contribute' })}>
+			{$_('contribute_link')}
+		</a>
 
-		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'producers' })}
-			>{$_('producers_link')}</a
-		>
+		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'producers' })}>
+			{$_('producers_link')}
+		</a>
 
 		<a
 			class="btn link btn-outline"
 			href={OPEN_PRICES_BASE_URL}
 			target="_blank"
-			rel="noopener noreferrer">{$_('prices_link')}</a
+			rel="noopener noreferrer"
 		>
+			{$_('prices_link')}
+		</a>
 
 		<ExploreByMenu mobile onNavigate={() => (accordionOpen = false)} />
 		<div class="divider md:divider-horizontal"></div>
@@ -501,9 +505,9 @@
 				>
 					<div class="flex items-center gap-3 px-2 py-1.5">
 						<IconMdiAccountCircle class="h-6 w-6 text-secondary" />
-						<span class="truncate text-sm font-semibold text-base-content"
-							>{$userInfo.preferred_username}</span
-						>
+						<span class="truncate text-sm font-semibold text-base-content">
+							{$userInfo.preferred_username}
+						</span>
 					</div>
 					<div class="grid grid-cols-2 gap-2">
 						<a class="btn gap-2 btn-outline btn-sm" href={resolve('/dashboard')}>

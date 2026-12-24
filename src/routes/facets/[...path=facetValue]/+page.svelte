@@ -15,6 +15,8 @@
 	import ProductGrid from '#lib/ui/ProductGrid.svelte';
 	import PersonalizedSearchToggle from '#lib/ui/PersonalizedSearchToggle.svelte';
 	import Breadcrumbs from '#lib/ui/Breadcrumbs.svelte';
+	import FacetSliceMenu from '#lib/ui/facets/FacetSliceMenu.svelte';
+	import { facetPairsHref, searchWithoutPage } from '#lib/ui/facets/facet-links.js';
 
 	import type { PageProps } from './$types';
 	import {
@@ -33,27 +35,78 @@
 		searchOptions,
 		productAttributes,
 		distributionData,
-		mapFacet
+		mapFacet,
+		facetPairs,
+		pairNames
 	} = $derived(data);
 
 	const facetLabel = $derived(
 		facet.value.replace(/^[a-z]{2,3}:(.+)$/, (_, name: string) => name.replaceAll('-', ' '))
 	);
 
+	const isNested = $derived(facetPairs.length > 1);
+
+	// "Brands: ferrero › Categories: Spreads"
+	const filtersLabel = $derived(
+		facetPairs
+			.map((pair, index) => {
+				const facetLabel = $_(`facets.names.${pair.facet}`, { default: pair.facet });
+				return `${facetLabel}: ${pairNames[index]}`;
+			})
+			.join(' › ')
+	);
+
+	/** Link to this page without one of its filters, back on the first page. */
+	function removeFilterHref(index: number) {
+		const otherPairs = facetPairs.filter((_, pairIndex) => pairIndex !== index);
+		const params = new SvelteURLSearchParams(page.url.search);
+		params.delete('page');
+		const query = params.size > 0 ? `?${params}` : '';
+		return facetPairsHref(otherPairs, page.url.pathname, { query });
+	}
+
+	// Nested pages add one crumb per later pair, each linking to the page up to that pair
+	const breadcrumbs = $derived.by(() => {
+		const crumbs: { name: string; href?: string }[] = [
+			{ name: $_('navigation.explore_by', { default: 'Explore by' }), href: resolve('facets') },
+			{
+				name: $_(`facets.names.${facet.name}`, { default: facet.name }),
+				href: resolve('/facets/[...path=facetList]', { path: facet.name })
+			}
+		];
+		const lastIndex = facetPairs.length - 1;
+		for (let index = 0; index < facetPairs.length; index++) {
+			const pair = facetPairs[index];
+			let name = facetLabel;
+			if (index > 0) {
+				const pairFacetLabel = $_(`facets.names.${pair.facet}`, { default: pair.facet });
+				name = `${pairFacetLabel}: ${pairNames[index]}`;
+			}
+			if (index === lastIndex) {
+				crumbs.push({ name });
+			} else {
+				const pairsUpToHere = facetPairs.slice(0, index + 1);
+				crumbs.push({ name, href: facetPairsHref(pairsUpToHere, page.url.pathname) });
+			}
+		}
+		return crumbs;
+	});
+
 	// untrack: refetch only on facet/value change, not on page or sort.
 	const facetName = $derived(data.facet.name);
 	// The tag id, not data.facet.value, which is the display name on map facets.
-	const facetValue = $derived(page.params.value ?? '');
+	const facetValue = $derived(data.facetPairs[0].value);
 	const noHierarchy = { parents: [] as HierarchyItem[], children: [] as HierarchyItem[] };
+	// Parent and child links lead to single facet pages, so nested pages leave them out.
 	const hierarchy = $derived.by(() => {
 		const [name, value] = [facetName, facetValue];
-		return browser
+		return browser && !isNested
 			? untrack(() => getHierarchy(fetch, name, value, getLocale()).catch(() => noHierarchy))
 			: Promise.resolve(noHierarchy);
 	});
 	const childCounts = $derived.by(() => {
 		const [name, value] = [facetName, facetValue];
-		return browser
+		return browser && !isNested
 			? untrack(() => getChildCounts(fetch, name, value, getLocale()))
 			: Promise.resolve(new Map<string, number>());
 	});
@@ -69,42 +122,94 @@
 	});
 </script>
 
-<Metadata
-	title={$_('facets.facet_value_website_title', {
-		values: { facet: facet.name, value: facetLabel }
-	})}
-	description={$_('facets.facet_value_website_description', {
-		values: { facet: facet.name, value: facetLabel }
-	})}
-	canonicalUrl={data.canonicalUrl}
-/>
+<svelte:head>
+	{#if isNested}
+		<meta name="robots" content="noindex" />
+	{/if}
+</svelte:head>
 
-<Breadcrumbs
-	breadcrumbs={[
-		{ name: $_('navigation.explore_by', { default: 'Explore by' }), href: resolve('facets') },
-		{
-			name: $_(`facets.names.${facet.name}`, { default: facet.name }),
-			href: resolve('/facets/[facet]', { facet: facet.name })
-		},
-		{ name: facetLabel }
-	]}
-/>
+{#if isNested}
+	<Metadata
+		title={$_('facets.nested_website_title', {
+			values: { filters: filtersLabel },
+			default: 'Exploring {filters}'
+		})}
+		description={$_('facets.nested_website_description', {
+			values: { filters: filtersLabel },
+			default: 'Products matching {filters} on Open Food Facts Explorer'
+		})}
+	/>
+{:else}
+	<Metadata
+		title={$_('facets.facet_value_website_title', {
+			values: { facet: facet.name, value: facetLabel }
+		})}
+		description={$_('facets.facet_value_website_description', {
+			values: { facet: facet.name, value: facetLabel }
+		})}
+		canonicalUrl={data.canonicalUrl}
+		alternates={data.alternates}
+	/>
+{/if}
 
-<h2 class="mt-6 mb-8 flex items-center gap-2 text-3xl font-bold">
-	<span>{facetLabel}</span>
-</h2>
+<Breadcrumbs {breadcrumbs} />
+
+<div class="mt-6 mb-8 flex items-start justify-between gap-4">
+	<h2 class="flex min-w-0 items-center gap-2 text-3xl font-bold">
+		{#if isNested}
+			<span>
+				{$_('facets.nested_heading', {
+					values: { filters: filtersLabel },
+					default: 'Exploring {filters}'
+				})}
+			</span>
+		{:else}
+			<span>{facetLabel}</span>
+		{/if}
+	</h2>
+	{#if data.canExploreBy}
+		<!-- A new menu for each page, so it starts closed and loads the values of that page -->
+		{#key page.url.pathname}
+			<FacetSliceMenu
+				{facetPairs}
+				pathname={page.url.pathname}
+				query={searchWithoutPage(page.url.search)}
+			/>
+		{/key}
+	{/if}
+</div>
+
+{#if isNested}
+	<div class="-mt-4 mb-8 flex flex-wrap gap-2">
+		{#each facetPairs as pair, index (pair.facet)}
+			{@const facetLabel = $_(`facets.names.${pair.facet}`, { default: pair.facet })}
+			{@const valueLabel = pairNames[index]}
+			<a
+				class="badge h-auto gap-1 badge-outline py-1 hover:badge-secondary"
+				href={removeFilterHref(index)}
+				title={$_('facets.remove_filter', {
+					values: { filter: `${facetLabel}: ${valueLabel}` },
+					default: 'Remove {filter}'
+				})}
+			>
+				{facetLabel}: {valueLabel}
+				<span aria-hidden="true">✕</span>
+			</a>
+		{/each}
+	</div>
+{/if}
 
 {#snippet chips(items: HierarchyItem[], counts?: Map<string, number>)}
 	{#each items as item (item.id)}
 		<a
 			class="badge h-auto badge-outline py-1 hover:badge-secondary"
-			href={resolve('/facets/[facet]/[value]', { facet: facet.name, value: item.id })}
+			href={resolve('/facets/[...path=facetValue]', { path: `${facet.name}/${item.id}` })}
 		>
 			{item.name}
 			{#if counts?.has(item.name)}
-				<span class="text-[10px] opacity-60"
-					>{counts.get(item.name)?.toLocaleString(getLocale())}</span
-				>
+				<span class="text-[10px] opacity-60">
+					{counts.get(item.name)?.toLocaleString(getLocale())}
+				</span>
 			{/if}
 		</a>
 	{/each}
@@ -179,7 +284,9 @@
 <div class="my-8 flex w-full flex-col gap-4">
 	{#if 'root' in tagKnowledgePanels || Object.entries(knowledgePanels).length > 0}
 		<div class="w-full">
-			<h2 class="mb-2 grow text-2xl font-bold">Knowledge Panels</h2>
+			<h2 class="mb-2 grow text-2xl font-bold">
+				{$_('facets.knowledge_panels', { default: 'Knowledge panels' })}
+			</h2>
 			{#if 'root' in tagKnowledgePanels}
 				<KnowledgePanels panels={tagKnowledgePanels} roots={['root']} summary={false} />
 			{/if}
@@ -188,7 +295,9 @@
 	{/if}
 
 	<div class="w-full space-y-2">
-		<h2 class="mb-2 grow text-2xl font-bold">Search Options</h2>
+		<h2 class="mb-2 grow text-2xl font-bold">
+			{$_('facets.search_options', { default: 'Search options' })}
+		</h2>
 		<div class="grid gap-4 md:grid-cols-3">
 			<label class="select w-full">
 				<span class="label w-50">{$_('search.page_size')}</span>
@@ -217,7 +326,9 @@
 						goto(`?${params}`);
 					}}
 				>
-					<option value="popularity">Popularity</option>
+					<option value="popularity">
+						{$_('search.sort_popularity', { default: 'Popularity' })}
+					</option>
 					<option value="nutriscore_score">{$_('nutriscore')}</option>
 					<option value="environmental_score_score">{$_('ecoscore')}</option>
 					<option value="created_t">{$_('search.creation_date')}</option>
@@ -233,8 +344,8 @@
 						listView = e.currentTarget.value === 'true';
 					}}
 				>
-					<option value="false">Off</option>
-					<option value="true">On</option>
+					<option value="false">{$_('search.off', { default: 'Off' })}</option>
+					<option value="true">{$_('search.on', { default: 'On' })}</option>
 				</select>
 			</label>
 		</div>
@@ -242,7 +353,7 @@
 </div>
 
 <div class="my-8">
-	<h2 class="text-2xl font-bold">Products</h2>
+	<h2 class="text-2xl font-bold">{$_('facets.products', { default: 'Products' })}</h2>
 	<div class="my-8">
 		{#if !listView}
 			<!-- Preferences Collapsible Section -->
@@ -258,13 +369,16 @@
 			<table class="table my-4">
 				<thead>
 					<tr>
-						<th>Code</th>
-						<th>Name</th>
+						<th>{$_('facets.code', { default: 'Code' })}</th>
+						<th>{$_('facets.name', { default: 'Name' })}</th>
 					</tr>
 				</thead>
 				<tbody>
 					{#each results.products as { product_name, code } (code)}
-						<tr class="cursor-pointer hover:bg-base-200" onclick={() => goto(`/products/${code}`)}>
+						<tr
+							class="cursor-pointer hover:bg-base-200"
+							onclick={() => goto(resolve('/products/[barcode]', { barcode: code }))}
+						>
 							<td>
 								<a href={resolve('/products/[barcode]', { barcode: code })} class="link">
 									{code}
@@ -287,7 +401,7 @@
 		pageUrl={(n) => {
 			const params = new SvelteURLSearchParams(page.url.search);
 			params.set('page', n.toString());
-			return `${resolve('/facets/[facet]/[value]', { facet: facet.name, value: facetValue })}?${params}`;
+			return facetPairsHref(facetPairs, page.url.pathname, { query: `?${params}` });
 		}}
 	/>
 </div>

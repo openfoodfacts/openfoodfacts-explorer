@@ -4,6 +4,7 @@
 	import type { Snippet } from 'svelte';
 	import { _ } from '#lib/i18n/index.js';
 	import { shareContent } from '#lib/utils/webShare.js';
+	import { trackOffEvent } from '#lib/analytics.js';
 
 	import { navigating } from '$app/state';
 
@@ -62,10 +63,15 @@
 				})
 			},
 			{
-				onClipboard: () =>
+				onSuccess: () => {
+					trackOffEvent('engagement', 'share_product', 'native_share');
+				},
+				onClipboard: () => {
+					trackOffEvent('engagement', 'share_product', 'clipboard_copy');
 					toastCtx.success(
 						$_('product.toast.copied_link', { default: 'Link copied to clipboard!' })
-					),
+					);
+				},
 				onError: () =>
 					toastCtx.error($_('product.toast.failed_copy', { default: 'Failed to copy link' }))
 			}
@@ -179,13 +185,13 @@
 					<p class="text-sm text-base-content/70 md:text-base">{metaLine}</p>
 				{/if}
 				<div class="flex flex-wrap items-center gap-2 text-sm text-base-content/70">
-					<span class="sr-only md:not-sr-only"
-						>{$_('product.barcode.code_label', { default: 'Barcode' })}</span
-					>
+					<span class="sr-only md:not-sr-only">
+						{$_('product.barcode.code_label', { default: 'Barcode' })}
+					</span>
 					{#if product.product_name}
-						<span class="rounded-lg bg-base-content/10 px-2 font-mono text-xs md:text-sm"
-							>{product.code}</span
-						>
+						<span class="rounded-lg bg-base-content/10 px-2 font-mono text-xs md:text-sm">
+							{product.code}
+						</span>
 					{/if}
 					<button class="btn rounded-full btn-outline btn-xs" onclick={copyBarcode}>
 						{$_('product.buttons.copy', { default: 'Copy' })}
@@ -285,9 +291,9 @@
 				{#if product.emb_codes_tags != null && product.emb_codes_tags.length > 0}
 					<div class="mb-2">
 						<div class="mb-2 text-sm font-bold text-secondary">
-							<span
-								>{$_('product.header.traceability_codes', { default: 'Traceability Codes' })}</span
-							>
+							<span>
+								{$_('product.header.traceability_codes', { default: 'Traceability Codes' })}
+							</span>
 							<a
 								href={TRACEABILITY_CODES_URL}
 								target="_blank"
@@ -302,7 +308,7 @@
 							{#each product.emb_codes_tags as unknown as string[] as tag, i (i)}
 								<a
 									class="badge font-mono wrap-break-word"
-									href={resolve('/facets/[facet]/[value]', { facet: 'packager-codes', value: tag })}
+									href={resolve('/facets/[...path=facetValue]', { path: `packager-codes/${tag}` })}
 								>
 									{tag.toUpperCase()}
 								</a>
@@ -375,7 +381,7 @@
 				tags={tags.map((tag, idx) => ({
 					id: tag,
 					name: localizedTags && localizedTags[idx] ? localizedTags[idx] : tag,
-					href: resolve('/facets/[facet]/[value]', { facet, value: tag })
+					href: resolve('/facets/[...path=facetValue]', { path: `${facet}/${tag}` })
 				}))}
 			/>
 		</div>

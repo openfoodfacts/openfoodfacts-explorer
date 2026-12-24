@@ -7,6 +7,7 @@
 	import { compareStore } from '#lib/stores/compareStore.js';
 	import { userInfo } from '#lib/stores/user.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
+	import { trackOffEvent } from '#lib/analytics.js';
 
 	import IconMdiDotsHorizontal from '@iconify-svelte/mdi/dots-horizontal';
 	import IconMdiOpenInNew from '@iconify-svelte/mdi/open-in-new';
@@ -26,7 +27,7 @@
 	let similarHref = $derived.by(() => {
 		const value = product.categories_tags?.at(-1);
 		return value != null
-			? resolve('/facets/[facet]/[value]', { facet: 'categories', value })
+			? resolve('/facets/[...path=facetValue]', { path: `categories/${value}` })
 			: null;
 	});
 
@@ -80,7 +81,7 @@
 		tabindex="0"
 		role="button"
 		class="btn rounded-full btn-outline btn-sm"
-		aria-label={$_('product.buttons.more')}
+		aria-label={$_('product.buttons.more', { default: 'More actions' })}
 	>
 		<IconMdiDotsHorizontal class="h-5 w-5" aria-hidden="true" />
 	</div>
@@ -121,7 +122,10 @@
 				href={PRODUCT_REPORT_URL(product.code!, product.product_type)}
 				target="_blank"
 				rel="noopener noreferrer"
-				onclick={closeMenu}
+				onclick={() => {
+					closeMenu();
+					trackOffEvent('feature', 'report_problem_opened', 'product_header');
+				}}
 			>
 				<IconMdiFlag class="h-5 w-5" aria-hidden="true" />
 				{$_('product.buttons.report')}

@@ -31,8 +31,8 @@
 								<span class="shrink-0 font-mono text-primary-content/70">
 									{commit.sha.slice(0, 7)}
 								</span>
-								<span class="min-w-0 wrap-break-word">{commit.message}</span></a
-							>
+								<span class="min-w-0 wrap-break-word">{commit.message}</span>
+							</a>
 						</li>
 					{/each}
 				</ul>

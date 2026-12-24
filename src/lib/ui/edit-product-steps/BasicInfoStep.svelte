@@ -8,9 +8,8 @@
 	import TagsString from '#lib/ui/inputs/TagsString.svelte';
 	import { getLanguageName } from '#lib/languages.js';
 	import InfoTooltip from '../InfoTooltip.svelte';
-	import IconMdiInformation from '@iconify-svelte/mdi/information';
-	import IconMdiHelpCircleOutline from '@iconify-svelte/mdi/help-circle-outline';
 	import IconMdiClose from '@iconify-svelte/mdi/close';
+	import IconMdiHelpCircleOutline from '@iconify-svelte/mdi/help-circle-outline';
 	import IconMdiInformationOutline from '@iconify-svelte/mdi/information';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
 	import { onMount } from 'svelte';
@@ -126,7 +125,6 @@
 	<h2
 		class="mb-6 items-center justify-center gap-2 text-center text-base font-bold text-primary md:text-lg lg:text-xl xl:text-2xl"
 	>
-		<IconMdiInformation class="mr-1 h-6 w-6 align-middle" />
 		{$_('product.edit.sections.basic_info', { default: 'Basic Information' })}
 		<button type="button" class="ml-2 align-middle" aria-label="Info" onclick={toggleInfo}>
 			<IconMdiHelpCircleOutline
@@ -362,7 +360,6 @@
 	<h2
 		class="mb-6 items-center justify-center gap-2 text-center text-base font-bold text-primary md:text-lg lg:text-xl xl:text-2xl"
 	>
-		<IconMdiInformation class="mr-1 h-6 w-6 align-middle" />
 		{$_('product.edit.sections.basic_info', { default: 'Basic Information' })}
 		<button type="button" class="ml-2 align-middle" aria-label="Info" onclick={toggleInfo}>
 			<IconMdiHelpCircleOutline
@@ -393,9 +390,9 @@
 		<!-- Main Language selector -->
 		<div class="form-control w-full">
 			<label class="label" for="main_language_select">
-				<span class="label-text text-sm font-medium sm:text-base"
-					>{$_('product.edit.main_language')}</span
-				>
+				<span class="label-text text-sm font-medium sm:text-base">
+					{$_('product.edit.main_language')}
+				</span>
 			</label>
 			<select
 				id="main_language_select"
@@ -709,9 +706,9 @@
 					<div class="space-y-4">
 						<div class="form-control w-full">
 							<label class="label" for="manufacturing_places">
-								<span class="label-text flex items-center gap-2 text-sm font-medium sm:text-base"
-									>{$_('product.edit.manufacturing_places')}</span
-								>
+								<span class="label-text flex items-center gap-2 text-sm font-medium sm:text-base">
+									{$_('product.edit.manufacturing_places')}
+								</span>
 								<InfoTooltip
 									text={$_('product.edit.tooltips.manufacturing_places', {
 										default:

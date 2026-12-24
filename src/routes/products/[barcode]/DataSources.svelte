@@ -261,11 +261,11 @@
 			<p class="my-2 font-bold">{$_('product.datasources.done')}:</p>
 			{#each doneStates as state, i (i)}
 				<a
-					href={resolve('/facets/[facet]/[value]', { facet: 'states', value: state.key })}
+					href={resolve('/facets/[...path=facetValue]', { path: `states/${state.key}` })}
 					class="badge badge-secondary"
 				>
-					{state.label}</a
-				>
+					{state.label}
+				</a>
 			{/each}
 		</div>
 	{/if}
@@ -275,11 +275,11 @@
 			<p class="my-2 font-bold">{$_('product.datasources.toDo')}:</p>
 			{#each toDoStates as state, i (i)}
 				<a
-					href={resolve('/facets/[facet]/[value]', { facet: 'states', value: state.key })}
+					href={resolve('/facets/[...path=facetValue]', { path: `states/${state.key}` })}
 					class="badge badge-secondary"
 				>
-					{state.label}</a
-				>
+					{state.label}
+				</a>
 			{/each}
 		</div>
 	{/if}

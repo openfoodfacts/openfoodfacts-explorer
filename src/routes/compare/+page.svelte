@@ -25,6 +25,7 @@
 	});
 
 	let comparisonTitle = $state('');
+	let draftTitle = $state('');
 	let isEditingTitle = $state(false);
 	let titleInput: HTMLInputElement | null = $state(null);
 
@@ -58,13 +59,14 @@
 	}
 
 	function startEditingTitle() {
+		draftTitle = comparisonTitle;
 		isEditingTitle = true;
 		setTimeout(() => titleInput?.focus(), 0);
 	}
 
 	function finishEditingTitle() {
 		isEditingTitle = false;
-		comparisonTitle = comparisonTitle.trim();
+		comparisonTitle = draftTitle.trim();
 	}
 </script>
 
@@ -82,7 +84,7 @@
 				{#if isEditingTitle}
 					<input
 						bind:this={titleInput}
-						bind:value={comparisonTitle}
+						bind:value={draftTitle}
 						type="text"
 						placeholder={$_('compare.title_placeholder')}
 						class="input-bordered input w-full max-w-md text-2xl font-bold input-lg"
@@ -90,8 +92,8 @@
 						onkeydown={(e) => {
 							if (e.key === 'Enter') finishEditingTitle();
 							if (e.key === 'Escape') {
-								comparisonTitle = '';
-								finishEditingTitle();
+								draftTitle = comparisonTitle;
+								isEditingTitle = false;
 							}
 						}}
 					/>
@@ -102,9 +104,9 @@
 					>
 						<h1 class="text-2xl font-bold">
 							{comparisonTitle || $_('compare.page_title')}
-							<span class="ml-2 text-sm opacity-0 transition-opacity group-hover:opacity-50"
-								>✏️</span
-							>
+							<span class="ml-2 text-sm opacity-0 transition-opacity group-hover:opacity-50">
+								✏️
+							</span>
 						</h1>
 						<p class="text-xs text-base-content/50">{$_('compare.click_to_edit')}</p>
 					</button>
@@ -117,24 +119,28 @@
 							class="btn btn-sm"
 							class:btn-outline={comparisonMode === 'absolute'}
 							class:btn-ghost={comparisonMode !== 'absolute'}
-							onclick={() => (comparisonMode = 'absolute')}>{$_('compare.mode_absolute')}</button
+							onclick={() => (comparisonMode = 'absolute')}
 						>
+							{$_('compare.mode_absolute')}
+						</button>
 
 						<button
 							class="btn btn-sm"
 							class:btn-outline={comparisonMode === 'relative-first'}
 							class:btn-ghost={comparisonMode !== 'relative-first'}
 							onclick={() => (comparisonMode = 'relative-first')}
-							>{$_('compare.mode_vs_first')}</button
 						>
+							{$_('compare.mode_vs_first')}
+						</button>
 
 						<button
 							class="btn btn-sm"
 							class:btn-outline={comparisonMode === 'relative-best'}
 							class:btn-ghost={comparisonMode !== 'relative-best'}
 							onclick={() => (comparisonMode = 'relative-best')}
-							>{$_('compare.mode_vs_best')}</button
 						>
+							{$_('compare.mode_vs_best')}
+						</button>
 					</div>
 					<button
 						class="btn bg-white text-black btn-sm hover:bg-gray-200"
@@ -180,9 +186,9 @@
 						</p>
 					</div>
 
-					<a href={resolve('explore')} class="btn btn-primary btn-sm"
-						>{$_('compare.browse_products', { default: 'Browse Products' })}</a
-					>
+					<a href={resolve('explore')} class="btn btn-primary btn-sm">
+						{$_('compare.browse_products', { default: 'Browse Products' })}
+					</a>
 				</div>
 			{/if}
 			<ComparisonDisplay
