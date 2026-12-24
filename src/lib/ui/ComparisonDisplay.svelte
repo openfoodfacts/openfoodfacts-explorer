@@ -527,7 +527,7 @@
 								</p>
 							{/if}
 							{#if productName !== product.code}
-								<p class="mt-0.5 font-mono text-xs font-normal text-base-content/50">
+								<p class="mt-0.5 font-mono text-xs font-normal text-base-content/70">
 									{product.code}
 								</p>
 							{/if}
