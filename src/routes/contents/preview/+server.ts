@@ -66,13 +66,14 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 	if (typeof preview === 'string') return fail(400, preview);
 	if (isTooLong(preview.content)) return fail(413, 'The page is too large to preview');
 
-	let html: string;
+	let html: string | null;
 	try {
 		html = await renderPreviewDocument(fetch, preview, { css: appCss, base: `${url.origin}/` });
 	} catch (error) {
 		console.error('Content preview failed:', error);
 		return fail(500, 'The page could not be rendered');
 	}
+	if (html === null) return fail(413, 'The page is too large to preview');
 
 	return new Response(html, {
 		headers: {

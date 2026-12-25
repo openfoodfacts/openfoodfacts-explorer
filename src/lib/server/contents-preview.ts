@@ -5,6 +5,7 @@ import { parseMarkdown, safeImageUrl } from '#lib/content/markdown.js';
 import {
 	collectImageUrls,
 	isInlineImage,
+	repeatsTooMuch,
 	resolveAssetUrls,
 	type PreviewRequest
 } from '#lib/api/contents.js';
@@ -16,8 +17,8 @@ const CONTENT_POLICY = "default-src 'none'; img-src https: data:; style-src 'uns
 
 /**
  * Whether a site may call the preview. The CMS runs on another site, so the browser needs CORS
- * headers. `allowed` is `CONTENTS_PREVIEW_ORIGINS`; in development any local address is allowed
- * too.
+ * headers. `allowed` is `CONTENTS_PREVIEW_ORIGINS`; in development http://localhost and
+ * http://127.0.0.1 are allowed too, on any port.
  */
 export function isAllowedPreviewOrigin(
 	origin: string,
@@ -37,16 +38,17 @@ export function escapeHtml(value: string): string {
 
 /**
  * Render a page sent by the CMS as a full HTML document, with the same component and styles as
- * the live page.
+ * the live page. Returns null if the document would be too large.
  */
 export async function renderPreviewDocument(
 	fetch: typeof globalThis.fetch,
 	request: PreviewRequest,
 	options: { css: string; base: string }
-): Promise<string> {
+): Promise<string | null> {
 	const { data, body } = splitFrontmatter(request.content);
 	const title = frontmatterTitle(data);
 	const tree = parseMarkdown(body);
+	if (repeatsTooMuch(tree)) return null;
 
 	const assets = request.assets_context
 		? await resolveAssetUrls(fetch, collectImageUrls(tree), request.assets_context)

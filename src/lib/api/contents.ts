@@ -194,8 +194,29 @@ export function isInlineImage(url: string): boolean {
 	return DATA_IMAGE.test(url);
 }
 
-/** Whether the text of a page is over the limits. Inlined images are quick to parse, so they don't count. */
+/**
+ * Whether the text of a page is over the limits. The data of inlined images doesn't count: it is
+ * quick to parse, wherever it is in the text.
+ */
 export function isTooLong(content: string): boolean {
-	const text = content.replace(/data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, '');
+	const text = content.replace(/(data:image\/[a-z0-9.+-]+;base64,)[A-Za-z0-9+/=]+/g, '$1');
 	return text.length > PREVIEW_MAX_CHARACTERS || text.split(/\r\n?|\n/).length > PREVIEW_MAX_LINES;
+}
+
+/**
+ * Whether `[text][id]` and `![alt][id]` would make the page too large. Each one repeats the whole
+ * address and title of its definition, so a small page could grow to hundreds of megabytes.
+ */
+export function repeatsTooMuch(tree: Nodes): boolean {
+	const definitions = collectDefinitions(tree);
+	let length = 0;
+	const visit = (node: Nodes) => {
+		if (node.type === 'linkReference' || node.type === 'imageReference') {
+			const definition = definitions.get(node.identifier);
+			length += (definition?.url.length ?? 0) + (definition?.title?.length ?? 0);
+		}
+		if ('children' in node) for (const child of node.children) visit(child as Nodes);
+	};
+	visit(tree);
+	return length > PREVIEW_MAX_BYTES;
 }

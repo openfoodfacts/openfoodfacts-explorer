@@ -9,8 +9,10 @@ import {
 	isValidBranch,
 	mapAssetPath,
 	parsePreviewRequest,
+	PREVIEW_MAX_BYTES,
 	PREVIEW_MAX_CHARACTERS,
 	PREVIEW_MAX_LINES,
+	repeatsTooMuch,
 	resolveAssetUrls
 } from './contents';
 
@@ -106,6 +108,32 @@ describe('isTooLong', () => {
 		const data = 'A'.repeat(PREVIEW_MAX_CHARACTERS);
 		expect(isTooLong(`![new](data:image/png;base64,${data})`)).toBe(false);
 		expect(isTooLong(`![new](data:image/svg+xml;base64,${data})`)).toBe(false);
+	});
+
+	it('counts everything but the data of an inlined image', () => {
+		expect(isTooLong('[data:image/png;base64,A'.repeat(PREVIEW_MAX_CHARACTERS / 20))).toBe(true);
+	});
+});
+
+describe('repeatsTooMuch', () => {
+	const longUrl = `https://example.org/${'a'.repeat(PREVIEW_MAX_BYTES / 100)}`;
+
+	it('allows a long address that is used a few times', () => {
+		const links = '[text][x] '.repeat(50);
+		expect(repeatsTooMuch(parseMarkdown(`${links}\n\n[x]: ${longUrl}`))).toBe(false);
+	});
+
+	it('refuses addresses and titles that are repeated until the page is huge', () => {
+		const links = '[text][x] '.repeat(100);
+		const images = '![photo][y] '.repeat(100);
+		const title = `[y]: https://example.org/a.png "${'t'.repeat(PREVIEW_MAX_BYTES / 100)}"`;
+		expect(repeatsTooMuch(parseMarkdown(`${links}\n\n[x]: ${longUrl}`))).toBe(true);
+		expect(repeatsTooMuch(parseMarkdown(`${images}\n\n${title}`))).toBe(true);
+	});
+
+	it('ignores definitions that nothing uses', () => {
+		const definitions = Array.from({ length: 200 }, (_, i) => `[d${i}]: ${longUrl}`).join('\n');
+		expect(repeatsTooMuch(parseMarkdown(definitions))).toBe(false);
 	});
 });
 

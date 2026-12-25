@@ -28,7 +28,7 @@ describe('renderPreviewDocument', () => {
 			{ content: '---\ntitle: Discover\n---\n\nSome **text**.' },
 			options
 		);
-		expect(html.startsWith('<!doctype html>')).toBe(true);
+		expect(html).toMatch(/^<!doctype html>/);
 		expect(html).toContain('<title>Discover</title>');
 		expect(html).toContain('<style>.x{}</style>');
 		expect(html).toMatch(/<h1[^>]*>Discover<\/h1>/);
@@ -88,6 +88,11 @@ describe('renderPreviewDocument', () => {
 			options
 		);
 		expect(html).toContain('alert-warning');
+	});
+
+	it('returns null when references would make the page too large', async () => {
+		const content = `${'![photo][x] '.repeat(100)}\n\n[x]: https://example.org/${'a'.repeat(50_000)}`;
+		expect(await renderPreviewDocument(noFetch, { content }, options)).toBeNull();
 	});
 });
 

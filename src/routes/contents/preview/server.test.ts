@@ -51,6 +51,13 @@ describe('POST /contents/preview', () => {
 		expect(response.headers.get('access-control-allow-origin')).toBe(ALLOWED);
 	});
 
+	it('returns 413 with CORS headers when the rendered page would be too large', async () => {
+		vi.mocked(renderPreviewDocument).mockResolvedValueOnce(null);
+		const response = await POST(event('POST', ALLOWED, JSON.stringify({ content: '# Hello' })));
+		expect(response.status).toBe(413);
+		expect(response.headers.get('access-control-allow-origin')).toBe(ALLOWED);
+	});
+
 	it('returns 500 with CORS headers when the page cannot be rendered', async () => {
 		const log = vi.spyOn(console, 'error').mockImplementationOnce(() => {});
 		vi.mocked(renderPreviewDocument).mockRejectedValueOnce(new Error('Too deep'));
