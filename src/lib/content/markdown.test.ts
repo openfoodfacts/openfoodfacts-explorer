@@ -63,7 +63,7 @@ describe('MarkdownContent', () => {
 		const body = html('Some **bold** and a [link](/discover).\n\n- one\n- two');
 		expect(body).toContain('<strong>bold</strong>');
 		expect(body).toContain('href="https://world.openfoodfacts.org/discover"');
-		expect(body).toMatch(/<ul>.*<li>.*one.*<\/li>/s);
+		expect(body).toMatch(/<ul[^>]*>.*<li>.*one.*<\/li>/s);
 	});
 
 	it('never renders raw HTML from the source', () => {
@@ -92,6 +92,21 @@ describe('MarkdownContent', () => {
 		expect(html('# Title')).toContain('<h2 id="title">');
 		expect(html('## Section', 2)).toContain('<h4 id="section">');
 		expect(html('###### Deep', 3)).toContain('<h6 id="deep">');
+	});
+
+	it('adds paragraphs to list items only when blank lines separate them', () => {
+		const tight = html('- one\n- **two**\n  - three');
+		expect(tight).toMatch(/<li>\s*one\s*<\/li>/);
+		expect(tight).not.toContain('<p>');
+		expect(html('- one\n\n- two')).toMatch(/<li>\s*<p>one<\/p>\s*<\/li>/);
+	});
+
+	it('keeps the text of a task next to its checkbox', () => {
+		const checkbox = '<input type="checkbox"[^>]*>';
+		expect(html('- [x] done')).toMatch(new RegExp(`${checkbox}\\s*done`));
+		expect(html('- [x] done\n\n  More\n\n- [ ] to do')).toMatch(
+			new RegExp(`${checkbox}\\s*done\\s*<p>More</p>`)
+		);
 	});
 
 	it('renders GitHub tables', () => {

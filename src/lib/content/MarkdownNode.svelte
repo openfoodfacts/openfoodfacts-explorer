@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Nodes, Paragraph } from 'mdast';
+	import type { List, ListItem, Nodes, Paragraph } from 'mdast';
 	import { calloutType, safeImageUrl, safeUrl, toPlainText, type Definitions } from './markdown';
 	import MarkdownNode from './MarkdownNode.svelte';
 
@@ -65,6 +65,19 @@
 		return label ? children.slice(1) : children;
 	});
 
+	/** One blank line inside a list spaces out all of its items, as in CommonMark */
+	function isLoose(list: List): boolean {
+		return list.spread || list.children.some((item) => item.spread);
+	}
+
+	/** Paragraphs are only for loose lists. Text next to a checkbox stays on its line. */
+	function itemContent(item: ListItem, loose: boolean): Nodes[] {
+		const isTask = typeof item.checked === 'boolean';
+		return item.children.flatMap((child, index): Nodes[] =>
+			child.type === 'paragraph' && (!loose || (isTask && index === 0)) ? child.children : [child]
+		);
+	}
+
 	function imageSrc(url: string | undefined): string | null {
 		if (url === undefined) return null;
 		return resolveImage ? resolveImage(url) : safeImageUrl(url, base);
@@ -92,6 +105,18 @@
 			{headingIds}
 			{fragmentBase}
 		/>
+	{/each}
+{/snippet}
+
+{#snippet items(list: List)}
+	{@const loose = isLoose(list)}
+	{#each list.children as item, index (index)}
+		<li>
+			{#if typeof item.checked === 'boolean'}
+				<input type="checkbox" class="checkbox checkbox-sm" checked={item.checked} disabled />
+			{/if}
+			{@render children(itemContent(item, loose))}
+		</li>
 	{/each}
 {/snippet}
 
@@ -123,22 +148,16 @@
 	<blockquote>{@render children(body)}</blockquote>
 {:else if node.type === 'list'}
 	{#if node.ordered}
-		<ol start={node.start ?? undefined}>{@render children(body)}</ol>
+		<ol class="list-decimal ps-6" start={node.start ?? undefined}>{@render items(node)}</ol>
 	{:else}
-		<ul>{@render children(body)}</ul>
+		<ul class="list-disc ps-6">{@render items(node)}</ul>
 	{/if}
-{:else if node.type === 'listItem'}
-	<li>
-		{#if typeof node.checked === 'boolean'}
-			<input type="checkbox" class="checkbox checkbox-sm" checked={node.checked} disabled />
-		{/if}
-		{@render children(body)}
-	</li>
 {:else if node.type === 'link' || node.type === 'linkReference'}
 	{@const target = node.type === 'link' ? node.url : definitions?.get(node.identifier)?.url}
 	{@const href = linkHref(target)}
 	{#if href}
 		<a
+			class="link"
 			{href}
 			target={isExternal(href) ? '_blank' : undefined}
 			rel={isExternal(href) ? 'noopener noreferrer' : undefined}
@@ -186,7 +205,7 @@
 {:else if node.type === 'containerDirective' && node.name === 'callout'}
 	<div
 		role="note"
-		class="not-prose my-4 alert block alert-soft {CALLOUT_CLASSES[
+		class="not-prose my-4 alert block alert-soft text-base-content {CALLOUT_CLASSES[
 			calloutType(node.attributes?.type)
 		]}"
 	>
