@@ -10,8 +10,8 @@ describe('PUBLIC_SENTRY_DSN', () => {
 	});
 });
 
-describe('CLIENT_IP_ALLOWED_ORIGINS', () => {
-	const validate = variables.CLIENT_IP_ALLOWED_ORIGINS.schema['~standard'].validate;
+describe.each(['CLIENT_IP_ALLOWED_ORIGINS', 'CONTENTS_PREVIEW_ORIGINS'] as const)('%s', (name) => {
+	const validate = variables[name].schema['~standard'].validate;
 
 	it('parses whitespace-separated origins and defaults', async () => {
 		expect(await validate(' https://example.org\t https://example.net ')).toEqual({

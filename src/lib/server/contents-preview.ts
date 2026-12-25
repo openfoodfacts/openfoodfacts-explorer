@@ -12,20 +12,16 @@ import {
 const LOCAL_ORIGIN = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
 
 /**
- * Origins allowed to call the preview. The CMS runs on another site, so the browser needs CORS
- * headers. `CONTENTS_PREVIEW_ORIGINS` is a comma-separated list; in development any local
- * address is allowed too.
+ * Whether a site may call the preview. The CMS runs on another site, so the browser needs CORS
+ * headers. `allowed` is `CONTENTS_PREVIEW_ORIGINS`; in development any local address is allowed
+ * too.
  */
 export function isAllowedPreviewOrigin(
 	origin: string,
-	configured: string | undefined,
+	allowed: ReadonlySet<string>,
 	dev: boolean
 ): boolean {
-	const allowed = (configured ?? '')
-		.split(',')
-		.map((value) => value.trim())
-		.filter(Boolean);
-	return allowed.includes(origin) || (dev && LOCAL_ORIGIN.test(origin));
+	return allowed.has(origin) || (dev && LOCAL_ORIGIN.test(origin));
 }
 
 export function escapeHtml(value: string): string {

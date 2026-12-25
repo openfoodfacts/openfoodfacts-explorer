@@ -6,16 +6,18 @@ const noFetch = vi.fn(async () => new Response(null, { status: 404 })) as unknow
 const options = { css: '.x{}', base: 'https://world.openfoodfacts.org/' };
 
 describe('isAllowedPreviewOrigin', () => {
+	const none = new Set<string>();
+
 	it('allows configured origins', () => {
-		const configured = 'https://contents.openfoodfacts.org, https://cms.example';
+		const configured = new Set(['https://contents.openfoodfacts.org', 'https://cms.example']);
 		expect(isAllowedPreviewOrigin('https://cms.example', configured, false)).toBe(true);
 		expect(isAllowedPreviewOrigin('https://evil.example', configured, false)).toBe(false);
 	});
 
 	it('allows local addresses only in development', () => {
-		expect(isAllowedPreviewOrigin('http://localhost:5174', undefined, true)).toBe(true);
-		expect(isAllowedPreviewOrigin('http://localhost:5174', undefined, false)).toBe(false);
-		expect(isAllowedPreviewOrigin('http://localhost.evil.example', undefined, true)).toBe(false);
+		expect(isAllowedPreviewOrigin('http://localhost:5174', none, true)).toBe(true);
+		expect(isAllowedPreviewOrigin('http://localhost:5174', none, false)).toBe(false);
+		expect(isAllowedPreviewOrigin('http://localhost.evil.example', none, true)).toBe(false);
 	});
 });
 

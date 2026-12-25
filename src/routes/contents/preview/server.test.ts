@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { OPTIONS, POST } from './+server';
 
 vi.mock('$app/env', () => ({ dev: false }));
-vi.mock('$app/env/private', () => ({ CONTENTS_PREVIEW_ORIGINS: 'https://cms.example.org' }));
+vi.mock('$app/env/private', () => ({
+	CONTENTS_PREVIEW_ORIGINS: new Set(['https://cms.example.org'])
+}));
 vi.mock('../../../app.css?inline', () => ({ default: 'body{}' }));
 
 const ALLOWED = 'https://cms.example.org';
