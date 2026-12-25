@@ -18,7 +18,8 @@
 		updateBarcode,
 		updatePackagingsV3,
 		deleteProduct,
-		updateObsoleteStatusV3
+		updateObsoleteStatusV3,
+		withUpdatedNutriment
 	} from '#lib/api.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { getLanguageCode } from '#lib/settings.js';
@@ -308,7 +309,7 @@
 
 		product = {
 			...product,
-			nutriments: { ...product.nutriments, [key]: value }
+			nutriments: withUpdatedNutriment(product.nutriments, key, value)
 		};
 	}
 

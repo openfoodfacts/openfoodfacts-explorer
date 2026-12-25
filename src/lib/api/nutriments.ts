@@ -137,6 +137,30 @@ export function getSelectableNutrients(
 const DERIVED_NUTRIENT_KEY_SUFFIX = /_(?:100g|serving|unit|value|modifier|product)$/;
 
 /**
+ * Returns a copy of `nutriments` with `key` set to `value`.
+ * For bare nutrient IDs, mirrors the value to the existing basis suffix (`_100g` if any
+ * `_100g` key exists, else `_serving` if any `_serving` key exists, else `_100g`) so the
+ * SDK serializer sends the edited value without flipping a serving-only product's basis.
+ */
+export function withUpdatedNutriment(
+	nutriments: Partial<Nutriments> | undefined,
+	key: string,
+	value: number | string
+): Nutriments {
+	const updated = { ...nutriments, [key]: value } as Nutriments;
+	if (!DERIVED_NUTRIENT_KEY_SUFFIX.test(key)) {
+		const keys = Object.keys(nutriments ?? {});
+		const suffix = keys.some((k) => k.endsWith('_100g'))
+			? '_100g'
+			: keys.some((k) => k.endsWith('_serving'))
+				? '_serving'
+				: '_100g';
+		updated[`${key}${suffix}`] = value;
+	}
+	return updated;
+}
+
+/**
  * Creates fallback options for persisted nutrient values absent from the catalog.
  * Derived fields such as units and per-100g values do not represent separate nutrients.
  */
