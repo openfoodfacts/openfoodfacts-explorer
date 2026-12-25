@@ -83,7 +83,7 @@
 	});
 
 	function syncRefreshedImages() {
-		const refreshedImages = page.data?.product?.images;
+		const refreshedImages = page.data?.state?.product?.images;
 		if (refreshedImages != null) {
 			product = { ...product, images: refreshedImages };
 		}
