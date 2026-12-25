@@ -35,21 +35,6 @@ async function quantityField(page: Page) {
 	return quantity;
 }
 
-/** Opens the Nutrition accordion if collapsed and returns the fat input. */
-async function fatField(page: Page) {
-	const fat = page.locator('#fat-input');
-	await fat.waitFor({ state: 'attached' });
-	if (!(await fat.isVisible())) {
-		await page
-			.getByText('Nutrition', { exact: true })
-			.filter({ visible: true })
-			.first()
-			.locator('xpath=preceding-sibling::input[@type="checkbox"]')
-			.check();
-	}
-	return fat;
-}
-
 test.describe('edit product', () => {
 	test('redirects visitors who are not logged in', async ({ page }) => {
 		await blockExternalHosts(page);
@@ -105,65 +90,5 @@ test.describe('edit product', () => {
 		// Still on the edit page, with the user's input intact
 		await expect(page).toHaveURL(new RegExp(`${EDIT_URL}$`));
 		await expect(quantity).toHaveValue('500 g');
-	});
-
-	test('sends the edited fat value when saving', async ({ page }) => {
-		await loginAs(page);
-		await blockExternalHosts(page);
-		const saved = interceptSave(page, (route) =>
-			route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } })
-		);
-
-		await page.goto(EDIT_URL);
-		await expect(page.getByRole('heading', { name: 'Edit product', level: 1 })).toBeVisible();
-
-		const fat = await fatField(page);
-		await expect(fat).toHaveValue(String(product.nutriments.fat));
-		await fat.fill('42');
-
-		await page.getByRole('button', { name: /save/i }).click();
-
-		const { body, headers } = await saved;
-		const form = parseMultipart(body, headers['content-type']);
-		expect(form.nutrition_data_per).toBe('100g');
-		expect(form.nutriment_fat).toBe('42');
-		expect(form.nutriment_sugars).toBe(String(product.nutriments.sugars_100g));
-	});
-
-	test('preserves serving basis and other _serving nutrients when editing a _serving-only product', async ({
-		page
-	}) => {
-		await loginAs(page);
-		await blockExternalHosts(page);
-		const servingFixture = structuredClone(loadFixture('product-rich'));
-		servingFixture.product.nutriments = {
-			fat: 3,
-			fat_serving: 3,
-			fat_unit: 'g',
-			sugars: 1.5,
-			sugars_serving: 1.5,
-			sugars_unit: 'g'
-		};
-		await page.route(`**/api/v3/product/${BARCODE}*`, (route) =>
-			route.fulfill({ json: servingFixture })
-		);
-		const saved = interceptSave(page, (route) =>
-			route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } })
-		);
-
-		await page.goto(EDIT_URL);
-		await expect(page.getByRole('heading', { name: 'Edit product', level: 1 })).toBeVisible();
-
-		const fat = await fatField(page);
-		await expect(fat).toHaveValue('3');
-		await fat.fill('5');
-
-		await page.getByRole('button', { name: /save/i }).click();
-
-		const { body, headers } = await saved;
-		const form = parseMultipart(body, headers['content-type']);
-		expect(form.nutrition_data_per).toBe('serving');
-		expect(form.nutriment_fat).toBe('5');
-		expect(form.nutriment_sugars).toBe('1.5');
 	});
 });

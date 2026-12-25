@@ -138,24 +138,29 @@ const DERIVED_NUTRIENT_KEY_SUFFIX = /_(?:100g|serving|unit|value|modifier|produc
 
 /**
  * Returns a copy of `nutriments` with `key` set to `value`.
- * For bare nutrient IDs, mirrors the value to the existing basis suffix (`_100g` if any
- * `_100g` key exists, else `_serving` if any `_serving` key exists, else `_100g`) so the
- * SDK serializer sends the edited value without flipping a serving-only product's basis.
+ * For bare nutrient IDs, derives `sdkBasis` from non-null `_100g` / `_serving` entries
+ * (defaulting to `'100g'`) and mirrors the value only when `nutritionDataPer` matches
+ * that basis (or is absent/unrecognized), preventing per-serving edits from overwriting `_100g`.
  */
 export function withUpdatedNutriment(
 	nutriments: Partial<Nutriments> | undefined,
 	key: string,
-	value: number | string
+	value: number | string,
+	nutritionDataPer?: string
 ): Nutriments {
 	const updated = { ...nutriments, [key]: value } as Nutriments;
 	if (!DERIVED_NUTRIENT_KEY_SUFFIX.test(key)) {
-		const keys = Object.keys(nutriments ?? {});
-		const suffix = keys.some((k) => k.endsWith('_100g'))
-			? '_100g'
-			: keys.some((k) => k.endsWith('_serving'))
-				? '_serving'
-				: '_100g';
-		updated[`${key}${suffix}`] = value;
+		const entries = Object.entries(nutriments ?? {}).filter(([, v]) => v != null);
+		const sdkBasis = entries.some(([k]) => k.endsWith('_100g'))
+			? '100g'
+			: entries.some(([k]) => k.endsWith('_serving'))
+				? 'serving'
+				: '100g';
+		const formBasis =
+			nutritionDataPer === 'serving' ? 'serving' : nutritionDataPer === '100g' ? '100g' : sdkBasis;
+		if (formBasis === sdkBasis) {
+			updated[`${key}_${sdkBasis}`] = value;
+		}
 	}
 	return updated;
 }

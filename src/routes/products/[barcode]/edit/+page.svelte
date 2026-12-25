@@ -309,7 +309,7 @@
 
 		product = {
 			...product,
-			nutriments: withUpdatedNutriment(product.nutriments, key, value)
+			nutriments: withUpdatedNutriment(product.nutriments, key, value, product.nutrition_data_per)
 		};
 	}
 

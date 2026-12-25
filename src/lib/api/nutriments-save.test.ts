@@ -91,9 +91,43 @@ describe('nutrient save serialization (issue #2312)', () => {
 		expect(form.get('nutriment_sugars')).toBe('1.5');
 	});
 
-	it('keeps nutrition_data_per as 100g on a mixed product with both _100g and _serving keys', async () => {
+	it('does not mirror when nutrition_data_per is serving on a mixed product', async () => {
+		const mixedServingProduct: Product = {
+			...structuredClone(fixture.product),
+			nutrition_data_per: 'serving',
+			nutriments: {
+				fat: 3,
+				fat_100g: 10,
+				fat_serving: 3,
+				fat_unit: 'g',
+				sugars: 1.5,
+				sugars_100g: 5,
+				sugars_serving: 1.5,
+				sugars_unit: 'g'
+			} as Product['nutriments']
+		};
+		mixedServingProduct.nutriments = withUpdatedNutriment(
+			mixedServingProduct.nutriments,
+			'fat',
+			6,
+			mixedServingProduct.nutrition_data_per
+		);
+
+		const form = await submitAndCaptureFormData(mixedServingProduct);
+
+		expect(mixedServingProduct.nutriments.fat).toBe(6);
+		expect(mixedServingProduct.nutriments.fat_100g).toBe(10);
+		expect(mixedServingProduct.nutriments.fat_serving).toBe(3);
+		expect(form.get('nutrition_data_per')).toBe('100g');
+		expect(form.get('nutriment_fat')).not.toBe('6');
+		expect(form.get('nutriment_fat')).toBe('10');
+		expect(form.get('nutriment_sugars')).toBe('5');
+	});
+
+	it('mirrors to fat_100g when nutrition_data_per is 100g on a mixed product', async () => {
 		const mixedProduct: Product = {
 			...structuredClone(fixture.product),
+			nutrition_data_per: '100g',
 			nutriments: {
 				fat: 10,
 				fat_100g: 10,
@@ -105,7 +139,12 @@ describe('nutrient save serialization (issue #2312)', () => {
 				sugars_unit: 'g'
 			} as Product['nutriments']
 		};
-		mixedProduct.nutriments = withUpdatedNutriment(mixedProduct.nutriments, 'fat', 12);
+		mixedProduct.nutriments = withUpdatedNutriment(
+			mixedProduct.nutriments,
+			'fat',
+			12,
+			mixedProduct.nutrition_data_per
+		);
 
 		const form = await submitAndCaptureFormData(mixedProduct);
 
@@ -134,5 +173,31 @@ describe('nutrient save serialization (issue #2312)', () => {
 		expect(bareProduct.nutriments.fat_serving).toBeUndefined();
 		expect(form.get('nutrition_data_per')).toBe('100g');
 		expect(form.get('nutriment_fat')).toBe('9');
+	});
+
+	it('ignores undefined and null suffix values when detecting the existing basis', async () => {
+		const servingProduct: Product = {
+			...structuredClone(fixture.product),
+			nutriments: {
+				'energy-kj_100g': undefined,
+				'energy-kcal_100g': null,
+				fat: 3,
+				fat_serving: 3,
+				fat_unit: 'g',
+				sugars: 1.5,
+				sugars_serving: 1.5,
+				sugars_unit: 'g'
+			} as unknown as Product['nutriments']
+		};
+		servingProduct.nutriments = withUpdatedNutriment(servingProduct.nutriments, 'fat', 5);
+
+		const form = await submitAndCaptureFormData(servingProduct);
+
+		expect(servingProduct.nutriments.fat).toBe(5);
+		expect(servingProduct.nutriments.fat_serving).toBe(5);
+		expect(servingProduct.nutriments.fat_100g).toBeUndefined();
+		expect(form.get('nutrition_data_per')).toBe('serving');
+		expect(form.get('nutriment_fat')).toBe('5');
+		expect(form.get('nutriment_sugars')).toBe('1.5');
 	});
 });

@@ -712,6 +712,7 @@ export type Product = ProductDataSection & {
 
 	nutriments: Nutriments;
 
+	nutrition_data_per?: 'serving' | '100g';
 	no_nutrition_data?: boolean;
 	obsolete?: string;
 	obsolete_since_date?: string;
