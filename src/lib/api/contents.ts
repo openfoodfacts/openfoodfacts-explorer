@@ -1,15 +1,10 @@
 import type { Nodes } from 'mdast';
 import { collectDefinitions } from '#lib/content/markdown.js';
 
-/**
- * Pages written in Markdown in openfoodfacts-contents and edited with Sveltia CMS.
- * See https://github.com/openfoodfacts/openfoodfacts-contents/blob/main/docs/explain-rendering.md
- */
-export const CONTENTS_REPO = 'openfoodfacts/openfoodfacts-contents';
-const RAW_BASE_URL = 'https://raw.githubusercontent.com';
+// Pages written in Markdown in openfoodfacts-contents and edited with Sveltia CMS.
+// See https://github.com/openfoodfacts/openfoodfacts-contents/blob/main/docs/explain-rendering.md
 
-/** Repositories the preview may load images from, so it can't be used to proxy any repo */
-export const PREVIEW_ALLOWED_REPOS = new Set([CONTENTS_REPO]);
+const RAW_BASE_URL = 'https://raw.githubusercontent.com';
 
 /** The CMS sends the whole page, with unsaved images inlined as `data:` URLs */
 export const PREVIEW_MAX_BYTES = 2 * 1024 * 1024;
@@ -27,14 +22,21 @@ const BRANCH_PATTERN = /^[A-Za-z0-9._/-]+$/;
 /** A repository folder such as `static/uploads`: no `..` segment and no encoded characters */
 const FOLDER_PATTERN = /^(?!.*(?:^|\/)\.\.(?:\/|$))[A-Za-z0-9._/-]+$/;
 
+/** Where the images of a page are */
 export type AssetsContext = {
+	/** The content repository, as `owner/name` */
 	repo: string;
+	/** The draft branch of the page, if it has one, then the published branch */
 	branches: string[];
+	/** Repository folder of each public folder, such as `{ '/uploads': 'static/uploads' }` */
 	pathMap: Record<string, string>;
 };
 
+/** The JSON body the CMS sends */
 export type PreviewRequest = {
+	/** The whole Markdown file, with its frontmatter */
 	content: string;
+	/** Left out when the CMS isn't connected to a GitHub repository */
 	assets_context?: AssetsContext;
 };
 
@@ -42,6 +44,10 @@ export function isValidBranch(branch: string): boolean {
 	return BRANCH_PATTERN.test(branch) && !branch.includes('..') && !branch.startsWith('/');
 }
 
+/**
+ * Compute the raw url where to retrieve a file in github
+ * given branch name and path
+ */
 export function rawFileUrl(repo: string, branch: string, path: string): string {
 	return `${RAW_BASE_URL}/${repo}/${branch}/${path.replace(/^\/+/, '')}`;
 }
@@ -64,10 +70,11 @@ export function confinedRawFileUrl(repo: string, branch: string, path: string): 
 }
 
 /**
- * Check the body of a preview request. Returns the request, or a message saying what is wrong.
- * `assets_context` is dropped when it names a repository that isn't allowed.
+ * Check the body of a preview request, which should be a `PreviewRequest`. Returns the request, or
+ * a message saying what is wrong.
+ * Images are only loaded from `contentsRepo`, so the preview can't be used to proxy any repo.
  */
-export function parsePreviewRequest(value: unknown): PreviewRequest | string {
+export function parsePreviewRequest(value: unknown, contentsRepo: string): PreviewRequest | string {
 	if (typeof value !== 'object' || value === null) return 'Expected a JSON object';
 	const { content, assets_context: context } = value as Record<string, unknown>;
 	if (typeof content !== 'string') return '`content` must be a string';
@@ -76,7 +83,9 @@ export function parsePreviewRequest(value: unknown): PreviewRequest | string {
 	if (typeof context !== 'object' || context === null) return '`assets_context` must be an object';
 
 	const { repo, branches, pathMap } = context as Record<string, unknown>;
-	if (typeof repo !== 'string' || !PREVIEW_ALLOWED_REPOS.has(repo)) return { content };
+	if (typeof repo !== 'string') return '`assets_context.repo` must be a string';
+	// Not an error: nothing is wrong with the request, so a CMS on a fork can still preview its text
+	if (repo !== contentsRepo) return { content };
 	if (!Array.isArray(branches) || !branches.every((b) => typeof b === 'string' && isValidBranch(b)))
 		return '`assets_context.branches` must be a list of branch names';
 	if (typeof pathMap !== 'object' || pathMap === null) return '`assets_context.pathMap` is missing';
@@ -128,11 +137,13 @@ export function mapAssetPath(
 	pathMap: Record<string, string> | [string, string][]
 ): string | null {
 	const entries = Array.isArray(pathMap) ? pathMap : Object.entries(pathMap);
-	for (const [from, to] of entries) {
+	// The longest folder first, so that `/uploads/2026` is tried before `/uploads`
+	for (const [from, to] of entries.toSorted(([a], [b]) => b.length - a.length)) {
 		// The CMS sends `/uploads` without a slash; match whole folders only
 		const folder = from.replace(/\/?$/, '/');
 		if (url.startsWith(folder)) {
 			const rest = url.slice(folder.length);
+			// security: avoid escape of repository
 			if (/\.\.|%2e|\\|[?#]/i.test(rest)) return null;
 			return `${to.replace(/\/?$/, '/')}${rest.replace(/^\/+/, '')}`;
 		}

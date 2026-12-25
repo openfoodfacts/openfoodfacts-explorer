@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { parseMarkdown } from '#lib/content/markdown.js';
 import {
-	CONTENTS_REPO,
 	collectImageUrls,
 	confinedRawFileUrl,
 	isInlineImage,
@@ -16,6 +15,7 @@ import {
 	resolveAssetUrls
 } from './contents';
 
+const CONTENTS_REPO = 'openfoodfacts/openfoodfacts-contents';
 const RAW = `https://raw.githubusercontent.com/${CONTENTS_REPO}`;
 
 function fakeFetch(files: Record<string, string>) {
@@ -26,6 +26,7 @@ function fakeFetch(files: Record<string, string>) {
 }
 
 describe('parsePreviewRequest', () => {
+	const parse = (value: unknown) => parsePreviewRequest(value, CONTENTS_REPO);
 	const context = {
 		repo: CONTENTS_REPO,
 		branches: ['cms/pages/discover', 'main'],
@@ -33,29 +34,35 @@ describe('parsePreviewRequest', () => {
 	};
 
 	it('accepts the body the CMS sends', () => {
-		expect(parsePreviewRequest({ content: '# Hi', assets_context: context })).toEqual({
+		expect(parse({ content: '# Hi', assets_context: context })).toEqual({
 			content: '# Hi',
 			assets_context: context
 		});
-		expect(parsePreviewRequest({ content: '# Hi' })).toEqual({ content: '# Hi' });
+		expect(parse({ content: '# Hi' })).toEqual({ content: '# Hi' });
 	});
 
 	it('rejects a body without content', () => {
-		expect(parsePreviewRequest(null)).toBeTypeOf('string');
-		expect(parsePreviewRequest({ content: 3 })).toBeTypeOf('string');
+		expect(parse(null)).toBeTypeOf('string');
+		expect(parse({ content: 3 })).toBeTypeOf('string');
 	});
 
-	it('drops the image context for repositories that are not allowed', () => {
-		expect(
-			parsePreviewRequest({ content: 'x', assets_context: { ...context, repo: 'a/b' } })
-		).toEqual({ content: 'x' });
+	it('drops the image context of another repository', () => {
+		expect(parse({ content: 'x', assets_context: { ...context, repo: 'a/b' } })).toEqual({
+			content: 'x'
+		});
+	});
+
+	it('rejects an image context without a repository', () => {
+		expect(parse({ content: 'x', assets_context: { ...context, repo: undefined } })).toBeTypeOf(
+			'string'
+		);
 	});
 
 	it('rejects unsafe branch names and keeps at most three branches', () => {
-		expect(
-			parsePreviewRequest({ content: 'x', assets_context: { ...context, branches: ['../x'] } })
-		).toBeTypeOf('string');
-		const many = parsePreviewRequest({
+		expect(parse({ content: 'x', assets_context: { ...context, branches: ['../x'] } })).toBeTypeOf(
+			'string'
+		);
+		const many = parse({
 			content: 'x',
 			assets_context: { ...context, branches: ['a', 'b', 'c', 'd'] }
 		});
@@ -63,7 +70,7 @@ describe('parsePreviewRequest', () => {
 	});
 
 	it('drops path map entries with encoded or traversing folders', () => {
-		const result = parsePreviewRequest({
+		const result = parse({
 			content: 'x',
 			assets_context: {
 				...context,
@@ -77,14 +84,14 @@ describe('parsePreviewRequest', () => {
 		const pathMap = Object.fromEntries(
 			Array.from({ length: 50 }, (_, i) => [`/p${i}/`, `static/p${i}`])
 		);
-		const result = parsePreviewRequest({ content: 'x', assets_context: { ...context, pathMap } });
+		const result = parse({ content: 'x', assets_context: { ...context, pathMap } });
 		expect(
 			Object.keys((typeof result !== 'string' && result.assets_context?.pathMap) || {})
 		).toHaveLength(10);
 	});
 
 	it('drops path map entries that point outside the repository', () => {
-		const result = parsePreviewRequest({
+		const result = parse({
 			content: 'x',
 			assets_context: { ...context, pathMap: { '/uploads/': '../secret', '/img/': 'static/img' } }
 		});
@@ -171,6 +178,12 @@ describe('images', () => {
 		expect(
 			mapAssetPath('/uploads-archive/photo.png', { '/uploads/': 'static/uploads' })
 		).toBeNull();
+	});
+
+	it('uses the longest public folder that matches', () => {
+		const map = { '/uploads': 'static/uploads', '/uploads/2026': 'archive/2026' };
+		expect(mapAssetPath('/uploads/2026/a.png', map)).toBe('archive/2026/a.png');
+		expect(mapAssetPath('/uploads/a.png', map)).toBe('static/uploads/a.png');
 	});
 
 	it('uses the draft branch when it has the image, and main otherwise', async () => {

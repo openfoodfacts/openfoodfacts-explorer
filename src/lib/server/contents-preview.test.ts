@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { CONTENTS_REPO } from '#lib/api/contents.js';
 import { escapeHtml, isAllowedPreviewOrigin, renderPreviewDocument } from './contents-preview';
 
+const CONTENTS_REPO = 'openfoodfacts/openfoodfacts-contents';
 const noFetch = vi.fn(async () => new Response(null, { status: 404 })) as unknown as typeof fetch;
 const options = { css: '.x{}', base: 'https://world.openfoodfacts.org/' };
 

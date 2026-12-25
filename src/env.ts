@@ -52,6 +52,15 @@ export const variables = defineEnvVars({
 		public: false,
 		schema: httpsOrigins('CLIENT_IP_ALLOWED_ORIGINS')
 	},
+	/** GitHub repository (owner/name) of the content pages and their images */
+	CONTENTS_REPO: {
+		public: false,
+		schema: (input) => {
+			if (!input) return 'openfoodfacts/openfoodfacts-contents';
+			if (/^[\w-]+\/[\w.-]+$/.test(input)) return input;
+			throw new Error('Expected owner/name');
+		}
+	},
 	/** Sites allowed to call /contents/preview: the content editor */
 	CONTENTS_PREVIEW_ORIGINS: {
 		public: false,

@@ -1,5 +1,5 @@
 import { dev } from '$app/env';
-import { CONTENTS_PREVIEW_ORIGINS } from '$app/env/private';
+import { CONTENTS_PREVIEW_ORIGINS, CONTENTS_REPO } from '$app/env/private';
 import { isTooLong, parsePreviewRequest, PREVIEW_MAX_BYTES } from '#lib/api/contents.js';
 import { isAllowedPreviewOrigin, renderPreviewDocument } from '#lib/server/contents-preview.js';
 import appCss from '../../../app.css?inline';
@@ -62,7 +62,7 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 		return fail(400, 'The request body is not JSON');
 	}
 
-	const preview = parsePreviewRequest(json);
+	const preview = parsePreviewRequest(json, CONTENTS_REPO);
 	if (typeof preview === 'string') return fail(400, preview);
 	if (isTooLong(preview.content)) return fail(413, 'The page is too large to preview');
 

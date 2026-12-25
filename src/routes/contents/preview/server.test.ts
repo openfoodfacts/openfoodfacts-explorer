@@ -5,7 +5,8 @@ import { OPTIONS, POST } from './+server';
 
 vi.mock('$app/env', () => ({ dev: false }));
 vi.mock('$app/env/private', () => ({
-	CONTENTS_PREVIEW_ORIGINS: new Set(['https://cms.example.org'])
+	CONTENTS_PREVIEW_ORIGINS: new Set(['https://cms.example.org']),
+	CONTENTS_REPO: 'example/contents-fork'
 }));
 vi.mock('#lib/server/contents-preview.js', { spy: true });
 vi.mock('../../../app.css?inline', () => ({ default: 'body{}' }));
@@ -30,6 +31,21 @@ describe('POST /contents/preview', () => {
 		expect(response.headers.get('access-control-allow-origin')).toBe(ALLOWED);
 		expect(response.headers.get('content-type')).toContain('text/html');
 		expect(await response.text()).toContain('Hello');
+	});
+
+	it('loads images from the repository in CONTENTS_REPO', async () => {
+		const body = JSON.stringify({
+			content: '![Photo](/uploads/photo.png)',
+			assets_context: {
+				repo: 'example/contents-fork',
+				branches: ['main'],
+				pathMap: { '/uploads': 'static/uploads' }
+			}
+		});
+		const response = await POST(event('POST', ALLOWED, body));
+		expect(await response.text()).toContain(
+			'https://raw.githubusercontent.com/example/contents-fork/main/static/uploads/photo.png'
+		);
 	});
 
 	it('returns 400 with CORS headers for a body that is not JSON', async () => {
