@@ -26,9 +26,8 @@ export function toLuceneString(query: string, facets: FacetsSelection): string {
 }
 
 export function extractQuery(luceneQuery: string): string {
-	// split at first AND / OR / NOT
-	const queryParts = luceneQuery
-		.split(/ AND /)
+	// split on AND operators outside quotes
+	const queryParts = splitOutsideQuotes(luceneQuery, /^\s+AND\s+/)
 		.map((part) => part.trim())
 		.filter((it) => it.length > 0 && ['AND', 'OR', 'NOT'].includes(it) === false);
 
