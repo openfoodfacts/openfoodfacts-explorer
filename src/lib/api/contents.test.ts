@@ -4,6 +4,7 @@ import {
 	collectImageUrls,
 	confinedRawFileUrl,
 	isInlineImage,
+	hasTooMuchText,
 	isTooLong,
 	isValidBranch,
 	mapAssetPath,
@@ -119,6 +120,34 @@ describe('isTooLong', () => {
 
 	it('counts everything but the data of an inlined image', () => {
 		expect(isTooLong('[data:image/png;base64,A'.repeat(PREVIEW_MAX_CHARACTERS / 20))).toBe(true);
+	});
+});
+
+describe('hasTooMuchText', () => {
+	const image = `data:image/png;base64,${'A'.repeat(PREVIEW_MAX_CHARACTERS)}`;
+	const check = (text: string) => hasTooMuchText(text, parseMarkdown(text));
+
+	it('leaves out the data of inlined images', () => {
+		expect(check(`# Title\n\n![new](${image})\n\n![again](${image})`)).toBe(false);
+		expect(check(`![new][x] ![again][x]\n\n[x]: ${image}`)).toBe(false);
+	});
+
+	it.each([
+		['text', image],
+		['inline code', `\`${image}\``],
+		['a code block', `\`\`\`\n![new](${image})\n\`\`\``],
+		['a link', `[text](${image})`],
+		['alternative text', `![${image}](/uploads/a.png)`],
+		['an unused definition', `[x]: ${image}`],
+		['a definition used by a link', `[text][x]\n\n[x]: ${image}`]
+	])('counts data that is only in %s', (_, text) => {
+		expect(isTooLong(text)).toBe(false);
+		expect(check(text)).toBe(true);
+	});
+
+	it('counts a definition once, however often it is used', () => {
+		const text = 'a'.repeat(PREVIEW_MAX_CHARACTERS);
+		expect(check(`${text}\n\n${'![new][x] '.repeat(9)}\n\n[x]: ${image}`)).toBe(true);
 	});
 });
 

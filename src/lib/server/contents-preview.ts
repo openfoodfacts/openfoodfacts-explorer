@@ -5,6 +5,7 @@ import { frontmatterTitle, splitFrontmatter } from '#lib/content/frontmatter.js'
 import { parseMarkdown, safeImageUrl } from '#lib/content/markdown.js';
 import {
 	collectImageUrls,
+	hasTooMuchText,
 	isInlineImage,
 	repeatsTooMuch,
 	resolveAssetUrls,
@@ -72,7 +73,7 @@ export async function renderPreviewDocument(
 	options: { css: string; base: string }
 ): Promise<string | null> {
 	const { title, body, tree } = parsePage(request.content);
-	if (repeatsTooMuch(tree)) return null;
+	if (hasTooMuchText(`${title ?? ''}${body}`, tree) || repeatsTooMuch(tree)) return null;
 
 	const assets = request.assets_context
 		? await resolveAssetUrls(fetch, collectImageUrls(tree), request.assets_context)

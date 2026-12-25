@@ -215,6 +215,30 @@ export function isTooLong(content: string): boolean {
 }
 
 /**
+ * The same limit once the page is parsed. `isTooLong` leaves out everything that looks like an
+ * inlined image, while this only leaves out the data of real ones, not of text, code or links.
+ */
+export function hasTooMuchText(text: string, tree: Nodes): boolean {
+	const definitions = collectDefinitions(tree);
+	const usedDefinitions = new Set<string>();
+	let length = text.length;
+	const leaveOutData = (url = '') => {
+		length -= /^data:image\/[a-z0-9.+-]+;base64,([A-Za-z0-9+/=]*)$/.exec(url)?.[1].length ?? 0;
+	};
+	const visit = (node: Nodes) => {
+		if (node.type === 'image') leaveOutData(node.url);
+		// The data is in the definition, so it is in the text once however often it is used
+		if (node.type === 'imageReference' && !usedDefinitions.has(node.identifier)) {
+			usedDefinitions.add(node.identifier);
+			leaveOutData(definitions.get(node.identifier)?.url);
+		}
+		if ('children' in node) for (const child of node.children) visit(child as Nodes);
+	};
+	visit(tree);
+	return length > PREVIEW_MAX_CHARACTERS;
+}
+
+/**
  * Whether `[text][id]` and `![alt][id]` would make the page too large. Each one repeats the whole
  * address and title of its definition, so a small page could grow to hundreds of megabytes.
  */

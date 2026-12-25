@@ -38,6 +38,14 @@ describe('renderPreviewDocument', () => {
 		expect(performance.now() - started).toBeLessThan(4000);
 	});
 
+	it('refuses a page whose text only looks like an inlined image', async () => {
+		const image = `data:image/png;base64,${'A'.repeat(200_000)}`;
+		const html = (content: string) => renderPreviewDocument(noFetch, { content }, options);
+		expect(await html(image)).toBeNull();
+		expect(await html(`---\ntitle: ${image}\n---\n\nText`)).toBeNull();
+		expect(await html(`![new](${image})`)).toContain(image);
+	});
+
 	it('does not take other failures for a page that is too complex', () => {
 		expect(isTooComplex(new RangeError('Maximum call stack size exceeded'))).toBe(true);
 		expect(isTooComplex(new Error('Something else'))).toBe(false);
