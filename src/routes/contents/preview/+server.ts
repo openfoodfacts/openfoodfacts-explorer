@@ -1,7 +1,11 @@
 import { dev } from '$app/env';
 import { CONTENTS_PREVIEW_ORIGINS, CONTENTS_REPO } from '$app/env/private';
 import { isTooLong, parsePreviewRequest, PREVIEW_MAX_BYTES } from '#lib/api/contents.js';
-import { isAllowedPreviewOrigin, renderPreviewDocument } from '#lib/server/contents-preview.js';
+import {
+	isAllowedPreviewOrigin,
+	isTooComplex,
+	renderPreviewDocument
+} from '#lib/server/contents-preview.js';
 import appCss from '../../../app.css?inline';
 import type { RequestHandler } from './$types';
 
@@ -70,6 +74,7 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 	try {
 		html = await renderPreviewDocument(fetch, preview, { css: appCss, base: `${url.origin}/` });
 	} catch (error) {
+		if (isTooComplex(error)) return fail(413, 'The page is too complex to preview');
 		console.error('Content preview failed:', error);
 		return fail(500, 'The page could not be rendered');
 	}

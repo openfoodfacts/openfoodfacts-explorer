@@ -9,8 +9,8 @@ const RAW_BASE_URL = 'https://raw.githubusercontent.com';
 /** The CMS sends the whole page, with unsaved images inlined as `data:` URLs */
 export const PREVIEW_MAX_BYTES = 2 * 1024 * 1024;
 /**
- * Limits for the text of a page. Parsing blocks the server, and for some Markdown the time grows
- * much faster than the size. The current site's FAQ has about 70,000 characters and 900 lines.
+ * Limits for the text of a page. Parsing has a time limit too, because the time depends more on
+ * the text than on its size. The current site's FAQ has about 70,000 characters and 900 lines.
  */
 export const PREVIEW_MAX_CHARACTERS = 100_000;
 export const PREVIEW_MAX_LINES = 5_000;

@@ -1,3 +1,4 @@
+import { runInNewContext } from 'node:vm';
 import { render } from 'svelte/server';
 import ContentPage from '#lib/content/ContentPage.svelte';
 import { frontmatterTitle, splitFrontmatter } from '#lib/content/frontmatter.js';
@@ -9,6 +10,9 @@ import {
 	resolveAssetUrls,
 	type PreviewRequest
 } from '#lib/api/contents.js';
+
+/** In milliseconds. A page as long as the current site's FAQ takes about 200. */
+const PARSE_TIME_LIMIT = 2000;
 
 const LOCAL_ORIGIN = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
 
@@ -37,6 +41,28 @@ export function escapeHtml(value: string): string {
 }
 
 /**
+ * Parse a page, but stop when the time is up. Some Markdown would take minutes, such as one line
+ * with thousands of nested lists, and the server can't answer anyone else in the meantime.
+ */
+function parsePage(content: string) {
+	const parse = () => {
+		const { data, body } = splitFrontmatter(content);
+		return { title: frontmatterTitle(data), body, tree: parseMarkdown(body) };
+	};
+	return runInNewContext('parse()', { parse }, { timeout: PARSE_TIME_LIMIT }) as ReturnType<
+		typeof parse
+	>;
+}
+
+/** Whether a page failed because parsing ran out of time, or because its nesting filled the stack */
+export function isTooComplex(error: unknown): boolean {
+	return (
+		error instanceof RangeError ||
+		(error as { code?: unknown } | null)?.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT'
+	);
+}
+
+/**
  * Render a page sent by the CMS as a full HTML document, with the same component and styles as
  * the live page. Returns null if the document would be too large.
  */
@@ -45,9 +71,7 @@ export async function renderPreviewDocument(
 	request: PreviewRequest,
 	options: { css: string; base: string }
 ): Promise<string | null> {
-	const { data, body } = splitFrontmatter(request.content);
-	const title = frontmatterTitle(data);
-	const tree = parseMarkdown(body);
+	const { title, body, tree } = parsePage(request.content);
 	if (repeatsTooMuch(tree)) return null;
 
 	const assets = request.assets_context

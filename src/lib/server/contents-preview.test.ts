@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { escapeHtml, isAllowedPreviewOrigin, renderPreviewDocument } from './contents-preview';
+import {
+	escapeHtml,
+	isAllowedPreviewOrigin,
+	isTooComplex,
+	renderPreviewDocument
+} from './contents-preview';
 
 const CONTENTS_REPO = 'openfoodfacts/openfoodfacts-contents';
 const noFetch = vi.fn(async () => new Response(null, { status: 404 })) as unknown as typeof fetch;
@@ -22,6 +27,23 @@ describe('isAllowedPreviewOrigin', () => {
 });
 
 describe('renderPreviewDocument', () => {
+	it('stops parsing a page that would take minutes', async () => {
+		const started = performance.now();
+		const error = await renderPreviewDocument(
+			noFetch,
+			{ content: '- '.repeat(49_000) + 'x' },
+			options
+		).catch((reason: unknown) => reason);
+		expect(isTooComplex(error)).toBe(true);
+		expect(performance.now() - started).toBeLessThan(4000);
+	});
+
+	it('does not take other failures for a page that is too complex', () => {
+		expect(isTooComplex(new RangeError('Maximum call stack size exceeded'))).toBe(true);
+		expect(isTooComplex(new Error('Something else'))).toBe(false);
+		expect(isTooComplex(null)).toBe(false);
+	});
+
 	it('renders a full page with the title from frontmatter and the styles', async () => {
 		const html = await renderPreviewDocument(
 			noFetch,
