@@ -1,6 +1,6 @@
 import { dev } from '$app/env';
 import { CONTENTS_PREVIEW_ORIGINS } from '$app/env/private';
-import { parsePreviewRequest, PREVIEW_MAX_BYTES } from '#lib/api/contents.js';
+import { isTooLong, parsePreviewRequest, PREVIEW_MAX_BYTES } from '#lib/api/contents.js';
 import { isAllowedPreviewOrigin, renderPreviewDocument } from '#lib/server/contents-preview.js';
 import appCss from '../../../app.css?inline';
 import type { RequestHandler } from './$types';
@@ -28,8 +28,7 @@ export const OPTIONS: RequestHandler = ({ request }) => {
 };
 
 export const POST: RequestHandler = async ({ request, fetch, url }) => {
-	const origin = request.headers.get('origin');
-	const headers = corsHeaders(origin);
+	const headers = corsHeaders(request.headers.get('origin'));
 	// Errors carry the CORS headers too, so an allowed CMS can read why its request failed
 	const fail = (status: number, message: string) =>
 		new Response(message, {
@@ -41,7 +40,7 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 			}
 		});
 
-	if (origin && !Object.keys(headers).length) return fail(403, 'This site may not use the preview');
+	if (!Object.keys(headers).length) return fail(403, 'This site may not use the preview');
 
 	const length = Number(request.headers.get('content-length') ?? 0);
 	if (length > PREVIEW_MAX_BYTES) return fail(413, 'The page is too large to preview');
@@ -65,8 +64,15 @@ export const POST: RequestHandler = async ({ request, fetch, url }) => {
 
 	const preview = parsePreviewRequest(json);
 	if (typeof preview === 'string') return fail(400, preview);
+	if (isTooLong(preview.content)) return fail(413, 'The page is too large to preview');
 
-	const html = await renderPreviewDocument(fetch, preview, { css: appCss, base: `${url.origin}/` });
+	let html: string;
+	try {
+		html = await renderPreviewDocument(fetch, preview, { css: appCss, base: `${url.origin}/` });
+	} catch (error) {
+		console.error('Content preview failed:', error);
+		return fail(500, 'The page could not be rendered');
+	}
 
 	return new Response(html, {
 		headers: {

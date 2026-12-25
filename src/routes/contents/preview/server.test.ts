@@ -1,10 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
+import { PREVIEW_MAX_CHARACTERS } from '#lib/api/contents.js';
+import { renderPreviewDocument } from '#lib/server/contents-preview.js';
 import { OPTIONS, POST } from './+server';
 
 vi.mock('$app/env', () => ({ dev: false }));
 vi.mock('$app/env/private', () => ({
 	CONTENTS_PREVIEW_ORIGINS: new Set(['https://cms.example.org'])
 }));
+vi.mock('#lib/server/contents-preview.js', { spy: true });
 vi.mock('../../../app.css?inline', () => ({ default: 'body{}' }));
 
 const ALLOWED = 'https://cms.example.org';
@@ -41,10 +44,24 @@ describe('POST /contents/preview', () => {
 		expect(response.headers.get('access-control-allow-origin')).toBe(ALLOWED);
 	});
 
-	it('refuses other origins without CORS headers', async () => {
-		const response = await POST(
-			event('POST', 'https://evil.example.org', JSON.stringify({ content: '# Hello' }))
-		);
+	it('returns 413 with CORS headers for a text that is too long', async () => {
+		const content = 'a'.repeat(PREVIEW_MAX_CHARACTERS + 1);
+		const response = await POST(event('POST', ALLOWED, JSON.stringify({ content })));
+		expect(response.status).toBe(413);
+		expect(response.headers.get('access-control-allow-origin')).toBe(ALLOWED);
+	});
+
+	it('returns 500 with CORS headers when the page cannot be rendered', async () => {
+		const log = vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+		vi.mocked(renderPreviewDocument).mockRejectedValueOnce(new Error('Too deep'));
+		const response = await POST(event('POST', ALLOWED, JSON.stringify({ content: '# Hello' })));
+		expect(response.status).toBe(500);
+		expect(response.headers.get('access-control-allow-origin')).toBe(ALLOWED);
+		expect(log).toHaveBeenCalledOnce();
+	});
+
+	it.each(['https://evil.example.org', null])('refuses origin %s', async (origin) => {
+		const response = await POST(event('POST', origin, JSON.stringify({ content: '# Hello' })));
 		expect(response.status).toBe(403);
 		expect(response.headers.get('access-control-allow-origin')).toBeNull();
 	});

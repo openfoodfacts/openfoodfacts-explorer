@@ -13,6 +13,12 @@ export const PREVIEW_ALLOWED_REPOS = new Set([CONTENTS_REPO]);
 
 /** The CMS sends the whole page, with unsaved images inlined as `data:` URLs */
 export const PREVIEW_MAX_BYTES = 2 * 1024 * 1024;
+/**
+ * Limits for the text of a page. Parsing blocks the server, and for some Markdown the time grows
+ * much faster than the size. The current site's FAQ has about 70,000 characters and 900 lines.
+ */
+export const PREVIEW_MAX_CHARACTERS = 100_000;
+export const PREVIEW_MAX_LINES = 5_000;
 const MAX_BRANCHES = 3;
 const MAX_PATH_MAP_ENTRIES = 10;
 const MAX_RESOLVED_IMAGES = 30;
@@ -186,4 +192,10 @@ const DATA_IMAGE = /^data:image\/(?:png|jpe?g|gif|webp|avif);base64,[A-Za-z0-9+/
 /** Unsaved images reach the preview inlined. SVG is left out because it can carry scripts. */
 export function isInlineImage(url: string): boolean {
 	return DATA_IMAGE.test(url);
+}
+
+/** Whether the text of a page is over the limits. Inlined images are quick to parse, so they don't count. */
+export function isTooLong(content: string): boolean {
+	const text = content.replace(/data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+/g, '');
+	return text.length > PREVIEW_MAX_CHARACTERS || text.split(/\r\n?|\n/).length > PREVIEW_MAX_LINES;
 }

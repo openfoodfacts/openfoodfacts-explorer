@@ -11,6 +11,9 @@ import {
 
 const LOCAL_ORIGIN = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
 
+// The page has no scripts. If one ever got in, this stops it from running.
+const CONTENT_POLICY = "default-src 'none'; img-src https: data:; style-src 'unsafe-inline'";
+
 /**
  * Whether a site may call the preview. The CMS runs on another site, so the browser needs CORS
  * headers. `allowed` is `CONTENTS_PREVIEW_ORIGINS`; in development any local address is allowed
@@ -43,9 +46,10 @@ export async function renderPreviewDocument(
 ): Promise<string> {
 	const { data, body } = splitFrontmatter(request.content);
 	const title = frontmatterTitle(data);
+	const tree = parseMarkdown(body);
 
 	const assets = request.assets_context
-		? await resolveAssetUrls(fetch, collectImageUrls(parseMarkdown(body)), request.assets_context)
+		? await resolveAssetUrls(fetch, collectImageUrls(tree), request.assets_context)
 		: new Map<string, string>();
 
 	const resolveImage = (url: string) =>
@@ -55,6 +59,7 @@ export async function renderPreviewDocument(
 		props: {
 			title,
 			body,
+			tree,
 			base: options.base,
 			resolveImage,
 			// The CMS shows the preview in a srcdoc iframe
@@ -69,6 +74,7 @@ export async function renderPreviewDocument(
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${CONTENT_POLICY}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${escapeHtml(title ?? 'Preview')}</title>

@@ -45,6 +45,12 @@ describe('renderPreviewDocument', () => {
 		expect(html).toContain('<title>&lt;script&gt;alert(1)&lt;/script&gt;</title>');
 	});
 
+	it('does not let the page run scripts', async () => {
+		const html = await renderPreviewDocument(noFetch, { content: 'Text' }, options);
+		expect(html).toMatch(/<meta http-equiv="Content-Security-Policy" content="default-src 'none';/);
+		expect(html).not.toContain('script-src');
+	});
+
 	it('shows unsaved inline images and CMS images from GitHub', async () => {
 		const inline = 'data:image/png;base64,iVBORw0KGgo=';
 		const html = await renderPreviewDocument(

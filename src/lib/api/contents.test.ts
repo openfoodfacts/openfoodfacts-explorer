@@ -5,9 +5,12 @@ import {
 	collectImageUrls,
 	confinedRawFileUrl,
 	isInlineImage,
+	isTooLong,
 	isValidBranch,
 	mapAssetPath,
 	parsePreviewRequest,
+	PREVIEW_MAX_CHARACTERS,
+	PREVIEW_MAX_LINES,
 	resolveAssetUrls
 } from './contents';
 
@@ -86,6 +89,23 @@ describe('parsePreviewRequest', () => {
 		expect(typeof result !== 'string' && result.assets_context?.pathMap).toEqual({
 			'/img/': 'static/img'
 		});
+	});
+});
+
+describe('isTooLong', () => {
+	it('limits characters and lines, whatever the line endings', () => {
+		expect(isTooLong('a'.repeat(PREVIEW_MAX_CHARACTERS))).toBe(false);
+		expect(isTooLong('a'.repeat(PREVIEW_MAX_CHARACTERS + 1))).toBe(true);
+		expect(isTooLong('\r\n'.repeat(PREVIEW_MAX_LINES - 1))).toBe(false);
+		for (const ending of ['\n', '\r\n', '\r']) {
+			expect(isTooLong(ending.repeat(PREVIEW_MAX_LINES))).toBe(true);
+		}
+	});
+
+	it('leaves out inlined images', () => {
+		const data = 'A'.repeat(PREVIEW_MAX_CHARACTERS);
+		expect(isTooLong(`![new](data:image/png;base64,${data})`)).toBe(false);
+		expect(isTooLong(`![new](data:image/svg+xml;base64,${data})`)).toBe(false);
 	});
 });
 

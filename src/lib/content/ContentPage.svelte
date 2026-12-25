@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Root } from 'mdast';
 	import type { Snippet } from 'svelte';
 	import MarkdownContent from './MarkdownContent.svelte';
 
@@ -7,6 +8,8 @@
 		title: string | null;
 		/** Markdown body, without the frontmatter */
 		body: string;
+		/** The parsed body, if the caller already has it */
+		tree?: Root;
 		/** Site-relative links and images are resolved against this URL */
 		base?: string;
 		resolveImage?: (url: string) => string | null;
@@ -19,7 +22,7 @@
 		notice?: Snippet;
 	};
 
-	let { title, body, base, resolveImage, fragmentBase, notice }: Props = $props();
+	let { title, body, tree, base, resolveImage, fragmentBase, notice }: Props = $props();
 </script>
 
 <!-- Meant for both the CMS preview and the live content pages, so editors see what readers see -->
@@ -32,6 +35,7 @@
 	{/if}
 	<MarkdownContent
 		source={body}
+		{tree}
 		{base}
 		{resolveImage}
 		{fragmentBase}
