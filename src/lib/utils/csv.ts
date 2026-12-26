@@ -23,7 +23,8 @@ export async function toCsv(headers: string[], rows: unknown[][]): Promise<strin
 }
 
 export function downloadCsv(filename: string, csv: string): void {
-	const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+	// Without a byte order mark, Excel can misread UTF-8 and garble accented letters.
+	const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
 	const url = URL.createObjectURL(blob);
 	const anchor = document.createElement('a');
 	anchor.href = url;
