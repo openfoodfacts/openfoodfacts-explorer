@@ -183,6 +183,36 @@
 		}
 	}
 
+	function onToggleInclude(key: string, val: string) {
+		const next = toggleIncludeFacet(localFacets, key, val);
+		updateFacets(next);
+	}
+
+	function onToggleExclude(key: string, val: string) {
+		const next = toggleExcludeFacet(localFacets, key, val);
+		updateFacets(next);
+	}
+
+	function onAddInclude(key: string, val: string) {
+		const next = addIncludeFacet(localFacets, key, val);
+		updateFacets(next);
+	}
+
+	function onAddExclude(key: string, val: string) {
+		const next = addExcludeFacet(localFacets, key, val);
+		updateFacets(next);
+	}
+
+	function onRemoveInclude(key: string, val: string) {
+		const next = removeIncludeFacet(localFacets, key, val);
+		updateFacets(next);
+	}
+
+	function onRemoveExclude(key: string, val: string) {
+		const next = removeExcludeFacet(localFacets, key, val);
+		updateFacets(next);
+	}
+
 	let mainSearchTerm = $derived(extractQuery(data.query));
 	let cleanedQuery = $derived(mainSearchTerm.replace(/[\s-]/g, ''));
 	let queryIsBarcode = $derived(/^\d{5,18}$/.test(cleanedQuery));
@@ -505,14 +535,8 @@
 <ActiveFiltersBar
 	selectedFacets={localFacets}
 	facets={searchResult.facets}
-	onRemoveInclude={(facetKey, val) => {
-		const next = removeIncludeFacet(localFacets, facetKey, val);
-		updateFacets(next);
-	}}
-	onRemoveExclude={(facetKey, val) => {
-		const next = removeExcludeFacet(localFacets, facetKey, val);
-		updateFacets(next);
-	}}
+	{onRemoveInclude}
+	{onRemoveExclude}
 	onClearAll={() => {
 		updateFacets({}, true);
 	}}
@@ -530,30 +554,12 @@
 		{totalActiveFilters}
 		facets={searchResult.facets}
 		selectedFacets={localFacets}
-		onToggleInclude={(key, val) => {
-			const next = toggleIncludeFacet(localFacets, key, val);
-			updateFacets(next);
-		}}
-		onToggleExclude={(key, val) => {
-			const next = toggleExcludeFacet(localFacets, key, val);
-			updateFacets(next);
-		}}
-		onAddInclude={(key, val) => {
-			const next = addIncludeFacet(localFacets, key, val);
-			updateFacets(next);
-		}}
-		onAddExclude={(key, val) => {
-			const next = addExcludeFacet(localFacets, key, val);
-			updateFacets(next);
-		}}
-		onRemoveInclude={(key, val) => {
-			const next = removeIncludeFacet(localFacets, key, val);
-			updateFacets(next);
-		}}
-		onRemoveExclude={(key, val) => {
-			const next = removeExcludeFacet(localFacets, key, val);
-			updateFacets(next);
-		}}
+		{onToggleInclude}
+		{onToggleExclude}
+		{onAddInclude}
+		{onAddExclude}
+		{onRemoveInclude}
+		{onRemoveExclude}
 	/>
 
 	<div class="flex w-full min-w-0 flex-col">
@@ -562,30 +568,12 @@
 			<FacetBar
 				facets={searchResult.facets}
 				selectedFacets={localFacets}
-				onToggleInclude={(key, val) => {
-					const next = toggleIncludeFacet(localFacets, key, val);
-					updateFacets(next);
-				}}
-				onToggleExclude={(key, val) => {
-					const next = toggleExcludeFacet(localFacets, key, val);
-					updateFacets(next);
-				}}
-				onAddInclude={(key, val) => {
-					const next = addIncludeFacet(localFacets, key, val);
-					updateFacets(next);
-				}}
-				onAddExclude={(key, val) => {
-					const next = addExcludeFacet(localFacets, key, val);
-					updateFacets(next);
-				}}
-				onRemoveInclude={(key, val) => {
-					const next = removeIncludeFacet(localFacets, key, val);
-					updateFacets(next);
-				}}
-				onRemoveExclude={(key, val) => {
-					const next = removeExcludeFacet(localFacets, key, val);
-					updateFacets(next);
-				}}
+				{onToggleInclude}
+				{onToggleExclude}
+				{onAddInclude}
+				{onAddExclude}
+				{onRemoveInclude}
+				{onRemoveExclude}
 			/>
 		</div>
 
@@ -776,28 +764,10 @@
 	}}
 	{searchResult}
 	selectedFacets={localFacets}
-	onToggleInclude={(key, val) => {
-		const next = toggleIncludeFacet(localFacets, key, val);
-		updateFacets(next);
-	}}
-	onToggleExclude={(key, val) => {
-		const next = toggleExcludeFacet(localFacets, key, val);
-		updateFacets(next);
-	}}
-	onAddInclude={(key, val) => {
-		const next = addIncludeFacet(localFacets, key, val);
-		updateFacets(next);
-	}}
-	onAddExclude={(key, val) => {
-		const next = addExcludeFacet(localFacets, key, val);
-		updateFacets(next);
-	}}
-	onRemoveInclude={(key, val) => {
-		const next = removeIncludeFacet(localFacets, key, val);
-		updateFacets(next);
-	}}
-	onRemoveExclude={(key, val) => {
-		const next = removeExcludeFacet(localFacets, key, val);
-		updateFacets(next);
-	}}
+	{onToggleInclude}
+	{onToggleExclude}
+	{onAddInclude}
+	{onAddExclude}
+	{onRemoveInclude}
+	{onRemoveExclude}
 />
