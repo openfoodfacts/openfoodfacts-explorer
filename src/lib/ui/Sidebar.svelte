@@ -248,7 +248,7 @@
 	});
 </script>
 
-<div class={['hidden h-full lg:block', hidden ? 'lg:hidden' : '', className]}>
+<div class={['hidden h-full lg:block', { 'lg:hidden': hidden }, className]}>
 	<aside class="sticky top-24 max-h-[calc(100vh-140px)] w-50 overflow-y-auto pr-2">
 		{#if title || (headerActionLabel && onHeaderAction)}
 			<div class={['mb-4 flex items-center px-1', title ? 'justify-between' : 'justify-end']}>
