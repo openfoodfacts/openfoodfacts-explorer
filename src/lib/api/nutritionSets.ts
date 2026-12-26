@@ -6,7 +6,7 @@
  */
 import type { ProductV3 } from '@openfoodfacts/openfoodfacts-nodejs';
 import type { Client } from 'openapi-fetch';
-import { createProductsApi } from './product';
+import { createProductsApi, v3WriteError } from './product';
 
 export type HundredBasis = '100g' | '100ml';
 export type NutritionColumn = 'hundred' | 'serving';
@@ -176,11 +176,14 @@ export async function updateNutritionV3(
 	code: string,
 	inputSets: InputSetUpdate[]
 ): Promise<{ error?: string }> {
-	const { error, response } = await createNutritionClient(fetch).PATCH('/api/v3.6/product/{code}', {
-		params: { path: { code } },
-		body: { fields: 'updated', product: { nutrition: { input_sets: inputSets } } }
-	});
+	const { data, error, response } = await createNutritionClient(fetch).PATCH(
+		'/api/v3.6/product/{code}',
+		{
+			params: { path: { code } },
+			body: { fields: 'updated', product: { nutrition: { input_sets: inputSets } } }
+		}
+	);
 
-	if (response.ok) return {};
-	return { error: `Failed to update nutrition (${response.status}): ${JSON.stringify(error)}` };
+	const failure = v3WriteError(response, data, error);
+	return failure ? { error: `Failed to update nutrition ${failure}` } : {};
 }

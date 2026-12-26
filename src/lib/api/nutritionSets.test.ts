@@ -96,4 +96,17 @@ describe('nutrition requests', () => {
 
 		expect(result.error).toContain('500');
 	});
+
+	it.each([
+		['success', false],
+		['success_with_warnings', false],
+		['success_with_errors', true],
+		['failure', true]
+	])('reads the status "%s" of an accepted request', async (status, failed) => {
+		const fetch = async () => Response.json({ status, errors: [] });
+
+		const result = await updateNutritionV3(fetch, '1', []);
+
+		expect(result.error != null).toBe(failed);
+	});
 });

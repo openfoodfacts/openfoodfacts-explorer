@@ -308,7 +308,7 @@ export async function updatePackagingsV3(
 		productBody[`packaging_text_${lc}`] = packagingText;
 	}
 
-	const { data, error } = await off.apiv3.client.PATCH('/api/v3/product/{code}', {
+	const { data, error, response } = await off.apiv3.client.PATCH('/api/v3/product/{code}', {
 		params: { path: { code } },
 		body: {
 			lc,
@@ -317,11 +317,29 @@ export async function updatePackagingsV3(
 		}
 	});
 
-	if (error) {
-		return { error: `Failed to update packagings: ${JSON.stringify(error)}` };
+	const failure = v3WriteError(response, data, error);
+	if (failure) {
+		return { error: `Failed to update packagings ${failure}` };
 	}
 
 	return { data };
+}
+
+/**
+ * Why a v3 write did not fully succeed, if it did not. The server also answers 200 when it ignored
+ * part of the data, which only the status in the body tells.
+ */
+export function v3WriteError(
+	response: Response,
+	data: unknown,
+	error: unknown
+): string | undefined {
+	const body = (response.ok ? data : error) as { status?: string; errors?: unknown } | undefined;
+	const rejected = body?.status === 'success_with_errors' || body?.status === 'failure';
+
+	// `error` is not set when the failed response has no body
+	if (response.ok && !rejected) return;
+	return `(${response.status}): ${JSON.stringify(body?.errors ?? body)}`;
 }
 
 /**
@@ -339,7 +357,7 @@ export async function updateObsoleteStatusV3(
 	const off = createProductsApi(fetch);
 	const lc = getLanguageCode(get(preferences).locale);
 
-	const { data, error } = await off.apiv3.client.PATCH('/api/v3/product/{code}', {
+	const { data, error, response } = await off.apiv3.client.PATCH('/api/v3/product/{code}', {
 		params: { path: { code } },
 		body: {
 			lc,
@@ -350,8 +368,9 @@ export async function updateObsoleteStatusV3(
 		}
 	});
 
-	if (error) {
-		return { error: `Failed to update obsolete status: ${JSON.stringify(error)}` };
+	const failure = v3WriteError(response, data, error);
+	if (failure) {
+		return { error: `Failed to update obsolete status ${failure}` };
 	}
 
 	return { data };
