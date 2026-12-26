@@ -18,7 +18,10 @@
 		updateBarcode,
 		updatePackagingsV3,
 		deleteProduct,
-		updateObsoleteStatusV3
+		updateObsoleteStatusV3,
+		toNutritionForm,
+		toInputSetUpdates,
+		updateNutritionV3
 	} from '#lib/api.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { getLanguageCode } from '#lib/settings.js';
@@ -212,11 +215,15 @@
 	// svelte-ignore state_referenced_locally
 	let product = $state<Product>(createProductStore(data));
 
+	const loadedNutrition = () => toNutritionForm(data.inputSets);
+	let nutrition = $state(loadedNutrition());
+
 	$effect(() => {
 		const currentBarcode = page.params.barcode;
 		untrack(() => {
 			if (product.code !== currentBarcode) {
 				product = createProductStore(data);
+				nutrition = loadedNutrition();
 			}
 		});
 	});
@@ -295,28 +302,6 @@
 		}
 	}
 
-	// Initialize nutriments object if it doesn't exist
-	function ensureNutriments() {
-		if (!product.nutriments) {
-			product.nutriments = {} as Nutriments;
-		}
-	}
-
-	// Handle nutriment value changes
-	function updateNutriment(key: string, value: number | string) {
-		ensureNutriments();
-
-		product = {
-			...product,
-			nutriments: { ...product.nutriments, [key]: value }
-		};
-	}
-
-	function handleNutrimentInput(e: Event, key: string) {
-		const target = e.currentTarget as HTMLInputElement;
-		updateNutriment(key, target.value !== '' ? Number(target.value) : '');
-	}
-
 	async function submit() {
 		isSubmitting = true;
 		const commentValue = comment;
@@ -327,6 +312,8 @@
 			console.debug('Submitting', product);
 			const submittedOk = await addOrEditProductV2(fetch, {
 				...product,
+				// Nutrition is saved separately through the v3 API below
+				nutriments: undefined as unknown as Nutriments,
 				comment: commentValue
 			});
 			console.debug('Submitted successfully: ', submittedOk);
@@ -336,6 +323,18 @@
 				trackOffEvent('contribution', 'edit_failed');
 				toastCtx.error($_('product.edit.toast.save_error'));
 				return;
+			}
+
+			const nutritionUpdates = toInputSetUpdates(loadedNutrition(), nutrition);
+			if (!product.no_nutrition_data && nutritionUpdates.length > 0) {
+				const nutritionResult = await updateNutritionV3(fetch, product.code, nutritionUpdates);
+				if (nutritionResult.error) {
+					trackOffEvent('contribution', 'edit_failed');
+					console.error(nutritionResult.error);
+					console.groupEnd();
+					toastCtx.error($_('product.edit.toast.save_error'));
+					return;
+				}
 			}
 
 			// Submit packaging data via V3 API
@@ -581,7 +580,7 @@
 			{submit}
 			{storeNames}
 			{units}
-			{handleNutrimentInput}
+			bind:nutrition
 			{allergenNames}
 			disableSubmit={dev && !$userInfo}
 		/>
@@ -589,7 +588,7 @@
 		<EditProductForm
 			bind:comment
 			bind:product
-			{handleNutrimentInput}
+			bind:nutrition
 			{isSubmitting}
 			{getIngredientsImage}
 			{getNutritionImage}
