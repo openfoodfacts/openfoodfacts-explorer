@@ -317,6 +317,7 @@
 	},
 	"product": {
 		"title": "{productName}",
+		"report_to_nutripatrol": "Report to NutriPatrol",
 		"description": "Product page for {productName} on Open Food Facts Explorer",
 		"image_alt": "Image",
 		"card": {
@@ -1280,7 +1281,9 @@
 			"link_copied": "Comparison link copied to clipboard!",
 			"copy_failed": "Failed to copy link to clipboard."
 		},
-		"floating_label": "Compare ({count})"
+		"floating_label": "Compare ({count})",
+		"remove_product": "Remove product",
+		"drag_to_reorder": "Drag to reorder"
 	},
 	"static_iframe": {
 		"load_failed": "Failed to load content."
