@@ -109,7 +109,7 @@
 {/snippet}
 
 {#snippet items(list: List)}
-	{@const loose = isLoose(list)}
+	{const loose = $derived(isLoose(list))}
 	{#each list.children as item, index (index)}
 		<li>
 			{#if typeof item.checked === 'boolean'}
@@ -153,8 +153,10 @@
 		<ul class="list-disc ps-6">{@render items(node)}</ul>
 	{/if}
 {:else if node.type === 'link' || node.type === 'linkReference'}
-	{@const target = node.type === 'link' ? node.url : definitions?.get(node.identifier)?.url}
-	{@const href = linkHref(target)}
+	{const target = $derived(
+		node.type === 'link' ? node.url : definitions?.get(node.identifier)?.url
+	)}
+	{const href = $derived(linkHref(target))}
 	{#if href}
 		<a
 			class="link"
@@ -168,8 +170,10 @@
 		<span>{@render children(body)}</span>
 	{/if}
 {:else if node.type === 'image' || node.type === 'imageReference'}
-	{@const definition = node.type === 'imageReference' ? definitions?.get(node.identifier) : node}
-	{@const src = imageSrc(definition?.url)}
+	{const definition = $derived(
+		node.type === 'imageReference' ? definitions?.get(node.identifier) : node
+	)}
+	{const src = $derived(imageSrc(definition?.url))}
 	{#if src}
 		<img {src} alt={node.alt ?? ''} title={definition?.title ?? undefined} loading="lazy" />
 	{:else if node.alt}
@@ -231,7 +235,7 @@
 		</div>
 	</div>
 {:else if node.type === 'leafDirective' && node.name === 'button'}
-	{@const href = linkHref(node.attributes?.href)}
+	{const href = $derived(linkHref(node.attributes?.href))}
 	{#if href}
 		<p class="not-prose my-4">
 			<a
