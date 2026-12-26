@@ -78,6 +78,7 @@ export const load: PageLoad = async ({ fetch, url }) => {
 	const rawPage = url.searchParams.get('page') || '1';
 	if (!/^-?\d+$/.test(rawPage)) error(400, 'Invalid page number');
 	const requestedPage = Number(rawPage);
+	if (!Number.isSafeInteger(requestedPage)) error(400, 'Invalid page number');
 
 	const rawPageSize = url.searchParams.get('page_size') || '24';
 	if (!/^-?\d+$/.test(rawPageSize)) error(400, 'Invalid page size');
