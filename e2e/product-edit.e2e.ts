@@ -141,21 +141,32 @@ test.describe('edit product', () => {
 	test('keeps the user on the form when saving fails', async ({ page, isMobile }) => {
 		await loginAs(page);
 		await blockExternalHosts(page);
-		const saved = interceptSave(page, (route) =>
-			route.fulfill({ status: 500, json: { status: 0, status_verbose: 'error' } })
-		);
+		// Hold the answer back to look at the page while the save is still running
+		const answer = Promise.withResolvers<void>();
+		const saved = interceptSave(page, async (route) => {
+			await answer.promise;
+			await route.fulfill({ status: 500, json: { status: 0, status_verbose: 'error' } });
+		});
 
 		await page.goto(EDIT_URL);
 		const quantity = await quantityField(page, isMobile);
 		await quantity.fill('500 g');
 		await page.getByRole('button', { name: /save/i }).click();
 		await saved;
+
+		// The page is blocked, also against Esc
+		const savingDialog = page.getByRole('dialog', { name: 'Saving your changes' });
+		await expect(savingDialog).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(savingDialog).toBeVisible();
+		answer.resolve();
 		// The request being sent does not mean the app has handled the 500 yet: wait for the error toast
 		await expect(
 			page.getByRole('alert').filter({ hasText: 'Failed to save product' })
 		).toBeVisible();
 
-		// Still on the edit page, with the user's input intact
+		// Still on the edit page, usable again, with the user's input intact
+		await expect(savingDialog).toBeHidden();
 		await expect(page).toHaveURL(new RegExp(`${EDIT_URL}$`));
 		await expect(quantity).toHaveValue('500 g');
 	});

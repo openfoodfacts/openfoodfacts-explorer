@@ -252,9 +252,6 @@
 				disabled={isSubmitting || disableSubmit}
 				type="button"
 			>
-				{#if isSubmitting}
-					<span class="loading mr-2 loading-sm loading-spinner"></span>
-				{/if}
 				{$_('product.edit.submit_product', { default: 'Submit' })}
 			</button>
 			<button
@@ -272,9 +269,6 @@
 				disabled={isSubmitting || disableSubmit}
 				type="button"
 			>
-				{#if isSubmitting}
-					<span class="loading mr-2 loading-sm loading-spinner"></span>
-				{/if}
 				{$_('product.edit.submit_product', { default: 'Submit' })}
 			</button>
 		{/if}
