@@ -10,8 +10,26 @@ describe('PUBLIC_SENTRY_DSN', () => {
 	});
 });
 
-describe('CLIENT_IP_ALLOWED_ORIGINS', () => {
-	const validate = variables.CLIENT_IP_ALLOWED_ORIGINS.schema['~standard'].validate;
+describe('CONTENTS_REPO', () => {
+	const validate = variables.CONTENTS_REPO.schema['~standard'].validate;
+
+	it('defaults to openfoodfacts-contents and accepts a fork', async () => {
+		const value = 'openfoodfacts/openfoodfacts-contents';
+		expect(await validate(undefined)).toEqual({ value });
+		expect(await validate('')).toEqual({ value });
+		expect(await validate('some-one/a.fork_1')).toEqual({ value: 'some-one/a.fork_1' });
+	});
+
+	it.each(['openfoodfacts-contents', 'a/b/c', 'https://github.com/a/b'])(
+		'rejects %s',
+		async (value) => {
+			expect((await validate(value)).issues).toBeDefined();
+		}
+	);
+});
+
+describe.each(['CLIENT_IP_ALLOWED_ORIGINS', 'CONTENTS_PREVIEW_ORIGINS'] as const)('%s', (name) => {
+	const validate = variables[name].schema['~standard'].validate;
 
 	it('parses whitespace-separated origins and defaults', async () => {
 		expect(await validate(' https://example.org\t https://example.net ')).toEqual({

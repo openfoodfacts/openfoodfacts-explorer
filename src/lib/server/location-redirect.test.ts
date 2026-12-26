@@ -14,6 +14,7 @@ describe('location redirects', () => {
 		'/world-fr/search',
 		'/oauth/login/callback',
 		'/oauth/logout/callback',
+		'/contents/preview',
 		'/health',
 		'/sitemap.xml',
 		'/_app/file.js'
