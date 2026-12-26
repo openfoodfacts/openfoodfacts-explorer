@@ -17,16 +17,17 @@
 		addOrEditProductV2,
 		updateBarcode,
 		updatePackagingsV3,
+		getChangedPackagingTexts,
 		deleteProduct,
 		updateObsoleteStatusV3
 	} from '#lib/api.js';
+
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { getLanguageCode } from '#lib/settings.js';
 	import EditProductForm from '#lib/ui/EditProductForm.svelte';
 	import AddProductForm from '#lib/ui/AddProductForm.svelte';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
 	import { userInfo } from '#lib/stores/user.js';
-
 	import type { PageData } from './$types';
 	import { PRODUCT_IMAGE_URL, PRODUCT_STATUS } from '#lib/const.js';
 	import { getLanguageName } from '#lib/languages.js';
@@ -40,6 +41,12 @@
 	}
 
 	let { data }: Props = $props();
+
+	let packagingTextBaseline: Parameters<typeof getChangedPackagingTexts>[0] = undefined;
+
+	$effect(() => {
+		packagingTextBaseline = 'product' in data.state ? data.state.product : undefined;
+	});
 
 	const toastCtx = getToastCtx();
 	const shortcutCtx = getShortcutCtx();
@@ -339,18 +346,26 @@
 			}
 
 			// Submit packaging data via V3 API
-			const packagingTextField = `packaging_text_${product.lang || 'en'}` as keyof Product;
-			const packagingText = product[packagingTextField] as unknown as string;
-			if ((product.packagings && product.packagings.length > 0) || packagingText) {
+			const packagingTexts = getChangedPackagingTexts(packagingTextBaseline, product);
+
+			if (
+				(product.packagings && product.packagings.length > 0) ||
+				Object.keys(packagingTexts).length > 0
+			) {
 				console.group('Packaging update (V3)');
 				console.debug('Submitting packaging data');
+				const submittedBarcode = product.code;
 				const packResult = await updatePackagingsV3(
 					fetch,
-					product.code,
+					submittedBarcode,
 					product.packagings || [],
 					product.packagings_complete,
-					packagingText
+					packagingTexts
 				);
+				if (page.params.barcode !== submittedBarcode) {
+					console.groupEnd();
+					return;
+				}
 				if (packResult.error) {
 					trackOffEvent('contribution', 'edit_failed');
 					console.error('Packaging update failed:', packResult.error);
@@ -358,6 +373,23 @@
 					return;
 				} else {
 					console.debug('Packaging updated successfully');
+					if (Object.keys(packagingTexts).length > 0) {
+						const nextLanguagesCodes = {
+							...(packagingTextBaseline?.languages_codes ?? {})
+						};
+						const updatedPackagingFields: Partial<Record<`packaging_text_${string}`, string>> = {};
+						for (const [lang, text] of Object.entries(packagingTexts)) {
+							updatedPackagingFields[`packaging_text_${lang}`] = text;
+							if (text) {
+								nextLanguagesCodes[lang] = product.languages_codes?.[lang] ?? 1;
+							}
+						}
+						packagingTextBaseline = {
+							...(packagingTextBaseline ?? {}),
+							languages_codes: nextLanguagesCodes,
+							...updatedPackagingFields
+						};
+					}
 				}
 				console.groupEnd();
 			}
