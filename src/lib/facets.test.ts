@@ -191,6 +191,81 @@ describe('extractQuery', () => {
 	it('returns empty string when query only contains facet filters', () => {
 		expect(extractQuery('brands:("Coca-Cola") AND -categories:("en:sodas")')).toBe('');
 	});
+
+	it('ignores quoted AND inside a facet value', () => {
+		expect(extractQuery('brands:("M AND M\'s")')).toBe('');
+	});
+
+	it('extracts free text before a quoted facet containing AND', () => {
+		expect(extractQuery('candy AND brands:("M AND M\'s")')).toBe('candy');
+	});
+
+	it('extracts free text after a quoted facet containing AND', () => {
+		expect(extractQuery('brands:("M AND M\'s") AND candy')).toBe('candy');
+	});
+
+	it('handles escaped quotes around AND inside a facet value', () => {
+		expect(extractQuery('coffee AND brands:("A \\"B AND C\\" D")')).toBe('coffee');
+	});
+
+	it('preserves a quoted free-text phrase containing AND', () => {
+		expect(extractQuery('"M AND M\'s"')).toBe('"M AND M\'s"');
+	});
+
+	it('preserves lowercase and in free text', () => {
+		expect(extractQuery('mac and cheese')).toBe('mac and cheese');
+	});
+
+	it('preserves lowercase and in free text combined with a facet', () => {
+		expect(extractQuery('mac and cheese AND brands:("Kraft")')).toBe('mac and cheese');
+	});
+
+	it('handles multiple spaces around AND', () => {
+		expect(extractQuery('dark chocolate  AND  brands:("Lindt")')).toBe('dark chocolate');
+	});
+
+	it('extracts free text alongside multiple facets', () => {
+		expect(extractQuery('juice AND brands:("A") AND -categories:("B")')).toBe('juice');
+	});
+
+	it('returns empty string for empty input', () => {
+		expect(extractQuery('')).toBe('');
+	});
+
+	it('filters out standalone OR and NOT tokens separated by AND', () => {
+		expect(extractQuery('OR AND apple AND NOT')).toBe('apple');
+	});
+
+	it('preserves a quoted free-text phrase containing AND alongside a facet', () => {
+		expect(extractQuery('"salt AND pepper" AND brands:("Brand")')).toBe('"salt AND pepper"');
+		expect(extractQuery('"salt AND pepper" AND brands:("M AND M\'s")')).toBe('"salt AND pepper"');
+	});
+
+	it('extracts free text with an unmatched quote before facets', () => {
+		expect(extractQuery('5" pizza AND brands:("X")')).toBe('5" pizza');
+		expect(extractQuery('5" pizza AND brands:("M AND M\'s")')).toBe('5" pizza');
+		expect(extractQuery('5" pizza AND brands:("X") AND -categories:("Y")')).toBe('5" pizza');
+	});
+
+	it('extracts free text with an unmatched quote after a facet', () => {
+		expect(extractQuery('brands:("X") AND 5" pizza')).toBe('5" pizza');
+	});
+
+	it('does not split inside a facet value when free text later has an unmatched quote', () => {
+		expect(extractQuery('brands:("M AND bar:baz AND hello") AND 5" pizza')).toBe('5" pizza');
+	});
+
+	it('extracts free text with an unmatched quote before a dotted facet', () => {
+		expect(extractQuery('5" pizza AND packagings.shape:("X")')).toBe('5" pizza');
+		const query = toLuceneString('5" pizza', {
+			packaging_shapes: { include: ['bottle'], exclude: [] }
+		});
+		expect(extractQuery(query)).toBe('5" pizza');
+	});
+
+	it('preserves a trailing backslash in free text before a facet', () => {
+		expect(extractQuery('pizza\\ AND brands:("X")')).toBe('pizza\\');
+	});
 });
 
 describe('add & remove facet helpers', () => {
