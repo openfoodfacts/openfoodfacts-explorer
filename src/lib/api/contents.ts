@@ -1,5 +1,5 @@
 import type { Nodes } from 'mdast';
-import { collectDefinitions } from '#lib/content/markdown.js';
+import { collectDefinitions, safeUrl } from '#lib/content/markdown.js';
 
 // Pages written in Markdown in openfoodfacts-contents and edited with Sveltia CMS.
 // See https://github.com/openfoodfacts/openfoodfacts-contents/blob/main/docs/explain-rendering.md
@@ -17,6 +17,8 @@ export const PREVIEW_MAX_LINES = 5_000;
 const MAX_BRANCHES = 3;
 const MAX_PATH_MAP_ENTRIES = 10;
 const MAX_RESOLVED_IMAGES = 30;
+/** For branch names and folders, which are repeated in the address of every image */
+const MAX_NAME_LENGTH = 255;
 
 const BRANCH_PATTERN = /^[A-Za-z0-9._/-]+$/;
 /** A repository folder such as `static/uploads`: no `..` segment and no encoded characters */
@@ -41,7 +43,12 @@ export type PreviewRequest = {
 };
 
 export function isValidBranch(branch: string): boolean {
-	return BRANCH_PATTERN.test(branch) && !branch.includes('..') && !branch.startsWith('/');
+	return (
+		branch.length <= MAX_NAME_LENGTH &&
+		BRANCH_PATTERN.test(branch) &&
+		!branch.includes('..') &&
+		!branch.startsWith('/')
+	);
 }
 
 /**
@@ -95,7 +102,9 @@ export function parsePreviewRequest(value: unknown, contentsRepo: string): Previ
 			.filter(
 				([from, to]) =>
 					from.startsWith('/') &&
+					from.length <= MAX_NAME_LENGTH &&
 					typeof to === 'string' &&
+					to.length <= MAX_NAME_LENGTH &&
 					!to.startsWith('/') &&
 					FOLDER_PATTERN.test(to)
 			)
@@ -238,20 +247,45 @@ export function hasTooMuchText(text: string, tree: Nodes): boolean {
 	return length > PREVIEW_MAX_CHARACTERS;
 }
 
+/** The bytes a value takes in an HTML attribute, where `&` becomes `&amp;` */
+function attributeSize(value: string | null | undefined): number {
+	const escaped = (value ?? '')
+		.replaceAll('&', '&amp;')
+		.replaceAll('<', '&lt;')
+		.replaceAll('"', '&quot;');
+	return new TextEncoder().encode(escaped).length;
+}
+
 /**
- * Whether `[text][id]` and `![alt][id]` would make the page too large. Each one repeats the whole
- * address and title of its definition, so a small page could grow to hundreds of megabytes.
+ * Whether the addresses and titles on a page would make it too large. Each `[text][id]` and
+ * `![alt][id]` repeats those of its definition, and each image from the CMS repeats the branch and
+ * folder, so a small page could grow to hundreds of megabytes.
  */
-export function repeatsTooMuch(tree: Nodes): boolean {
+export function repeatsTooMuch(
+	tree: Nodes,
+	resolveImage: (url: string) => string | null,
+	base: string
+): boolean {
 	const definitions = collectDefinitions(tree);
-	let length = 0;
+	let size = 0;
 	const visit = (node: Nodes) => {
-		if (node.type === 'linkReference' || node.type === 'imageReference') {
-			const definition = definitions.get(node.identifier);
-			length += (definition?.url.length ?? 0) + (definition?.title?.length ?? 0);
+		if (size > PREVIEW_MAX_BYTES) return;
+		if (node.type === 'linkReference') {
+			const url = definitions.get(node.identifier)?.url ?? '';
+			// An address that isn't shown still has to be read for every link
+			size += Math.max(url.length, attributeSize(safeUrl(url, base)));
+		}
+		if (node.type === 'image' || node.type === 'imageReference') {
+			const image = node.type === 'image' ? node : definitions.get(node.identifier);
+			const src = image ? resolveImage(image.url) : null;
+			if (image && src !== null) {
+				// The data of `![alt](data:…)` is on the page only once, as in the request
+				const isSentOnce = node.type === 'image' && src === node.url;
+				size += (isSentOnce ? 0 : attributeSize(src)) + attributeSize(image.title);
+			}
 		}
 		if ('children' in node) for (const child of node.children) visit(child as Nodes);
 	};
 	visit(tree);
-	return length > PREVIEW_MAX_BYTES;
+	return size > PREVIEW_MAX_BYTES;
 }

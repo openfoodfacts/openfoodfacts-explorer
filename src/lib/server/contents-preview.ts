@@ -7,6 +7,7 @@ import {
 	collectImageUrls,
 	hasTooMuchText,
 	isInlineImage,
+	PREVIEW_MAX_BYTES,
 	repeatsTooMuch,
 	resolveAssetUrls,
 	type PreviewRequest
@@ -14,6 +15,9 @@ import {
 
 /** In milliseconds. A page as long as the current site's FAQ takes about 200. */
 const PARSE_TIME_LIMIT = 2000;
+
+/** For the HTML of a page without its styles: the request, and as much again in repeated addresses */
+const MAX_MARKUP_BYTES = 2 * PREVIEW_MAX_BYTES;
 
 const LOCAL_ORIGIN = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/;
 
@@ -73,14 +77,23 @@ export async function renderPreviewDocument(
 	options: { css: string; base: string }
 ): Promise<string | null> {
 	const { title, body, tree } = parsePage(request.content);
-	if (hasTooMuchText(`${title ?? ''}${body}`, tree) || repeatsTooMuch(tree)) return null;
+	if (hasTooMuchText(`${title ?? ''}${body}`, tree)) return null;
 
 	const assets = request.assets_context
 		? await resolveAssetUrls(fetch, collectImageUrls(tree), request.assets_context)
 		: new Map<string, string>();
 
-	const resolveImage = (url: string) =>
-		assets.get(url) ?? (isInlineImage(url) ? url : safeImageUrl(url, options.base));
+	// Kept, because checking a large inlined image again for every reference to it would be slow
+	const sources = new Map<string, string | null>();
+	const resolveImage = (url: string) => {
+		let src = sources.get(url);
+		if (src === undefined) {
+			src = assets.get(url) ?? (isInlineImage(url) ? url : safeImageUrl(url, options.base));
+			sources.set(url, src);
+		}
+		return src;
+	};
+	if (repeatsTooMuch(tree, resolveImage, options.base)) return null;
 
 	const rendered = render(ContentPage, {
 		props: {
@@ -96,6 +109,7 @@ export async function renderPreviewDocument(
 	// The preview is never hydrated, so drop Svelte's hydration markers.
 	// Text from the content is escaped, so every comment here comes from Svelte.
 	const markup = rendered.body.replace(/<!--[\s\S]*?-->/g, '');
+	if (Buffer.byteLength(markup) > MAX_MARKUP_BYTES) return null;
 
 	return `<!doctype html>
 <html lang="en">

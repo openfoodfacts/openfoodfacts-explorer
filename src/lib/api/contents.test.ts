@@ -81,6 +81,18 @@ describe('parsePreviewRequest', () => {
 		expect(typeof result !== 'string' && result.assets_context?.pathMap).toEqual({ '/c/': 'ok' });
 	});
 
+	it('rejects very long branch names and drops very long folders', () => {
+		const long = 'a'.repeat(256);
+		expect(
+			parse({ content: 'x', assets_context: { ...context, branches: ['main', long] } })
+		).toBeTypeOf('string');
+		const pathMap = { '/a/': long, [`/${long}/`]: 'b', '/c/': long.slice(1) };
+		const result = parse({ content: 'x', assets_context: { ...context, pathMap } });
+		expect(typeof result !== 'string' && result.assets_context?.pathMap).toEqual({
+			'/c/': long.slice(1)
+		});
+	});
+
 	it('keeps at most ten path map entries', () => {
 		const pathMap = Object.fromEntries(
 			Array.from({ length: 50 }, (_, i) => [`/p${i}/`, `static/p${i}`])
@@ -152,24 +164,49 @@ describe('hasTooMuchText', () => {
 });
 
 describe('repeatsTooMuch', () => {
+	const check = (text: string, resolveImage: (url: string) => string | null = (url) => url) =>
+		repeatsTooMuch(parseMarkdown(text), resolveImage, 'https://example.org/');
 	const longUrl = `https://example.org/${'a'.repeat(PREVIEW_MAX_BYTES / 100)}`;
 
 	it('allows a long address that is used a few times', () => {
 		const links = '[text][x] '.repeat(50);
-		expect(repeatsTooMuch(parseMarkdown(`${links}\n\n[x]: ${longUrl}`))).toBe(false);
+		expect(check(`${links}\n\n[x]: ${longUrl}`)).toBe(false);
 	});
 
 	it('refuses addresses and titles that are repeated until the page is huge', () => {
 		const links = '[text][x] '.repeat(100);
 		const images = '![photo][y] '.repeat(100);
 		const title = `[y]: https://example.org/a.png "${'t'.repeat(PREVIEW_MAX_BYTES / 100)}"`;
-		expect(repeatsTooMuch(parseMarkdown(`${links}\n\n[x]: ${longUrl}`))).toBe(true);
-		expect(repeatsTooMuch(parseMarkdown(`${images}\n\n${title}`))).toBe(true);
+		expect(check(`${links}\n\n[x]: ${longUrl}`)).toBe(true);
+		expect(check(`${images}\n\n${title}`)).toBe(true);
 	});
 
 	it('ignores definitions that nothing uses', () => {
 		const definitions = Array.from({ length: 200 }, (_, i) => `[d${i}]: ${longUrl}`).join('\n');
-		expect(repeatsTooMuch(parseMarkdown(definitions))).toBe(false);
+		expect(check(definitions)).toBe(false);
+	});
+
+	it('counts addresses as they are written in the HTML', () => {
+		const accents = `https://example.org/${'é'.repeat(PREVIEW_MAX_BYTES / 500)}`;
+		expect(check(`${'[text][x] '.repeat(100)}\n\n[x]: ${accents}`)).toBe(true);
+	});
+
+	it('counts what an image address turns into, unless the image is hidden', () => {
+		const images = '![photo](/uploads/a.png) '.repeat(100);
+		expect(check(images)).toBe(false);
+		expect(check(images, () => longUrl)).toBe(true);
+		expect(check(`${'![photo][x] '.repeat(100)}\n\n[x]: ${longUrl}`, () => null)).toBe(false);
+	});
+
+	it('counts an address that is not shown but has to be read for every link', () => {
+		expect(check(`${'[text][x] '.repeat(101)}\n\n[x]: other:${longUrl}`)).toBe(true);
+	});
+
+	it('counts an inlined image each time a reference repeats it', () => {
+		const image = `data:image/png;base64,${'A'.repeat(PREVIEW_MAX_BYTES * 0.6)}`;
+		expect(check(`![a](${image}) ![b](${image})`)).toBe(false);
+		expect(check(`![a][x]\n\n[x]: ${image}`)).toBe(false);
+		expect(check(`![a][x] ![b][x]\n\n[x]: ${image}`)).toBe(true);
 	});
 });
 

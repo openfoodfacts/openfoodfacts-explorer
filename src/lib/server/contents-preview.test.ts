@@ -1,10 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
+import { PREVIEW_MAX_BYTES } from '#lib/api/contents.js';
 import {
 	escapeHtml,
 	isAllowedPreviewOrigin,
 	isTooComplex,
 	renderPreviewDocument
 } from './contents-preview';
+
+vi.mock('svelte/server', { spy: true });
 
 const CONTENTS_REPO = 'openfoodfacts/openfoodfacts-contents';
 const noFetch = vi.fn(async () => new Response(null, { status: 404 })) as unknown as typeof fetch;
@@ -123,6 +126,44 @@ describe('renderPreviewDocument', () => {
 	it('returns null when references would make the page too large', async () => {
 		const content = `${'![photo][x] '.repeat(100)}\n\n[x]: https://example.org/${'a'.repeat(50_000)}`;
 		expect(await renderPreviewDocument(noFetch, { content }, options)).toBeNull();
+	});
+
+	it('counts titles as they are written in the HTML', async () => {
+		const content = `${'![photo][x] '.repeat(100)}\n\n[x]: https://example.org/a.png "${'&'.repeat(20_000)}"`;
+		expect(await renderPreviewDocument(noFetch, { content }, options)).toBeNull();
+	});
+
+	it('does not count the title of a link, which is never shown', async () => {
+		const content = `${'[text][x] '.repeat(100)}\n\n[x]: https://example.org/ "${'t'.repeat(22_000)}"`;
+		expect(await renderPreviewDocument(noFetch, { content }, options)).toContain('text</a>');
+	});
+
+	it.each([
+		['one very long folder', 100, 'main', 'a'.repeat(1_000_000)],
+		['the longest folder and branch allowed', 5000, 'b'.repeat(255), 'a'.repeat(255)]
+	])('refuses a small page whose images grow with %s', async (_, images, branch, folder) => {
+		const request = {
+			content: '![a](/uploads/a.png)'.repeat(images),
+			assets_context: { repo: CONTENTS_REPO, branches: [branch], pathMap: { '/uploads': folder } }
+		};
+		expect(await renderPreviewDocument(noFetch, request, options)).toBeNull();
+	});
+
+	it('refuses a page that is too large for any other reason', async () => {
+		const svelte = await import('svelte/server');
+		const body = 'é'.repeat(PREVIEW_MAX_BYTES + 1);
+		vi.mocked(svelte.render).mockReturnValueOnce({ head: '', body } as never);
+		expect(await renderPreviewDocument(noFetch, { content: 'Text' }, options)).toBeNull();
+	});
+
+	it('shows a page with an inlined image close to the size limit', async () => {
+		const image = `data:image/png;base64,${'A'.repeat(1_900_000)}`;
+		const css = 'x'.repeat(PREVIEW_MAX_BYTES * 2);
+		for (const content of [`![new](${image})`, `![new][x]\n\n[x]: ${image}`]) {
+			const page = `# Title\n\n${'Some text. '.repeat(1000)}\n\n${content}`;
+			const html = await renderPreviewDocument(noFetch, { content: page }, { ...options, css });
+			expect(html?.includes(image)).toBe(true);
+		}
 	});
 });
 
