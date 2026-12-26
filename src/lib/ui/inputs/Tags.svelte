@@ -161,7 +161,7 @@
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<ul tabindex="0" class="divide-y divide-base-200">
 				{#each filteredAutocomplete as suggestion, index (suggestion.item)}
-					{@const key = suggestion.item}
+					{const key = $derived(suggestion.item)}
 					<li>
 						<button
 							type="button"
@@ -200,7 +200,7 @@
 								if (editingIndex === index) saveEdit(index);
 							}, 150);
 						}}
-						use:focus
+						{@attach focus}
 					/>
 					{@render autocompleteDropdown()}
 				</div>

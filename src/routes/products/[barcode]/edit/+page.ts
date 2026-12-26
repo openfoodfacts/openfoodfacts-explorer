@@ -41,6 +41,7 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
 
 	const off = createProductsApi(fetch);
 	const location = parseUrlLocation(url.pathname);
+	const logoutRedirect = `/products/${encodeURIComponent(params.barcode)}`;
 
 	const productReq = await off.getProductV3(params.barcode, {
 		lc: location?.language ?? getLanguageCode(get(preferences).locale),
@@ -103,6 +104,7 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
 				: undefined;
 
 		return {
+			logoutRedirect,
 			state: {
 				status: PRODUCT_STATUS.EMPTY,
 				product: null,
@@ -120,6 +122,7 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
 	}
 
 	return {
+		logoutRedirect,
 		state: productState!,
 		categories,
 		labels,
