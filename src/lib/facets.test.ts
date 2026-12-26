@@ -235,6 +235,25 @@ describe('extractQuery', () => {
 	it('filters out standalone OR and NOT tokens separated by AND', () => {
 		expect(extractQuery('OR AND apple AND NOT')).toBe('apple');
 	});
+
+	it('preserves a quoted free-text phrase containing AND alongside a facet', () => {
+		expect(extractQuery('"salt AND pepper" AND brands:("Brand")')).toBe('"salt AND pepper"');
+		expect(extractQuery('"salt AND pepper" AND brands:("M AND M\'s")')).toBe('"salt AND pepper"');
+	});
+
+	it('extracts free text with an unmatched quote before facets', () => {
+		expect(extractQuery('5" pizza AND brands:("X")')).toBe('5" pizza');
+		expect(extractQuery('5" pizza AND brands:("M AND M\'s")')).toBe('5" pizza');
+		expect(extractQuery('5" pizza AND brands:("X") AND -categories:("Y")')).toBe('5" pizza');
+	});
+
+	it('extracts free text with an unmatched quote after a facet', () => {
+		expect(extractQuery('brands:("X") AND 5" pizza')).toBe('5" pizza');
+	});
+
+	it('does not split inside a facet value when free text later has an unmatched quote', () => {
+		expect(extractQuery('brands:("M AND bar:baz AND hello") AND 5" pizza')).toBe('5" pizza');
+	});
 });
 
 describe('add & remove facet helpers', () => {

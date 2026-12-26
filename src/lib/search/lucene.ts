@@ -25,9 +25,65 @@ export function toLuceneString(query: string, facets: FacetsSelection): string {
 	return parts.join(' AND ');
 }
 
+function hasEvenUnescapedQuotes(str: string): boolean {
+	let inQuotes = false;
+	for (let i = 0; i < str.length; i++) {
+		if (str[i] === '\\' && i + 1 < str.length) {
+			i++;
+		} else if (str[i] === '"') {
+			inQuotes = !inQuotes;
+		}
+	}
+	return !inQuotes;
+}
+
+function splitTopLevelAnd(str: string): string[] {
+	const result: string[] = [];
+	let current = '';
+	let inQuotes = false;
+	let i = 0;
+
+	while (i < str.length) {
+		const char = str[i];
+		if (char === '\\' && i + 1 < str.length) {
+			current += char + str[i + 1];
+			i += 2;
+		} else if (char === '"') {
+			inQuotes = !inQuotes;
+			current += char;
+			i++;
+		} else {
+			const remaining = str.slice(i);
+			const match = remaining.match(/^\s+AND\s+/);
+			const afterAnd = match ? remaining.slice(match[0].length) : '';
+			const isUnmatchedQuoteBeforeFacet =
+				inQuotes &&
+				!current.includes(':') &&
+				/^-?[a-zA-Z0-9_-]+:/.test(afterAnd) &&
+				hasEvenUnescapedQuotes(afterAnd);
+
+			if (match && match.index === 0 && (!inQuotes || isUnmatchedQuoteBeforeFacet)) {
+				if (current.trim()) {
+					result.push(current.trim());
+				}
+				current = '';
+				inQuotes = false;
+				i += match[0].length;
+			} else {
+				current += char;
+				i++;
+			}
+		}
+	}
+	if (current.trim()) {
+		result.push(current.trim());
+	}
+	return result;
+}
+
 export function extractQuery(luceneQuery: string): string {
-	// split on AND operators outside quotes
-	const queryParts = splitOutsideQuotes(luceneQuery, /^\s+AND\s+/)
+	// split on AND operators outside quotes (recovering if free text has an unmatched quote)
+	const queryParts = splitTopLevelAnd(luceneQuery)
 		.map((part) => part.trim())
 		.filter((it) => it.length > 0 && ['AND', 'OR', 'NOT'].includes(it) === false);
 
