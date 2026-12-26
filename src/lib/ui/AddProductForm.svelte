@@ -139,9 +139,11 @@
 			{@const isStepDisabled = i > 0 && !isProductTypeSelected}
 			<button
 				type="button"
-				class="step {i <= currentStep ? 'step-secondary' : ''} {isStepDisabled
-					? 'cursor-not-allowed opacity-40'
-					: 'cursor-pointer'} transition-colors"
+				class={[
+					'step transition-colors',
+					{ 'step-secondary': i <= currentStep },
+					isStepDisabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'
+				]}
 				disabled={isStepDisabled}
 				onclick={() => gotoStep(i)}
 				aria-label={`Go to step ${i + 1}: ${step.title} ${step.suffix ?? ''}`}

@@ -14,7 +14,7 @@
 	]);
 </script>
 
-<nav class="mt-2 bg-secondary px-4 {!shouldBeContainer(page.url.pathname) ? '' : 'mb-8'}">
+<nav class={['mt-2 bg-secondary px-4', { 'mb-8': shouldBeContainer(page.url.pathname) }]}>
 	<ul class="flex justify-center">
 		<div class="m-2 flex w-3/4 items-center justify-evenly 2xl:w-[60%]">
 			{#each navItems as item (item.name)}
