@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { fade } from 'svelte/transition';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '#lib/paths.js';
@@ -44,8 +45,7 @@
 
 	const heroIcons = [chocoBarIcon, cheeseIcon, butterIcon, eggIcon, pastaIcon];
 
-	// random icons
-	heroIcons.sort(() => Math.random() - 0.5);
+	let selectedHeroIcons = $state<string[]>([]);
 
 	const INSIGHT_COUNT = 12;
 	const SKELETON_COUNT = 6;
@@ -74,14 +74,23 @@
 		return attrs;
 	}
 
+	function pickRandomHeroIcons() {
+		const first = Math.floor(Math.random() * heroIcons.length);
+		const second =
+			(first + 1 + Math.floor(Math.random() * (heroIcons.length - 1))) % heroIcons.length;
+		return [heroIcons[first], heroIcons[second]];
+	}
+
 	onMount(() => {
+		selectedHeroIcons = pickRandomHeroIcons();
+
 		if (window.location.pathname === '/') {
 			const language = $preferences.locale
 				? getLanguageCode($preferences.locale)
 				: getLanguageCode(getLocale());
 			const location = formatUrlLocation($preferences.country, language);
 			void goto(`/${location}${window.location.search}${window.location.hash}`, {
-				replaceState: true
+				replace: true
 			}).then(() => {
 				products = getProducts();
 			});
@@ -132,14 +141,23 @@
 >
 	<!-- Decorative SVG assets -->
 
-	<img src={heroIcons[0]} alt="" aria-hidden="true" class="decorative-svg -top-10 -left-10 w-40" />
+	{#if selectedHeroIcons.length}
+		<img
+			src={selectedHeroIcons[0]}
+			alt=""
+			aria-hidden="true"
+			class="decorative-svg -top-10 -left-10 w-40"
+			in:fade={{ duration: 200 }}
+		/>
 
-	<img
-		src={heroIcons[1]}
-		alt=""
-		aria-hidden="true"
-		class="decorative-svg -right-10 -bottom-10 w-40"
-	/>
+		<img
+			src={selectedHeroIcons[1]}
+			alt=""
+			aria-hidden="true"
+			class="decorative-svg -right-10 -bottom-10 w-40"
+			in:fade={{ duration: 200 }}
+		/>
+	{/if}
 
 	<div
 		class="flex w-full max-w-2xl flex-col items-center rounded-3xl border border-base-200/40 bg-white/90 p-6 shadow-xl backdrop-blur-md lg:p-8 dark:bg-base-300/90"
@@ -195,7 +213,7 @@
 		<p class="text-base-content/70">{$_('landing.products_count')}</p>
 	</a>
 	<a
-		href={resolve('/facets/[facet]', { facet: 'contributors' })}
+		href={resolve('/facets/[...path=facetList]', { path: 'contributors' })}
 		class="flex flex-col items-center rounded-lg border border-secondary p-6 text-center transition outline-none hover:bg-base-200 focus:bg-base-200 focus:ring-2 focus:ring-primary"
 	>
 		<IconMdiAccountGroup class="mb-4 h-12 w-12 text-primary" />

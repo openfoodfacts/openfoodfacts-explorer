@@ -4,6 +4,7 @@
 	import type { Snippet } from 'svelte';
 	import { _ } from '#lib/i18n/index.js';
 	import { shareContent } from '#lib/utils/webShare.js';
+	import { trackOffEvent } from '#lib/analytics.js';
 
 	import { navigating } from '$app/state';
 
@@ -62,10 +63,15 @@
 				})
 			},
 			{
-				onClipboard: () =>
+				onSuccess: () => {
+					trackOffEvent('engagement', 'share_product', 'native_share');
+				},
+				onClipboard: () => {
+					trackOffEvent('engagement', 'share_product', 'clipboard_copy');
 					toastCtx.success(
 						$_('product.toast.copied_link', { default: 'Link copied to clipboard!' })
-					),
+					);
+				},
 				onError: () =>
 					toastCtx.error($_('product.toast.failed_copy', { default: 'Failed to copy link' }))
 			}
@@ -302,7 +308,7 @@
 							{#each product.emb_codes_tags as unknown as string[] as tag, i (i)}
 								<a
 									class="badge font-mono wrap-break-word"
-									href={resolve('/facets/[facet]/[value]', { facet: 'packager-codes', value: tag })}
+									href={resolve('/facets/[...path=facetValue]', { path: `packager-codes/${tag}` })}
 								>
 									{tag.toUpperCase()}
 								</a>
@@ -375,7 +381,7 @@
 				tags={tags.map((tag, idx) => ({
 					id: tag,
 					name: localizedTags && localizedTags[idx] ? localizedTags[idx] : tag,
-					href: resolve('/facets/[facet]/[value]', { facet, value: tag })
+					href: resolve('/facets/[...path=facetValue]', { path: `${facet}/${tag}` })
 				}))}
 			/>
 		</div>
