@@ -178,8 +178,7 @@
 	</div>
 
 	<button
-		class="btn btn-secondary btn-sm"
-		class:opacity-0={currentStep === STEPS.length - 1}
+		class={['btn btn-secondary btn-sm', { 'opacity-0': currentStep === STEPS.length - 1 }]}
 		disabled={currentStep === STEPS.length - 1}
 		onclick={nextStep}
 		type="button"

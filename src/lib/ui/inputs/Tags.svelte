@@ -165,9 +165,10 @@
 					<li>
 						<button
 							type="button"
-							class="w-full rounded-md bg-base-200 px-4 py-2 text-left text-base-content transition-colors duration-150 hover:bg-primary hover:text-primary-content focus:bg-primary focus:text-primary-content"
-							class:bg-primary={autoCompleteIndex === index}
-							class:text-primary-content={autoCompleteIndex === index}
+							class={[
+								'w-full rounded-md bg-base-200 px-4 py-2 text-left text-base-content transition-colors duration-150 hover:bg-primary hover:text-primary-content focus:bg-primary focus:text-primary-content',
+								{ 'bg-primary text-primary-content': autoCompleteIndex === index }
+							]}
 							onmousedown={(e) => {
 								// Use mousedown instead of click to fire selectSuggestion before the input's blur event
 								e.preventDefault();
