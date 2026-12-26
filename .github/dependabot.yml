@@ -78,7 +78,6 @@ updates:
       i18n:
         patterns:
           - 'svelte-i18n'
-          - 'sveltekit-i18n'
           - '@formatjs/*'
           - '@crowdin/cli'
 

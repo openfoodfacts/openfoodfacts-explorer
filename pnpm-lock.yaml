@@ -378,9 +378,6 @@ importers:
       svelte-local-storage-store:
         specifier: ^0.6.4
         version: 0.6.4(svelte@5.61.1(@typescript-eslint/types@8.76.0))
-      sveltekit-i18n:
-        specifier: ^3.5.1
-        version: 3.5.1(svelte@5.61.1(@typescript-eslint/types@8.76.0))
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -574,10 +571,6 @@ packages:
     resolution: {integrity: sha512-eAZ0LRwIAhtg/lVd+nqPNwKj9TUsvXR6tYaxWUb7NcjTvcudVSOy19D8yvsqXpa45EcWIs0KaIWjRLRKxKbQYw==}
     engines: {node: '>=20'}
     hasBin: true
-
-  '@curly-message/parser@4.1.0':
-    resolution: {integrity: sha512-M7sM04QxnJeYoJPjpb0BfYTuh2wjpQVTuS2UVj64CusZggauH6VRVzop1LoH575xDLdnLiohbi88D979/Cvp5g==}
-    engines: {node: '>=22'}
 
   '@esbuild/aix-ppc64@0.28.2':
     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==}
@@ -1306,18 +1299,6 @@ packages:
     peerDependencies:
       svelte: '>=5.53.5'
       vite: ^8.0.0-beta.7 || ^8.0.0
-
-  '@sveltekit-i18n/base@3.4.1':
-    resolution: {integrity: sha512-Y7JKRlWXdUIPu9NfpqgChReaIDcjIfiCxeMVZGkFGnMzTXVP9Gu/i2bXQA4yp8ejZ//ZS8kwBLtyw7RO+uZYew==}
-    engines: {bun: '>=1.2', deno: '>=2', node: '>=22'}
-    peerDependencies:
-      svelte: '>=5.53.5'
-
-  '@sveltekit-i18n/parser-curly@3.3.1':
-    resolution: {integrity: sha512-JEg5HA2ZnOr5xlLhVVTpUz0ZDKv1teWznkq9dVgxUmB2WNnQoGWMXbCF7J3RcZT7hNiR+8ItBFZ/hNlY+4tmWA==}
-    engines: {bun: '>=1.2', deno: '>=2', node: '>=22'}
-    peerDependencies:
-      '@sveltekit-i18n/base': ^3.0.0 || ^3.1.0-next.0
 
   '@tailwindcss/node@4.3.5':
     resolution: {integrity: sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g==}
@@ -2822,12 +2803,6 @@ packages:
     resolution: {integrity: sha512-2YU/U7NOZETqZwyug2CM/tGF361yMEq6XwRvs1pArKGUixpLTbPKUN8oFuDi26Vtzj0QDuullT3NEAuRW4j0FQ==}
     engines: {node: '>=18'}
 
-  sveltekit-i18n@3.5.1:
-    resolution: {integrity: sha512-JnHHM6h9urA354T+mVBH+rJ+7Ic/aarcJu/0Ro+rGXImz+CCdluvw1Y4noLKYUAh+Bk6nMICJ0/ZMR+1Yl1SEg==}
-    engines: {bun: '>=1.2', deno: '>=2', node: '>=22'}
-    peerDependencies:
-      svelte: '>=5.53.5'
-
   tailwindcss-opentype@1.2.0:
     resolution: {integrity: sha512-vQ+Od/E57o6CG2pt4IBalN4yzs67a9QrP5at6NdD2wb4bMBLwnfyMity6QeP3HPtWVwjaCdUbP4vMYMLo/PCSw==}
     engines: {node: '>=16'}
@@ -3452,8 +3427,6 @@ snapshots:
       '@crowdin/cli-linux-x64-musl': 5.6.1
       '@crowdin/cli-win32-arm64': 5.6.1
       '@crowdin/cli-win32-x64': 5.6.1
-
-  '@curly-message/parser@4.1.0': {}
 
   '@esbuild/aix-ppc64@0.28.2':
     optional: true
@@ -4120,15 +4093,6 @@ snapshots:
       svelte: 5.61.1(@typescript-eslint/types@8.76.0)
       vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
       vitefu: 1.1.4(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-
-  '@sveltekit-i18n/base@3.4.1(svelte@5.61.1(@typescript-eslint/types@8.76.0))':
-    dependencies:
-      svelte: 5.61.1(@typescript-eslint/types@8.76.0)
-
-  '@sveltekit-i18n/parser-curly@3.3.1(@sveltekit-i18n/base@3.4.1(svelte@5.61.1(@typescript-eslint/types@8.76.0)))':
-    dependencies:
-      '@curly-message/parser': 4.1.0
-      '@sveltekit-i18n/base': 3.4.1(svelte@5.61.1(@typescript-eslint/types@8.76.0))
 
   '@tailwindcss/node@4.3.5':
     dependencies:
@@ -5563,12 +5527,6 @@ snapshots:
       zimmerframe: 1.1.5
     transitivePeerDependencies:
       - '@typescript-eslint/types'
-
-  sveltekit-i18n@3.5.1(svelte@5.61.1(@typescript-eslint/types@8.76.0)):
-    dependencies:
-      '@sveltekit-i18n/base': 3.4.1(svelte@5.61.1(@typescript-eslint/types@8.76.0))
-      '@sveltekit-i18n/parser-curly': 3.3.1(@sveltekit-i18n/base@3.4.1(svelte@5.61.1(@typescript-eslint/types@8.76.0)))
-      svelte: 5.61.1(@typescript-eslint/types@8.76.0)
 
   tailwindcss-opentype@1.2.0(tailwindcss@4.3.5):
     dependencies:
