@@ -10,6 +10,7 @@ import {
 	getBulkProductCardsAndAttributes,
 	MAX_PRODUCTS_PER_REQUEST
 } from '#lib/api/bulk-product-details.js';
+import { Gs1Barcode } from '#lib/barcodes/gs1.js';
 
 function isValidEAN13(code: string): boolean {
 	if (!/^\d{13}$/.test(code)) {
@@ -24,6 +25,19 @@ function isValidEAN13(code: string): boolean {
 
 	const checkDigit = (10 - checksum) % 10;
 	return checkDigit === digits[12];
+}
+
+/**
+ * Normalizes a 12-digit UPC-A search query to its 13-digit zero-prefixed EAN-13 form.
+ */
+export function _normalizeBarcodeQuery(query: string): string | null {
+	const trimmed = query.trim();
+	if (!/^\d{12}$/.test(trimmed)) {
+		return null;
+	}
+
+	const barcode = Gs1Barcode.parse(trimmed);
+	return barcode?.isUPC() ? `0${trimmed}` : null;
 }
 
 /** Returns the number of prices for each barcode, using one Prices API request per 100 codes. */
@@ -63,7 +77,7 @@ async function getPrices(
 }
 
 export const load: PageLoad = async ({ fetch, url }) => {
-	const query = url.searchParams.get('q');
+	const query = url.searchParams.get('q')?.trim() ?? null;
 	const sortBy = url.searchParams.get('sort_by') || '-unique_scans_n';
 
 	if (query == null || query.length === 0) {
@@ -73,6 +87,11 @@ export const load: PageLoad = async ({ fetch, url }) => {
 	// If the code is an EAN13 code, we can directly fetch the product
 	if (isValidEAN13(query)) {
 		redirect(308, resolveForUrl(url, '/products/[barcode]', { barcode: query }));
+	}
+
+	const normalizedBarcode = _normalizeBarcodeQuery(query);
+	if (normalizedBarcode !== null) {
+		redirect(308, resolveForUrl(url, '/products/[barcode]', { barcode: normalizedBarcode }));
 	}
 
 	const rawPage = url.searchParams.get('page') || '1';
@@ -86,7 +105,6 @@ export const load: PageLoad = async ({ fetch, url }) => {
 	if (requestedPage < 1 || requestedPageSize < 1) {
 		error(400, 'Page and page size must be positive');
 	}
-
 	// Product details are fetched in one request, so do not ask for more results than it can return
 	const pageSize = Math.min(requestedPageSize, MAX_PRODUCTS_PER_REQUEST);
 
