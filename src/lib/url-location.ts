@@ -1,6 +1,7 @@
 import ISO31661 from 'iso-3166-1';
 import ISO6391 from 'iso-639-1';
 import { availableLocales } from '#lib/i18n/locales.js';
+import { getLanguageCode } from '#lib/settings.js';
 
 /**
  * We use the first segment of the URL to encode the location (language and country) for the current page.
@@ -55,4 +56,36 @@ export function stripUrlLocation(pathname: string): string {
 	if (!parseUrlLocation(pathname)) return pathname;
 	const nextSlash = pathname.indexOf('/', 1);
 	return nextSlash < 0 ? '/' : pathname.slice(nextSlash);
+}
+
+export const PRO_PLATFORM_URL = 'https://world.pro.openfoodfacts.org/';
+
+const PRO_SUBDOMAIN_PART = /^(world|[a-z]{2,3})$/;
+
+/** Build the localized Open Food Facts Pro platform URL for a country and language. */
+export function getProPlatformUrl(country = 'world', language = 'en'): string {
+	const rawCountry = country.trim().toLowerCase();
+	const normalizedCountry = rawCountry === 'gb' ? 'uk' : rawCountry;
+	const cc = PRO_SUBDOMAIN_PART.test(normalizedCountry) ? normalizedCountry : 'world';
+
+	const rawLanguage = language.replaceAll('_', '-').split('-')[0]?.trim().toLowerCase() ?? '';
+	const lc = PRO_SUBDOMAIN_PART.test(rawLanguage) ? rawLanguage : 'en';
+
+	if (cc === 'world' && lc === 'en') {
+		return PRO_PLATFORM_URL;
+	}
+	const subdomain = cc === lc ? cc : `${cc}-${lc}`;
+	return `https://${subdomain}.pro.openfoodfacts.org/`;
+}
+
+/** Resolve the localized Pro platform URL from the active route prefix or saved preferences. */
+export function resolveProPlatformUrl(
+	pathname: string,
+	preferredCountry?: string,
+	preferredLocale?: string
+): string {
+	const location = parseUrlLocation(pathname);
+	const country = location?.country ?? preferredCountry ?? 'world';
+	const language = location?.language ?? getLanguageCode(preferredLocale);
+	return getProPlatformUrl(country, language);
 }
