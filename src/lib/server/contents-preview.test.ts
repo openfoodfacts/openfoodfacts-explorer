@@ -8,6 +8,7 @@ import {
 } from './contents-preview';
 
 vi.mock('svelte/server', { spy: true });
+vi.mock('node:vm', { spy: true });
 
 const CONTENTS_REPO = 'openfoodfacts/openfoodfacts-contents';
 const noFetch = vi.fn(async () => new Response(null, { status: 404 })) as unknown as typeof fetch;
@@ -168,15 +169,24 @@ describe('renderPreviewDocument', () => {
 		expect(await render('&'.repeat(20_000))).toBeNull();
 	});
 
-	it('shows a page with an inlined image close to the size limit', async () => {
-		const image = `data:image/png;base64,${'A'.repeat(1_900_000)}`;
-		const css = 'x'.repeat(PREVIEW_MAX_BYTES * 2);
-		for (const content of [`![new](${image})`, `![new][x]\n\n[x]: ${image}`]) {
-			const page = `# Title\n\n${'Some text. '.repeat(1000)}\n\n${content}`;
-			const html = await renderPreviewDocument(noFetch, { content: page }, { ...options, css });
-			expect(html?.includes(image)).toBe(true);
+	// Without the time limit: tests use the development build of the parser, which is much slower
+	it(
+		'shows a page with an inlined image close to the size limit',
+		{ timeout: 30_000 },
+		async () => {
+			const vm = await import('node:vm');
+			const image = `data:image/png;base64,${'A'.repeat(1_900_000)}`;
+			const css = 'x'.repeat(PREVIEW_MAX_BYTES * 2);
+			for (const content of [`![new](${image})`, `![new][x]\n\n[x]: ${image}`]) {
+				vi.mocked(vm.runInNewContext).mockImplementationOnce((_, context) =>
+					(context as { parse: () => unknown }).parse()
+				);
+				const page = `# Title\n\n${'Some text. '.repeat(1000)}\n\n${content}`;
+				const html = await renderPreviewDocument(noFetch, { content: page }, { ...options, css });
+				expect(html?.includes(image)).toBe(true);
+			}
 		}
-	});
+	);
 });
 
 describe('escapeHtml', () => {

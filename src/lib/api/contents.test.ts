@@ -166,6 +166,11 @@ describe('hasTooMuchText', () => {
 describe('repeatsTooMuch', () => {
 	const check = (text: string, resolveImage: (url: string) => string | null = (url) => url) =>
 		repeatsTooMuch(parseMarkdown(text), resolveImage, 'https://example.org/');
+	/** Parsing megabytes is slow in tests, so the address takes the place of LONG afterwards */
+	const checkWith = (address: string, text: string) => {
+		const tree = JSON.stringify(parseMarkdown(text)).replaceAll('LONG', address);
+		return repeatsTooMuch(JSON.parse(tree), (url) => url, 'https://example.org/');
+	};
 	const longUrl = `https://example.org/${'a'.repeat(PREVIEW_MAX_BYTES / 100)}`;
 
 	it('allows a long address that is used a few times', () => {
@@ -182,8 +187,9 @@ describe('repeatsTooMuch', () => {
 	});
 
 	it('ignores definitions that nothing uses', () => {
-		const definitions = Array.from({ length: 200 }, (_, i) => `[d${i}]: ${longUrl}`).join('\n');
-		expect(check(definitions)).toBe(false);
+		const definitions = Array.from({ length: 200 }, (_, i) => `[d${i}]: LONG`).join('\n');
+		expect(checkWith(longUrl, definitions)).toBe(false);
+		expect(checkWith(longUrl, `${'[text][d0] '.repeat(101)}\n\n${definitions}`)).toBe(true);
 	});
 
 	it('counts addresses as they are written in the HTML', () => {
@@ -204,9 +210,9 @@ describe('repeatsTooMuch', () => {
 
 	it('counts an inlined image each time a reference repeats it', () => {
 		const image = `data:image/png;base64,${'A'.repeat(PREVIEW_MAX_BYTES * 0.6)}`;
-		expect(check(`![a](${image}) ![b](${image})`)).toBe(false);
-		expect(check(`![a][x]\n\n[x]: ${image}`)).toBe(false);
-		expect(check(`![a][x] ![b][x]\n\n[x]: ${image}`)).toBe(true);
+		expect(checkWith(image, '![a](LONG) ![b](LONG)')).toBe(false);
+		expect(checkWith(image, '![a][x]\n\n[x]: LONG')).toBe(false);
+		expect(checkWith(image, '![a][x] ![b][x]\n\n[x]: LONG')).toBe(true);
 	});
 });
 
