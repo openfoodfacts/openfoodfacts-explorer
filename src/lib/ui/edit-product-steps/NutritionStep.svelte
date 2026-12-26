@@ -65,12 +65,12 @@
 		'carbohydrates',
 		'sugars',
 		'proteins',
-		'fibers',
+		'fiber',
 		'salt',
 		'sodium'
 	];
 	const EMPTY_NUTRIENT_TOOLTIPS: Record<string, string> = {
-		fibers: 'product.edit.tooltips.empty_fiber'
+		fiber: 'product.edit.tooltips.empty_fiber'
 	};
 	const FALLBACK_NUTRIENTS: NutrientOption[] = [
 		...NUTRIENTS.map((id) => ({
@@ -91,7 +91,9 @@
 		{ id: 'trans-fat', name: 'Trans fat', unit: 'g' },
 		{ id: 'vitamin-d', name: 'Vitamin D', unit: 'µg' }
 	];
-	const DEFAULT_NUTRIENT_IDS = new Set<string>([...DEFAULT_SHOWN, ...IGNORE_NUTRIENTS, 'fiber']);
+	const DEFAULT_NUTRIENT_IDS = new Set<string>([...DEFAULT_SHOWN, ...IGNORE_NUTRIENTS]);
+	/** Translation keys that are not named after the nutrient id */
+	const NUTRIENT_LABEL_KEYS: Record<string, string> = { fiber: 'fibers' };
 
 	let showInfo = $state(false);
 	function toggleInfo() {
@@ -185,7 +187,9 @@
 	);
 
 	function nutrientName(nutrient: NutrientOption) {
-		return $_(`product.edit.nutrient.${nutrient.id}`, { default: nutrient.name });
+		return $_(`product.edit.nutrient.${NUTRIENT_LABEL_KEYS[nutrient.id] ?? nutrient.id}`, {
+			default: nutrient.name
+		});
 	}
 
 	function hasNutrientValue(id: string): boolean {
@@ -327,7 +331,7 @@
 		});
 		shortcutCtx.set('Shift+F', {
 			description: $_('product.shortcuts.edit_product_fibers'),
-			action: () => focusEditField('#fibers-input')
+			action: () => focusEditField('#fiber-input')
 		});
 
 		return () => {
@@ -508,7 +512,8 @@
 					{$_('product.edit.macronutrients', { default: 'Macro-nutrients' })}
 				</legend>
 				{#each DEFAULT_SHOWN as nutrient (nutrient)}
-					{@render nutrientRow(nutrient, $_(`product.edit.nutrient.${nutrient}`), nutrient)}
+					{const labelKey = $derived(NUTRIENT_LABEL_KEYS[nutrient] ?? nutrient)}
+					{@render nutrientRow(nutrient, $_(`product.edit.nutrient.${labelKey}`), nutrient)}
 				{/each}
 			</fieldset>
 

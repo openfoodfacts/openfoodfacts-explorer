@@ -18,6 +18,17 @@ function interceptSave(page: Page, respond: (route: Route) => Promise<void>) {
 	});
 }
 
+/** Accepts the nutrition saves and collects what the app sent in each. */
+async function recordNutritionSaves(page: Page) {
+	const sent: { input_sets: { per: string; nutrients: Record<string, unknown> }[] }[] = [];
+	await page.route('**/api/v3.6/product/*', async (route) => {
+		if (route.request().method() !== 'PATCH') return route.fallback();
+		sent.push(route.request().postDataJSON().product.nutrition);
+		await route.fulfill({ json: { status: 'success' } });
+	});
+	return sent;
+}
+
 /** The form sections are accordions that start collapsed on small screens. */
 async function sectionField(page: Page, isMobile: boolean, section: string, selector: string) {
 	const field = page.locator(selector);
@@ -170,6 +181,24 @@ test.describe('edit product', () => {
 		await save.click();
 
 		await expect.poll(() => fatSent).toEqual(['42', '30.9']);
+	});
+
+	test('shows the stored fiber and saves it under the same id', async ({ page, isMobile }) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+		void interceptSave(page, (route) =>
+			route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } })
+		);
+		const sent = await recordNutritionSaves(page);
+
+		await page.goto(EDIT_URL);
+		const fiber = await sectionField(page, isMobile, 'Nutritional Information', '#fiber-input');
+		await expect(fiber).toHaveValue('4.5');
+		await fiber.fill('5');
+		await page.getByRole('button', { name: /save/i }).click();
+
+		await expect(page).toHaveURL(new RegExp(`/products/${BARCODE}$`));
+		expect(sent[0].input_sets[0].nutrients).toEqual({ fiber: { value_string: '5', unit: 'g' } });
 	});
 
 	test('keeps the user on the form when saving fails', async ({ page, isMobile }) => {

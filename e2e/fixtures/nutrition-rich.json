@@ -16,6 +16,10 @@
 							"value_string": "56.3",
 							"unit": "g"
 						},
+						"fiber": {
+							"value_string": "4.5",
+							"unit": "g"
+						},
 						"calcium": {
 							"value_string": "110",
 							"unit": "mg"

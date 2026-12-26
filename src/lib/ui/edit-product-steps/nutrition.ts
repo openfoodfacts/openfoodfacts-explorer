@@ -208,7 +208,7 @@ const energyFromMacronutrientsAnalysis: AnalysisFunc = (nutrients) => {
 		'proteins',
 		'carbohydrates',
 		'fat',
-		'fibers',
+		'fiber',
 		'alcohol'
 	]);
 
@@ -221,7 +221,7 @@ const energyFromMacronutrientsAnalysis: AnalysisFunc = (nutrients) => {
 		macros.proteins * 4 +
 		macros.carbohydrates * 4 +
 		macros.fat * 9 +
-		macros.fibers * 2 +
+		macros.fiber * 2 +
 		macros.alcohol * 7;
 
 	let energyKcal = nutrimentNumber(nutrients['energy-kcal']?.value_string);
@@ -261,7 +261,7 @@ const sumOfMacroLessThan100g: AnalysisFunc = (nutrients) => {
 		'proteins',
 		'carbohydrates',
 		'fat',
-		'fibers',
+		'fiber',
 		'alcohol',
 		'salt'
 	]);
@@ -275,7 +275,7 @@ const sumOfMacroLessThan100g: AnalysisFunc = (nutrients) => {
 		macros.proteins +
 		macros.carbohydrates +
 		macros.fat +
-		macros.fibers +
+		macros.fiber +
 		macros.alcohol +
 		macros.salt;
 
@@ -285,7 +285,7 @@ const sumOfMacroLessThan100g: AnalysisFunc = (nutrients) => {
 				severity: 'error',
 				title: 'Sum of macronutrients exceeds 100g',
 				desc:
-					`The total of proteins, carbohydrates, fat, fibers, alcohol, and salt is` +
+					`The total of proteins, carbohydrates, fat, fiber, alcohol, and salt is` +
 					` ${total.toFixed(2)}g per 100g of product, which exceeds` +
 					` the maximum of 100g.`,
 				field: 'all'
@@ -301,7 +301,7 @@ const singleFieldLessThan100g: AnalysisFunc = (nutrients) => {
 		'proteins',
 		'carbohydrates',
 		'fat',
-		'fibers',
+		'fiber',
 		'alcohol',
 		'salt',
 		'sugars'
