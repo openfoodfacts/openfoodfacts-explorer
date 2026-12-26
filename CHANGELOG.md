@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.5.0](https://github.com/openfoodfacts/openfoodfacts-explorer/compare/v0.4.0...v0.5.0) (2026-12-26)
+
+
+### Features
+
+* **compare:** skip best badges when all NOVA groups are equal ([e0ef8fb](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/e0ef8fbb309a5946d43948ac063325b1df7ef512))
+
+
+### Bug Fixes
+
+* **auth:** return to the same page after logout ([#2439](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2439)) ([507774b](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/507774bec2d05be7fdd1671b03be92421d6a5e2a))
+* **dashboard:** shorten and sharpen the greetings ([253bccc](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/253bccc952e5ffa5ee417b13f755c1a3a45fddb8))
+* **search:** add a byte order mark to CSV downloads ([#2455](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2455)) ([2d73bcd](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/2d73bcd0c4b6fd59f94f11de7ea4c3e746db8ba5))
+
 ## [0.4.0](https://github.com/openfoodfacts/openfoodfacts-explorer/compare/v0.3.0...v0.4.0) (2026-12-23)
 
 
