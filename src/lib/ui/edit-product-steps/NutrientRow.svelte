@@ -2,8 +2,8 @@
 	import type { Snippet } from 'svelte';
 	import {
 		defaultUnit,
-		ENERGY_UNITS,
 		NUTRITION_COLUMNS,
+		unitOptions,
 		type NutritionColumn,
 		type NutritionForm
 	} from '#lib/api.js';
@@ -31,10 +31,14 @@
 		hints
 	}: Props = $props();
 
-	let fixedUnit = $derived(ENERGY_UNITS[id]);
+	/** Set when the nutrient can only be expressed in one unit, which may be none */
+	let fixedUnit = $derived.by(() => {
+		const units = unitOptions(id, catalogUnit);
+		return units.length === 1 ? units[0] : undefined;
+	});
 
 	function unitOf(column: NutritionColumn) {
-		return nutrition[column][id]?.unit ?? catalogUnit ?? defaultUnit(id);
+		return fixedUnit ?? nutrition[column][id]?.unit ?? defaultUnit(id, catalogUnit);
 	}
 
 	function update(column: NutritionColumn, change: { value_string?: string; unit?: string }) {
@@ -63,7 +67,7 @@
 					min="0"
 				/>
 				<span class="label">
-					{#if fixedUnit}
+					{#if fixedUnit != null}
 						{fixedUnit}
 					{:else}
 						<select
@@ -72,7 +76,7 @@
 							value={unitOf(column)}
 							onchange={(e) => update(column, { unit: e.currentTarget.value })}
 						>
-							{#each [...new Set(['g', 'mg', 'µg', unitOf(column)])] as unit (unit)}
+							{#each unitOptions(id, catalogUnit, nutrition[column][id]?.unit) as unit (unit)}
 								<option value={unit}>{unit}</option>
 							{/each}
 						</select>

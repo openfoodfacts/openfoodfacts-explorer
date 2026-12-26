@@ -166,14 +166,9 @@ export function getServingSizeValidationResult(
 	return 'missing-unit';
 }
 
-/** The energy in kJ, also when only the generic `energy` nutrient is declared */
-function declaredKj(nutrients: Nutrients): number | null {
-	return nutrimentNumber((nutrients['energy-kj'] ?? nutrients['energy'])?.value_string);
-}
-
 const energyMismatchAnalysis: AnalysisFunc = (nutrients) => {
 	const kcalToKjFactor = 4.184;
-	const energyKj = declaredKj(nutrients);
+	const energyKj = nutrimentNumber(nutrients['energy-kj']?.value_string);
 	const energyKcal = nutrimentNumber(nutrients['energy-kcal']?.value_string);
 
 	if (energyKj == null || energyKcal == null) {
@@ -226,7 +221,7 @@ const energyFromMacronutrientsAnalysis: AnalysisFunc = (nutrients) => {
 
 	let energyKcal = nutrimentNumber(nutrients['energy-kcal']?.value_string);
 	if (energyKcal == null) {
-		const energyKj = declaredKj(nutrients);
+		const energyKj = nutrimentNumber(nutrients['energy-kj']?.value_string);
 		if (energyKj != null) {
 			energyKcal = energyKj / 4.184;
 		}

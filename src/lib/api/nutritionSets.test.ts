@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+	defaultUnit,
 	getNutritionInputSets,
 	toInputSetUpdates,
 	toNutritionForm,
@@ -79,6 +80,55 @@ describe('nutrition editing', () => {
 		});
 
 		expect(changes).toEqual([]);
+	});
+});
+
+describe('values stored in older shapes', () => {
+	const energyOnly: InputSet[] = [
+		{
+			source: 'packaging',
+			preparation: 'as_sold',
+			per: '100g',
+			nutrients: { energy: { value_string: '1000', unit: 'kJ' } }
+		}
+	];
+
+	it('shows a generic energy value and leaves it alone until it is edited', () => {
+		const form = toNutritionForm(energyOnly);
+
+		expect(form.hundred['energy-kj'].value_string).toBe('1000');
+		expect(toInputSetUpdates(toNutritionForm(energyOnly), form)).toEqual([]);
+	});
+
+	it.each([
+		['1100', { energy: null, 'energy-kj': { value_string: '1100', unit: 'kJ' } }],
+		['', { energy: null, 'energy-kj': null }]
+	])('replaces the generic energy value when it is changed to "%s"', (value, expected) => {
+		const form = toNutritionForm(energyOnly);
+		form.hundred['energy-kj'].value_string = value;
+
+		expect(toInputSetUpdates(toNutritionForm(energyOnly), form)[0].nutrients).toEqual(expected);
+	});
+
+	it('shows a value written with a decimal comma', () => {
+		const form = toNutritionForm([
+			{ ...energyOnly[0], nutrients: { fat: { value_string: '1,5', unit: 'g' } } }
+		]);
+
+		expect(form.hundred.fat.value_string).toBe('1.5');
+	});
+});
+
+describe('units of a new value', () => {
+	// The server silently drops a value sent in a unit it does not accept for that nutrient
+	it.each([
+		['alcohol', undefined, '% vol'],
+		['fruits-vegetables-nuts', 'g', '%'],
+		['ph', '', ''],
+		['calcium', 'mg', 'mg'],
+		['fat', undefined, 'g']
+	])('suggests a unit the server accepts for %s', (id, catalogUnit, expected) => {
+		expect(defaultUnit(id, catalogUnit)).toBe(expected);
 	});
 });
 
