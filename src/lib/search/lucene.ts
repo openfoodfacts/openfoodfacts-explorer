@@ -28,7 +28,7 @@ export function toLuceneString(query: string, facets: FacetsSelection): string {
 function hasEvenUnescapedQuotes(str: string): boolean {
 	let inQuotes = false;
 	for (let i = 0; i < str.length; i++) {
-		if (str[i] === '\\' && i + 1 < str.length) {
+		if (str[i] === '\\' && i + 1 < str.length && (str[i + 1] === '"' || str[i + 1] === '\\')) {
 			i++;
 		} else if (str[i] === '"') {
 			inQuotes = !inQuotes;
@@ -45,7 +45,7 @@ function splitTopLevelAnd(str: string): string[] {
 
 	while (i < str.length) {
 		const char = str[i];
-		if (char === '\\' && i + 1 < str.length) {
+		if (char === '\\' && i + 1 < str.length && (str[i + 1] === '"' || str[i + 1] === '\\')) {
 			current += char + str[i + 1];
 			i += 2;
 		} else if (char === '"') {
@@ -59,7 +59,7 @@ function splitTopLevelAnd(str: string): string[] {
 			const isUnmatchedQuoteBeforeFacet =
 				inQuotes &&
 				!current.includes(':') &&
-				/^-?[a-zA-Z0-9_-]+:/.test(afterAnd) &&
+				/^-?[a-zA-Z0-9_.-]+:/.test(afterAnd) &&
 				hasEvenUnescapedQuotes(afterAnd);
 
 			if (match && match.index === 0 && (!inQuotes || isUnmatchedQuoteBeforeFacet)) {

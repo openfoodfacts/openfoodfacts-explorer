@@ -254,6 +254,18 @@ describe('extractQuery', () => {
 	it('does not split inside a facet value when free text later has an unmatched quote', () => {
 		expect(extractQuery('brands:("M AND bar:baz AND hello") AND 5" pizza')).toBe('5" pizza');
 	});
+
+	it('extracts free text with an unmatched quote before a dotted facet', () => {
+		expect(extractQuery('5" pizza AND packagings.shape:("X")')).toBe('5" pizza');
+		const query = toLuceneString('5" pizza', {
+			packaging_shapes: { include: ['bottle'], exclude: [] }
+		});
+		expect(extractQuery(query)).toBe('5" pizza');
+	});
+
+	it('preserves a trailing backslash in free text before a facet', () => {
+		expect(extractQuery('pizza\\ AND brands:("X")')).toBe('pizza\\');
+	});
 });
 
 describe('add & remove facet helpers', () => {
