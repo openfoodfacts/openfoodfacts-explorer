@@ -19,21 +19,25 @@ function interceptSave(page: Page, respond: (route: Route) => Promise<void>) {
 }
 
 /** The form sections are accordions that start collapsed on small screens. */
-async function quantityField(page: Page) {
-	const quantity = page.locator('#quantity');
-	// The page renders client-side: wait for the form before deciding whether it is collapsed
-	await quantity.waitFor({ state: 'attached' });
-	if (!(await quantity.isVisible())) {
+async function sectionField(page: Page, isMobile: boolean, section: string, selector: string) {
+	const field = page.locator(selector);
+	// The page renders client-side: wait for the form before opening the section
+	await field.waitFor({ state: 'attached' });
+	if (isMobile) {
 		// DaisyUI draws the accordion's checkbox over its title, so toggle the checkbox itself
 		await page
-			.getByText('Basic Information', { exact: true })
+			.getByText(section, { exact: true })
 			.filter({ visible: true })
 			.first()
 			.locator('xpath=preceding-sibling::input[@type="checkbox"]')
 			.check();
 	}
-	return quantity;
+	await expect(field).toBeVisible();
+	return field;
 }
+
+const quantityField = (page: Page, isMobile: boolean) =>
+	sectionField(page, isMobile, 'Basic Information', '#quantity');
 
 test.describe('edit product', () => {
 	test('redirects visitors who are not logged in', async ({ page }) => {
@@ -42,7 +46,7 @@ test.describe('edit product', () => {
 		await expect(page).toHaveURL(/loginrequired/);
 	});
 
-	test('sends the edited fields when saving', async ({ page }) => {
+	test('sends the edited fields when saving', async ({ page, isMobile }) => {
 		await loginAs(page);
 		await blockExternalHosts(page);
 		const saved = interceptSave(page, (route) =>
@@ -53,7 +57,7 @@ test.describe('edit product', () => {
 		await expect(page.getByRole('heading', { name: 'Edit product', level: 1 })).toBeVisible();
 
 		// Edit one field and leave the rest untouched
-		const quantity = await quantityField(page);
+		const quantity = await quantityField(page, isMobile);
 		await expect(quantity).toHaveValue(product.quantity);
 		await quantity.fill('500 g');
 
@@ -70,24 +74,133 @@ test.describe('edit product', () => {
 		await expect(page).toHaveURL(new RegExp(`/products/${BARCODE}$`));
 	});
 
-	test('keeps the user on the form when saving fails', async ({ page }) => {
+	test('saves the edited nutrient for each chosen quantity', async ({ page, isMobile }) => {
 		await loginAs(page);
 		await blockExternalHosts(page);
 		const saved = interceptSave(page, (route) =>
-			route.fulfill({ status: 500, json: { status: 0, status_verbose: 'error' } })
+			route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } })
 		);
+		const nutrition: unknown[] = [];
+		await page.route('**/api/v3.6/product/*', async (route) => {
+			if (route.request().method() !== 'PATCH') return route.fallback();
+			nutrition.push(route.request().postDataJSON().product.nutrition);
+			await route.fulfill({ json: { status: 'success' } });
+		});
 
 		await page.goto(EDIT_URL);
-		const quantity = await quantityField(page);
+		const fat = await sectionField(page, isMobile, 'Nutritional Information', '#fat-input');
+		await expect(fat).toHaveValue('30.9');
+		await fat.fill('42');
+		await page.getByRole('checkbox', { name: 'Per serving' }).check();
+		await page.locator('#fat-serving-input').fill('6');
+
+		await page.getByRole('button', { name: /save/i }).click();
+
+		const { body, headers } = await saved;
+		await expect(page).toHaveURL(new RegExp(`/products/${BARCODE}$`));
+		// The general save must not write nutrition values too: it would compete with the v3 request
+		const form = parseMultipart(body, headers['content-type']);
+		expect(Object.keys(form).filter((key) => key.startsWith('nutri'))).toEqual([]);
+
+		const set = { source: 'packaging', preparation: 'as_sold' };
+		expect(nutrition).toEqual([
+			{
+				input_sets: [
+					{ ...set, per: '100g', nutrients: { fat: { value_string: '42', unit: 'g' } } },
+					{ ...set, per: 'serving', nutrients: { fat: { value_string: '6', unit: 'g' } } }
+				]
+			}
+		]);
+	});
+
+	test('deletes a saved nutrient that is cleared and then removed', async ({ page, isMobile }) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+		void interceptSave(page, (route) =>
+			route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } })
+		);
+		const nutrition: unknown[] = [];
+		await page.route('**/api/v3.6/product/*', async (route) => {
+			if (route.request().method() !== 'PATCH') return route.fallback();
+			nutrition.push(route.request().postDataJSON().product.nutrition);
+			await route.fulfill({ json: { status: 'success' } });
+		});
+
+		await page.goto(EDIT_URL);
+		const calcium = await sectionField(page, isMobile, 'Nutritional Information', '#calcium-input');
+		await calcium.fill('');
+		await page.getByRole('button', { name: 'Remove nutrient' }).click();
+		await expect(calcium).toBeHidden();
+		await page.getByRole('button', { name: /save/i }).click();
+
+		await expect(page).toHaveURL(new RegExp(`/products/${BARCODE}$`));
+		const set = { source: 'packaging', preparation: 'as_sold', per: '100g' };
+		expect(nutrition).toEqual([{ input_sets: [{ ...set, nutrients: { calcium: null } }] }]);
+	});
+
+	test('sends a reverted value again after a later step failed', async ({ page, isMobile }) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+		void interceptSave(page, (route) =>
+			route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } })
+		);
+		const fatSent: string[] = [];
+		await page.route('**/api/v3.6/product/*', async (route) => {
+			if (route.request().method() !== 'PATCH') return route.fallback();
+			const [set] = route.request().postDataJSON().product.nutrition.input_sets;
+			fatSent.push(set.nutrients.fat.value_string);
+			await route.fulfill({ json: { status: 'success' } });
+		});
+		// Packaging is saved after nutrition
+		await page.route('**/api/v3/product/*', async (route) => {
+			if (route.request().method() !== 'PATCH') return route.fallback();
+			await route.fulfill({ status: 500, json: { status: 'failure' } });
+		});
+
+		await page.goto(EDIT_URL);
+		const fat = await sectionField(page, isMobile, 'Nutritional Information', '#fat-input');
+		const save = page.getByRole('button', { name: /save/i });
+		await fat.fill('42');
+		await save.click();
+		await expect(
+			page.getByRole('alert').filter({ hasText: 'Failed to save product' })
+		).toBeVisible();
+
+		await fat.fill('30.9');
+		await save.click();
+
+		await expect.poll(() => fatSent).toEqual(['42', '30.9']);
+	});
+
+	test('keeps the user on the form when saving fails', async ({ page, isMobile }) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+		// Hold the answer back to look at the page while the save is still running
+		const answer = Promise.withResolvers<void>();
+		const saved = interceptSave(page, async (route) => {
+			await answer.promise;
+			await route.fulfill({ status: 500, json: { status: 0, status_verbose: 'error' } });
+		});
+
+		await page.goto(EDIT_URL);
+		const quantity = await quantityField(page, isMobile);
 		await quantity.fill('500 g');
 		await page.getByRole('button', { name: /save/i }).click();
 		await saved;
+
+		// The page is blocked, also against Esc
+		const savingDialog = page.getByRole('dialog', { name: 'Saving your changes' });
+		await expect(savingDialog).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(savingDialog).toBeVisible();
+		answer.resolve();
 		// The request being sent does not mean the app has handled the 500 yet: wait for the error toast
 		await expect(
 			page.getByRole('alert').filter({ hasText: 'Failed to save product' })
 		).toBeVisible();
 
-		// Still on the edit page, with the user's input intact
+		// Still on the edit page, usable again, with the user's input intact
+		await expect(savingDialog).toBeHidden();
 		await expect(page).toHaveURL(new RegExp(`${EDIT_URL}$`));
 		await expect(quantity).toHaveValue('500 g');
 	});

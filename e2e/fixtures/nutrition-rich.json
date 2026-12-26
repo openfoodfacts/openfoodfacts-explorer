@@ -1,0 +1,28 @@
+{
+	"status": "success",
+	"product": {
+		"nutrition": {
+			"input_sets": [
+				{
+					"source": "packaging",
+					"preparation": "as_sold",
+					"per": "100g",
+					"nutrients": {
+						"fat": {
+							"value_string": "30.9",
+							"unit": "g"
+						},
+						"sugars": {
+							"value_string": "56.3",
+							"unit": "g"
+						},
+						"calcium": {
+							"value_string": "110",
+							"unit": "mg"
+						}
+					}
+				}
+			]
+		}
+	}
+}

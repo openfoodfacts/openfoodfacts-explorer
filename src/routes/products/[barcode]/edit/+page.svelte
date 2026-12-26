@@ -18,12 +18,17 @@
 		updateBarcode,
 		updatePackagingsV3,
 		deleteProduct,
-		updateObsoleteStatusV3
+		updateObsoleteStatusV3,
+		toNutritionForm,
+		toInputSetUpdates,
+		applyUpdates,
+		updateNutritionV3
 	} from '#lib/api.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { getLanguageCode } from '#lib/settings.js';
 	import EditProductForm from '#lib/ui/EditProductForm.svelte';
 	import AddProductForm from '#lib/ui/AddProductForm.svelte';
+	import SavingDialog from '#lib/ui/SavingDialog.svelte';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
 	import { userInfo } from '#lib/stores/user.js';
 
@@ -212,11 +217,18 @@
 	// svelte-ignore state_referenced_locally
 	let product = $state<Product>(createProductStore(data));
 
+	const loadedNutrition = () => toNutritionForm(data.inputSets);
+	let nutrition = $state(loadedNutrition());
+	// What the server holds: the edits are compared against this, also when saving again
+	let savedNutrition = loadedNutrition();
+
 	$effect(() => {
 		const currentBarcode = page.params.barcode;
 		untrack(() => {
 			if (product.code !== currentBarcode) {
 				product = createProductStore(data);
+				nutrition = loadedNutrition();
+				savedNutrition = loadedNutrition();
 			}
 		});
 	});
@@ -237,6 +249,8 @@
 	);
 
 	let isSubmitting = $state(false);
+	// Saving the form, as opposed to the moderator actions that also set isSubmitting
+	let isSaving = $state(false);
 	let productNotFound = $derived(data.state.status === 'empty');
 
 	async function handleBarcodeCorrection(newCode: string) {
@@ -295,30 +309,9 @@
 		}
 	}
 
-	// Initialize nutriments object if it doesn't exist
-	function ensureNutriments() {
-		if (!product.nutriments) {
-			product.nutriments = {} as Nutriments;
-		}
-	}
-
-	// Handle nutriment value changes
-	function updateNutriment(key: string, value: number | string) {
-		ensureNutriments();
-
-		product = {
-			...product,
-			nutriments: { ...product.nutriments, [key]: value }
-		};
-	}
-
-	function handleNutrimentInput(e: Event, key: string) {
-		const target = e.currentTarget as HTMLInputElement;
-		updateNutriment(key, target.value !== '' ? Number(target.value) : '');
-	}
-
 	async function submit() {
 		isSubmitting = true;
+		isSaving = true;
 		const commentValue = comment;
 		trackOffEvent('contribution', 'edit_started');
 
@@ -327,6 +320,8 @@
 			console.debug('Submitting', product);
 			const submittedOk = await addOrEditProductV2(fetch, {
 				...product,
+				// Nutrition is saved separately through the v3 API below
+				nutriments: undefined as unknown as Nutriments,
 				comment: commentValue
 			});
 			console.debug('Submitted successfully: ', submittedOk);
@@ -336,6 +331,20 @@
 				trackOffEvent('contribution', 'edit_failed');
 				toastCtx.error($_('product.edit.toast.save_error'));
 				return;
+			}
+
+			const nutritionUpdates = toInputSetUpdates(savedNutrition, nutrition);
+			if (!product.no_nutrition_data && nutritionUpdates.length > 0) {
+				const nutritionResult = await updateNutritionV3(fetch, product.code, nutritionUpdates);
+				if (nutritionResult.error) {
+					trackOffEvent('contribution', 'edit_failed');
+					console.error(nutritionResult.error);
+					console.groupEnd();
+					toastCtx.error($_('product.edit.toast.save_error'));
+					return;
+				}
+				// A later step can still fail and leave the user on the form
+				savedNutrition = applyUpdates(savedNutrition, nutritionUpdates);
 			}
 
 			// Submit packaging data via V3 API
@@ -355,6 +364,7 @@
 					trackOffEvent('contribution', 'edit_failed');
 					console.error('Packaging update failed:', packResult.error);
 					console.groupEnd();
+					toastCtx.error($_('product.edit.toast.save_error'));
 					return;
 				} else {
 					console.debug('Packaging updated successfully');
@@ -394,7 +404,8 @@
 
 			toastCtx.success($_('product.edit.toast.save_success'));
 			trackOffEvent('contribution', 'edit_succeeded');
-			goto('/products/' + product.code, {
+			// Awaited so that the page stays blocked until the product page replaces it
+			await goto('/products/' + product.code, {
 				state: { currentStep: 0 }
 			});
 		} catch (err) {
@@ -403,6 +414,7 @@
 			toastCtx.error($_('product.edit.toast.save_error'));
 		} finally {
 			isSubmitting = false;
+			isSaving = false;
 		}
 	}
 
@@ -541,6 +553,8 @@
 	</div>
 {/if}
 
+<SavingDialog open={isSaving} />
+
 <div class="space-y-8">
 	<!-- Super Title -->
 	<div class="mt-4 mb-6 space-y-2 pt-2 text-center sm:mt-6">
@@ -581,7 +595,7 @@
 			{submit}
 			{storeNames}
 			{units}
-			{handleNutrimentInput}
+			bind:nutrition
 			{allergenNames}
 			disableSubmit={dev && !$userInfo}
 		/>
@@ -589,7 +603,7 @@
 		<EditProductForm
 			bind:comment
 			bind:product
-			{handleNutrimentInput}
+			bind:nutrition
 			{isSubmitting}
 			{getIngredientsImage}
 			{getNutritionImage}

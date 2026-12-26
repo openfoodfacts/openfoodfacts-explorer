@@ -19,6 +19,10 @@ const routes = [
 		body: () => fixture('product-rich')
 	},
 	{
+		match: (url) => url.pathname === '/api/v3.6/product/3017620422003',
+		body: () => fixture('nutrition-rich')
+	},
+	{
 		match: (url) => url.pathname === '/api/v3/product/2000000000008',
 		body: () => fixture('product-sparse')
 	},
