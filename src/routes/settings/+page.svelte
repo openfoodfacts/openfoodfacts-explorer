@@ -40,6 +40,19 @@
 	] as const;
 
 	let { data }: PageProps = $props();
+
+	// The currency list loads in the background (see +page.ts). Keep it in state so the
+	// select stays mounted and simply receives its options when they arrive.
+	let currencies = $state<string[]>([]);
+	$effect(() => {
+		let cancelled = false;
+		data.currencies.then((list) => {
+			if (!cancelled) currencies = list;
+		});
+		return () => {
+			cancelled = true;
+		};
+	});
 	let { attributeGroups } = $derived(data);
 
 	let activeTab = $state<'account' | 'general' | 'editing' | 'preferences' | 'developer'>(
@@ -286,7 +299,7 @@
 						</label>
 						<SearchableSelect
 							label={$_('general.currency', { default: 'Currency' })}
-							options={data.currencies.map((code) => ({ code, label: code }))}
+							options={currencies.map((code) => ({ code, label: code }))}
 							value={$preferences.currency}
 							onchange={(currency) => ($preferences.currency = currency)}
 						/>
