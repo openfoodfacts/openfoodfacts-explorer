@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { refreshAll } from '$app/navigation';
+
 	import { _ } from '#lib/i18n/index.js';
-	import { createProductsApi, type Product } from '#lib/api.js';
+	import { createProductsApi, unselectImageV3, type Product } from '#lib/api.js';
 	import { getLanguageName } from '#lib/languages.js';
 
 	import InfoTooltip from '../InfoTooltip.svelte';
@@ -9,6 +11,7 @@
 	import IconMdiFormatListBulleted from '@iconify-svelte/mdi/format-list-bulleted';
 	import IconMdiHelpCircleOutline from '@iconify-svelte/mdi/help-circle-outline';
 	import IconMdiClose from '@iconify-svelte/mdi/close';
+	import IconMdiImageRemove from '@iconify-svelte/mdi/image-remove';
 	import IconMdiInformation from '@iconify-svelte/mdi/information';
 	import IconMdiTextRecognition from '@iconify-svelte/mdi/text-recognition';
 	import IconMdiLanguage from '@iconify-svelte/mdi/language';
@@ -16,6 +19,7 @@
 
 	import { preferences } from '#lib/settings.js';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
+	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { onMount } from 'svelte';
 	import { focusEditField } from '#lib/utils/fieldFocus.js';
 	import { trackOffEvent } from '#lib/analytics.js';
@@ -46,9 +50,46 @@
 
 	let showInfo = $state(false);
 	let ocrLoading = $state(false);
+	let unselectingLang = $state<string | null>(null);
+
+	const toast = getToastCtx();
 
 	function toggleInfo() {
 		showInfo = !showInfo;
+	}
+
+	async function unselectImage(languageCode: string) {
+		unselectingLang = languageCode;
+
+		try {
+			const result = await unselectImageV3(fetch, product.code, 'ingredients', languageCode);
+
+			if (result.data?.status === 'success' || !result.error) {
+				toast.success(
+					$_('product.edit.images.toast.unselect_success', {
+						default: 'Image unselected successfully.'
+					})
+				);
+				trackOffEvent('contribution', 'image_unselected', 'ingredients');
+				await refreshAll();
+			} else {
+				console.warn('Image unselect failed:', result);
+				toast.error(
+					$_('product.edit.images.toast.unselect_failed', {
+						default: 'Failed to unselect image. Please try again.'
+					})
+				);
+			}
+		} catch (error) {
+			console.error('Error unselecting image:', error);
+			toast.error(
+				$_('product.edit.images.toast.unselect_error', {
+					default: 'Error unselecting image. Please try again.'
+				})
+			);
+		} finally {
+			unselectingLang = null;
+		}
 	}
 
 	async function performOCR(languageCode: string) {
@@ -180,6 +221,28 @@
 							{:else}
 								<IconMdiTextRecognition class="h-4 w-4" />
 								<span>Extract ingredients from image</span>
+							{/if}
+						</button>
+
+						<!-- Unselect Button -->
+						<button
+							type="button"
+							class="btn self-start btn-outline btn-error btn-sm"
+							class:loading={unselectingLang === code}
+							disabled={ocrLoading || unselectingLang != null}
+							onclick={() => unselectImage(code)}
+						>
+							{#if unselectingLang === code}
+								<span class="loading h-4 w-4 loading-spinner"></span>
+								<span>{$_('product.edit.images.unselecting', { default: 'Unselecting...' })}</span>
+							{:else}
+								<IconMdiImageRemove class="h-4 w-4" />
+								<span>
+									{$_('product.edit.images.unselect_type', {
+										values: { type: 'ingredients' },
+										default: 'Unselect ingredients'
+									})}
+								</span>
 							{/if}
 						</button>
 					</div>
