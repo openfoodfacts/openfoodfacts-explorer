@@ -82,6 +82,19 @@ describe('getServingSizeValidationResult', () => {
 	});
 });
 
+describe('getNutritionIssues per 100 ml', () => {
+	// A syrup can hold more than 100 g of sugars in 100 ml
+	const syrup = columnWith({ carbohydrates: 110, sugars: 110 });
+
+	it('does not apply the 100 g limits', () => {
+		expect(getNutritionIssues(syrup, '100ml')).toEqual([]);
+	});
+
+	it('still applies them per 100 g', () => {
+		expect(getNutritionIssues(syrup, '100g')).not.toEqual([]);
+	});
+});
+
 describe('getNutritionIssues unit handling', () => {
 	it('treats a missing unit as grams', () => {
 		const column = columnWith({ sugars: 116, carbohydrates: 120 });

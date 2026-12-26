@@ -301,8 +301,8 @@
 			values: { examples: servingSizeExamples }
 		})
 	);
-	// The checks compare against 100 g limits, so they only apply to that column
-	let nutritionIssues = $derived(getNutritionIssues(nutrition.hundred));
+	// The checks look at the per 100 column, never at the per serving one
+	let nutritionIssues = $derived(getNutritionIssues(nutrition.hundred, nutrition.hundredBasis));
 
 	let issuesByField = $derived((keys: string | string[]) => {
 		const keysArray = Array.isArray(keys) ? keys : [keys];

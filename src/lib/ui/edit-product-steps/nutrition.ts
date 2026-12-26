@@ -1,4 +1,4 @@
-import type { FormNutrient } from '#lib/api.js';
+import type { FormNutrient, HundredBasis } from '#lib/api.js';
 
 /** The values declared per 100 g or 100 ml, by nutrient id */
 type Nutrients = Record<string, FormNutrient>;
@@ -341,18 +341,22 @@ function sugarsLessThanCarbs(nutrients: Nutrients): Issue[] {
 	];
 }
 
+/** Checks that the values cannot exceed the quantity they are declared for */
+const massLimitAnalyses: AnalysisFunc[] = [sumOfMacroLessThan100g, singleFieldLessThan100g];
+
 const analysisFunctions: AnalysisFunc[] = [
 	energyMismatchAnalysis,
 	energyFromMacronutrientsAnalysis,
-	sumOfMacroLessThan100g,
-	singleFieldLessThan100g,
+	...massLimitAnalyses,
 	sugarsLessThanCarbs
 ];
 
-export function getNutritionIssues(nutrients: Nutrients): Issue[] {
-	let issues: Issue[] = [];
-	for (const func of analysisFunctions) {
-		issues = issues.concat(func(nutrients));
-	}
-	return issues;
+export function getNutritionIssues(nutrients: Nutrients, basis: HundredBasis = '100g'): Issue[] {
+	// 100 ml of a dense product weighs more than 100 g, so no mass limit applies to it
+	const analyses =
+		basis === '100g'
+			? analysisFunctions
+			: analysisFunctions.filter((analysis) => !massLimitAnalyses.includes(analysis));
+
+	return analyses.flatMap((analysis) => analysis(nutrients));
 }
