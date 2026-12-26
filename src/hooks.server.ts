@@ -7,6 +7,7 @@ import { parseUrlLocation } from '#lib/url-location.js';
 import { resolveAvailableLocale } from '#lib/i18n/index.js';
 import { withRequestLocale } from '#lib/server/request-locale.js';
 import { locationRedirect } from '#lib/server/location-redirect.js';
+import { facetPageRedirect } from '#lib/server/facet-page-redirect.js';
 import { ServerTiming } from '#lib/server/timing.ts';
 import { withClientIp } from '#lib/server/client-ip.js';
 import { dev } from '$app/env';
@@ -19,6 +20,8 @@ export const handle: Handle = sequence(Sentry.sentryHandle(), async ({ event, re
 	const acceptLanguage = event.request.headers.get('accept-language');
 	const destination = locationRedirect(event.url, acceptLanguage);
 	if (destination) redirect(307, destination);
+	const facetDestination = facetPageRedirect(event.url);
+	if (facetDestination) redirect(308, facetDestination);
 	const urlLocation = parseUrlLocation(event.url.pathname);
 	// FIXME: We only consider the first language in Accept-Language.
 	const lang = resolveAvailableLocale(
