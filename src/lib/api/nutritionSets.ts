@@ -138,18 +138,35 @@ export function toInputSetUpdates(before: NutritionForm, after: NutritionForm): 
 	});
 }
 
+/** The values as the server holds them once it has accepted the updates */
+export function applyUpdates(form: NutritionForm, updates: InputSetUpdate[]): NutritionForm {
+	const saved = { ...form };
+
+	for (const { per, nutrients } of updates) {
+		const column = per === 'serving' ? 'serving' : 'hundred';
+		saved[column] = { ...saved[column] };
+
+		for (const [id, field] of Object.entries(nutrients)) {
+			if (field) saved[column][id] = field;
+			else delete saved[column][id];
+		}
+	}
+
+	return saved;
+}
+
 export async function getNutritionInputSets(
 	fetch: typeof window.fetch,
 	code: string
 ): Promise<InputSet[]> {
-	const { data, error, response } = await createNutritionClient(fetch).GET(
-		'/api/v3.6/product/{code}',
-		{ params: { path: { code }, query: { fields: 'nutrition' } } }
-	);
+	const { data, response } = await createNutritionClient(fetch).GET('/api/v3.6/product/{code}', {
+		params: { path: { code }, query: { fields: 'nutrition' } }
+	});
 
 	// A product that does not exist yet has no nutrition data
 	if (response.status === 404) return [];
-	if (error) throw new Error(`Failed to load nutrition data (${response.status})`);
+	// `error` is not set when the failed response has no body
+	if (!response.ok) throw new Error(`Failed to load nutrition data (${response.status})`);
 
 	return data?.product?.nutrition?.input_sets ?? [];
 }
@@ -159,10 +176,11 @@ export async function updateNutritionV3(
 	code: string,
 	inputSets: InputSetUpdate[]
 ): Promise<{ error?: string }> {
-	const { error } = await createNutritionClient(fetch).PATCH('/api/v3.6/product/{code}', {
+	const { error, response } = await createNutritionClient(fetch).PATCH('/api/v3.6/product/{code}', {
 		params: { path: { code } },
 		body: { fields: 'updated', product: { nutrition: { input_sets: inputSets } } }
 	});
 
-	return error ? { error: `Failed to update nutrition: ${JSON.stringify(error)}` } : {};
+	if (response.ok) return {};
+	return { error: `Failed to update nutrition (${response.status}): ${JSON.stringify(error)}` };
 }

@@ -21,6 +21,7 @@
 		updateObsoleteStatusV3,
 		toNutritionForm,
 		toInputSetUpdates,
+		applyUpdates,
 		updateNutritionV3
 	} from '#lib/api.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
@@ -218,6 +219,8 @@
 
 	const loadedNutrition = () => toNutritionForm(data.inputSets);
 	let nutrition = $state(loadedNutrition());
+	// What the server holds: the edits are compared against this, also when saving again
+	let savedNutrition = loadedNutrition();
 
 	$effect(() => {
 		const currentBarcode = page.params.barcode;
@@ -225,6 +228,7 @@
 			if (product.code !== currentBarcode) {
 				product = createProductStore(data);
 				nutrition = loadedNutrition();
+				savedNutrition = loadedNutrition();
 			}
 		});
 	});
@@ -329,7 +333,7 @@
 				return;
 			}
 
-			const nutritionUpdates = toInputSetUpdates(loadedNutrition(), nutrition);
+			const nutritionUpdates = toInputSetUpdates(savedNutrition, nutrition);
 			if (!product.no_nutrition_data && nutritionUpdates.length > 0) {
 				const nutritionResult = await updateNutritionV3(fetch, product.code, nutritionUpdates);
 				if (nutritionResult.error) {
@@ -339,6 +343,8 @@
 					toastCtx.error($_('product.edit.toast.save_error'));
 					return;
 				}
+				// A later step can still fail and leave the user on the form
+				savedNutrition = applyUpdates(savedNutrition, nutritionUpdates);
 			}
 
 			// Submit packaging data via V3 API

@@ -138,6 +138,40 @@ test.describe('edit product', () => {
 		expect(nutrition).toEqual([{ input_sets: [{ ...set, nutrients: { calcium: null } }] }]);
 	});
 
+	test('sends a reverted value again after a later step failed', async ({ page, isMobile }) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+		void interceptSave(page, (route) =>
+			route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } })
+		);
+		const fatSent: string[] = [];
+		await page.route('**/api/v3.6/product/*', async (route) => {
+			if (route.request().method() !== 'PATCH') return route.fallback();
+			const [set] = route.request().postDataJSON().product.nutrition.input_sets;
+			fatSent.push(set.nutrients.fat.value_string);
+			await route.fulfill({ json: { status: 'success' } });
+		});
+		// Packaging is saved after nutrition
+		await page.route('**/api/v3/product/*', async (route) => {
+			if (route.request().method() !== 'PATCH') return route.fallback();
+			await route.fulfill({ status: 500, json: { status: 'failure' } });
+		});
+
+		await page.goto(EDIT_URL);
+		const fat = await sectionField(page, isMobile, 'Nutritional Information', '#fat-input');
+		const save = page.getByRole('button', { name: /save/i });
+		await fat.fill('42');
+		await save.click();
+		await expect(
+			page.getByRole('alert').filter({ hasText: 'Failed to save product' })
+		).toBeVisible();
+
+		await fat.fill('30.9');
+		await save.click();
+
+		await expect.poll(() => fatSent).toEqual(['42', '30.9']);
+	});
+
 	test('keeps the user on the form when saving fails', async ({ page, isMobile }) => {
 		await loginAs(page);
 		await blockExternalHosts(page);

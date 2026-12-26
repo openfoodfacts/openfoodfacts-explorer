@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { toInputSetUpdates, toNutritionForm, type InputSet } from './nutritionSets';
+import {
+	getNutritionInputSets,
+	toInputSetUpdates,
+	toNutritionForm,
+	updateNutritionV3,
+	type InputSet
+} from './nutritionSets';
 
 const inputSets: InputSet[] = [
 	{
@@ -73,5 +79,21 @@ describe('nutrition editing', () => {
 		});
 
 		expect(changes).toEqual([]);
+	});
+});
+
+describe('nutrition requests', () => {
+	// The API client reports no error for a failed response without a body
+	const failingFetch = async () =>
+		new Response(null, { status: 500, headers: { 'Content-Length': '0' } });
+
+	it('does not take an empty error response for missing nutrition data', async () => {
+		await expect(getNutritionInputSets(failingFetch, '1')).rejects.toThrow('500');
+	});
+
+	it('reports an empty error response as a failed save', async () => {
+		const result = await updateNutritionV3(failingFetch, '1', []);
+
+		expect(result.error).toContain('500');
 	});
 });
