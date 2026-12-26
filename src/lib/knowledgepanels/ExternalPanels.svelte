@@ -81,8 +81,8 @@
 	state: 'loading' | 'ready' | 'error',
 	panels: ExternalKnowledgePanelResult | null
 )}
-	{@const source = request.source}
-	{@const panelId = `external-source-panel-${encodeURIComponent(source.id)}`}
+	{const source = $derived(request.source)}
+	{const panelId = $derived(`external-source-panel-${encodeURIComponent(source.id)}`)}
 	<div
 		class="overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-md dark:bg-base-200"
 	>
@@ -115,8 +115,8 @@
 					{#if request.matchReasons?.length}
 						<div class="mt-3 flex flex-wrap gap-2">
 							{#each request.matchReasons as reason (reason)}
-								{@const metadata = matchReasonMetadata[reason]}
-								{@const reasonLabel = $_(metadata.key, { default: metadata.fallback })}
+								{const metadata = $derived(matchReasonMetadata[reason])}
+								{const reasonLabel = $derived($_(metadata.key, { default: metadata.fallback }))}
 								<span
 									class="badge gap-1 border-base-300 bg-base-100/70 badge-sm text-base-content/70"
 									title={reasonLabel}
