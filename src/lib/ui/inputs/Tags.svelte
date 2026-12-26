@@ -200,7 +200,7 @@
 								if (editingIndex === index) saveEdit(index);
 							}, 150);
 						}}
-						use:focus
+						{@attach focus}
 					/>
 					{@render autocompleteDropdown()}
 				</div>
