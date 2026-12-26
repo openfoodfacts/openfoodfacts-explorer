@@ -27,6 +27,7 @@
 	import { getLanguageCode } from '#lib/settings.js';
 	import EditProductForm from '#lib/ui/EditProductForm.svelte';
 	import AddProductForm from '#lib/ui/AddProductForm.svelte';
+	import SavingDialog from '#lib/ui/SavingDialog.svelte';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
 	import { userInfo } from '#lib/stores/user.js';
 
@@ -244,6 +245,8 @@
 	);
 
 	let isSubmitting = $state(false);
+	// Saving the form, as opposed to the moderator actions that also set isSubmitting
+	let isSaving = $state(false);
 	let productNotFound = $derived(data.state.status === 'empty');
 
 	async function handleBarcodeCorrection(newCode: string) {
@@ -304,6 +307,7 @@
 
 	async function submit() {
 		isSubmitting = true;
+		isSaving = true;
 		const commentValue = comment;
 		trackOffEvent('contribution', 'edit_started');
 
@@ -354,6 +358,7 @@
 					trackOffEvent('contribution', 'edit_failed');
 					console.error('Packaging update failed:', packResult.error);
 					console.groupEnd();
+					toastCtx.error($_('product.edit.toast.save_error'));
 					return;
 				} else {
 					console.debug('Packaging updated successfully');
@@ -393,7 +398,8 @@
 
 			toastCtx.success($_('product.edit.toast.save_success'));
 			trackOffEvent('contribution', 'edit_succeeded');
-			goto('/products/' + product.code, {
+			// Awaited so that the page stays blocked until the product page replaces it
+			await goto('/products/' + product.code, {
 				state: { currentStep: 0 }
 			});
 		} catch (err) {
@@ -402,6 +408,7 @@
 			toastCtx.error($_('product.edit.toast.save_error'));
 		} finally {
 			isSubmitting = false;
+			isSaving = false;
 		}
 	}
 
@@ -539,6 +546,8 @@
 		</div>
 	</div>
 {/if}
+
+<SavingDialog open={isSaving} />
 
 <div class="space-y-8">
 	<!-- Super Title -->

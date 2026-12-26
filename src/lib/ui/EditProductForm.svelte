@@ -447,12 +447,8 @@
 		class="btn w-full text-sm btn-primary sm:w-auto sm:text-base"
 		onclick={submit}
 		disabled={isSubmitting || disableSubmit}
-		aria-busy={isSubmitting}
 		type="button"
 	>
-		{#if isSubmitting}
-			<span class="loading mr-2 loading-xs loading-spinner sm:loading-sm" aria-hidden="true"></span>
-		{/if}
 		{$_('product.edit.save_btn')}
 	</button>
 </div>
