@@ -158,7 +158,7 @@
 					<span class="text-sm break-all md:text-base" title={key.k}>{key.k}</span>
 					<div class="flex gap-1">
 						{#if key.count != null && key.count > 0}
-							{@const usagePercent = getUsagePercent(key.count)}
+							{const usagePercent = $derived(getUsagePercent(key.count))}
 							<div
 								class="badge badge-sm"
 								class:badge-primary={usagePercent > 75}
