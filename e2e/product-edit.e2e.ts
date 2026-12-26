@@ -201,6 +201,93 @@ test.describe('edit product', () => {
 		expect(sent[0].input_sets[0].nutrients).toEqual({ fiber: { value_string: '5', unit: 'g' } });
 	});
 
+	test('saves per 100 ml for a product that had no values yet', async ({ page, isMobile }) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+		void interceptSave(page, (route) =>
+			route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } })
+		);
+		await page.route('**/api/v3.6/product/*', (route) =>
+			route.fulfill({ json: { status: 'success', product: {} } })
+		);
+		const sent = await recordNutritionSaves(page);
+
+		await page.goto(EDIT_URL);
+		const fat = await sectionField(page, isMobile, 'Nutritional Information', '#fat-input');
+		await page.getByRole('combobox', { name: 'Reference quantity' }).selectOption('100ml');
+		await fat.fill('2');
+		await page.getByRole('button', { name: /save/i }).click();
+
+		await expect(page).toHaveURL(new RegExp(`/products/${BARCODE}$`));
+		expect(sent[0].input_sets[0].per).toBe('100ml');
+	});
+
+	test('removes all values also from a column that is not shown', async ({ page, isMobile }) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+		await page.route('**/api/v3/current-user/permissions', (route) =>
+			route.fulfill({ json: { status: 'success', user: { moderator: 1, admin: 0 } } })
+		);
+		void interceptSave(page, (route) =>
+			route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } })
+		);
+		const sent = await recordNutritionSaves(page);
+
+		await page.goto(EDIT_URL);
+		await sectionField(page, isMobile, 'Nutritional Information', '#fat-input');
+		await page.getByRole('checkbox', { name: 'Per 100 g' }).uncheck();
+		await page.getByRole('button', { name: 'Remove all nutrient values' }).click();
+		await page.getByRole('button', { name: /save/i }).click();
+
+		await expect(page).toHaveURL(new RegExp(`/products/${BARCODE}$`));
+		expect(sent[0].input_sets[0].nutrients).toEqual({
+			fat: null,
+			sugars: null,
+			fiber: null,
+			calcium: null
+		});
+	});
+
+	test('sends every value again after a save that had deleted them', async ({ page, isMobile }) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+		void interceptSave(page, (route) =>
+			route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } })
+		);
+		const sent = await recordNutritionSaves(page);
+		// Packaging is saved last, and fails so the user stays on the form
+		let packagingFails = true;
+		await page.route('**/api/v3/product/*', async (route) => {
+			if (route.request().method() !== 'PATCH') return route.fallback();
+			const status = packagingFails ? 'success_with_errors' : 'success';
+			await route.fulfill({ json: { status } });
+		});
+
+		await page.goto(EDIT_URL);
+		await sectionField(page, isMobile, 'Nutritional Information', '#fat-input');
+		const noNutrition = page.getByRole('checkbox', {
+			name: 'No nutrition information on the product'
+		});
+		const save = page.getByRole('button', { name: /save/i });
+		await noNutrition.check();
+		await save.click();
+		await expect(
+			page.getByRole('alert').filter({ hasText: 'Failed to save product' })
+		).toBeVisible();
+
+		packagingFails = false;
+		await noNutrition.uncheck();
+		await save.click();
+
+		await expect(page).toHaveURL(new RegExp(`/products/${BARCODE}$`));
+		expect(Object.keys(sent[0].input_sets[0].nutrients)).toEqual([
+			'fat',
+			'sugars',
+			'fiber',
+			'calcium'
+		]);
+	});
+
 	test('keeps the user on the form when saving fails', async ({ page, isMobile }) => {
 		await loginAs(page);
 		await blockExternalHosts(page);

@@ -333,6 +333,11 @@
 				return;
 			}
 
+			// The v2 save has just deleted the values the server held, so a retry has to send them all
+			if (product.no_nutrition_data) {
+				savedNutrition = { ...savedNutrition, hundred: {}, serving: {} };
+			}
+
 			const nutritionUpdates = toInputSetUpdates(savedNutrition, nutrition);
 			if (!product.no_nutrition_data && nutritionUpdates.length > 0) {
 				const nutritionResult = await updateNutritionV3(fetch, product.code, nutritionUpdates);
@@ -345,6 +350,9 @@
 				}
 				// A later step can still fail and leave the user on the form
 				savedNutrition = applyUpdates(savedNutrition, nutritionUpdates);
+				if (nutritionUpdates.some((update) => update.per !== 'serving')) {
+					nutrition.basisFixed = true;
+				}
 			}
 
 			// Submit packaging data via V3 API

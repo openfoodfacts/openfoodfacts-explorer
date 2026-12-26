@@ -22,6 +22,8 @@ export type FormNutrient = {
 export type NutritionForm = {
 	/** Whether the per 100 quantity is in grams or millilitres */
 	hundredBasis: HundredBasis;
+	/** A product that already has per 100 values keeps the basis it was saved with */
+	basisFixed: boolean;
 	/** Which columns the user chose to fill in */
 	shown: Record<NutritionColumn, boolean>;
 	hundred: Record<string, FormNutrient>;
@@ -140,6 +142,7 @@ export function toNutritionForm(inputSets: InputSet[]): NutritionForm {
 
 	return {
 		hundredBasis: hundredSet?.per === '100ml' ? '100ml' : '100g',
+		basisFixed: hundredSet != null,
 		shown: { hundred: hundredSet != null || servingSet == null, serving: servingSet != null },
 		hundred: toFormColumn(hundredSet),
 		serving: toFormColumn(servingSet)

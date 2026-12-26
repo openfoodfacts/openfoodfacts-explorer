@@ -318,7 +318,10 @@
 
 	function wipeAllNutrientValues() {
 		for (const column of NUTRITION_COLUMNS) {
-			for (const field of Object.values(nutrition[column])) field.value_string = '';
+			const fields = Object.values(nutrition[column]);
+			// Only shown columns are saved
+			if (fields.some((field) => field.value_string !== '')) nutrition.shown[column] = true;
+			for (const field of fields) field.value_string = '';
 		}
 		additionalNutrients = [];
 	}
@@ -489,6 +492,16 @@
 						<span>{columnLabels[column]}</span>
 					</label>
 				{/each}
+				{#if nutrition.shown.hundred && !nutrition.basisFixed}
+					<select
+						class="select w-auto select-sm"
+						aria-label={$_('product.edit.hundred_basis', { default: 'Reference quantity' })}
+						bind:value={nutrition.hundredBasis}
+					>
+						<option value="100g">{$_('product.edit.per_100g', { default: 'Per 100 g' })}</option>
+						<option value="100ml">{$_('product.edit.per_100ml', { default: 'Per 100 ml' })}</option>
+					</select>
+				{/if}
 			</div>
 
 			<div class="grid auto-cols-fr grid-flow-col gap-2 text-sm font-semibold" aria-hidden="true">
