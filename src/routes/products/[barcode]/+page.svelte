@@ -368,10 +368,8 @@
 
 		const { data: prodData, error } = await offApi.apiv3.getProductV3(code, { ...searchParams });
 
-		if (error) {
-			console.error('Error fetching product attributes:', error);
-			return [];
-		} else if (prodData == null || prodData.status === 'failure') {
+		if (error) throw new Error('Failed to load product attributes');
+		if (prodData == null || prodData.status === 'failure') {
 			console.warn('Product not found for code:', code);
 			return [];
 		} else if (prodData.product == null) {
@@ -657,7 +655,7 @@
 {/snippet}
 
 {#snippet tiles()}
-	{#await productAttributes then attributes}
+	{#await productAttributes.catch(() => null) then attributes}
 		{#if attributes != null}
 			<ScoreTiles groups={attributes} {panels} code={product.code} />
 		{/if}
