@@ -88,9 +88,7 @@
 	};
 
 	// TODO: Remove the casts once the external types are fixed
-	let product = $derived(
-		productState.status === 'success' ? (productState.product as UiProduct) : ({} as UiProduct)
-	);
+	let product = $derived(productState.product as UiProduct);
 	let isOldRev = $derived(data.rev != null && product.rev !== data.latestRev);
 
 	const productDescription = $derived(
