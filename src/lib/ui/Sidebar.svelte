@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { ClassValue } from 'svelte/elements';
 	import { onMount } from 'svelte';
 	import { goto } from '#lib/navigation.js';
 	import type { Component, ComponentType } from 'svelte';
@@ -33,7 +34,7 @@
 		hidden?: boolean;
 		collapsible?: boolean;
 		ariaLabel?: string;
-		class?: string;
+		class?: ClassValue;
 		title?: string;
 		headerActionLabel?: string;
 		onHeaderAction?: () => void;
