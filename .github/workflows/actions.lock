@@ -23,13 +23,13 @@ workflows:
         - 'tomchv/wait-my-workflow@v1.1.0'
     '.github/workflows/copilot-setup-steps.yml':
         - 'actions/checkout@v7.0.1'
-        - 'github/gh-aw@v1.4.10'
+        - 'github/gh-aw@v1.5.3'
     '.github/workflows/github-projects.yml':
         - 'actions/add-to-project@v2.0.1'
         - 'actions/github-script@v9.0.0'
     '.github/workflows/issue-triage.yml':
         - 'actions/checkout@v7.0.1'
-        - 'actions/create-github-app-token@v3.4.0'
+        - 'actions/create-github-app-token@v3.5.0'
         - 'actions/github-script@v9.0.0'
         - 'google-github-actions/run-gemini-cli@v0.1.22'
     '.github/workflows/label.yml':
@@ -46,7 +46,7 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'github/gh-aw@main'
     '.github/workflows/release-please.yml':
-        - 'googleapis/release-please-action@v5.0.3'
+        - 'googleapis/release-please-action@v5.0.4'
     '.github/workflows/semantic-pr.yml':
         - 'amannn/action-semantic-pull-request@v6.1.4'
     '.github/workflows/weekly-issue-summary.yml':
@@ -74,9 +74,9 @@ dependencies:
         commit: 'sha1-3d3c42e5aac5ba805825da76410c181273ba90b1'
         owner_id: 44036562
         repo_id: 197814629
-    'actions/create-github-app-token@v3.4.0':
-        ref: 'v3.4.0'
-        commit: 'sha1-f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc'
+    'actions/create-github-app-token@v3.5.0':
+        ref: 'v3.5.0'
+        commit: 'sha1-acaece7d8da19e4b5d04e168913c70a76932682e'
         owner_id: 44036562
         repo_id: 642580244
     'actions/dependency-review-action@v5.0.1':
@@ -144,9 +144,9 @@ dependencies:
         commit: 'sha1-659a35a406812c494292238e24a71993179c01c3'
         owner_id: 9919
         repo_id: 1036865607
-    'github/gh-aw@v1.4.10':
-        ref: 'v1.4.10'
-        commit: 'sha1-3b881d0d905b233d6051ea3db0b5b96578eb94f5'
+    'github/gh-aw@v1.5.3':
+        ref: 'v1.5.3'
+        commit: 'sha1-f6424c4173ca7bfd2039befda9d0501e9ce2a116'
         owner_id: 9919
         repo_id: 1036865607
     'google-github-actions/auth@v3':
@@ -163,9 +163,9 @@ dependencies:
             - 'actions/upload-artifact@v6'
             - 'google-github-actions/auth@v3'
             - 'pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061'
-    'googleapis/release-please-action@v5.0.3':
-        ref: 'v5.0.3'
-        commit: 'sha1-551209b7dd10cb61b2fbcdce28aa097d1e689759'
+    'googleapis/release-please-action@v5.0.4':
+        ref: 'v5.0.4'
+        commit: 'sha1-27f1e904f8f8f51ba798e71484ab92895a74d0dc'
         owner_id: 16785467
         repo_id: 262236530
     'pnpm/action-setup@41ff72655975bd51cab0327fa583b6e92b6d3061':
