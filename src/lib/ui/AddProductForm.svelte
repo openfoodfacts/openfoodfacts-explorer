@@ -8,6 +8,7 @@
 	import type { Product } from '#lib/api.js';
 
 	import { _ } from '#lib/i18n/index.js';
+	import LicenceNotice from '#lib/ui/LicenceNotice.svelte';
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { page } from '$app/state';
 	import { goto } from '#lib/navigation.js';
@@ -219,6 +220,12 @@
 		{handleNutrimentInput}
 		{allergenNames}
 	/>
+{/if}
+
+{#if currentStep >= 2}
+	<div class="mt-8 flex justify-end">
+		<LicenceNotice />
+	</div>
 {/if}
 
 <!-- Navigation Buttons for Add Mode -->
