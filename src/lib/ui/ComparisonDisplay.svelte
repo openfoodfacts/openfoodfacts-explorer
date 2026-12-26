@@ -241,7 +241,7 @@
 )}
 	{#if comparison.value != null}
 		<div class="flex items-center gap-2">
-			<span class={comparison.isBest ? 'font-semibold' : ''}>
+			<span class={{ 'font-semibold': comparison.isBest }}>
 				{comparison.formatted}
 				{unit}
 			</span>
@@ -273,7 +273,7 @@
 )}
 	{#if comparison.value != null}
 		<div class="flex flex-col">
-			<span class={comparison.isBest ? 'font-semibold' : ''}>
+			<span class={{ 'font-semibold': comparison.isBest }}>
 				{comparison.formatted}
 				{unit}
 				{#if comparison.isBest}
