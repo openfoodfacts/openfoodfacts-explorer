@@ -52,6 +52,9 @@
 				return;
 			}
 
+			// A modal dialog makes the page inert, so its shortcuts must not act either
+			if (document.querySelector('dialog:modal')) return;
+
 			// Ignore if user is typing in an input field
 			if (isEditableTarget(event.target as HTMLElement)) return;
 

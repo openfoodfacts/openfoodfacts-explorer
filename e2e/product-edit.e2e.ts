@@ -309,6 +309,9 @@ test.describe('edit product', () => {
 		await expect(savingDialog).toBeVisible();
 		await page.keyboard.press('Escape');
 		await expect(savingDialog).toBeVisible();
+		// Shortcuts must not act on the blocked page either
+		await page.keyboard.press('Shift+?');
+		await expect(page.getByRole('heading', { name: 'Keyboard Shortcuts' })).toBeHidden();
 		answer.resolve();
 		// The request being sent does not mean the app has handled the 500 yet: wait for the error toast
 		await expect(
