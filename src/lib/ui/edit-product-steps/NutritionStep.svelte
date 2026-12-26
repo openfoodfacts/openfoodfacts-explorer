@@ -8,8 +8,10 @@
 		getMissingNutrientOptions,
 		getSelectableNutrients,
 		NUTRIENTS,
+		NUTRITION_COLUMNS,
 		type NutrientOption,
 		type NutrientKey,
+		type NutritionForm,
 		type Product,
 		type Nutriments
 	} from '#lib/api.js';
@@ -44,7 +46,7 @@
 		product: Product;
 		units: string[];
 		getNutritionImage: (language: string) => string | null;
-		handleNutrimentInput: (e: Event, key: string) => void;
+		nutrition: NutritionForm;
 		editMode?: boolean;
 	};
 
@@ -52,7 +54,7 @@
 		product = $bindable(),
 		units,
 		getNutritionImage,
-		handleNutrimentInput,
+		nutrition = $bindable(),
 		editMode = false
 	}: Props = $props();
 
@@ -103,17 +105,38 @@
 	let nutrientLoadFailed = $state(false);
 	let nutrientPickerOpen = $state(false);
 
+	let columns = $derived(NUTRITION_COLUMNS.filter((column) => nutrition.shown[column]));
+
+	/** Every nutrient declared in either column, with its unit */
+	function declaredNutrients(): Partial<Nutriments> {
+		const fields = [...Object.entries(nutrition.hundred), ...Object.entries(nutrition.serving)];
+		return Object.fromEntries(
+			fields.flatMap(([id, field]) => [
+				[id, field.value_string],
+				[`${id}_unit`, field.unit]
+			])
+		) as Partial<Nutriments>;
+	}
+
+	let columnLabels = $derived({
+		hundred:
+			nutrition.hundredBasis === '100ml'
+				? $_('product.edit.per_100ml', { default: 'Per 100 ml' })
+				: $_('product.edit.per_100g', { default: 'Per 100 g' }),
+		serving: $_('product.edit.per_serving', { default: 'Per serving' })
+	});
+
 	function addPersistedNutrientsToFallbackCatalog() {
 		nutrientCatalog = [
 			...nutrientCatalog,
-			...getMissingNutrientOptions(product.nutriments, nutrientCatalog)
+			...getMissingNutrientOptions(declaredNutrients(), nutrientCatalog)
 		];
 	}
 
 	function syncExistingNutrients() {
 		const existingNutrients = nutrientCatalog
 			.filter((nutrient) => !DEFAULT_NUTRIENT_IDS.has(nutrient.id))
-			.filter((nutrient) => product.nutriments?.[nutrient.id] != null)
+			.filter((nutrient) => hasNutrientValue(nutrient.id))
 			.map((nutrient) => nutrient.id);
 
 		additionalNutrients = [...new Set([...additionalNutrients, ...existingNutrients])];
@@ -166,47 +189,28 @@
 	}
 
 	function hasNutrientValue(id: string): boolean {
-		const value = product.nutriments?.[id] as string | number | undefined;
-		return value !== undefined && value !== '';
+		return NUTRITION_COLUMNS.some((column) => (nutrition[column][id]?.value_string ?? '') !== '');
 	}
 
 	function addNutrient(id: string) {
 		if (!id || additionalNutrients.includes(id)) return;
 
 		additionalNutrients = [...additionalNutrients, id];
-		const unit = nutrientById.get(id)?.unit;
-		if (unit && product.nutriments?.[`${id}_unit`] == null) {
-			product = {
-				...product,
-				nutriments: { ...product.nutriments, [`${id}_unit`]: unit }
-			};
-		}
 	}
 
 	function removeNutrient(id: string) {
 		additionalNutrients = additionalNutrients.filter((nutrient) => nutrient !== id);
-		product = {
-			...product,
-			nutriments: Object.fromEntries(
-				Object.entries(product.nutriments ?? {}).filter(
-					([key]) => key !== id && key !== `${id}_unit`
-				)
-			) as Nutriments
-		};
 	}
 
 	function switchKjAndKcal() {
-		const energyKj = product.nutriments?.['energy-kj_100g'] ?? product.nutriments?.['energy_100g'];
-		const energyKcal = product.nutriments?.['energy-kcal_100g'];
+		for (const column of columns) {
+			const values = nutrition[column];
+			const kj = values['energy-kj']?.value_string ?? '';
+			const kcal = values['energy-kcal']?.value_string ?? '';
 
-		product = {
-			...product,
-			nutriments: {
-				...product.nutriments,
-				'energy-kj_100g': energyKcal,
-				'energy-kcal_100g': energyKj
-			}
-		};
+			values['energy-kj'] = { value_string: kcal, unit: 'kJ' };
+			values['energy-kcal'] = { value_string: kj, unit: 'kcal' };
+		}
 	}
 
 	function handleServingSize(event: Event) {
@@ -293,7 +297,8 @@
 			values: { examples: servingSizeExamples }
 		})
 	);
-	let nutritionIssues = $derived(getNutritionIssues(product));
+	// The checks compare against 100 g limits, so they only apply to that column
+	let nutritionIssues = $derived(getNutritionIssues(nutrition.hundred));
 
 	let issuesByField = $derived((keys: string | string[]) => {
 		const keysArray = Array.isArray(keys) ? keys : [keys];
@@ -308,14 +313,9 @@
 	);
 
 	function wipeAllNutrientValues() {
-		if (!product.nutriments) return;
-
-		product = {
-			...product,
-			nutriments: Object.fromEntries(
-				Object.keys(product.nutriments).map((key) => [key, '' as string | number])
-			) as Nutriments
-		};
+		for (const column of NUTRITION_COLUMNS) {
+			for (const field of Object.values(nutrition[column])) field.value_string = '';
+		}
 		additionalNutrients = [];
 	}
 
@@ -362,6 +362,27 @@
 			{/if}
 		</div>
 	</div>
+{/snippet}
+
+{#snippet nutrientRow(id: string, label: string, issueField: string)}
+	{@const issue = issuesByField(issueField)[0]}
+	<NutrientRow
+		{id}
+		{label}
+		bind:nutrition
+		{columnLabels}
+		catalogUnit={nutrientById.get(id)?.unit}
+		inputClass={fieldInputClasses(issueField)}
+	>
+		{#snippet hints()}
+			{#if EMPTY_NUTRIENT_TOOLTIPS[id] && !hasNutrientValue(id)}
+				<InfoTooltip text={$_(EMPTY_NUTRIENT_TOOLTIPS[id])} />
+			{/if}
+			{#if issue}
+				{@render issueTooltip(issue)}
+			{/if}
+		{/snippet}
+	</NutrientRow>
 {/snippet}
 
 {#if !editMode}
@@ -457,97 +478,37 @@
 				</div>
 			{/if}
 
+			<div class="mb-4 flex flex-wrap gap-4">
+				{#each NUTRITION_COLUMNS as column (column)}
+					<label class="label">
+						<input type="checkbox" class="checkbox" bind:checked={nutrition.shown[column]} />
+						<span>{columnLabels[column]}</span>
+					</label>
+				{/each}
+			</div>
+
+			<div class="grid auto-cols-fr grid-flow-col gap-2 text-sm font-semibold" aria-hidden="true">
+				{#each columns as column (column)}
+					<span>{columnLabels[column]}</span>
+				{/each}
+			</div>
+
 			<!-- Energy -->
 			<fieldset class="fieldset">
-				<!-- Mobile: fields stack beside the swap button. md and up: one row -->
 				<legend class="fieldset-legend">{$_('product.edit.energy')}</legend>
-				<div class="grid grid-cols-[1fr_auto] items-center gap-2 md:flex">
-					<label class={['input grow max-md:w-full', fieldInputClasses('energy')]}>
-						<input
-							id="energy-kj-input"
-							type="number"
-							value={product.nutriments?.['energy-kj_100g'] ??
-								product.nutriments?.['energy_100g'] ??
-								''}
-							oninput={(e) => handleNutrimentInput(e, 'energy-kj_100g')}
-							placeholder="2100"
-							step="1"
-							min="0"
-						/>
-						<span class="label">
-							{$_('product.edit.si_kilojoules')}
-						</span>
-						{#if issuesByField('energy').length > 0}
-							{@render issueTooltip(issuesByField('energy')[0])}
-						{/if}
-					</label>
-
-					<button
-						type="button"
-						class="btn row-span-2 btn-square btn-ghost btn-sm"
-						aria-label={$_('product.edit.swap_energy_units', { default: 'Swap units' })}
-						onclick={switchKjAndKcal}
-					>
-						<IconMdiSwapHorizontal class="h-5 w-5 max-md:rotate-90" aria-hidden="true" />
-					</button>
-
-					<label
-						class={['input grow max-md:col-start-1 max-md:w-full', fieldInputClasses('energy')]}
-					>
-						<input
-							id="energy-kcal-input"
-							type="number"
-							value={product.nutriments?.['energy-kcal_100g'] ?? ''}
-							oninput={(e) => handleNutrimentInput(e, 'energy-kcal_100g')}
-							placeholder="500"
-							step="1"
-							min="0"
-						/>
-						<span class="label">
-							{$_('product.edit.si_kilocalories')}
-						</span>
-						{#if issuesByField('energy').length > 0}
-							{@render issueTooltip(issuesByField('energy')[0])}
-						{/if}
-					</label>
-				</div>
+				{@render nutrientRow('energy-kj', $_('product.edit.si_kilojoules'), 'energy')}
+				{@render nutrientRow('energy-kcal', $_('product.edit.si_kilocalories'), 'energy')}
+				<button type="button" class="btn w-fit btn-ghost btn-sm" onclick={switchKjAndKcal}>
+					<IconMdiSwapHorizontal class="h-5 w-5 rotate-90" aria-hidden="true" />
+					{$_('product.edit.swap_energy_units', { default: 'Swap units' })}
+				</button>
 			</fieldset>
 			<fieldset class="fieldset">
 				<legend class="fieldset-legend">
 					{$_('product.edit.macronutrients', { default: 'Macro-nutrients' })}
 				</legend>
 				{#each DEFAULT_SHOWN as nutrient (nutrient)}
-					{@const issue = issuesByField(nutrient)[0]}
-					{@const label = $_(`product.edit.nutrient.${nutrient}`)}
-					<NutrientRow
-						id={nutrient}
-						{label}
-						value={product.nutriments?.[nutrient] ?? ''}
-						oninput={(e) => handleNutrimentInput(e, nutrient)}
-						class={fieldInputClasses(nutrient)}
-					>
-						{#snippet hints()}
-							{#if EMPTY_NUTRIENT_TOOLTIPS[nutrient] && (product.nutriments?.[nutrient] === undefined || product.nutriments?.[nutrient] === null || (product.nutriments?.[nutrient] as unknown) === '')}
-								<InfoTooltip text={$_(EMPTY_NUTRIENT_TOOLTIPS[nutrient])} />
-							{/if}
-							{#if issue}
-								{@render issueTooltip(issue, 'ml-auto shrink-0')}
-							{/if}
-						{/snippet}
-						{#snippet unit()}
-							<select
-								onchange={(e) => {
-									const unit = e.currentTarget.value;
-									product.nutriments[`${nutrient}_unit`] = unit;
-								}}
-								value={product.nutriments?.[`${nutrient}_unit`] ?? 'g'}
-							>
-								<option value="g">{$_('product.edit.si_grams')}</option>
-								<option value="mg">{$_('product.edit.si_milligrams')}</option>
-								<option value="µg">{$_('product.edit.si_micrograms')}</option>
-							</select>
-						{/snippet}
-					</NutrientRow>
+					{@render nutrientRow(nutrient, $_(`product.edit.nutrient.${nutrient}`), nutrient)}
 				{/each}
 			</fieldset>
 
@@ -556,23 +517,14 @@
 					{$_('product.edit.other_nutrients', { default: 'Others' })}
 				</legend>
 				{#each additionalNutrients as nutrient (nutrient)}
-					{@const nutrientDetails = nutrientById.get(nutrient)}
-					{@const label = nutrientDetails ? nutrientName(nutrientDetails) : nutrient}
-					<div class="join">
-						<NutrientRow
-							id={nutrient}
-							{label}
-							value={product.nutriments?.[nutrient] ?? ''}
-							oninput={(e) => handleNutrimentInput(e, nutrient)}
-							class="join-item"
-						>
-							{#snippet unit()}
-								{product.nutriments?.[`${nutrient}_unit`] ?? nutrientDetails?.unit ?? 'g'}
-							{/snippet}
-						</NutrientRow>
+					{@const details = nutrientById.get(nutrient)}
+					<div class="flex items-end gap-2">
+						<div class="grow">
+							{@render nutrientRow(nutrient, details ? nutrientName(details) : nutrient, nutrient)}
+						</div>
 						<button
 							type="button"
-							class="btn join-item btn-square shrink-0 btn-error disabled:border-base-300 disabled:bg-base-300 disabled:text-base-content/60"
+							class="btn btn-square shrink-0 btn-error disabled:border-base-300 disabled:bg-base-300 disabled:text-base-content/60"
 							aria-label={$_('product.edit.remove_nutrient', { default: 'Remove nutrient' })}
 							title={$_('product.edit.remove_nutrient', { default: 'Remove nutrient' })}
 							disabled={hasNutrientValue(nutrient)}

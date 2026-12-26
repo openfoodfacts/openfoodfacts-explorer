@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { NutritionForm } from '#lib/api.js';
 	import ProductTypeStep from './edit-product-steps/ProductTypeStep.svelte';
 	import ImagesStep from './edit-product-steps/ImagesStep.svelte';
 	import BasicInfoStep from './edit-product-steps/BasicInfoStep.svelte';
@@ -79,7 +80,7 @@
 		disableSubmit?: boolean;
 		submit: () => Promise<void>;
 		comment: string;
-		handleNutrimentInput: (e: Event, key: string) => void;
+		nutrition: NutritionForm;
 
 		// Language
 
@@ -101,7 +102,7 @@
 	let {
 		product = $bindable(),
 		comment = $bindable(),
-		handleNutrimentInput,
+		nutrition = $bindable(),
 		addLanguage,
 		getIngredientsImage,
 		getNutritionImage,
@@ -216,7 +217,7 @@
 		{getIngredientsImage}
 		{getNutritionImage}
 		{getPackagingImage}
-		{handleNutrimentInput}
+		bind:nutrition
 		{allergenNames}
 	/>
 {/if}

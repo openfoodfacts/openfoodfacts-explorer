@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { NutritionForm } from '#lib/api.js';
 	import { _ } from '#lib/i18n/index.js';
 	import type { Product } from '#lib/api.js';
 
@@ -12,7 +13,7 @@
 		getIngredientsImage: (language: string) => string | null;
 		getNutritionImage: (language: string) => string | null;
 		getPackagingImage: (language: string) => string | null;
-		handleNutrimentInput: (e: Event, key: string) => void;
+		nutrition: NutritionForm;
 		allergenNames?: string[];
 	};
 
@@ -22,7 +23,7 @@
 		getIngredientsImage,
 		getNutritionImage,
 		getPackagingImage,
-		handleNutrimentInput,
+		nutrition = $bindable(),
 		allergenNames = []
 	}: Props = $props();
 </script>
@@ -66,13 +67,7 @@
 			</div>
 			<div class="collapse-content bg-base-100">
 				<div class="pt-5">
-					<NutritionStep
-						bind:product
-						{units}
-						{getNutritionImage}
-						{handleNutrimentInput}
-						editMode={true}
-					/>
+					<NutritionStep bind:product {units} {getNutritionImage} bind:nutrition editMode={true} />
 				</div>
 			</div>
 		</div>
