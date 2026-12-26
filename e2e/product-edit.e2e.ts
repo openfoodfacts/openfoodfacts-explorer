@@ -288,6 +288,47 @@ test.describe('edit product', () => {
 		]);
 	});
 
+	test('saves the submitted product when the user goes back while saving', async ({
+		page,
+		isMobile
+	}) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+		const answer = Promise.withResolvers<void>();
+		const saved = interceptSave(page, async (route) => {
+			await answer.promise;
+			await route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } });
+		});
+		const patched: string[] = [];
+		await page.route('**/api/v3.6/product/*', async (route) => {
+			if (route.request().method() !== 'PATCH') return route.fallback();
+			patched.push(new URL(route.request().url()).pathname);
+			await route.fulfill({ json: { status: 'success' } });
+		});
+
+		// Reach the edit page from another one, so that going back reuses the page component
+		await page.goto('/products/2000000000008/edit');
+		await quantityField(page, isMobile);
+		await page.evaluate((href) => {
+			const link = document.createElement('a');
+			link.href = href;
+			document.body.append(link);
+			link.click();
+		}, EDIT_URL);
+		const fat = await sectionField(page, isMobile, 'Nutritional Information', '#fat-input');
+		await expect(fat).toHaveValue('30.9');
+		await fat.fill('42');
+		await page.getByRole('button', { name: /save/i }).click();
+		await saved;
+
+		await page.goBack();
+		// The URL changes at once: wait for the other product to have replaced the form
+		await expect(page.locator('#fat-input')).not.toHaveValue('42');
+		answer.resolve();
+
+		await expect.poll(() => patched).toEqual([`/api/v3.6/product/${BARCODE}`]);
+	});
+
 	test('keeps the user on the form when saving fails', async ({ page, isMobile }) => {
 		await loginAs(page);
 		await blockExternalHosts(page);

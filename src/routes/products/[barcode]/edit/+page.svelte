@@ -313,13 +313,22 @@
 		isSubmitting = true;
 		isSaving = true;
 		const commentValue = comment;
+		// Navigating to another product replaces the form state while the requests are running
+		const saving = product;
+		const form = nutrition;
+		const originalObsolete = 'product' in data.state ? data.state.product?.obsolete : undefined;
+		let baseline = savedNutrition;
+		const keepBaseline = (next: typeof baseline) => {
+			baseline = next;
+			if (form === nutrition) savedNutrition = next;
+		};
 		trackOffEvent('contribution', 'edit_started');
 
 		try {
 			console.group('Product added/edited');
-			console.debug('Submitting', product);
+			console.debug('Submitting', saving);
 			const submittedOk = await addOrEditProductV2(fetch, {
-				...product,
+				...saving,
 				// Nutrition is saved separately through the v3 API below
 				nutriments: undefined as unknown as Nutriments,
 				comment: commentValue
@@ -334,13 +343,13 @@
 			}
 
 			// The v2 save has just deleted the values the server held, so a retry has to send them all
-			if (product.no_nutrition_data) {
-				savedNutrition = { ...savedNutrition, hundred: {}, serving: {} };
+			if (saving.no_nutrition_data) {
+				keepBaseline({ ...baseline, hundred: {}, serving: {} });
 			}
 
-			const nutritionUpdates = toInputSetUpdates(savedNutrition, nutrition);
-			if (!product.no_nutrition_data && nutritionUpdates.length > 0) {
-				const nutritionResult = await updateNutritionV3(fetch, product.code, nutritionUpdates);
+			const nutritionUpdates = toInputSetUpdates(baseline, form);
+			if (!saving.no_nutrition_data && nutritionUpdates.length > 0) {
+				const nutritionResult = await updateNutritionV3(fetch, saving.code, nutritionUpdates);
 				if (nutritionResult.error) {
 					trackOffEvent('contribution', 'edit_failed');
 					console.error(nutritionResult.error);
@@ -349,23 +358,23 @@
 					return;
 				}
 				// A later step can still fail and leave the user on the form
-				savedNutrition = applyUpdates(savedNutrition, nutritionUpdates);
+				keepBaseline(applyUpdates(baseline, nutritionUpdates));
 				if (nutritionUpdates.some((update) => update.per !== 'serving')) {
-					nutrition.basisFixed = true;
+					form.basisFixed = true;
 				}
 			}
 
 			// Submit packaging data via V3 API
-			const packagingTextField = `packaging_text_${product.lang || 'en'}` as keyof Product;
-			const packagingText = product[packagingTextField] as unknown as string;
-			if ((product.packagings && product.packagings.length > 0) || packagingText) {
+			const packagingTextField = `packaging_text_${saving.lang || 'en'}` as keyof Product;
+			const packagingText = saving[packagingTextField] as unknown as string;
+			if ((saving.packagings && saving.packagings.length > 0) || packagingText) {
 				console.group('Packaging update (V3)');
 				console.debug('Submitting packaging data');
 				const packResult = await updatePackagingsV3(
 					fetch,
-					product.code,
-					product.packagings || [],
-					product.packagings_complete,
+					saving.code,
+					saving.packagings || [],
+					saving.packagings_complete,
 					packagingText
 				);
 				if (packResult.error) {
@@ -381,14 +390,13 @@
 			}
 
 			// Submit obsolete status via V3 API if it changed
-			const originalObsolete = 'product' in data.state ? data.state.product?.obsolete : undefined;
-			if (product.obsolete !== originalObsolete) {
+			if (saving.obsolete !== originalObsolete) {
 				console.group('Obsolete update (V3)');
 				console.debug('Submitting obsolete status');
 				const obsResult = await updateObsoleteStatusV3(
 					fetch,
-					product.code,
-					product.obsolete === 'on' ? 'on' : ''
+					saving.code,
+					saving.obsolete === 'on' ? 'on' : ''
 				);
 				if (obsResult.error) {
 					trackOffEvent('contribution', 'edit_failed');
@@ -404,7 +412,7 @@
 					trackOffEvent(
 						'contribution',
 						'obsolete_status_updated',
-						product.obsolete === 'on' ? 'on' : 'off'
+						saving.obsolete === 'on' ? 'on' : 'off'
 					);
 				}
 				console.groupEnd();
@@ -413,7 +421,7 @@
 			toastCtx.success($_('product.edit.toast.save_success'));
 			trackOffEvent('contribution', 'edit_succeeded');
 			// Awaited so that the page stays blocked until the product page replaces it
-			await goto('/products/' + product.code, {
+			await goto('/products/' + saving.code, {
 				state: { currentStep: 0 }
 			});
 		} catch (err) {
