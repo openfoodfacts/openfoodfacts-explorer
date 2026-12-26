@@ -28,6 +28,7 @@
 	import IconMdiDeleteSweep from '@iconify-svelte/mdi/delete-sweep';
 
 	import ImageButton from '../ImageButton.svelte';
+	import NutrientRow from './NutrientRow.svelte';
 	import {
 		getServingSizeValidationResult,
 		getNutritionIssues,
@@ -518,39 +519,23 @@
 				{#each DEFAULT_SHOWN as nutrient (nutrient)}
 					{@const issue = issuesByField(nutrient)[0]}
 					{@const label = $_(`product.edit.nutrient.${nutrient}`)}
-					<label class={['input h-auto min-h-10 w-full', fieldInputClasses(nutrient)]}>
-						<span
-							class="label h-auto w-24 shrink-0 justify-start pr-1 min-[390px]:w-37 sm:w-40 sm:pr-3 md:w-60"
-						>
-							<span class="flex min-w-0 grow items-center gap-1 sm:gap-2">
-								<span
-									class="min-w-0 leading-tight break-words hyphens-auto whitespace-normal sm:truncate"
-									title={label}
-								>
-									{label}
-								</span>
-
-								{#if EMPTY_NUTRIENT_TOOLTIPS[nutrient] && (product.nutriments?.[nutrient] === undefined || product.nutriments?.[nutrient] === null || (product.nutriments?.[nutrient] as unknown) === '')}
-									<InfoTooltip text={$_(EMPTY_NUTRIENT_TOOLTIPS[nutrient])} />
-								{/if}
-							</span>
+					<NutrientRow
+						id={nutrient}
+						{label}
+						value={product.nutriments?.[nutrient] ?? ''}
+						oninput={(e) => handleNutrimentInput(e, nutrient)}
+						class={fieldInputClasses(nutrient)}
+					>
+						{#snippet hints()}
+							{#if EMPTY_NUTRIENT_TOOLTIPS[nutrient] && (product.nutriments?.[nutrient] === undefined || product.nutriments?.[nutrient] === null || (product.nutriments?.[nutrient] as unknown) === '')}
+								<InfoTooltip text={$_(EMPTY_NUTRIENT_TOOLTIPS[nutrient])} />
+							{/if}
 							{#if issue}
 								{@render issueTooltip(issue, 'ml-auto shrink-0')}
 							{/if}
-						</span>
-
-						<input
-							id={`${nutrient}-input`}
-							type="number"
-							value={product.nutriments?.[nutrient] ?? ''}
-							oninput={(e) => handleNutrimentInput(e, nutrient)}
-							placeholder="0.0"
-							step="0.1"
-							min="0"
-						/>
-						<span class="label">
+						{/snippet}
+						{#snippet unit()}
 							<select
-								class=""
 								onchange={(e) => {
 									const unit = e.currentTarget.value;
 									product.nutriments[`${nutrient}_unit`] = unit;
@@ -561,8 +546,8 @@
 								<option value="mg">{$_('product.edit.si_milligrams')}</option>
 								<option value="µg">{$_('product.edit.si_micrograms')}</option>
 							</select>
-						</span>
-					</label>
+						{/snippet}
+					</NutrientRow>
 				{/each}
 			</fieldset>
 
@@ -574,31 +559,17 @@
 					{@const nutrientDetails = nutrientById.get(nutrient)}
 					{@const label = nutrientDetails ? nutrientName(nutrientDetails) : nutrient}
 					<div class="join">
-						<label class="input join-item h-auto min-h-10 w-full">
-							<span
-								class="label h-auto w-24 shrink-0 pr-1 min-[390px]:w-37 sm:w-40 sm:pr-3 md:w-60"
-							>
-								<span
-									class="min-w-0 leading-tight break-words hyphens-auto whitespace-normal sm:truncate"
-									title={label}
-								>
-									{label}
-								</span>
-							</span>
-							<input
-								id={`${nutrient}-input`}
-								class="min-w-0 flex-1"
-								type="number"
-								value={product.nutriments?.[nutrient] ?? ''}
-								oninput={(e) => handleNutrimentInput(e, nutrient)}
-								placeholder="0.0"
-								step="0.1"
-								min="0"
-							/>
-							<span class="label shrink-0">
+						<NutrientRow
+							id={nutrient}
+							{label}
+							value={product.nutriments?.[nutrient] ?? ''}
+							oninput={(e) => handleNutrimentInput(e, nutrient)}
+							class="join-item"
+						>
+							{#snippet unit()}
 								{product.nutriments?.[`${nutrient}_unit`] ?? nutrientDetails?.unit ?? 'g'}
-							</span>
-						</label>
+							{/snippet}
+						</NutrientRow>
 						<button
 							type="button"
 							class="btn join-item btn-square shrink-0 btn-error disabled:border-base-300 disabled:bg-base-300 disabled:text-base-content/60"
