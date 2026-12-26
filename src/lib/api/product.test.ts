@@ -1,17 +1,48 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
 	addHistoryPanel,
+	createProductsApi,
 	getBulkProductAttributes,
 	getBulkProductCards,
 	getProductHistoryPanels
 } from './product';
 import type { KnowledgePanels } from './knowledgepanels';
+import { wrapFetchWithAuth } from '#lib/stores/auth.js';
+
+vi.mock('#lib/stores/auth.js', () => ({
+	wrapFetchWithAuth: vi.fn((fetch: typeof window.fetch): typeof window.fetch => (input, init) => {
+		const headers = new Headers(init?.headers);
+		headers.set('Authorization', 'Bearer token');
+		return fetch(input, { ...init, headers });
+	})
+}));
 
 const respond = (panels: object) =>
 	vi.fn(
 		async () =>
 			new Response(JSON.stringify({ status: 'success', product: { knowledge_panels: panels } }))
 	);
+
+describe('createProductsApi', () => {
+	const requestAuthorization = async (host?: string) => {
+		const fetch = vi.fn(async () => Response.json({ count: 1, tags: [] }));
+		await createProductsApi(fetch, host).getFacet('contributors');
+		const [input, init] = fetch.mock.calls[0] as unknown as [RequestInfo, RequestInit?];
+		return new Request(input, init).headers.get('Authorization');
+	};
+
+	it('adds the auth header for the default host', async () => {
+		vi.mocked(wrapFetchWithAuth).mockClear();
+		expect(await requestAuthorization()).toBe('Bearer token');
+		expect(wrapFetchWithAuth).toHaveBeenCalledOnce();
+	});
+
+	it('uses the plain fetch for another flavor host', async () => {
+		vi.mocked(wrapFetchWithAuth).mockClear();
+		expect(await requestAuthorization('https://world.openbeautyfacts.org')).toBeNull();
+		expect(wrapFetchWithAuth).not.toHaveBeenCalled();
+	});
+});
 
 describe('getProductHistoryPanels', () => {
 	it('requests only the contribution card with the history panel enabled', async () => {
