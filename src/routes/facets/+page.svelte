@@ -13,7 +13,7 @@
 <div class="mt-8">
 	<ul class="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 		{#each data.facets as { taxo, icon: IconComponent, name } (taxo)}
-			{@const label = $_(`facets.names.${taxo}`, { default: name })}
+			{const label = $derived($_(`facets.names.${taxo}`, { default: name }))}
 			<li class="flex">
 				<a
 					href={resolve('/facets/[...path=facetList]', { path: taxo })}

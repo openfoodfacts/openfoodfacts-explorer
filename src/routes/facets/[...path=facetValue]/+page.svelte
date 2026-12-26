@@ -182,8 +182,8 @@
 {#if isNested}
 	<div class="-mt-4 mb-8 flex flex-wrap gap-2">
 		{#each facetPairs as pair, index (pair.facet)}
-			{@const facetLabel = $_(`facets.names.${pair.facet}`, { default: pair.facet })}
-			{@const valueLabel = pairNames[index]}
+			{const facetLabel = $derived($_(`facets.names.${pair.facet}`, { default: pair.facet }))}
+			{const valueLabel = $derived(pairNames[index])}
 			<a
 				class="badge h-auto gap-1 badge-outline py-1 hover:badge-secondary"
 				href={removeFilterHref(index)}
@@ -222,7 +222,7 @@
 	</div>
 {:then { parents, children }}
 	{#if parents.length || children.length}
-		{@const expanded = childrenExpandedFor === facetValue}
+		{const expanded = $derived(childrenExpandedFor === facetValue)}
 		<div class="-mt-4 mb-8 flex flex-col gap-3">
 			{#if parents.length}
 				<div class="flex flex-col gap-2 sm:flex-row">
@@ -241,7 +241,7 @@
 						{#await childCounts}
 							{@render chips(expanded ? children : children.slice(0, CHILDREN_SHOWN))}
 						{:then counts}
-							{@const sorted = sortByCount(children, counts)}
+							{const sorted = $derived(sortByCount(children, counts))}
 							{@render chips(expanded ? sorted : sorted.slice(0, CHILDREN_SHOWN), counts)}
 						{/await}
 						{#if !expanded && children.length > CHILDREN_SHOWN}

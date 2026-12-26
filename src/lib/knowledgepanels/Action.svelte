@@ -59,7 +59,7 @@
 	{#if element.action_element.actions && element.action_element.actions.length > 0}
 		<div class="flex flex-wrap gap-2">
 			{#each element.action_element.actions as action (action)}
-				{@const actionHandler = getActionHandler(action)}
+				{const actionHandler = $derived(getActionHandler(action))}
 				<button class="btn btn-primary btn-sm" onclick={actionHandler}>
 					{$_(`product.knowledge_panels.action.${action}`, { default: action })}
 				</button>

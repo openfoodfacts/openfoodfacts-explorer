@@ -141,10 +141,11 @@
 	class="flex w-full max-w-full scrollbar-none items-center gap-2 pb-0.5 max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4 max-md:has-[details[open]]:overflow-x-hidden md:flex-wrap md:justify-center md:gap-4 md:overflow-visible"
 >
 	{#each Object.entries(allAggregatedFacets) as [facetKey, facet] (facetKey)}
-		{@const sel = selectedFacets[facetKey]}
-		{@const selectedInclude =
-			sel?.include ?? facet.items.filter((item) => item.selected).map((item) => item.key)}
-		{@const selectedExclude = sel?.exclude ?? []}
+		{const sel = $derived(selectedFacets[facetKey])}
+		{const selectedInclude = $derived(
+			sel?.include ?? facet.items.filter((item) => item.selected).map((item) => item.key)
+		)}
+		{const selectedExclude = $derived(sel?.exclude ?? [])}
 		<FacetCard
 			{facet}
 			{selectedInclude}
@@ -166,9 +167,9 @@
 	{/each}
 
 	{#each allFreeTextFacets as freeFacet (freeFacet.key)}
-		{@const sel = selectedFacets[freeFacet.key]}
-		{@const selectedInclude = sel?.include ?? []}
-		{@const selectedExclude = sel?.exclude ?? []}
+		{const sel = $derived(selectedFacets[freeFacet.key])}
+		{const selectedInclude = $derived(sel?.include ?? [])}
+		{const selectedExclude = $derived(sel?.exclude ?? [])}
 		<FacetCard
 			isFreeText={true}
 			labelKey={freeFacet.labelKey}
@@ -271,12 +272,12 @@
 						</div>
 					{:else}
 						{#each Object.entries(groupedCatalogFacets) as [category, items] (category)}
-							{@const categoryMeta = FACET_CATEGORY_LABELS[
-								category as keyof typeof FACET_CATEGORY_LABELS
-							] || {
-								labelKey: `facets.category_${category.toLowerCase()}`,
-								defaultLabel: category
-							}}
+							{const categoryMeta = $derived(
+								FACET_CATEGORY_LABELS[category as keyof typeof FACET_CATEGORY_LABELS] || {
+									labelKey: `facets.category_${category.toLowerCase()}`,
+									defaultLabel: category
+								}
+							)}
 							<div class="mb-2 last:mb-0">
 								<div
 									class="px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-base-content/50 uppercase"
@@ -285,7 +286,7 @@
 								</div>
 								<div class="mt-0.5 flex flex-col gap-0.5">
 									{#each items as item (item.key)}
-										{@const ItemIcon = item.icon}
+										{const ItemIcon = $derived(item.icon)}
 										<button
 											type="button"
 											class="flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1 text-left text-xs font-medium text-base-content transition-colors hover:bg-primary/10 hover:text-primary"

@@ -395,13 +395,15 @@
 					<div class="mt-3 h-7 w-56 skeleton rounded-full" aria-hidden="true"></div>
 				{:then data}
 					{#if data}
-						{@const unlocked = countUnlockedBadges({
-							contributor: data.contributor.count,
-							editor: data.editor.count,
-							photographer: data.photographer.count
-						})}
-						{@const level = getContributorLevel(unlocked)}
-						{@const nextLevel = LEVELS.find((candidate) => candidate.minBadges > unlocked)}
+						{const unlocked = $derived(
+							countUnlockedBadges({
+								contributor: data.contributor.count,
+								editor: data.editor.count,
+								photographer: data.photographer.count
+							})
+						)}
+						{const level = $derived(getContributorLevel(unlocked))}
+						{const nextLevel = $derived(LEVELS.find((candidate) => candidate.minBadges > unlocked))}
 						<details class="dropdown mt-3 w-fit" bind:this={ladder}>
 							<summary
 								class="inline-flex cursor-pointer list-none items-center gap-2 rounded-full bg-secondary px-3 py-1 text-sm font-semibold text-secondary-content select-none [&::-webkit-details-marker]:hidden"
@@ -424,7 +426,7 @@
 								</h3>
 								<ol class="mt-3 space-y-2">
 									{#each LEVELS as step (step.key)}
-										{@const reached = unlocked >= step.minBadges}
+										{const reached = $derived(unlocked >= step.minBadges)}
 										<li
 											class="flex items-center gap-2 text-sm {reached
 												? ''
@@ -601,9 +603,8 @@
 							</span>
 							<span class="block text-sm text-base-content/70">{stat.label}</span>
 							{#if data}
-								{@const progress = getMilestoneProgress(
-									data[stat.key].count,
-									MILESTONES_BY_KIND[stat.key]
+								{const progress = $derived(
+									getMilestoneProgress(data[stat.key].count, MILESTONES_BY_KIND[stat.key])
 								)}
 								<progress
 									class="progress mt-2 w-full progress-primary"
@@ -660,9 +661,8 @@
 					</div>
 					<ul class="mt-2 divide-y divide-base-content/10">
 						{#each stats as stat (stat.facet)}
-							{@const progress = getMilestoneProgress(
-								data[stat.key].count,
-								MILESTONES_BY_KIND[stat.key]
+							{const progress = $derived(
+								getMilestoneProgress(data[stat.key].count, MILESTONES_BY_KIND[stat.key])
 							)}
 							<li class="flex flex-col gap-3 py-4 lg:flex-row lg:items-center lg:gap-6">
 								<span class="text-sm font-semibold text-base-content/70 lg:w-32 lg:shrink-0">
@@ -673,29 +673,31 @@
 									style="--cols: repeat({MAX_BADGES}, minmax(0, 1fr))"
 								>
 									{#each MILESTONES_BY_KIND[stat.key] as milestone, index (milestone)}
-										{@const unlocked = progress.unlocked.includes(milestone)}
-										{@const isNext = milestone === progress.next}
-										{@const isTop = index === MILESTONES_BY_KIND[stat.key].length - 1}
-										{@const tier = isTop
-											? TOP_BADGE_TIER
-											: BADGE_TIERS[Math.min(index, BADGE_TIERS.length - 1)]}
-										{@const CategoryIcon = stat.badgeIcon}
-										{@const tip = unlocked
-											? $_('landing.badge_tip_unlocked', {
-													default: '{count} {label}',
-													values: {
-														count: formatNumber(milestone),
-														label: stat.label.toLowerCase()
-													}
-												})
-											: $_('landing.badge_tip_locked', {
-													default: '{count} {label}: {remaining} to go',
-													values: {
-														count: formatNumber(milestone),
-														label: stat.label.toLowerCase(),
-														remaining: formatNumber(milestone - data[stat.key].count)
-													}
-												})}
+										{const unlocked = $derived(progress.unlocked.includes(milestone))}
+										{const isNext = $derived(milestone === progress.next)}
+										{const isTop = $derived(index === MILESTONES_BY_KIND[stat.key].length - 1)}
+										{const tier = $derived(
+											isTop ? TOP_BADGE_TIER : BADGE_TIERS[Math.min(index, BADGE_TIERS.length - 1)]
+										)}
+										{const CategoryIcon = $derived(stat.badgeIcon)}
+										{const tip = $derived(
+											unlocked
+												? $_('landing.badge_tip_unlocked', {
+														default: '{count} {label}',
+														values: {
+															count: formatNumber(milestone),
+															label: stat.label.toLowerCase()
+														}
+													})
+												: $_('landing.badge_tip_locked', {
+														default: '{count} {label}: {remaining} to go',
+														values: {
+															count: formatNumber(milestone),
+															label: stat.label.toLowerCase(),
+															remaining: formatNumber(milestone - data[stat.key].count)
+														}
+													})
+										)}
 										{#snippet face()}
 											<CategoryIcon class="mb-0.5 hidden h-4 w-4 xl:block" aria-hidden="true" />
 											<span class="leading-none">{formatCompact(milestone)}</span>

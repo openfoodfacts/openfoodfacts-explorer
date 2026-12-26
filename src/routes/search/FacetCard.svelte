@@ -263,7 +263,7 @@
 			</li>
 
 			{#if freeTextInput.trim()}
-				{@const currentInput = freeTextInput.trim()}
+				{const currentInput = $derived(freeTextInput.trim())}
 				<li class="my-0.5">
 					<div class="flex items-center justify-between gap-2 rounded-md p-1 hover:bg-base-200">
 						<button
@@ -309,10 +309,10 @@
 			{/if}
 
 			{#if selectedInclude.length > 0 || selectedExclude.length > 0}
-				{@const allValues = Array.from(new Set([...selectedInclude, ...selectedExclude]))}
+				{const allValues = $derived(Array.from(new Set([...selectedInclude, ...selectedExclude])))}
 				{#each allValues as val (val)}
-					{@const isIncluded = selectedInclude.includes(val)}
-					{@const isExcluded = selectedExclude.includes(val)}
+					{const isIncluded = $derived(selectedInclude.includes(val))}
+					{const isExcluded = $derived(selectedExclude.includes(val))}
 					<li class="my-0.5">
 						<div class="flex items-center justify-between gap-2 rounded-md p-1 hover:bg-base-200">
 							<button
@@ -395,8 +395,8 @@
 				/>
 			</li>
 			{#each visibleValues as item (item.key)}
-				{@const isIncluded = selectedInclude.includes(item.key)}
-				{@const isExcluded = selectedExclude.includes(item.key)}
+				{const isIncluded = $derived(selectedInclude.includes(item.key))}
+				{const isExcluded = $derived(selectedExclude.includes(item.key))}
 				<li class="my-0.5">
 					<div class="flex items-center justify-between gap-2 rounded-md p-1 hover:bg-base-200">
 						<!-- Exclude (-) button on left -->

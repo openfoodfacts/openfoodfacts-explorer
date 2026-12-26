@@ -31,7 +31,7 @@
 
 <div class="toast toast-end toast-top z-50">
 	{#each toastCtx.toasts as toastItem (toastItem.id)}
-		{@const Icon = toastTypeIcon[toastItem.type]}
+		{const Icon = $derived(toastTypeIcon[toastItem.type])}
 		<div
 			class={`alert max-w-sm shadow-lg ${toastTypeClass[toastItem.type]}`}
 			transition:fly={{ x: 300, duration: 200 }}

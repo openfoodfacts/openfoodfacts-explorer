@@ -199,7 +199,7 @@
 				</div>
 				<div class="space-y-3">
 					{#each Object.keys(product.languages_codes ?? {}) as code (code)}
-						{@const langName = getLanguageName(code)}
+						{const langName = $derived(getLanguageName(code))}
 						<div class="flex items-center gap-2">
 							<div
 								class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary uppercase"
@@ -422,7 +422,7 @@
 			{/if}
 			<div class="space-y-3">
 				{#each Object.keys(product.languages_codes ?? {}) as code (code)}
-					{@const langName = getLanguageName(code)}
+					{const langName = $derived(getLanguageName(code))}
 					<div class="flex items-center gap-2">
 						<div
 							class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary uppercase"
@@ -573,7 +573,7 @@
 							</div>
 							<div class="space-y-3">
 								{#each Object.keys(product.languages_codes ?? {}) as code (code)}
-									{@const langName = getLanguageName(code)}
+									{const langName = $derived(getLanguageName(code))}
 									<div class="flex items-center gap-2">
 										<div
 											class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary uppercase"
