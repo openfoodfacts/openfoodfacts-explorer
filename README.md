@@ -26,11 +26,12 @@ You can test it in the staging environment at [https://beta.openfoodfacts.net](h
 
 ## Contributing
 
-| Guide                                   | Audience                                 |
-| --------------------------------------- | ---------------------------------------- |
-| [CONTRIBUTING.md](docs/CONTRIBUTING.md) | Humans contributing code                 |
-| [AGENTS.md](AGENTS.md)                  | AI agents (Claude, Copilot, Codex, etc.) |
-| [DESIGN.md](docs/DESIGN.md)             | Anyone building or reviewing UI          |
+| Guide                                                     | Audience                                        |
+| --------------------------------------------------------- | ----------------------------------------------- |
+| [CONTRIBUTING.md](docs/CONTRIBUTING.md)                   | Humans contributing code                        |
+| [AGENTS.md](AGENTS.md)                                    | AI agents (Claude, Copilot, Codex, etc.)        |
+| [DESIGN.md](docs/DESIGN.md)                               | Anyone building or reviewing UI                 |
+| [BROWSER_COMPATIBILITY.md](docs/BROWSER_COMPATIBILITY.md) | Browser targets, Baseline API audit & fallbacks |
 
 ## Design
 
