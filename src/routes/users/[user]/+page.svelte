@@ -16,16 +16,19 @@
 		{
 			title: $_('dashboard.products_created', { default: 'Products Created' }),
 			count: contributor.count,
+			facet: 'contributors',
 			icon: ShoppingCartIcon
 		},
 		{
 			title: $_('dashboard.products_edited', { default: 'Products Edited' }),
 			count: editor.count,
+			facet: 'editors',
 			icon: ScaleIcon
 		},
 		{
 			title: $_('dashboard.products_photographed', { default: 'Products Photographed' }),
 			count: photographer.count,
+			facet: 'photographers',
 			icon: CameraIcon
 		}
 	]);
@@ -57,16 +60,19 @@
 </div>
 
 <div class="mb-8 grid grid-cols-1 gap-4 max-md:mt-4 md:grid-cols-3">
-	{#each cards as card (card.title)}
-		<div class="card border border-secondary bg-base-100">
+	{#each cards as card (card.facet)}
+		<a
+			href={resolve('/facets/[facet]/[value]', { facet: card.facet, value: user })}
+			class="card border border-secondary bg-base-100 hover:bg-base-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+		>
 			<div class="card-body flex-row items-center gap-4 text-center">
-				<img src={card.icon} alt={card.title} class="w-10" />
+				<img src={card.icon} alt="" class="w-10" />
 				<div class="flex-1">
 					<h2 class="card-title justify-center">{card.title}</h2>
 					<p class="w-full text-4xl font-bold">{formatNumber(card.count)}</p>
 				</div>
 			</div>
-		</div>
+		</a>
 	{/each}
 </div>
 
