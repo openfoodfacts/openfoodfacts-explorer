@@ -109,9 +109,8 @@ export async function renderPreviewDocument(
 	// The preview is never hydrated, so drop Svelte's hydration markers.
 	// Text from the content is escaped, so every comment here comes from Svelte.
 	const markup = rendered.body.replace(/<!--[\s\S]*?-->/g, '');
-	if (Buffer.byteLength(markup) > MAX_MARKUP_BYTES) return null;
 
-	return `<!doctype html>
+	const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -126,4 +125,6 @@ ${rendered.head}
 ${markup}
 </body>
 </html>`;
+	const size = Buffer.byteLength(html) - Buffer.byteLength(options.css);
+	return size > MAX_MARKUP_BYTES ? null : html;
 }

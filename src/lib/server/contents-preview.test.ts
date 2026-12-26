@@ -156,6 +156,18 @@ describe('renderPreviewDocument', () => {
 		expect(await renderPreviewDocument(noFetch, { content: 'Text' }, options)).toBeNull();
 	});
 
+	it('counts the title of the document too', async () => {
+		const svelte = await import('svelte/server');
+		const body = 'a'.repeat(PREVIEW_MAX_BYTES * 2 - 50_000);
+		const render = (title: string) => {
+			vi.mocked(svelte.render).mockReturnValueOnce({ head: '', body } as never);
+			const content = `---\ntitle: "${title}"\n---\n\nText`;
+			return renderPreviewDocument(noFetch, { content }, options);
+		};
+		expect(await render('Short')).not.toBeNull();
+		expect(await render('&'.repeat(20_000))).toBeNull();
+	});
+
 	it('shows a page with an inlined image close to the size limit', async () => {
 		const image = `data:image/png;base64,${'A'.repeat(1_900_000)}`;
 		const css = 'x'.repeat(PREVIEW_MAX_BYTES * 2);
