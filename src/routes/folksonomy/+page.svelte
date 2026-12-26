@@ -160,11 +160,15 @@
 						{#if key.count != null && key.count > 0}
 							{@const usagePercent = getUsagePercent(key.count)}
 							<div
-								class="badge badge-sm"
-								class:badge-primary={usagePercent > 75}
-								class:badge-secondary={usagePercent > 50 && usagePercent <= 75}
-								class:badge-accent={usagePercent > 25 && usagePercent <= 50}
-								class:badge-ghost={usagePercent <= 25}
+								class={[
+									'badge badge-sm',
+									{
+										'badge-primary': usagePercent > 75,
+										'badge-secondary': usagePercent > 50 && usagePercent <= 75,
+										'badge-accent': usagePercent > 25 && usagePercent <= 50,
+										'badge-ghost': usagePercent <= 25
+									}
+								]}
 								title={$_('folksonomy.badge_products', {
 									values: { count: key.count, percent: usagePercent }
 								})}

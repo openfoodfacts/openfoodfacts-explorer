@@ -208,10 +208,10 @@
 							<!-- Exclude (-) Button -->
 							<button
 								type="button"
-								class="btn join-item h-6 min-h-6 border-none px-1.5 transition-colors btn-xs"
-								class:btn-error={isExcluded}
-								class:bg-base-200={!isExcluded}
-								class:text-base-content={!isExcluded}
+								class={[
+									'btn join-item h-6 min-h-6 border-none px-1.5 transition-colors btn-xs',
+									{ 'btn-error': isExcluded, 'bg-base-200 text-base-content': !isExcluded }
+								]}
 								onclick={() => onToggleExclude(facetKey, item.key)}
 								aria-label={isExcluded
 									? $_('search.remove_exclude', { default: 'Remove exclude filter' })
@@ -250,10 +250,10 @@
 							<!-- Include (+) Button -->
 							<button
 								type="button"
-								class="btn join-item h-6 min-h-6 border-none px-1.5 transition-colors btn-xs"
-								class:btn-success={isIncluded}
-								class:bg-base-200={!isIncluded}
-								class:text-base-content={!isIncluded}
+								class={[
+									'btn join-item h-6 min-h-6 border-none px-1.5 transition-colors btn-xs',
+									{ 'btn-success': isIncluded, 'bg-base-200 text-base-content': !isIncluded }
+								]}
 								onclick={() => onToggleInclude(facetKey, item.key)}
 								aria-label={isIncluded
 									? $_('search.remove_include', { default: 'Remove include filter' })
@@ -317,10 +317,10 @@
 							<!-- Exclude (-) Button on left -->
 							<button
 								type="button"
-								class="btn h-6 min-h-6 w-6 shrink-0 rounded-md border border-base-300 p-0 transition-colors btn-xs"
-								class:btn-error={isExcluded}
-								class:bg-base-200={!isExcluded}
-								class:text-base-content={!isExcluded}
+								class={[
+									'btn h-6 min-h-6 w-6 shrink-0 rounded-md border border-base-300 p-0 transition-colors btn-xs',
+									{ 'btn-error': isExcluded, 'bg-base-200 text-base-content': !isExcluded }
+								]}
 								onclick={() => onToggleExclude(facetKey, item.key)}
 								aria-label={isExcluded
 									? $_('search.remove_exclude', { default: 'Remove exclude filter' })
@@ -350,10 +350,10 @@
 							<!-- Include (+) Button on right -->
 							<button
 								type="button"
-								class="btn h-6 min-h-6 w-6 shrink-0 rounded-md border border-base-300 p-0 transition-colors btn-xs"
-								class:btn-success={isIncluded}
-								class:bg-base-200={!isIncluded}
-								class:text-base-content={!isIncluded}
+								class={[
+									'btn h-6 min-h-6 w-6 shrink-0 rounded-md border border-base-300 p-0 transition-colors btn-xs',
+									{ 'btn-success': isIncluded, 'bg-base-200 text-base-content': !isIncluded }
+								]}
 								onclick={() => onToggleInclude(facetKey, item.key)}
 								aria-label={isIncluded
 									? $_('search.remove_include', { default: 'Remove include filter' })
@@ -611,10 +611,10 @@
 							<!-- Exclude (-) Button on left -->
 							<button
 								type="button"
-								class="btn h-6 min-h-6 w-6 shrink-0 rounded-md border border-base-300 p-0 transition-colors btn-xs"
-								class:btn-error={isExcluded}
-								class:bg-base-200={!isExcluded}
-								class:text-base-content={!isExcluded}
+								class={[
+									'btn h-6 min-h-6 w-6 shrink-0 rounded-md border border-base-300 p-0 transition-colors btn-xs',
+									{ 'btn-error': isExcluded, 'bg-base-200 text-base-content': !isExcluded }
+								]}
 								onclick={() => {
 									if (isExcluded) {
 										onRemoveExclude(freeFacet.key, val);
@@ -650,10 +650,10 @@
 							<!-- Include (+) Button on right -->
 							<button
 								type="button"
-								class="btn h-6 min-h-6 w-6 shrink-0 rounded-md border border-base-300 p-0 transition-colors btn-xs"
-								class:btn-success={isIncluded}
-								class:bg-base-200={!isIncluded}
-								class:text-base-content={!isIncluded}
+								class={[
+									'btn h-6 min-h-6 w-6 shrink-0 rounded-md border border-base-300 p-0 transition-colors btn-xs',
+									{ 'btn-success': isIncluded, 'bg-base-200 text-base-content': !isIncluded }
+								]}
 								onclick={() => {
 									if (isIncluded) {
 										onRemoveInclude(freeFacet.key, val);

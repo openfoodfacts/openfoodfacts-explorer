@@ -206,9 +206,9 @@
 						href={resolve('/products/[barcode]/edit', { barcode: `${product.code}` })}
 						class={[
 							'btn rounded-full btn-sm',
-							product.product_name ? 'btn-outline' : 'btn-primary'
+							product.product_name ? 'btn-outline' : 'btn-primary',
+							{ 'pointer-events-none': navigating.to }
 						]}
-						class:pointer-events-none={navigating.to}
 					>
 						<IconMdiPencil class="h-4 w-4" aria-hidden="true" />
 						{product.product_name

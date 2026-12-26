@@ -205,8 +205,7 @@
 			{#if !(isStandardType && hasImagesOfType)}
 				<button
 					type="button"
-					class="btn w-full btn-outline btn-xs sm:w-auto sm:btn-sm"
-					class:loading={isUploading}
+					class={['btn w-full btn-outline btn-xs sm:w-auto sm:btn-sm', { loading: isUploading }]}
 					disabled={isUploading}
 					onclick={() => triggerFileInput(inputId)}
 				>
@@ -240,8 +239,10 @@
 				</button>
 				<button
 					type="button"
-					class="btn w-full btn-outline btn-error btn-xs sm:w-auto sm:btn-sm"
-					class:loading={isUnselecting}
+					class={[
+						'btn w-full btn-outline btn-error btn-xs sm:w-auto sm:btn-sm',
+						{ loading: isUnselecting }
+					]}
 					disabled={isUploading || isUnselecting}
 					onclick={() => handleImageUnselect()}
 				>
@@ -291,8 +292,10 @@
 	{#if imagesOfType.length > 0}
 		<div class="relative">
 			<div
-				class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-				class:opacity-50={isUploading || isUnselecting}
+				class={[
+					'grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6',
+					{ 'opacity-50': isUploading || isUnselecting }
+				]}
 			>
 				{#each imagesToShow as image (image.url)}
 					<div>
@@ -372,8 +375,10 @@
 				</p>
 				<button
 					type="button"
-					class="btn w-full btn-outline btn-xs sm:w-auto sm:btn-sm"
-					class:loading={isSelectingImage}
+					class={[
+						'btn w-full btn-outline btn-xs sm:w-auto sm:btn-sm',
+						{ loading: isSelectingImage }
+					]}
 					disabled={isSelectingImage}
 					onclick={() => onSelectImage?.()}
 				>

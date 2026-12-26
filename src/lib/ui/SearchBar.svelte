@@ -179,7 +179,7 @@
 								<li>
 									<button
 										onmousedown={() => handleSelect(item)}
-										class:bg-base-300={highlightedIndex === i}
+										class={{ 'bg-base-300': highlightedIndex === i }}
 									>
 										<div class="flex flex-col gap-1">
 											<p class="">{item.text}</p>
@@ -195,9 +195,8 @@
 				</div>
 			{/if}
 			<button
-				class="btn join-item px-10 btn-secondary"
+				class={['btn join-item px-10 btn-secondary', { 'btn-loading': loading }]}
 				onclick={handleEnter}
-				class:btn-loading={loading}
 				disabled={searchQuery == null || searchQuery.trim() === '' || loading}
 			>
 				{#if loading}
