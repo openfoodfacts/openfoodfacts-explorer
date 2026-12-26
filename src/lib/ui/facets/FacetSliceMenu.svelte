@@ -93,7 +93,7 @@
 					<span class="loading mt-3 loading-sm loading-spinner"></span>
 				{:then loadedGroups}
 					{#each loadedGroups as group (group.facet)}
-						{@const tags = group.tags.filter(matchesSearch)}
+						{const tags = $derived(group.tags.filter(matchesSearch))}
 						<div class="mt-3 mb-2 flex items-baseline justify-between">
 							<span class="text-xs font-semibold uppercase opacity-60">
 								{facetName(group.facet)}

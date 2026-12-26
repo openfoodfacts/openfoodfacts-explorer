@@ -50,7 +50,7 @@
 		]}
 	>
 		{#each tiles as tile (tile.id)}
-			{@const addAction = getAddAction(tile)}
+			{const addAction = $derived(getAddAction(tile))}
 			<div
 				class={[
 					'flex items-center gap-3 rounded-box p-3 sm:block',

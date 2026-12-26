@@ -105,7 +105,7 @@
 			<div>{@render elementList(panel.elements)}</div>
 		{/if}
 	{:else if panel.type === 'card' && panel.title_element != null && panel.elements != null && panel.expanded === false}
-		{@const badges = badgeUrls(panel.title_element)}
+		{const badges = $derived(badgeUrls(panel.title_element))}
 		<div class="collapse-arrow collapse rounded-2xl bg-white shadow-md dark:bg-base-200">
 			<input type="checkbox" aria-labelledby="{id}-title" data-card-toggle />
 			<div class="collapse-title flex min-h-0 items-start gap-4 py-3 ps-6">
