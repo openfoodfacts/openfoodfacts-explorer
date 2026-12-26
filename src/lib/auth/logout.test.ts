@@ -76,7 +76,11 @@ describe('completeLogout', () => {
 	});
 
 	it.each([
-		['/fr-fr/products/3017620422003?x=1', undefined, '/fr-fr/products/3017620422003?x=1'],
+		[
+			'/fr-fr/products/3017620422003?x=1#nutrition',
+			undefined,
+			'/fr-fr/products/3017620422003?x=1#nutrition'
+		],
 		['/fr-fr', undefined, '/fr-fr'],
 		['/fr-fr/dashboard', '/', '/fr-fr'],
 		['/dashboard', '/', '/'],

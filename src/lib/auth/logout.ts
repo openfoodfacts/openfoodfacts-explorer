@@ -24,7 +24,7 @@ export function startLogout(logoutRedirect?: string): void {
 		'logoutRedirect',
 		logoutRedirect
 			? withLocationPrefix(logoutRedirect, parseUrlLocation(url.pathname))
-			: url.pathname + url.search
+			: url.pathname + url.search + url.hash
 	);
 	const logoutUrl = createKeycloakApi(fetch, url).logoutUrl({
 		refreshToken: '',
