@@ -102,8 +102,7 @@
 			role="tabpanel"
 			id="tabpanel-account"
 			aria-labelledby="tab-account"
-			class="space-y-6"
-			class:hidden={activeTab !== 'account'}
+			class={['space-y-6', { hidden: activeTab !== 'account' }]}
 		>
 			<div class="card bg-base-200 shadow-md">
 				<div class="card-body">
@@ -228,8 +227,7 @@
 			role="tabpanel"
 			id="tabpanel-general"
 			aria-labelledby="tab-general"
-			class="card bg-base-200 shadow-md"
-			class:hidden={activeTab !== 'general'}
+			class={['card bg-base-200 shadow-md', { hidden: activeTab !== 'general' }]}
 		>
 			<div class="card-body">
 				<h2 class="card-title flex items-center gap-2">
@@ -299,8 +297,7 @@
 			role="tabpanel"
 			id="tabpanel-editing"
 			aria-labelledby="tab-editing"
-			class="card bg-base-200 shadow-md"
-			class:hidden={activeTab !== 'editing'}
+			class={['card bg-base-200 shadow-md', { hidden: activeTab !== 'editing' }]}
 		>
 			<div class="card-body">
 				<h2 class="card-title flex items-center gap-2">
@@ -348,8 +345,7 @@
 			role="tabpanel"
 			id="tabpanel-preferences"
 			aria-labelledby="tab-preferences"
-			class="card bg-base-200 shadow-md"
-			class:hidden={activeTab !== 'preferences'}
+			class={['card bg-base-200 shadow-md', { hidden: activeTab !== 'preferences' }]}
 		>
 			<div class="card-body">
 				<h2 class="card-title flex items-center gap-2">
@@ -388,8 +384,7 @@
 			role="tabpanel"
 			id="tabpanel-developer"
 			aria-labelledby="tab-developer"
-			class="space-y-6"
-			class:hidden={activeTab !== 'developer'}
+			class={['space-y-6', { hidden: activeTab !== 'developer' }]}
 		>
 			{#if permissions.isAdmin}
 				<div class="card bg-base-200 shadow-md">

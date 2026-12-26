@@ -426,16 +426,17 @@
 									{#each LEVELS as step (step.key)}
 										{@const reached = unlocked >= step.minBadges}
 										<li
-											class="flex items-center gap-2 text-sm {reached
-												? ''
-												: 'text-base-content/50'}"
+											class={[
+												'flex items-center gap-2 text-sm',
+												{ 'text-base-content/50': !reached }
+											]}
 										>
 											{#if reached}
 												<IconMdiCheckBold class="h-4 w-4 text-success" aria-hidden="true" />
 											{:else}
 												<IconMdiLock class="h-4 w-4" aria-hidden="true" />
 											{/if}
-											<span class="flex-1 {step.key === level.key ? 'font-bold' : ''}">
+											<span class={['flex-1', { 'font-bold': step.key === level.key }]}>
 												{levelName(step.key, step.fallback)}
 											</span>
 											<span class="text-xs">
@@ -535,7 +536,7 @@
 					<div class="join mt-4 w-full">
 						<input
 							id="add-product-barcode"
-							class="input-bordered input join-item w-full {barcodeInvalid ? 'input-error' : ''}"
+							class={['input-bordered input join-item w-full', { 'input-error': barcodeInvalid }]}
 							type="text"
 							inputmode="numeric"
 							autocomplete="off"

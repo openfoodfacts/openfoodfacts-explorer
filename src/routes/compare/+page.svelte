@@ -116,27 +116,39 @@
 				{#if $compareStore.length > 0}
 					<div class="flex flex-wrap items-center gap-2">
 						<button
-							class="btn btn-sm"
-							class:btn-outline={comparisonMode === 'absolute'}
-							class:btn-ghost={comparisonMode !== 'absolute'}
+							class={[
+								'btn btn-sm',
+								{
+									'btn-outline': comparisonMode === 'absolute',
+									'btn-ghost': comparisonMode !== 'absolute'
+								}
+							]}
 							onclick={() => (comparisonMode = 'absolute')}
 						>
 							{$_('compare.mode_absolute')}
 						</button>
 
 						<button
-							class="btn btn-sm"
-							class:btn-outline={comparisonMode === 'relative-first'}
-							class:btn-ghost={comparisonMode !== 'relative-first'}
+							class={[
+								'btn btn-sm',
+								{
+									'btn-outline': comparisonMode === 'relative-first',
+									'btn-ghost': comparisonMode !== 'relative-first'
+								}
+							]}
 							onclick={() => (comparisonMode = 'relative-first')}
 						>
 							{$_('compare.mode_vs_first')}
 						</button>
 
 						<button
-							class="btn btn-sm"
-							class:btn-outline={comparisonMode === 'relative-best'}
-							class:btn-ghost={comparisonMode !== 'relative-best'}
+							class={[
+								'btn btn-sm',
+								{
+									'btn-outline': comparisonMode === 'relative-best',
+									'btn-ghost': comparisonMode !== 'relative-best'
+								}
+							]}
 							onclick={() => (comparisonMode = 'relative-best')}
 						>
 							{$_('compare.mode_vs_best')}

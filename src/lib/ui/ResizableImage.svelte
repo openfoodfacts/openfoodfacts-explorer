@@ -103,9 +103,10 @@
 </script>
 
 <div
-	class="relative flex h-full w-full max-w-full items-center justify-center overflow-hidden select-none"
-	class:cursor-grab={!isDragging}
-	class:cursor-grabbing={isDragging}
+	class={[
+		'relative flex h-full w-full max-w-full items-center justify-center overflow-hidden select-none',
+		{ 'cursor-grab': !isDragging, 'cursor-grabbing': isDragging }
+	]}
 	bind:this={containerEl}
 >
 	<img

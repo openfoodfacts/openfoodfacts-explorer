@@ -361,9 +361,10 @@
 
 		<!-- Advanced Options Toggle -->
 		<button
-			class="btn shrink-0 gap-2 btn-sm"
-			class:btn-primary={showAdvancedOptions}
-			class:btn-outline={!showAdvancedOptions}
+			class={[
+				'btn shrink-0 gap-2 btn-sm',
+				{ 'btn-primary': showAdvancedOptions, 'btn-outline': !showAdvancedOptions }
+			]}
 			onclick={() => (showAdvancedOptions = !showAdvancedOptions)}
 		>
 			<IconMdiCog class="h-4 w-4" />

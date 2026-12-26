@@ -134,7 +134,7 @@
 					<IconMdiChevronDown
 						class={[
 							'mt-1 h-6 w-6 shrink-0 transition-transform',
-							isExpanded(source.id) && 'rotate-180'
+							{ 'rotate-180': isExpanded(source.id) }
 						]}
 						aria-hidden="true"
 					/>

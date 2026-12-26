@@ -48,7 +48,9 @@
 </script>
 
 <div
-	class={[element.action_element.html != '' && 'rounded border-s border-accent bg-accent/10 p-4']}
+	class={{
+		'rounded border-s border-accent bg-accent/10 p-4': element.action_element.html != ''
+	}}
 >
 	{#if element.action_element.html != ''}
 		<div class="mb-4 text-sm">

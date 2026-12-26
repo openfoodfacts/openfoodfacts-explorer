@@ -69,24 +69,27 @@
 						</button>
 						<div class="join">
 							<button
-								class="btn join-item btn-sm"
-								class:btn-active={comparisonMode === 'absolute'}
+								class={['btn join-item btn-sm', { 'btn-active': comparisonMode === 'absolute' }]}
 								onclick={() => (comparisonMode = 'absolute')}
 							>
 								{$_('compare.mode_absolute')}
 							</button>
 
 							<button
-								class="btn join-item btn-sm"
-								class:btn-active={comparisonMode === 'relative-first'}
+								class={[
+									'btn join-item btn-sm',
+									{ 'btn-active': comparisonMode === 'relative-first' }
+								]}
 								onclick={() => (comparisonMode = 'relative-first')}
 							>
 								{$_('compare.mode_vs_first')}
 							</button>
 
 							<button
-								class="btn join-item btn-sm"
-								class:btn-active={comparisonMode === 'relative-best'}
+								class={[
+									'btn join-item btn-sm',
+									{ 'btn-active': comparisonMode === 'relative-best' }
+								]}
 								onclick={() => (comparisonMode = 'relative-best')}
 							>
 								{$_('compare.mode_vs_best')}

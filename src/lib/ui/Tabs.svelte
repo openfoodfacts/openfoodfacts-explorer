@@ -28,8 +28,7 @@
 <div role="tablist" class="tabs tabs-lift mb-8 hidden gap-0 md:flex">
 	{#each tabs as tab (tab.label)}
 		<label
-			class="tab min-w-max gap-2 px-6"
-			class:tab-active={activeTab === tab.label}
+			class={['tab min-w-max gap-2 px-6', { 'tab-active': activeTab === tab.label }]}
 			for={`tab-${tab.label}`}
 		>
 			<input
@@ -68,8 +67,7 @@
 					<button
 						type="button"
 						onclick={() => handleTabChange(tab.label)}
-						class:active={activeTab === tab.label}
-						class="flex items-center gap-2"
+						class={['flex items-center gap-2', { active: activeTab === tab.label }]}
 					>
 						{#if tab.icon}
 							<tab.icon class="h-5 w-5" />
