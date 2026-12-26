@@ -5,10 +5,20 @@
 	import { page } from '$app/state';
 	import KnowledgePanels from '#lib/knowledgepanels/Panels.svelte';
 	import Pagination from '#lib/Pagination.svelte';
-	import { _ } from '#lib/i18n/index.js';
+	import { _, locale } from '#lib/i18n/index.js';
 	import Breadcrumbs from '#lib/ui/Breadcrumbs.svelte';
 	import BackLink from '#lib/ui/facets/BackLink.svelte';
 	import { facetPairsHref, searchWithoutPage } from '#lib/ui/facets/facet-links.js';
+	import {
+		nextFacetSort,
+		sortFacetTags,
+		type FacetSort,
+		type FacetSortColumn
+	} from '../facet-sort';
+
+	import IconMdiArrowDown from '@iconify-svelte/mdi/arrow-down';
+	import IconMdiArrowUp from '@iconify-svelte/mdi/arrow-up';
+	import IconMdiUnfoldMoreHorizontal from '@iconify-svelte/mdi/unfold-more-horizontal';
 
 	import type { PageProps } from './$types';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
@@ -64,6 +74,17 @@
 			listFacet: facet,
 			query: `?${params}`
 		});
+	}
+	let sort = $state<FacetSort | null>(null);
+	const sortedTags = $derived(sortFacetTags(data.results.tags, sort, $locale ?? undefined));
+
+	function toggleSort(column: FacetSortColumn) {
+		sort = nextFacetSort(sort, column);
+	}
+
+	function getAriaSort(column: FacetSortColumn): 'ascending' | 'descending' | 'none' {
+		if (sort?.column !== column) return 'none';
+		return sort.direction === 'asc' ? 'ascending' : 'descending';
 	}
 </script>
 
@@ -173,19 +194,47 @@
 	</div>
 </div>
 
+{#snippet sortHeader(column: FacetSortColumn, label: string, alignEnd = false)}
+	<th aria-sort={getAriaSort(column)} class={alignEnd ? 'text-end' : undefined}>
+		<button
+			type="button"
+			class="inline-flex cursor-pointer items-center gap-1 rounded hover:text-base-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+			class:justify-end={alignEnd}
+			onclick={() => toggleSort(column)}
+		>
+			<span>{label}</span>
+			{#if sort?.column === column && sort.direction === 'asc'}
+				<IconMdiArrowUp class="h-4 w-4 shrink-0" aria-hidden="true" />
+			{:else if sort?.column === column && sort.direction === 'desc'}
+				<IconMdiArrowDown class="h-4 w-4 shrink-0" aria-hidden="true" />
+			{:else}
+				<IconMdiUnfoldMoreHorizontal class="h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
+			{/if}
+		</button>
+	</th>
+{/snippet}
+
 <div>
 	<h2 class="text-2xl font-bold">{$_('facets.products', { default: 'Products' })}</h2>
+
+	{#if sort !== null}
+		<p class="mt-2 text-sm text-base-content/70">
+			{$_('facets.sort_page_limited', {
+				default: 'Sorting only applies to the current page.'
+			})}
+		</p>
+	{/if}
 
 	<table class="table my-4 table-zebra">
 		<thead>
 			<tr>
-				<th>{$_('facets.name', { default: 'Name' })}</th>
-				<th>{$_('facets.known', { default: 'Known' })}</th>
-				<th class="text-end">{$_('facets.products', { default: 'Products' })}</th>
+				{@render sortHeader('name', $_('facets.name', { default: 'Name' }))}
+				{@render sortHeader('known', $_('facets.known', { default: 'Known' }))}
+				{@render sortHeader('products', $_('facets.products', { default: 'Products' }), true)}
 			</tr>
 		</thead>
 		<tbody>
-			{#each data.results.tags as tag (tag.id)}
+			{#each sortedTags as tag (tag.id)}
 				<tr>
 					<td>
 						<a href={valueHref(tag.id)} class="link">{tag.name}</a>
