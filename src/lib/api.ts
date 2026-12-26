@@ -8,6 +8,7 @@ export * from './api/taxonomy/types';
 
 export * from './api/product';
 export * from './api/nutriments';
+export * from './api/nutritionSets';
 
 export * from './api/knowledgepanels';
 export * from './api/externalSources';
