@@ -269,6 +269,8 @@ test.describe('edit product', () => {
 			name: 'No nutrition information on the product'
 		});
 		const save = page.getByRole('button', { name: /save/i });
+		// A hidden column loses its values too, so it has to be sent again as well
+		await page.getByRole('checkbox', { name: 'Per 100 g' }).uncheck();
 		await noNutrition.check();
 		await save.click();
 		await expect(
@@ -280,12 +282,12 @@ test.describe('edit product', () => {
 		await save.click();
 
 		await expect(page).toHaveURL(new RegExp(`/products/${BARCODE}$`));
-		expect(Object.keys(sent[0].input_sets[0].nutrients)).toEqual([
-			'fat',
-			'sugars',
-			'fiber',
-			'calcium'
-		]);
+		expect(sent[0].input_sets[0].nutrients).toEqual({
+			fat: { value_string: '30.9', unit: 'g' },
+			sugars: { value_string: '56.3', unit: 'g' },
+			fiber: { value_string: '4.5', unit: 'g' },
+			calcium: { value_string: '110', unit: 'mg' }
+		});
 	});
 
 	test('saves the submitted product when the user goes back while saving', async ({

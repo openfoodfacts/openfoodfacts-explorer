@@ -22,7 +22,8 @@
 		toNutritionForm,
 		toInputSetUpdates,
 		applyUpdates,
-		updateNutritionV3
+		updateNutritionV3,
+		NUTRITION_COLUMNS
 	} from '#lib/api.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { getLanguageCode } from '#lib/settings.js';
@@ -344,6 +345,10 @@
 
 			// The v2 save has just deleted the values the server held, so a retry has to send them all
 			if (saving.no_nutrition_data) {
+				// Show the columns that held values, or unticking the box would not send them
+				for (const column of NUTRITION_COLUMNS) {
+					if (Object.keys(baseline[column]).length > 0) form.shown[column] = true;
+				}
 				keepBaseline({ ...baseline, hundred: {}, serving: {} });
 			}
 
