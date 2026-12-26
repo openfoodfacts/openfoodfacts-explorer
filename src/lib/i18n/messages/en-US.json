@@ -1062,6 +1062,7 @@
 		"map_heading_origins": "Origins of the ingredients",
 		"map_heading_countries": "Where these products are sold",
 		"map_page_limited": "This map only includes data from the current page.",
+		"sort_page_limited": "Sorting only applies to the current page.",
 		"map_sqrt_legend": "Products (square-root scale)",
 		"knowledge_panels": "Knowledge panels",
 		"search_options": "Search options",
