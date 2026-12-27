@@ -8,6 +8,7 @@
 	import type { Product } from '#lib/api.js';
 
 	import { _ } from '#lib/i18n/index.js';
+	import LicenceNotice from '#lib/ui/LicenceNotice.svelte';
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { page } from '$app/state';
 	import { goto } from '#lib/navigation.js';
@@ -136,12 +137,14 @@
 <div class="mb-6 hidden md:block">
 	<div class="steps w-full text-xs sm:text-sm">
 		{#each STEPS as step, i (step.title)}
-			{@const isStepDisabled = i > 0 && !isProductTypeSelected}
+			{const isStepDisabled = $derived(i > 0 && !isProductTypeSelected)}
 			<button
 				type="button"
-				class="step {i <= currentStep ? 'step-secondary' : ''} {isStepDisabled
-					? 'cursor-not-allowed opacity-40'
-					: 'cursor-pointer'} transition-colors"
+				class={[
+					'step transition-colors',
+					{ 'step-secondary': i <= currentStep },
+					isStepDisabled ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'
+				]}
 				disabled={isStepDisabled}
 				onclick={() => gotoStep(i)}
 				aria-label={`Go to step ${i + 1}: ${step.title} ${step.suffix ?? ''}`}
@@ -178,8 +181,7 @@
 	</div>
 
 	<button
-		class="btn btn-secondary btn-sm"
-		class:opacity-0={currentStep === STEPS.length - 1}
+		class={['btn btn-secondary btn-sm', { 'opacity-0': currentStep === STEPS.length - 1 }]}
 		disabled={currentStep === STEPS.length - 1}
 		onclick={nextStep}
 		type="button"
@@ -219,6 +221,12 @@
 		{handleNutrimentInput}
 		{allergenNames}
 	/>
+{/if}
+
+{#if currentStep >= 2}
+	<div class="mt-8 flex justify-end">
+		<LicenceNotice />
+	</div>
 {/if}
 
 <!-- Navigation Buttons for Add Mode -->

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { _ } from '#lib/i18n/index.js';
-	import type { Product } from '#lib/api.js';
+	import { taxonomySuggester, type Product } from '#lib/api.js';
 
 	import TagsString from '#lib/ui/inputs/TagsString.svelte';
 	import InfoTooltip from '../InfoTooltip.svelte';
@@ -63,9 +63,9 @@
 	<!-- Manufacturing Places -->
 	<div class="form-control w-full">
 		<label class="label" for="manufacturing_places">
-			<span class="label-text flex items-center gap-2 text-sm font-medium sm:text-base"
-				>{$_('product.edit.manufacturing_places')}</span
-			>
+			<span class="label-text flex items-center gap-2 text-sm font-medium sm:text-base">
+				{$_('product.edit.manufacturing_places')}
+			</span>
 			<InfoTooltip
 				text={$_('product.edit.tooltips.manufacturing_places', {
 					default:
@@ -117,7 +117,7 @@
 		</label>
 		<TagsString
 			tagsString={product.emb_codes ?? ''}
-			autocomplete={[]}
+			getSuggestions={taxonomySuggester(fetch, 'emb_codes')}
 			placeholder={$_('product.edit.traceability_examples', {
 				default: 'Examples: FR 38.012.001 CE, ES 12.03456/B CE, IT 1234 L CE'
 			})}

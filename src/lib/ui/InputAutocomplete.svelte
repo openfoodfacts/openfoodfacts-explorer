@@ -13,6 +13,8 @@
 		buttonAriaLabel?: string;
 		Icon?: ComponentType;
 		inline?: boolean;
+		emptyText?: string;
+		onEscape?: () => void;
 	}
 
 	let {
@@ -23,7 +25,9 @@
 		buttonTitle = $_('product.edit.add_language', { default: 'Add a language' }),
 		buttonAriaLabel = $_('product.edit.add_language', { default: 'Add a language' }),
 		Icon = IconMdiPlus,
-		inline = false
+		inline = false,
+		emptyText = $_('product.edit.no_languages_found'),
+		onEscape
 	}: Props = $props();
 
 	let searchQuery = $state('');
@@ -101,9 +105,11 @@
 				autoCompleteIndex -= 1;
 			}
 		} else if (event.key === 'Escape') {
+			event.preventDefault();
 			searchQuery = '';
 			autoCompleteIndex = -1;
 			showInput = false;
+			onEscape?.();
 		}
 	}
 </script>
@@ -123,9 +129,10 @@
 		<li>
 			<button
 				type="button"
-				class="w-full cursor-pointer bg-base-100 px-4 py-2 text-left text-xs text-base-content transition-colors duration-150 hover:bg-primary hover:text-primary-content focus:bg-primary focus:text-primary-content sm:text-sm"
-				class:bg-primary={autoCompleteIndex === idx}
-				class:text-primary-content={autoCompleteIndex === idx}
+				class={[
+					'w-full cursor-pointer bg-base-100 px-4 py-2 text-left text-xs text-base-content transition-colors duration-150 hover:bg-primary hover:text-primary-content focus:bg-primary focus:text-primary-content sm:text-sm',
+					{ 'bg-primary text-primary-content': autoCompleteIndex === idx }
+				]}
 				onclick={(e) => {
 					e.preventDefault();
 					onselect(item);
@@ -171,7 +178,7 @@
 		{#if inline}
 			{#if filteredItems.length === 0}
 				<p class="mt-4 text-center text-sm opacity-70 sm:text-base">
-					{$_('product.edit.no_languages_found')}
+					{emptyText}
 				</p>
 			{:else}
 				<div
@@ -181,9 +188,10 @@
 					{#each filteredItems as item, idx (item.code || idx)}
 						<button
 							type="button"
-							class="btn h-auto w-full justify-start btn-ghost py-2 text-left text-xs font-normal normal-case btn-sm sm:text-sm"
-							class:bg-primary={autoCompleteIndex === idx}
-							class:text-primary-content={autoCompleteIndex === idx}
+							class={[
+								'btn h-auto w-full justify-start btn-ghost py-2 text-left text-xs font-normal normal-case btn-sm sm:text-sm',
+								{ 'bg-primary text-primary-content': autoCompleteIndex === idx }
+							]}
 							onclick={() => {
 								onselect(item);
 								searchQuery = '';

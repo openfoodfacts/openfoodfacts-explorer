@@ -27,7 +27,7 @@
 <div class="flex flex-col gap-4 md:flex-row">
 	<div class="flex grow flex-col gap-2">
 		{#each groupEl.panel_ids as id, index (`${index}:${id}`)}
-			{@const panel = panels[id]}
+			{const panel = $derived(panels[id])}
 			{#if panel != null}
 				<Panel {panel} {panels} {id} productCode={code} />
 			{/if}
@@ -35,7 +35,7 @@
 	</div>
 
 	{#if groupEl.image != null && previewImageUrl != null}
-		{@const parsedImageId = Number(groupEl.image.id)}
+		{const parsedImageId = $derived(Number(groupEl.image.id))}
 		<div class="md:max-w-64">
 			<ImageButton
 				src={previewImageUrl}
