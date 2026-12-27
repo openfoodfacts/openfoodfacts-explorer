@@ -106,8 +106,10 @@
 						</div>
 					{/if}
 					<div
-						class="h-full w-full transition-opacity duration-200"
-						class:opacity-0={isImageLoading}
+						class={[
+							'h-full w-full transition-opacity duration-200',
+							{ 'opacity-0': isImageLoading }
+						]}
 					>
 						<ResizableImage
 							src={image.url}

@@ -46,11 +46,11 @@
 	<div
 		class={[
 			'grid grid-cols-1 gap-2',
-			tiles.length === 2 ? 'sm:grid-cols-2' : tiles.length > 2 ? 'sm:grid-cols-3' : ''
+			{ 'sm:grid-cols-2': tiles.length === 2, 'sm:grid-cols-3': tiles.length > 2 }
 		]}
 	>
 		{#each tiles as tile (tile.id)}
-			{@const addAction = getAddAction(tile)}
+			{const addAction = $derived(getAddAction(tile))}
 			<div
 				class={[
 					'flex items-center gap-3 rounded-box p-3 sm:block',
