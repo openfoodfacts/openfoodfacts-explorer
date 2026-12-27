@@ -205,10 +205,10 @@ test.describe('image viewer pan', () => {
 				})
 			);
 		});
-		expect(
-			await readTranslation(image),
-			'mouse move during a touch drag must not pan'
-		).toEqual({ x: 40, y: 0 });
+		expect(await readTranslation(image), 'mouse move during a touch drag must not pan').toEqual({
+			x: 40,
+			y: 0
+		});
 		await expect(container, 'touch drag must stay active').toHaveClass(/cursor-grabbing/);
 
 		// Next touch move continues from the real touch position, not from the stray mouse coords.
