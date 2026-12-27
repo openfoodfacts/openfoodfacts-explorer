@@ -4,9 +4,9 @@
 	import { page } from '$app/state';
 	import IconMdiCrop from '@iconify-svelte/mdi/crop';
 	import IconMdiImagePlus from '@iconify-svelte/mdi/image-plus';
+	import IconMdiImageRemove from '@iconify-svelte/mdi/image-remove';
 
-	import type { Product, ProductImage } from '#lib/api.js';
-	import { PRODUCT_IMAGE_URL } from '#lib/const.js';
+	import { getProductImageUrl, type Product, type ProductImage } from '#lib/api/product.js';
 	import { getImageFieldName } from '#lib/utils.js';
 	import type { ImageEditData } from '#lib/utils/imageEdit.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
@@ -51,8 +51,6 @@
 		return null;
 	});
 
-	const barcodePath = $derived(product.code.replace(/^(...)(...)(...)(.*)$/, '$1/$2/$3/$4'));
-
 	const selectableImages = $derived.by((): ProductImage[] => {
 		const images = product.images ?? {};
 		const result: ProductImage[] = [];
@@ -66,8 +64,8 @@
 			const sizes = 'sizes' in value && value.sizes ? value.sizes : undefined;
 			const url =
 				sizes && '400' in sizes && sizes['400']
-					? PRODUCT_IMAGE_URL(`${barcodePath}/${key}.400.jpg`)
-					: '';
+					? getProductImageUrl(product.code, key, images)
+					: null;
 			if (!url) continue;
 			result.push({
 				typeId: 'other',
@@ -91,11 +89,13 @@
 
 	async function openCropDialog() {
 		if (!imageUrl || selectedImgId == null) return;
+		const rawUrl = getProductImageUrl(product.code, String(selectedImgId), product.images ?? {});
+		if (!rawUrl) return;
 		editingImage = {
 			typeId: imageType,
 			type: imageType,
 			imgid: selectedImgId,
-			url: PRODUCT_IMAGE_URL(`${barcodePath}/${selectedImgId}.400.jpg`),
+			url: rawUrl,
 			alt,
 			uploaded_t: 0,
 			uploader: ''
@@ -105,6 +105,7 @@
 	}
 
 	async function handleSelectImage(image: ProductImage) {
+		if (isSaving) return;
 		isSaving = true;
 		try {
 			const ok = await selectProductImage(product.code, imageType, language, image.imgid, toast, {
@@ -118,7 +119,7 @@
 	}
 
 	async function handleSaveCrop(data: ImageEditData) {
-		if (!editingImage) return;
+		if (!editingImage || isSaving) return;
 		isSaving = true;
 		try {
 			const ok = await cropProductImage(
@@ -143,6 +144,7 @@
 	}
 
 	async function handleUnselect() {
+		if (isSaving) return;
 		isSaving = true;
 		try {
 			const ok = await unselectProductImage(product.code, imageType, language, toast, {
@@ -189,6 +191,15 @@
 					<span>{$_('product.edit.images.select_image', { default: 'Select image' })}</span>
 				</button>
 			{/if}
+			<button
+				type="button"
+				class="btn btn-outline btn-sm"
+				disabled={isSaving}
+				onclick={handleUnselect}
+			>
+				<IconMdiImageRemove class="h-4 w-4" aria-hidden="true" />
+				<span>{$_('product.edit.images.unselect_image', { default: 'Unselect image' })}</span>
+			</button>
 		</div>
 	</div>
 {:else}
