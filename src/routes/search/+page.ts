@@ -12,19 +12,6 @@ import {
 	MAX_PRODUCTS_PER_REQUEST
 } from '#lib/api/bulk-product-details.js';
 
-/**
- * Normalizes a 12-digit UPC-A search query to its 13-digit zero-prefixed EAN-13 form.
- */
-export function _normalizeBarcodeQuery(query: string): string | null {
-	const trimmed = query.trim();
-	if (!/^\d{12}$/.test(trimmed)) {
-		return null;
-	}
-
-	const barcode = Gs1Barcode.parse(trimmed);
-	return barcode?.isUPC() ? `0${trimmed}` : null;
-}
-
 /** Returns the number of prices for each barcode, using one Prices API request per 100 codes. */
 async function getPrices(
 	baseFetch: typeof fetch,
@@ -69,15 +56,10 @@ export const load: PageLoad = async ({ fetch, url }) => {
 		error(400, 'Missing query parameter');
 	}
 
-	// If the code is an EAN13 code, we can directly fetch the product
+	// If the code is an EAN13 or UPC-A code, we can directly fetch the product
 	// The digits-only check keeps GS1 Digital Link URLs, which the parser also accepts, as searches
-	if (/^\d{13}$/.test(query) && Gs1Barcode.parse(query)) {
-		redirect(308, resolveForUrl(url, '/products/[barcode]', { barcode: query }));
-	}
-
-	const normalizedBarcode = _normalizeBarcodeQuery(query);
-	if (normalizedBarcode !== null) {
-		redirect(308, resolveForUrl(url, '/products/[barcode]', { barcode: normalizedBarcode }));
+	if (/^\d{12,13}$/.test(query) && Gs1Barcode.parse(query)) {
+		redirect(308, resolveForUrl(url, '/products/[barcode]', { barcode: query.padStart(13, '0') }));
 	}
 
 	const rawPage = url.searchParams.get('page') || '1';
@@ -91,6 +73,7 @@ export const load: PageLoad = async ({ fetch, url }) => {
 	if (requestedPage < 1 || requestedPageSize < 1) {
 		error(400, 'Page and page size must be positive');
 	}
+
 	// Product details are fetched in one request, so do not ask for more results than it can return
 	const pageSize = Math.min(requestedPageSize, MAX_PRODUCTS_PER_REQUEST);
 

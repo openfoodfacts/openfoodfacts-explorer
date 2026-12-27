@@ -104,6 +104,32 @@ describe('search page loader', () => {
 		);
 	});
 
+	it('redirects a valid 12-digit UPC-A query to its 13-digit product page', async () => {
+		await expect(load(makeEvent('q=049000028911'))).rejects.toMatchObject({
+			status: 308,
+			location: '/world-en/products/0049000028911'
+		});
+		expect(compatSearch).not.toHaveBeenCalled();
+	});
+
+	it('searches for 12 digits with a wrong checksum', async () => {
+		mockSearchResponse(1);
+		await load(makeEvent('q=049000028912'));
+
+		expect(compatSearch).toHaveBeenCalledWith(
+			fetch,
+			expect.objectContaining({ q: '049000028912' })
+		);
+	});
+
+	it('searches for a GS1 Digital Link URL containing a UPC-A', async () => {
+		const digitalLink = 'https://example.com/01/049000028911';
+		mockSearchResponse(1);
+		await load(makeEvent(`q=${encodeURIComponent(digitalLink)}`));
+
+		expect(compatSearch).toHaveBeenCalledWith(fetch, expect.objectContaining({ q: digitalLink }));
+	});
+
 	it('forwards sort_by values outside SORT_OPTIONS as-is', async () => {
 		mockSearchResponse(1);
 		await load(makeEvent('q=chocolate&sort_by=nutriscore_score'));
