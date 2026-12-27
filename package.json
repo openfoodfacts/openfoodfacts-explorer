@@ -107,7 +107,7 @@
 	"dependencies": {
 		"@openfoodfacts/openfoodfacts-webcomponents": "^1.21.0",
 		"@opentelemetry/api": "^1.10.0",
-		"@sentry/sveltekit": "^10.78.0",
+		"@sentry/sveltekit": "^11.29.0",
 		"@webcomponents/webcomponentsjs": "^2.8.1",
 		"barcode-detector": "^3.2.6",
 		"csv-stringify": "^6.9.0",
