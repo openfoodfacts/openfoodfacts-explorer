@@ -18,12 +18,18 @@
 		updateBarcode,
 		updatePackagingsV3,
 		deleteProduct,
-		updateObsoleteStatusV3
+		updateObsoleteStatusV3,
+		toNutritionForm,
+		toInputSetUpdates,
+		applyUpdates,
+		updateNutritionV3,
+		NUTRITION_COLUMNS
 	} from '#lib/api.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { getLanguageCode } from '#lib/settings.js';
 	import EditProductForm from '#lib/ui/EditProductForm.svelte';
 	import AddProductForm from '#lib/ui/AddProductForm.svelte';
+	import SavingDialog from '#lib/ui/SavingDialog.svelte';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
 	import { userInfo } from '#lib/stores/user.js';
 
@@ -212,11 +218,18 @@
 	// svelte-ignore state_referenced_locally
 	let product = $state<Product>(createProductStore(data));
 
+	const loadedNutrition = () => toNutritionForm(data.inputSets);
+	let nutrition = $state(loadedNutrition());
+	// What the server holds: the edits are compared against this, also when saving again
+	let savedNutrition = loadedNutrition();
+
 	$effect(() => {
 		const currentBarcode = page.params.barcode;
 		untrack(() => {
 			if (product.code !== currentBarcode) {
 				product = createProductStore(data);
+				nutrition = loadedNutrition();
+				savedNutrition = loadedNutrition();
 			}
 		});
 	});
@@ -237,6 +250,8 @@
 	);
 
 	let isSubmitting = $state(false);
+	// Saving the form, as opposed to the moderator actions that also set isSubmitting
+	let isSaving = $state(false);
 	let productNotFound = $derived(data.state.status === 'empty');
 
 	async function handleBarcodeCorrection(newCode: string) {
@@ -295,38 +310,28 @@
 		}
 	}
 
-	// Initialize nutriments object if it doesn't exist
-	function ensureNutriments() {
-		if (!product.nutriments) {
-			product.nutriments = {} as Nutriments;
-		}
-	}
-
-	// Handle nutriment value changes
-	function updateNutriment(key: string, value: number | string) {
-		ensureNutriments();
-
-		product = {
-			...product,
-			nutriments: { ...product.nutriments, [key]: value }
-		};
-	}
-
-	function handleNutrimentInput(e: Event, key: string) {
-		const target = e.currentTarget as HTMLInputElement;
-		updateNutriment(key, target.value !== '' ? Number(target.value) : '');
-	}
-
 	async function submit() {
 		isSubmitting = true;
+		isSaving = true;
 		const commentValue = comment;
+		// Navigating to another product replaces the form state while the requests are running
+		const saving = product;
+		const form = nutrition;
+		const originalObsolete = 'product' in data.state ? data.state.product?.obsolete : undefined;
+		let baseline = savedNutrition;
+		const keepBaseline = (next: typeof baseline) => {
+			baseline = next;
+			if (form === nutrition) savedNutrition = next;
+		};
 		trackOffEvent('contribution', 'edit_started');
 
 		try {
 			console.group('Product added/edited');
-			console.debug('Submitting', product);
+			console.debug('Submitting', saving);
 			const submittedOk = await addOrEditProductV2(fetch, {
-				...product,
+				...saving,
+				// Nutrition is saved separately through the v3 API below
+				nutriments: undefined as unknown as Nutriments,
 				comment: commentValue
 			});
 			console.debug('Submitted successfully: ', submittedOk);
@@ -338,23 +343,50 @@
 				return;
 			}
 
+			// The v2 save has just deleted the values the server held, so a retry has to send them all
+			if (saving.no_nutrition_data) {
+				// Show the columns that held values, or unticking the box would not send them
+				for (const column of NUTRITION_COLUMNS) {
+					if (Object.keys(baseline[column]).length > 0) form.shown[column] = true;
+				}
+				keepBaseline({ ...baseline, hundred: {}, serving: {} });
+			}
+
+			const nutritionUpdates = toInputSetUpdates(baseline, form);
+			if (!saving.no_nutrition_data && nutritionUpdates.length > 0) {
+				const nutritionResult = await updateNutritionV3(fetch, saving.code, nutritionUpdates);
+				if (nutritionResult.error) {
+					trackOffEvent('contribution', 'edit_failed');
+					console.error(nutritionResult.error);
+					console.groupEnd();
+					toastCtx.error($_('product.edit.toast.save_error'));
+					return;
+				}
+				// A later step can still fail and leave the user on the form
+				keepBaseline(applyUpdates(baseline, nutritionUpdates));
+				if (nutritionUpdates.some((update) => update.per !== 'serving')) {
+					form.basisFixed = true;
+				}
+			}
+
 			// Submit packaging data via V3 API
-			const packagingTextField = `packaging_text_${product.lang || 'en'}` as keyof Product;
-			const packagingText = product[packagingTextField] as unknown as string;
-			if ((product.packagings && product.packagings.length > 0) || packagingText) {
+			const packagingTextField = `packaging_text_${saving.lang || 'en'}` as keyof Product;
+			const packagingText = saving[packagingTextField] as unknown as string;
+			if ((saving.packagings && saving.packagings.length > 0) || packagingText) {
 				console.group('Packaging update (V3)');
 				console.debug('Submitting packaging data');
 				const packResult = await updatePackagingsV3(
 					fetch,
-					product.code,
-					product.packagings || [],
-					product.packagings_complete,
+					saving.code,
+					saving.packagings || [],
+					saving.packagings_complete,
 					packagingText
 				);
 				if (packResult.error) {
 					trackOffEvent('contribution', 'edit_failed');
 					console.error('Packaging update failed:', packResult.error);
 					console.groupEnd();
+					toastCtx.error($_('product.edit.toast.save_error'));
 					return;
 				} else {
 					console.debug('Packaging updated successfully');
@@ -363,14 +395,13 @@
 			}
 
 			// Submit obsolete status via V3 API if it changed
-			const originalObsolete = 'product' in data.state ? data.state.product?.obsolete : undefined;
-			if (product.obsolete !== originalObsolete) {
+			if (saving.obsolete !== originalObsolete) {
 				console.group('Obsolete update (V3)');
 				console.debug('Submitting obsolete status');
 				const obsResult = await updateObsoleteStatusV3(
 					fetch,
-					product.code,
-					product.obsolete === 'on' ? 'on' : ''
+					saving.code,
+					saving.obsolete === 'on' ? 'on' : ''
 				);
 				if (obsResult.error) {
 					trackOffEvent('contribution', 'edit_failed');
@@ -386,7 +417,7 @@
 					trackOffEvent(
 						'contribution',
 						'obsolete_status_updated',
-						product.obsolete === 'on' ? 'on' : 'off'
+						saving.obsolete === 'on' ? 'on' : 'off'
 					);
 				}
 				console.groupEnd();
@@ -394,7 +425,8 @@
 
 			toastCtx.success($_('product.edit.toast.save_success'));
 			trackOffEvent('contribution', 'edit_succeeded');
-			goto('/products/' + product.code, {
+			// Awaited so that the page stays blocked until the product page replaces it
+			await goto('/products/' + saving.code, {
 				state: { currentStep: 0 }
 			});
 		} catch (err) {
@@ -403,6 +435,7 @@
 			toastCtx.error($_('product.edit.toast.save_error'));
 		} finally {
 			isSubmitting = false;
+			isSaving = false;
 		}
 	}
 
@@ -541,6 +574,8 @@
 	</div>
 {/if}
 
+<SavingDialog open={isSaving} />
+
 <div class="space-y-8">
 	<!-- Super Title -->
 	<div class="mt-4 mb-6 space-y-2 pt-2 text-center sm:mt-6">
@@ -581,7 +616,7 @@
 			{submit}
 			{storeNames}
 			{units}
-			{handleNutrimentInput}
+			bind:nutrition
 			{allergenNames}
 			disableSubmit={dev && !$userInfo}
 		/>
@@ -589,7 +624,7 @@
 		<EditProductForm
 			bind:comment
 			bind:product
-			{handleNutrimentInput}
+			bind:nutrition
 			{isSubmitting}
 			{getIngredientsImage}
 			{getNutritionImage}

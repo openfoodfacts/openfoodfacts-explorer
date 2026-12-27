@@ -1,4 +1,7 @@
-import type { Product } from '#lib/api.js';
+import type { FormNutrient, HundredBasis } from '#lib/api.js';
+
+/** The values declared per 100 g or 100 ml, by nutrient id */
+type Nutrients = Record<string, FormNutrient>;
 
 export type IssueSeverity = 'warning' | 'error';
 
@@ -11,7 +14,7 @@ export type Issue = {
 
 type ServingSizeValidationResult = 'valid' | 'missing-number' | 'missing-unit' | 'unknown-unit';
 
-type AnalysisFunc = (product: Product) => Issue[];
+type AnalysisFunc = (nutrients: Nutrients) => Issue[];
 
 // Match numeric tokens so we can inspect the surrounding text for units.
 const NUMBER_PATTERN = /\.\d+|\d+(?:[,.]\d+)?/g;
@@ -55,18 +58,14 @@ type GramAmount = { kind: 'grams'; grams: number } | { kind: 'missing' } | { kin
  * Converts nutrient values to grams before comparison.
  * Missing units are treated as grams, while unsupported units are skipped.
  */
-function gramAmount(product: Product, field: string): GramAmount {
-	const nutriments = product.nutriments as Record<string, unknown> | undefined;
-	const value = nutrimentNumber(nutriments?.[field]);
+function gramAmount(nutrients: Nutrients, field: string): GramAmount {
+	const value = nutrimentNumber(nutrients[field]?.value_string);
 
 	if (value == null) {
 		return { kind: 'missing' };
 	}
 
-	const rawUnit = String(nutriments?.[`${field}_unit`] ?? '')
-		.trim()
-		.toLowerCase()
-		.replace('μ', 'µ');
+	const rawUnit = (nutrients[field]?.unit ?? '').trim().toLowerCase().replace('μ', 'µ');
 	const factor = rawUnit === '' ? 1 : GRAMS_PER_UNIT[rawUnit];
 
 	if (factor != null) {
@@ -88,13 +87,13 @@ function gramAmount(product: Product, field: string): GramAmount {
  * Missing values count as zero, which is how the aggregate checks have always treated them.
  */
 function allGramAmounts(
-	product: Product,
+	nutrients: Nutrients,
 	fields: readonly string[]
 ): Record<string, number> | null {
 	const amounts: Record<string, number> = {};
 
 	for (const field of fields) {
-		const amount = gramAmount(product, field);
+		const amount = gramAmount(nutrients, field);
 
 		if (amount.kind === 'unknown-unit') {
 			return null;
@@ -167,12 +166,10 @@ export function getServingSizeValidationResult(
 	return 'missing-unit';
 }
 
-const energyMismatchAnalysis: AnalysisFunc = (product) => {
+const energyMismatchAnalysis: AnalysisFunc = (nutrients) => {
 	const kcalToKjFactor = 4.184;
-	const energyKj = nutrimentNumber(
-		product.nutriments?.['energy-kj_100g'] ?? product.nutriments?.['energy_100g']
-	);
-	const energyKcal = nutrimentNumber(product.nutriments?.['energy-kcal_100g']);
+	const energyKj = nutrimentNumber(nutrients['energy-kj']?.value_string);
+	const energyKcal = nutrimentNumber(nutrients['energy-kcal']?.value_string);
 
 	if (energyKj == null || energyKcal == null) {
 		return [];
@@ -201,8 +198,14 @@ const energyMismatchAnalysis: AnalysisFunc = (product) => {
 	return [];
 };
 
-const energyFromMacronutrientsAnalysis: AnalysisFunc = (product) => {
-	const macros = allGramAmounts(product, ['proteins', 'carbohydrates', 'fat', 'fibers', 'alcohol']);
+const energyFromMacronutrientsAnalysis: AnalysisFunc = (nutrients) => {
+	const macros = allGramAmounts(nutrients, [
+		'proteins',
+		'carbohydrates',
+		'fat',
+		'fiber',
+		'alcohol'
+	]);
 
 	// A macro with an unknown unit makes the calculated energy meaningless.
 	if (macros == null) {
@@ -213,14 +216,12 @@ const energyFromMacronutrientsAnalysis: AnalysisFunc = (product) => {
 		macros.proteins * 4 +
 		macros.carbohydrates * 4 +
 		macros.fat * 9 +
-		macros.fibers * 2 +
+		macros.fiber * 2 +
 		macros.alcohol * 7;
 
-	let energyKcal = nutrimentNumber(product.nutriments?.['energy-kcal_100g']);
+	let energyKcal = nutrimentNumber(nutrients['energy-kcal']?.value_string);
 	if (energyKcal == null) {
-		const energyKj = nutrimentNumber(
-			product.nutriments?.['energy-kj_100g'] ?? product.nutriments?.['energy_100g']
-		);
+		const energyKj = nutrimentNumber(nutrients['energy-kj']?.value_string);
 		if (energyKj != null) {
 			energyKcal = energyKj / 4.184;
 		}
@@ -250,12 +251,12 @@ const energyFromMacronutrientsAnalysis: AnalysisFunc = (product) => {
 	return [];
 };
 
-const sumOfMacroLessThan100g: AnalysisFunc = (product) => {
-	const macros = allGramAmounts(product, [
+const sumOfMacroLessThan100g: AnalysisFunc = (nutrients) => {
+	const macros = allGramAmounts(nutrients, [
 		'proteins',
 		'carbohydrates',
 		'fat',
-		'fibers',
+		'fiber',
 		'alcohol',
 		'salt'
 	]);
@@ -269,7 +270,7 @@ const sumOfMacroLessThan100g: AnalysisFunc = (product) => {
 		macros.proteins +
 		macros.carbohydrates +
 		macros.fat +
-		macros.fibers +
+		macros.fiber +
 		macros.alcohol +
 		macros.salt;
 
@@ -279,7 +280,7 @@ const sumOfMacroLessThan100g: AnalysisFunc = (product) => {
 				severity: 'error',
 				title: 'Sum of macronutrients exceeds 100g',
 				desc:
-					`The total of proteins, carbohydrates, fat, fibers, alcohol, and salt is` +
+					`The total of proteins, carbohydrates, fat, fiber, alcohol, and salt is` +
 					` ${total.toFixed(2)}g per 100g of product, which exceeds` +
 					` the maximum of 100g.`,
 				field: 'all'
@@ -289,19 +290,19 @@ const sumOfMacroLessThan100g: AnalysisFunc = (product) => {
 	return [];
 };
 
-const singleFieldLessThan100g: AnalysisFunc = (product) => {
+const singleFieldLessThan100g: AnalysisFunc = (nutrients) => {
 	const issues: Issue[] = [];
 	const fields = [
 		'proteins',
 		'carbohydrates',
 		'fat',
-		'fibers',
+		'fiber',
 		'alcohol',
 		'salt',
 		'sugars'
 	] as const;
 	for (const field of fields) {
-		const amount = gramAmount(product, field);
+		const amount = gramAmount(nutrients, field);
 
 		if (amount.kind !== 'grams' || amount.grams <= 100) {
 			continue;
@@ -317,9 +318,9 @@ const singleFieldLessThan100g: AnalysisFunc = (product) => {
 	return issues;
 };
 
-function sugarsLessThanCarbs(product: Product): Issue[] {
-	const sugars = gramAmount(product, 'sugars');
-	const carbs = gramAmount(product, 'carbohydrates');
+function sugarsLessThanCarbs(nutrients: Nutrients): Issue[] {
+	const sugars = gramAmount(nutrients, 'sugars');
+	const carbs = gramAmount(nutrients, 'carbohydrates');
 
 	if (sugars.kind !== 'grams' || carbs.kind !== 'grams' || sugars.grams <= carbs.grams) {
 		return [];
@@ -340,18 +341,22 @@ function sugarsLessThanCarbs(product: Product): Issue[] {
 	];
 }
 
+/** Checks that the values cannot exceed the quantity they are declared for */
+const massLimitAnalyses: AnalysisFunc[] = [sumOfMacroLessThan100g, singleFieldLessThan100g];
+
 const analysisFunctions: AnalysisFunc[] = [
 	energyMismatchAnalysis,
 	energyFromMacronutrientsAnalysis,
-	sumOfMacroLessThan100g,
-	singleFieldLessThan100g,
+	...massLimitAnalyses,
 	sugarsLessThanCarbs
 ];
 
-export function getNutritionIssues(product: Product): Issue[] {
-	let issues: Issue[] = [];
-	for (const func of analysisFunctions) {
-		issues = issues.concat(func(product));
-	}
-	return issues;
+export function getNutritionIssues(nutrients: Nutrients, basis: HundredBasis = '100g'): Issue[] {
+	// 100 ml of a dense product weighs more than 100 g, so no mass limit applies to it
+	const analyses =
+		basis === '100g'
+			? analysisFunctions
+			: analysisFunctions.filter((analysis) => !massLimitAnalyses.includes(analysis));
+
+	return analyses.flatMap((analysis) => analysis(nutrients));
 }

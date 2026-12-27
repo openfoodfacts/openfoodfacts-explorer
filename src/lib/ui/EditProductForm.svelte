@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { NutritionForm } from '#lib/api.js';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import ImagesStep from './edit-product-steps/ImagesStep.svelte';
@@ -105,7 +106,7 @@
 		onCorrectBarcode: (newCode: string) => Promise<void>;
 		onDeleteProduct?: (comment: string) => Promise<void>;
 		comment: string;
-		handleNutrimentInput: (e: Event, key: string) => void;
+		nutrition: NutritionForm;
 
 		// Language
 
@@ -127,7 +128,7 @@
 	let {
 		product = $bindable(),
 		comment = $bindable(),
-		handleNutrimentInput,
+		nutrition = $bindable(),
 		addLanguage,
 		getIngredientsImage,
 		getNutritionImage,
@@ -338,7 +339,7 @@
 				{$_('product.edit.sections.nutrition')}
 			</div>
 			<div class="collapse-content">
-				<NutritionStep bind:product {units} {getNutritionImage} {handleNutrimentInput} editMode />
+				<NutritionStep bind:product {units} {getNutritionImage} bind:nutrition editMode />
 			</div>
 		</div>
 
@@ -446,12 +447,8 @@
 		class="btn w-full text-sm btn-primary sm:w-auto sm:text-base"
 		onclick={submit}
 		disabled={isSubmitting || disableSubmit}
-		aria-busy={isSubmitting}
 		type="button"
 	>
-		{#if isSubmitting}
-			<span class="loading mr-2 loading-xs loading-spinner sm:loading-sm" aria-hidden="true"></span>
-		{/if}
 		{$_('product.edit.save_btn')}
 	</button>
 </div>

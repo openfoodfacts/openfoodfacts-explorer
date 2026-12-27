@@ -6,7 +6,11 @@ const { getProductV3, getTaxo } = vi.hoisted(() => ({
 	getTaxo: vi.fn().mockResolvedValue({})
 }));
 
-vi.mock('#lib/api.js', () => ({ createProductsApi: () => ({ getProductV3 }), getTaxo }));
+vi.mock('#lib/api.js', () => ({
+	createProductsApi: () => ({ getProductV3 }),
+	getNutritionInputSets: vi.fn().mockResolvedValue([]),
+	getTaxo
+}));
 vi.mock('#lib/settings.js', () => ({
 	preferences: writable({ locale: 'en-US', country: 'world' }),
 	getLanguageCode: () => 'en'

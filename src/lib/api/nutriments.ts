@@ -44,11 +44,11 @@ export type Nutriments = {
 	fat_serving: number;
 	fat_unit: string;
 	fat_value: number;
-	fibers: number;
-	fibers_100g: number;
-	fibers_serving: number;
-	fibers_unit: string;
-	fibers_value: number;
+	fiber: number;
+	fiber_100g: number;
+	fiber_serving: number;
+	fiber_unit: string;
+	fiber_value: number;
 
 	'fruits-vegetables-nuts-estimate-from-ingredients_100g': number;
 	'fruits-vegetables-nuts-estimate-from-ingredients_serving': number;
@@ -94,7 +94,7 @@ export const NUTRIENTS = [
 	'saturated-fat',
 	'carbohydrates',
 	'sugars',
-	'fibers'
+	'fiber'
 ] as const;
 
 export type NutrientKey = (typeof NUTRIENTS)[number];

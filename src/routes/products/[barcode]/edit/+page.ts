@@ -12,6 +12,7 @@ import {
 	type Unit,
 	type Allergen,
 	createProductsApi,
+	getNutritionInputSets,
 	type ProductStateFailure
 } from '#lib/api.js';
 import { ERR_EDIT_FOOD_ONLY, type ProductStateResponse } from '#lib/api/errorUtils.js';
@@ -83,6 +84,8 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
 		error(403, ERR_EDIT_FOOD_ONLY);
 	}
 
+	const inputSets = isNotFound ? [] : await getNutritionInputSets(fetch, params.barcode);
+
 	const [categories, labels, brands, stores, origins, countries, units, allergens] =
 		await Promise.all([
 			getTaxo<Category>('categories', fetch, productType),
@@ -110,6 +113,7 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
 				product: null,
 				errors: stateErrors ?? parsedError?.errors ?? []
 			},
+			inputSets,
 			categories,
 			labels,
 			brands,
@@ -124,6 +128,7 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
 	return {
 		logoutRedirect,
 		state: productState!,
+		inputSets,
 		categories,
 		labels,
 		brands,
