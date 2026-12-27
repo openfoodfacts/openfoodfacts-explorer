@@ -23,6 +23,10 @@ const DEFAULT_QUANTITY_INCREMENT = 100;
 
 export const calculatorItems = persisted<CalculatorItem[]>('nutritionCalculatorItems', []);
 
+// The saved items are only read from localStorage on subscribe, while an update without any
+// subscriber starts from [] and overwrites them. Stay subscribed, as the panel is usually closed.
+calculatorItems.subscribe(() => {});
+
 export const isCalculatorOpen = writable<boolean>(false);
 
 export function addItemToCalculator(item: CalculatorItem) {
