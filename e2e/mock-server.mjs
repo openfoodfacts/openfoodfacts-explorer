@@ -12,6 +12,39 @@ const PORT = Number(process.env.MOCK_PORT ?? 4010);
 const fixture = (name) =>
 	JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
 
+// Products of the user facets. Like the real API, only the requested fields are returned,
+// 20 products per page by default, and an empty list is a 404 with a normal JSON body.
+const USER_FACET = /^\/facets\/(contributors|editors|photographers)\/e2e-[a-z0-9-]+\.json$/;
+const USER_FACET_COUNTS = { contributors: 3, editors: 60, photographers: 0 };
+
+const userFacet = (url) => {
+	const count = USER_FACET_COUNTS[USER_FACET.exec(url.pathname)[1]];
+	const page = Number(url.searchParams.get('page') ?? 1);
+	const pageSize = Number(url.searchParams.get('page_size') ?? 20);
+	const fields = url.searchParams.get('fields')?.split(',');
+
+	// Facet lists never contain knowledge panels, which are most of the recorded product
+	const { knowledge_panels: _, ...product } = fixture('product-rich').product;
+	const products = [];
+	for (let n = (page - 1) * pageSize + 1; n <= Math.min(page * pageSize, count); n++) {
+		const full = { ...product, code: String(n), product_name: `Product ${n}` };
+		products.push(
+			fields ? Object.fromEntries(fields.filter((f) => f in full).map((f) => [f, full[f]])) : full
+		);
+	}
+	return { count, page, page_count: products.length, page_size: pageSize, products };
+};
+
+// Users whose edited list fails while their other lists load. Only a 404 with a count of 0 and
+// no products is an empty list, so each of these differs from it in one way.
+const FAILING_EDITOR_LISTS = {
+	'e2e-server-error': { status: 503, body: { count: 0, products: [] } },
+	'e2e-404-no-list': { status: 404, body: { count: 0 } },
+	'e2e-404-no-count': { status: 404, body: { products: [] } },
+	'e2e-404-count': { status: 404, body: { count: 3, products: [] } },
+	'e2e-404-products': { status: 404, body: { count: 0, products: [{ code: '1' }] } }
+};
+
 // Route table: first match wins. Barcodes select the fixture.
 const routes = [
 	{
@@ -27,6 +60,20 @@ const routes = [
 		// The real API answers 404 for unknown barcodes
 		status: 404,
 		body: () => fixture('product-not-found')
+	},
+	...Object.entries(FAILING_EDITOR_LISTS).map(([user, { status, body }]) => ({
+		match: (url) => url.pathname === `/facets/editors/${user}.json`,
+		status,
+		body: () => body
+	})),
+	{
+		match: (url) => USER_FACET.test(url.pathname) && userFacet(url).count === 0,
+		status: 404,
+		body: userFacet
+	},
+	{
+		match: (url) => USER_FACET.test(url.pathname),
+		body: userFacet
 	},
 	{
 		match: (url) => url.pathname.startsWith('/search') || url.pathname.startsWith('/cgi/search'),
