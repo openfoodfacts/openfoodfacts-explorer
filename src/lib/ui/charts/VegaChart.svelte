@@ -1,26 +1,21 @@
 <script lang="ts">
 	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
-	import type { Spec } from 'vega';
+	import type { Spec, View } from 'vega';
 	import type { TopLevelSpec } from 'vega-lite';
 
 	import * as compat from '#lib/compat.js';
+	import { patchMarksForDarkMode, withReadableBandLabels } from './vega-spec.js';
+	import { findBandAxis, keepLabelsReadable } from './label-fitting.js';
 
-	type Props = { spec: Spec | TopLevelSpec; title?: string };
-	type VegaMarkEncodeEntry = { fill?: { value: string }; stroke?: { value: string } };
-	type VegaMarkEncode = { enter?: VegaMarkEncodeEntry; update?: VegaMarkEncodeEntry };
-
-	type VegaMark = {
-		type: string;
-		encode?: VegaMarkEncode;
-		[key: string]: unknown;
-	};
-
-	let { spec, title }: Props = $props();
+	type Props = { spec: Spec | TopLevelSpec; title?: string; height?: number };
+	let { spec, title, height }: Props = $props();
 	let chartContainer: HTMLDivElement | undefined = $state();
 	let isLoading = $state(true);
 	let error = $state<string | null>(null);
 	let darkMode = $state<boolean | undefined>(undefined);
+	let previousView: View | undefined;
+	let renderToken = 0;
 
 	function getDarkModeConfig() {
 		const style = getComputedStyle(document.documentElement);
@@ -41,51 +36,59 @@
 			view: { stroke: 'transparent' }
 		};
 	}
-	// Vega does not support CSS variables natively. We patch the compiled
-	// spec marks to use the current theme colors from CSS variables,
-	// consistent with getDarkModeConfig().
-	function patchMarksForDarkMode(marks: VegaMark[], primaryColor: string): VegaMark[] {
-		return marks.map((mark) => {
-			const patched: VegaMark = {
-				...mark,
-				encode: {
-					...mark.encode,
-					update: {
-						...mark.encode?.update,
-						fill: { value: primaryColor },
-						stroke: { value: primaryColor }
-					},
-					enter: { ...mark.encode?.enter, fill: { value: primaryColor } }
-				} as VegaMarkEncode
-			};
-			return patched;
-		});
-	}
 
 	async function updateSpec(spec: Spec | TopLevelSpec) {
+		// Only run in the browser with a valid chart container and spec
 		if (!browser || !chartContainer || !spec) return;
 
+		// Increment the render token to track the current render cycle
+		const token = ++renderToken;
+		// Every time we finish an async operation, we check if the token is
+		// stale to avoid race conditions
+		const isStale = () => token !== renderToken;
+
+		// Dynamically import Vega and Vega-Lite
 		const vega = await import('vega');
-		const vegaLite = await import('vega-lite');
+		if (isStale()) return;
 
 		isLoading = true;
 		error = null;
 
-		try {
-			const isVegaLite = spec.$schema?.includes('vega-lite');
+		const isVegaLiteSpec = (spec: Spec | TopLevelSpec): spec is TopLevelSpec =>
+			spec.$schema?.includes('vega-lite') ?? false;
 
-			let compiledSpec = isVegaLite ? vegaLite.compile(spec as TopLevelSpec).spec : (spec as Spec);
+		const compileVegaSpec = async (spec: Spec | TopLevelSpec) => {
+			if (isVegaLiteSpec(spec)) {
+				const vegaLite = await import('vega-lite');
+				return vegaLite.compile(spec).spec;
+			}
+			return spec;
+		};
+
+		try {
+			// Compile the spec to a Vega spec if it's a Vega-Lite spec
+			let compiledSpec = await compileVegaSpec(spec);
+			if (isStale()) return;
+
+			// Override the compiled spec with height and title if provided
+			if (height) compiledSpec = { ...compiledSpec, height };
+			if (title) compiledSpec = { ...compiledSpec, title: undefined };
+
+			// Apply readable band labels to the compiled spec
+			const bandScales = new Set(
+				(compiledSpec.scales ?? []).filter((s) => s.type === 'band').map((s) => s.name)
+			);
+			compiledSpec = withReadableBandLabels(compiledSpec, bandScales);
 
 			if (darkMode) {
 				const style = getComputedStyle(document.documentElement);
 				const primaryColor = style.getPropertyValue('--color-primary').trim();
 
-				const rawMarks = ((compiledSpec as Spec).marks || []) as unknown as VegaMark[];
-				const patchedMarks = patchMarksForDarkMode(rawMarks, primaryColor);
+				const patchedMarks = patchMarksForDarkMode(compiledSpec.marks ?? [], primaryColor);
 
 				compiledSpec = {
 					...compiledSpec,
-					marks: patchedMarks as unknown as Spec['marks'],
+					marks: patchedMarks,
 					config: {
 						...compiledSpec.config,
 						...getDarkModeConfig()
@@ -98,15 +101,29 @@
 				throw new Error('Failed to parse Vega spec');
 			}
 
+			// If there was a previous view, finalize it before creating a new one.
+			previousView?.finalize();
+
+			// Create a new Vega view
 			const view = new vega.View(runtime, {
 				renderer: 'svg',
 				container: chartContainer,
 				hover: true
 			});
+			previousView = view;
 
+			// Render the chart
 			await view.runAsync();
+			if (isStale()) return;
+
+			const bandAxis = findBandAxis(compiledSpec);
+			if (bandAxis) {
+				await keepLabelsReadable(view, bandAxis, isStale);
+				if (isStale()) return;
+			}
 			isLoading = false;
 		} catch (err) {
+			if (isStale()) return;
 			console.error('Chart rendering error:', err);
 			error = err instanceof Error ? err.message : 'Chart failed to load';
 			isLoading = false;
@@ -120,6 +137,8 @@
 		compat.addMediaQueryListener(mediaQuery, handler);
 		return () => {
 			compat.removeMediaQueryListener(mediaQuery, handler);
+			renderToken++;
+			previousView?.finalize();
 		};
 	});
 
@@ -153,7 +172,7 @@
 <style>
 	:global(.vega-chart svg) {
 		width: 100%;
-		height: 200px;
+		height: auto;
 		display: block;
 	}
 </style>

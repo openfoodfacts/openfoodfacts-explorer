@@ -205,24 +205,23 @@
 			{#if !(isStandardType && hasImagesOfType)}
 				<button
 					type="button"
-					class="btn w-full btn-outline btn-xs sm:w-auto sm:btn-sm"
-					class:loading={isUploading}
+					class={['btn w-full btn-outline btn-xs sm:w-auto sm:btn-sm', { loading: isUploading }]}
 					disabled={isUploading}
 					onclick={() => triggerFileInput(inputId)}
 				>
 					{#if isUploading}
 						<span class="loading h-3 w-3 loading-spinner sm:h-4 sm:w-4"></span>
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.uploading', { default: 'Uploading...' })}</span
-						>
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.uploading', { default: 'Uploading...' })}
+						</span>
 					{:else}
 						<IconMdiUpload class="h-3 w-3 sm:h-4 sm:w-4" />
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.upload_type', {
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.upload_type', {
 								values: { type: sectionType.label },
 								default: 'Upload ' + sectionType.label
-							})}</span
-						>
+							})}
+						</span>
 					{/if}
 				</button>
 			{/if}
@@ -234,30 +233,32 @@
 					onclick={() => triggerFileInput(inputId)}
 				>
 					<IconMdiUpload class="h-3 w-3 sm:h-4 sm:w-4" />
-					<span class="text-xs sm:text-sm"
-						>{$_('product.edit.images.replace', { default: 'Replace' })}</span
-					>
+					<span class="text-xs sm:text-sm">
+						{$_('product.edit.images.replace', { default: 'Replace' })}
+					</span>
 				</button>
 				<button
 					type="button"
-					class="btn w-full btn-outline btn-error btn-xs sm:w-auto sm:btn-sm"
-					class:loading={isUnselecting}
+					class={[
+						'btn w-full btn-outline btn-error btn-xs sm:w-auto sm:btn-sm',
+						{ loading: isUnselecting }
+					]}
 					disabled={isUploading || isUnselecting}
 					onclick={() => handleImageUnselect()}
 				>
 					{#if isUnselecting}
 						<span class="loading h-3 w-3 loading-spinner sm:h-4 sm:w-4"></span>
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.unselecting', { default: 'Unselecting...' })}</span
-						>
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.unselecting', { default: 'Unselecting...' })}
+						</span>
 					{:else}
 						<IconMdiImageRemove class="h-3 w-3 sm:h-4 sm:w-4" />
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.unselect_type', {
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.unselect_type', {
 								values: { type: sectionType.label },
 								default: 'Unselect ' + sectionType.label
-							})}</span
-						>
+							})}
+						</span>
 					{/if}
 				</button>
 			{/if}
@@ -268,14 +269,14 @@
 					disabled={isUploading}
 					onclick={() => onToggleExpansion(sectionType.label)}
 				>
-					<span class="text-xs sm:text-sm"
-						>{isExpanded
+					<span class="text-xs sm:text-sm">
+						{isExpanded
 							? $_('product.edit.images.show_less', { default: 'Show Less' })
 							: $_('product.edit.images.see_all', {
 									values: { count: imagesOfType.length },
 									default: 'See All (' + imagesOfType.length + ')'
-								})}</span
-					>
+								})}
+					</span>
 				</button>
 			{/if}
 		</div>
@@ -291,8 +292,10 @@
 	{#if imagesOfType.length > 0}
 		<div class="relative">
 			<div
-				class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-				class:opacity-50={isUploading || isUnselecting}
+				class={[
+					'grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6',
+					{ 'opacity-50': isUploading || isUnselecting }
+				]}
 			>
 				{#each imagesToShow as image (image.url)}
 					<div>
@@ -327,7 +330,10 @@
 								rel="noopener noreferrer"
 								aria-label="Report to NutriPatrol"
 								title="Report to NutriPatrol"
-								onclick={(e) => e.stopPropagation()}
+								onclick={(e) => {
+									e.stopPropagation();
+									trackOffEvent('feature', 'report_problem_opened', 'image_report');
+								}}
 							>
 								<IconMdiFlagOutline class="h-3.5 w-3.5" />
 							</a>
@@ -375,17 +381,17 @@
 				>
 					{#if isSelectingImage}
 						<span class="loading h-3 w-3 loading-spinner sm:h-4 sm:w-4"></span>
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.selecting', { default: 'Selecting...' })}</span
-						>
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.selecting', { default: 'Selecting...' })}
+						</span>
 					{:else}
 						<IconMdiImagePlus class="h-3 w-3 sm:h-4 sm:w-4" />
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.select_type', {
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.select_type', {
 								values: { type: sectionType.label },
 								default: 'Select ' + sectionType.label
-							})}</span
-						>
+							})}
+						</span>
 					{/if}
 				</button>
 			{/if}
