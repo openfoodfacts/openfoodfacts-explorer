@@ -21,12 +21,16 @@
 		type FacetsSelection
 	} from '#lib/search/facet-selection.js';
 	import { extractQuery, parseLuceneFacets, toLuceneString } from '#lib/search/lucene.js';
-	import { personalizedSearch, type AttributeGroup } from '#lib/stores/preferencesStore.js';
+	import {
+		attributesToDefaultPreferences,
+		personalizedSearch,
+		type AttributeGroup
+	} from '#lib/stores/preferencesStore.js';
 	import { personalizeSearchResults } from '#lib/productScoring.js';
 	import Pagination from '#lib/Pagination.svelte';
 	import Metadata from '#lib/Metadata.svelte';
 	import SearchOptionsFooter from '#lib/ui/SearchOptionsFooter.svelte';
-	import VegaChart from '#lib/ui/VegaChart.svelte';
+	import VegaChart from '#lib/ui/charts/VegaChart.svelte';
 	import PreferencesForm from '#lib/ui/preferences/PreferencesForm.svelte';
 
 	import IconMdiChevronDown from '@iconify-svelte/mdi/chevron-down';
@@ -34,15 +38,19 @@
 	import IconMdiChartBar from '@iconify-svelte/mdi/chart-bar';
 	import IconMdiCog from '@iconify-svelte/mdi/cog';
 	import IconMdiDownload from '@iconify-svelte/mdi/download';
+	import IconMdiShareVariant from '@iconify-svelte/mdi/share-variant';
 	import IconMdiDatabase from '@iconify-svelte/mdi/database';
 	import type { PageProps } from './$types';
 	import FacetBar from './FacetBar.svelte';
 	import SearchSidebar from './SearchSidebar.svelte';
 	import ActiveFiltersBar from './ActiveFiltersBar.svelte';
+	import ChartBuilder from './ChartBuilder.svelte';
+	import { sameExceptCharts } from '#lib/search/chart-fields.js';
 	import WcProductCard from '#lib/ui/WcProductCard.svelte';
 	import type { SearchResult } from '#lib/api/search.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { exportSearchResultsCsv } from '#lib/utils/searchCsvExport.js';
+	import { shareContent } from '#lib/utils/webShare.js';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 
 	let { data }: PageProps = $props();
@@ -50,6 +58,13 @@
 	const toastCtx = getToastCtx();
 	let isExportingCsv = $state(false);
 	let isNavigatingToSearch = $derived(navigating.to?.route.id === '/search');
+
+	// Score with the server defaults until the user saves preferences, like the product page.
+	let scoringPreferences = $derived(
+		$personalizedSearch.userPreferences.length > 0
+			? $personalizedSearch.userPreferences
+			: attributesToDefaultPreferences((data.attributeGroups ?? []) as AttributeGroup[])
+	);
 
 	let sortedProducts = $derived.by(() => {
 		if (!searchResult?.hits || searchResult.hits.length === 0 || !data.attributesByCode) return [];
@@ -62,7 +77,7 @@
 		const productsWithAttributes = searchResult.hits.map(associateAttributes);
 		const personalizedResults = personalizeSearchResults(
 			productsWithAttributes,
-			$personalizedSearch.userPreferences,
+			scoringPreferences,
 			$personalizedSearch.classifyProductsEnabled
 		);
 
@@ -142,8 +157,10 @@
 		}
 	}
 
-	beforeNavigate(({ shallow }) => {
+	beforeNavigate(({ shallow, from, to }) => {
 		if (shallow) return;
+		// A chart selection change must not cancel a pending filter update.
+		if (from && to && from.url.href !== to.url.href && sameExceptCharts(from.url, to.url)) return;
 
 		clearPendingTimer();
 	});
@@ -196,6 +213,30 @@
 		trackOffSiteSearch(mainSearchTerm, searchResult.count);
 		if (searchResult.count === 0) trackOffEvent('search', 'no_results');
 	});
+
+	async function shareSearch() {
+		await shareContent(
+			{
+				url: page.url.href,
+				title: $_('search.title', {
+					values: { query: data.query },
+					default: 'Search - {query}'
+				}),
+				text: $_('search.share_text', {
+					values: { query: mainSearchTerm },
+					default: 'Check out these search results on Open Food Facts: {query}'
+				})
+			},
+			{
+				onClipboard: () =>
+					toastCtx.success(
+						$_('product.toast.copied_link', { default: 'Link copied to clipboard!' })
+					),
+				onError: () =>
+					toastCtx.error($_('product.toast.failed_copy', { default: 'Failed to copy link' }))
+			}
+		);
+	}
 
 	async function handleExportCsv() {
 		if (isExportingCsv || visibleProducts.length === 0) return;
@@ -331,9 +372,10 @@
 
 		<!-- Advanced Options Toggle -->
 		<button
-			class="btn shrink-0 gap-2 btn-sm"
-			class:btn-primary={showAdvancedOptions}
-			class:btn-outline={!showAdvancedOptions}
+			class={[
+				'btn shrink-0 gap-2 btn-sm',
+				{ 'btn-primary': showAdvancedOptions, 'btn-outline': !showAdvancedOptions }
+			]}
 			onclick={() => (showAdvancedOptions = !showAdvancedOptions)}
 		>
 			<IconMdiCog class="h-4 w-4" />
@@ -345,7 +387,7 @@
 <!-- Advanced Options Panel (Collapsible) -->
 {#if showAdvancedOptions}
 	<div
-		class="card mb-6 border border-base-300 bg-base-200/50 p-6 shadow-xs"
+		class="card mb-6 border border-base-300 bg-base-200/50 p-3 shadow-xs md:p-6"
 		transition:slide={{ duration: 300 }}
 	>
 		<!-- Content Column: Query info & Classic tools -->
@@ -395,7 +437,7 @@
 				</div>
 			</div>
 
-			{#if searchResult.charts && Object.keys(searchResult.charts).length > 0}
+			{#if searchResult.count > 0}
 				<div class="flex flex-col gap-2">
 					<span class="text-sm font-semibold text-base-content/80">
 						{$_('search.charts_title', { default: 'Search Analytics' })}:
@@ -411,10 +453,14 @@
 					</button>
 					{#if showGraphs}
 						<div class="mt-2 grid grid-cols-1 gap-4" transition:slide={{ duration: 300 }}>
-							{#each Object.entries(searchResult.charts) as [chartKey, chartSpec] (chartKey)}
-								<div class="rounded-lg border border-base-200 bg-base-100 p-4 shadow-sm">
+							<ChartBuilder query={data.query} />
+							{#each Object.entries(searchResult.charts ?? {}) as [chartKey, chartSpec] (chartKey)}
+								<div
+									class="border-t border-base-300 pt-3 md:rounded-lg md:border md:border-base-200 md:bg-base-100 md:p-4 md:shadow-sm"
+								>
 									<VegaChart
 										spec={chartSpec}
+										height={300}
 										title={$_('search.chart_title', {
 											values: { chartKey: chartKey.replace(/_/g, ' ').replace(':', ' vs ') },
 											default: '{chartKey}'
@@ -596,18 +642,24 @@
 						default: '{count} products displayed on this page'
 					})}
 				</p>
-				<button
-					type="button"
-					class="btn gap-2 btn-soft btn-sm max-sm:w-full"
-					onclick={handleExportCsv}
-					disabled={isExportingCsv}
-					aria-busy={isExportingCsv}
-				>
-					<IconMdiDownload class="h-5 w-5" />
-					{isExportingCsv
-						? $_('search.export_csv_exporting', { default: 'Exporting…' })
-						: $_('search.export_csv', { default: 'Export CSV' })}
-				</button>
+				<div class="flex gap-2 max-sm:flex-col">
+					<button type="button" class="btn gap-2 btn-soft btn-sm" onclick={shareSearch}>
+						<IconMdiShareVariant class="h-5 w-5" aria-hidden="true" />
+						{$_('search.share', { default: 'Share' })}
+					</button>
+					<button
+						type="button"
+						class="btn gap-2 btn-soft btn-sm max-sm:w-full"
+						onclick={handleExportCsv}
+						disabled={isExportingCsv}
+						aria-busy={isExportingCsv}
+					>
+						<IconMdiDownload class="h-5 w-5" />
+						{isExportingCsv
+							? $_('search.export_csv_exporting', { default: 'Exporting…' })
+							: $_('search.export_csv', { default: 'Export CSV' })}
+					</button>
+				</div>
 			</div>
 
 			<div class="max-md:me-4">

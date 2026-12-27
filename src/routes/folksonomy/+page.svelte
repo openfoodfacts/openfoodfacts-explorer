@@ -17,7 +17,7 @@
 
 	// Ensure data.keys exists and has a default empty array if undefined
 	let sortedTags = $derived.by(() => {
-		return data.keys != null ? [...data.keys].sort((a, b) => a.k.localeCompare(b.k)) : [];
+		return data.keys != null ? data.keys.toSorted((a, b) => a.k.localeCompare(b.k)) : [];
 	});
 
 	// Search functionality
@@ -37,18 +37,10 @@
 
 	// Create a function to get the grouped tags to use in derived
 	function getGroupedTags(tags: FolksonomyKey[]): [string, FolksonomyKey[]][] {
-		const groups: Record<string, FolksonomyKey[]> = {};
-
-		tags.forEach((key) => {
-			const prefix = getKeyPrefix(key.k);
-			if (groups[prefix] == null) {
-				groups[prefix] = [];
-			}
-			groups[prefix].push(key);
-		});
+		const groups = Map.groupBy(tags, (key) => getKeyPrefix(key.k));
 
 		// Sort groups by name
-		return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
+		return [...groups].sort(([a], [b]) => a.localeCompare(b));
 	}
 
 	// Fix the typing for groupedTags to be the actual grouped array
@@ -166,13 +158,17 @@
 					<span class="text-sm break-all md:text-base" title={key.k}>{key.k}</span>
 					<div class="flex gap-1">
 						{#if key.count != null && key.count > 0}
-							{@const usagePercent = getUsagePercent(key.count)}
+							{const usagePercent = $derived(getUsagePercent(key.count))}
 							<div
-								class="badge badge-sm"
-								class:badge-primary={usagePercent > 75}
-								class:badge-secondary={usagePercent > 50 && usagePercent <= 75}
-								class:badge-accent={usagePercent > 25 && usagePercent <= 50}
-								class:badge-ghost={usagePercent <= 25}
+								class={[
+									'badge badge-sm',
+									{
+										'badge-primary': usagePercent > 75,
+										'badge-secondary': usagePercent > 50 && usagePercent <= 75,
+										'badge-accent': usagePercent > 25 && usagePercent <= 50,
+										'badge-ghost': usagePercent <= 25
+									}
+								]}
 								title={$_('folksonomy.badge_products', {
 									values: { count: key.count, percent: usagePercent }
 								})}

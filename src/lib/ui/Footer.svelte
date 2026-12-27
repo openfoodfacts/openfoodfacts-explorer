@@ -162,8 +162,10 @@
 </script>
 
 <div
-	class="relative mt-2 flex flex-col justify-between gap-0 overflow-hidden bg-secondary px-10 py-8 text-secondary-content md:flex-row md:px-20 lg:px-36"
-	class:mt-10={shouldBeContainer(page.url.pathname)}
+	class={[
+		'relative mt-2 flex flex-col justify-between gap-0 overflow-hidden bg-secondary px-10 py-8 text-secondary-content md:flex-row md:px-20 lg:px-36',
+		{ 'mt-10': shouldBeContainer(page.url.pathname) }
+	]}
 >
 	<div class="relative z-20 order-1 flex w-full flex-col gap-2 md:w-1/2">
 		<h2 class="text-3xl font-extrabold">{$_('footer.stay_updated')}</h2>
@@ -179,13 +181,14 @@
 		</div>
 		<div class="mt-2 flex gap-3">
 			{#each LINKS_SOCIAL as social (social.url)}
+				{const Icon = $derived(social.icon)}
 				<a
 					href={social.url}
 					target="_blank"
 					rel="noopener noreferrer"
 					aria-label={$_(social.key, { default: social.default })}
 				>
-					<svelte:component this={social.icon} class={social.iconClass ?? 'h-6 w-6'} />
+					<Icon class={social.iconClass ?? 'h-6 w-6'} />
 				</a>
 			{/each}
 		</div>

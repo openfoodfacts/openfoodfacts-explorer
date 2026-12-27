@@ -24,6 +24,7 @@
 	import IconMdiLogin from '@iconify-svelte/mdi/login';
 	import IconMdiLogout from '@iconify-svelte/mdi/logout';
 	import IconMdiAccountCircle from '@iconify-svelte/mdi/account-circle';
+	import IconMdiViewDashboardOutline from '@iconify-svelte/mdi/view-dashboard-outline';
 	import IconMdiCalculator from '@iconify-svelte/mdi/calculator';
 	import { toggleCalculator } from '#lib/stores/calculatorStore.js';
 	import CompareFloatingButton from '#lib/ui/CompareFloatingButton.svelte';
@@ -68,7 +69,11 @@
 
 	syncWebsiteFlavor(new URL(page.url.href));
 
-	let MatomoComponent = $state<Component<{ url: string; siteId: number }> | null>(null);
+	let MatomoComponent = $state<Component<{
+		url: string;
+		siteId: number;
+		linkTracking?: boolean | null;
+	}> | null>(null);
 
 	onMount(async () => {
 		try {
@@ -139,7 +144,9 @@
 		[
 			'Shift+?',
 			{
-				description: 'Show this help modal',
+				get description() {
+					return $_('help.show_shortcuts', { default: 'Show this help modal' });
+				},
 				action: () => shortcutsComp.show()
 			}
 		]
@@ -224,11 +231,13 @@
 					`/${formatUrlLocation($preferences.country, getLanguageCode($preferences.locale ?? getLocale()))}`,
 					url
 				);
-		return (
-			resolveForUrl(target, 'oauth/login') +
-			'?redirect=' +
-			encodeURIComponent(url.pathname + url.search)
-		);
+		// Logging in from the home page lands on the contributor dashboard.
+		// From any other page, return to where the user was.
+		const redirectTo =
+			stripUrlLocation(url.pathname) === '/'
+				? resolveForUrl(target, '/dashboard')
+				: url.pathname + url.search;
+		return resolveForUrl(target, 'oauth/login') + '?redirect=' + encodeURIComponent(redirectTo);
 	}
 
 	let searchActive = $state(false);
@@ -258,12 +267,12 @@
 </script>
 
 <svelte:head>
-	<title>OFF Explorer</title>
+	<title>Open Food Facts</title>
 	<meta name="viewport" content="width=device-width, initial-scale=1" />
 </svelte:head>
 
 {#if MatomoComponent}
-	<MatomoComponent url={MATOMO_HOST} siteId={MATOMO_SITE_ID} />
+	<MatomoComponent url={MATOMO_HOST} siteId={MATOMO_SITE_ID} linkTracking={true} />
 {/if}
 
 <Shortcuts {shortcuts} bind:this={shortcutsComp} />
@@ -334,6 +343,15 @@
 							</li>
 							<li>
 								<a
+									href={resolve('/dashboard')}
+									class="flex gap-2 px-4 py-2 hover:bg-base-200 hover:text-base-content active:bg-primary active:text-primary-content"
+								>
+									<IconMdiViewDashboardOutline class="h-5 w-5" />
+									<span>{$_('navbar.dashboard', { default: 'Dashboard' })}</span>
+								</a>
+							</li>
+							<li>
+								<a
 									href={resolve('/users/[user]', { user: $userInfo.preferred_username })}
 									class="flex gap-2 px-4 py-2 hover:bg-base-200 hover:text-base-content active:bg-primary active:text-primary-content"
 								>
@@ -354,7 +372,7 @@
 							<li>
 								<button
 									type="button"
-									onclick={startLogout}
+									onclick={() => startLogout(page.data.logoutRedirect)}
 									class="flex gap-2 px-4 py-2 text-error hover:bg-error/10 active:bg-error active:text-error-content"
 								>
 									<IconMdiLogout class="h-5 w-5" />
@@ -433,27 +451,31 @@
 		id={mobileMenuId}
 		role="region"
 		aria-label={$_('menu.mobile_nav', { default: 'Mobile navigation menu' })}
-		class:hidden={!accordionOpen}
-		class="mt-3 flex flex-col gap-2 md:flex-row md:flex-wrap md:justify-center"
+		class={[
+			'mt-3 flex flex-col gap-2 md:flex-row md:flex-wrap md:justify-center',
+			{ hidden: !accordionOpen }
+		]}
 	>
-		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'discover' })}
-			>{$_('discover_link')}</a
-		>
+		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'discover' })}>
+			{$_('discover_link')}
+		</a>
 
-		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'contribute' })}
-			>{$_('contribute_link')}</a
-		>
+		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'contribute' })}>
+			{$_('contribute_link')}
+		</a>
 
-		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'producers' })}
-			>{$_('producers_link')}</a
-		>
+		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'producers' })}>
+			{$_('producers_link')}
+		</a>
 
 		<a
 			class="btn link btn-outline"
 			href={OPEN_PRICES_BASE_URL}
 			target="_blank"
-			rel="noopener noreferrer">{$_('prices_link')}</a
+			rel="noopener noreferrer"
 		>
+			{$_('prices_link')}
+		</a>
 
 		<ExploreByMenu mobile onNavigate={() => (accordionOpen = false)} />
 		<div class="divider md:divider-horizontal"></div>
@@ -485,11 +507,15 @@
 				>
 					<div class="flex items-center gap-3 px-2 py-1.5">
 						<IconMdiAccountCircle class="h-6 w-6 text-secondary" />
-						<span class="truncate text-sm font-semibold text-base-content"
-							>{$userInfo.preferred_username}</span
-						>
+						<span class="truncate text-sm font-semibold text-base-content">
+							{$userInfo.preferred_username}
+						</span>
 					</div>
 					<div class="grid grid-cols-2 gap-2">
+						<a class="btn gap-2 btn-outline btn-sm" href={resolve('/dashboard')}>
+							<IconMdiViewDashboardOutline class="h-4 w-4" />
+							<span>{$_('navbar.dashboard', { default: 'Dashboard' })}</span>
+						</a>
 						<a
 							class="btn gap-2 btn-outline btn-sm"
 							href={resolve('/users/[user]', { user: $userInfo.preferred_username })}
@@ -500,7 +526,7 @@
 
 						<button
 							type="button"
-							onclick={startLogout}
+							onclick={() => startLogout(page.data.logoutRedirect)}
 							class="btn gap-2 btn-outline btn-error btn-sm"
 						>
 							<IconMdiLogout class="h-4 w-4" />
