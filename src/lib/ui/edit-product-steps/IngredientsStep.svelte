@@ -71,6 +71,9 @@
 					})
 				);
 				trackOffEvent('contribution', 'image_unselected', 'ingredients');
+				const images = { ...product.images };
+				delete images[`ingredients_${languageCode}`];
+				product = { ...product, images };
 				await refreshAll();
 			} else {
 				console.warn('Image unselect failed:', result);
@@ -227,8 +230,10 @@
 						<!-- Unselect Button -->
 						<button
 							type="button"
-							class="btn self-start btn-outline btn-error btn-sm"
-							class:loading={unselectingLang === code}
+							class={[
+								'btn self-start btn-outline btn-error btn-sm',
+								{ loading: unselectingLang === code }
+							]}
 							disabled={ocrLoading || unselectingLang != null}
 							onclick={() => unselectImage(code)}
 						>
@@ -239,7 +244,9 @@
 								<IconMdiImageRemove class="h-4 w-4" />
 								<span>
 									{$_('product.edit.images.unselect_type', {
-										values: { type: 'ingredients' },
+										values: {
+											type: $_('product.edit.sections.ingredients', { default: 'Ingredients' })
+										},
 										default: 'Unselect ingredients'
 									})}
 								</span>
