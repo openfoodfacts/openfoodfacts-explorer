@@ -1,14 +1,13 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
+	import { goto } from '#lib/navigation.js';
 	import { completeLogout } from '#lib/auth/logout.js';
 	import { _ } from '#lib/i18n/index.js';
 	import { onMount } from 'svelte';
 
 	async function doLogout() {
 		const returnedState = page.url.searchParams.get('state');
-		completeLogout(returnedState);
-		await goto('/');
+		await goto(completeLogout(returnedState), { replace: true });
 	}
 
 	let logoutResult: Promise<void> | null = $state(null);

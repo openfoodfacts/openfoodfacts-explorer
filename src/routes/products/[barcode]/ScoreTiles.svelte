@@ -46,18 +46,23 @@
 	<div
 		class={[
 			'grid grid-cols-1 gap-2',
-			tiles.length === 2 ? 'sm:grid-cols-2' : tiles.length > 2 ? 'sm:grid-cols-3' : ''
+			{ 'sm:grid-cols-2': tiles.length === 2, 'sm:grid-cols-3': tiles.length > 2 }
 		]}
 	>
 		{#each tiles as tile (tile.id)}
-			{@const addAction = getAddAction(tile)}
+			{const addAction = $derived(getAddAction(tile))}
 			<div
 				class={[
 					'flex items-center gap-3 rounded-box p-3 sm:block',
 					GRADE_BACKGROUNDS[tile.grade ?? ''] ?? 'bg-base-content/5'
 				]}
 			>
-				<img src={tile.icon_url} alt="" class="h-8 w-12 shrink-0 object-contain sm:w-auto" />
+				<img
+					loading="lazy"
+					src={tile.icon_url}
+					alt=""
+					class="h-8 w-12 shrink-0 object-contain sm:w-auto"
+				/>
 				<div class="min-w-0">
 					<p class="text-sm leading-tight font-bold sm:mt-1.5">{tile.title}</p>
 					{#if addAction}

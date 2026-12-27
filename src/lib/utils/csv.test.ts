@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { toCsv } from './csv';
+import { downloadCsv, toCsv } from './csv';
 import { productToCsvRow, productsToCsv, SEARCH_CSV_HEADERS } from './searchCsvExport';
+
+const resolveProductUrl = (barcode: string) => `/world-en/products/${barcode}`;
 
 describe('toCsv', () => {
 	it('builds a CRLF CSV with a trailing newline', async () => {
@@ -23,29 +25,57 @@ describe('toCsv', () => {
 	});
 });
 
+describe('downloadCsv', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+	});
+
+	it('starts the file with a UTF-8 byte order mark so Excel reads accents correctly', async () => {
+		const anchor = { click: vi.fn(), remove: vi.fn() };
+		vi.stubGlobal('document', {
+			createElement: () => anchor,
+			body: { appendChild: vi.fn() }
+		});
+		const createObjectURL = vi.spyOn(URL, 'createObjectURL');
+
+		downloadCsv('products.csv', 'name\r\nCafé\r\n');
+
+		const blob = createObjectURL.mock.calls[0][0] as Blob;
+		// Compare bytes, because Blob.text() drops the byte order mark.
+		expect(new Uint8Array(await blob.arrayBuffer())).toEqual(
+			new TextEncoder().encode('\uFEFFname\r\nCafé\r\n')
+		);
+		expect(anchor.click).toHaveBeenCalledOnce();
+	});
+});
+
 describe('productToCsvRow', () => {
 	it('maps product fields and nutriments to the default columns', async () => {
-		const row = productToCsvRow({
-			code: '3017620422003',
-			product_name: 'Nutella',
-			brands: 'Ferrero',
-			quantity: '400 g',
-			categories: 'Spreads, Hazelnut spreads',
-			countries: 'France, Germany',
-			nutriscore_grade: 'e',
-			environmental_score_grade: 'd',
-			nova_group: 4,
-			nutriments: {
-				'energy-kcal_100g': 539,
-				fat_100g: 30.9,
-				'saturated-fat_100g': 10.6,
-				carbohydrates_100g: 57.5,
-				sugars_100g: 56.3,
-				fiber_100g: 0,
-				proteins_100g: 6.3,
-				salt_100g: 0.107
-			}
-		});
+		const row = productToCsvRow(
+			{
+				code: '3017620422003',
+				product_name: 'Nutella',
+				brands: 'Ferrero',
+				quantity: '400 g',
+				categories: 'Spreads, Hazelnut spreads',
+				countries: 'France, Germany',
+				nutriscore_grade: 'e',
+				environmental_score_grade: 'd',
+				nova_group: 4,
+				nutriments: {
+					'energy-kcal_100g': 539,
+					fat_100g: 30.9,
+					'saturated-fat_100g': 10.6,
+					carbohydrates_100g: 57.5,
+					sugars_100g: 56.3,
+					fiber_100g: 0,
+					proteins_100g: 6.3,
+					salt_100g: 0.107
+				}
+			},
+			resolveProductUrl
+		);
 
 		expect(row).toEqual([
 			'3017620422003',
@@ -54,7 +84,7 @@ describe('productToCsvRow', () => {
 			'400 g',
 			'Spreads, Hazelnut spreads',
 			'France, Germany',
-			'/products/3017620422003',
+			'/world-en/products/3017620422003',
 			'e',
 			'd',
 			4,
@@ -69,14 +99,17 @@ describe('productToCsvRow', () => {
 		]);
 		expect(SEARCH_CSV_HEADERS).toHaveLength(row.length);
 		expect(
-			await productsToCsv([
-				{
-					code: '1',
-					product_name: 'A, B',
-					brands: 'Brand',
-					nutriments: {}
-				}
-			])
+			await productsToCsv(
+				[
+					{
+						code: '1',
+						product_name: 'A, B',
+						brands: 'Brand',
+						nutriments: {}
+					}
+				],
+				resolveProductUrl
+			)
 		).toContain('"A, B"');
 	});
 });

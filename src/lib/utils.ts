@@ -57,13 +57,9 @@ export function deduplicate<T>(array: T[], key: (el: T) => string): T[] {
 }
 
 export function requireInt(value: string | null, error: () => never) {
-	if (value == null) {
-		error();
-	}
-	const intValue = parseInt(value, 10);
-	if (isNaN(intValue)) {
-		error();
-	}
+	if (value === null || !/^[+-]?\d+$/.test(value.trim())) return error();
+	const intValue = Number(value);
+	if (!Number.isSafeInteger(intValue)) return error();
 	return intValue;
 }
 

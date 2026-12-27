@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { addHistoryPanel, getProductHistoryPanels } from './product';
+import {
+	addHistoryPanel,
+	getBulkProductAttributes,
+	getBulkProductCards,
+	getProductHistoryPanels
+} from './product';
 import type { KnowledgePanels } from './knowledgepanels';
 
 const respond = (panels: object) =>
@@ -51,6 +56,24 @@ describe('getProductHistoryPanels', () => {
 	});
 });
 
+describe('bulk product requests', () => {
+	// Without page_size, the search API returns at most 20 products
+	it('ask for as many products as there are codes', async () => {
+		const fetch = vi.fn(async () => Response.json({ products: [] }));
+		const codes = Array.from({ length: 46 }, (_, i) => String(i + 1));
+
+		await getBulkProductCards(fetch, codes);
+		await getBulkProductAttributes(fetch, codes);
+
+		for (const call of fetch.mock.calls as unknown[][]) {
+			const input = call[0];
+			const url = new URL(input instanceof Request ? input.url : String(input));
+			expect(url.searchParams.get('page_size')).toBe('46');
+		}
+		expect(fetch).toHaveBeenCalledTimes(2);
+	});
+});
+
 describe('addHistoryPanel', () => {
 	const ref = (panel_id: string) => ({ element_type: 'panel', panel_element: { panel_id } });
 	const page = {
@@ -67,9 +90,9 @@ describe('addHistoryPanel', () => {
 			(e) => e.panel_element.panel_id
 		);
 
-	it('inserts the contribution card before the product card', () => {
+	it('adds the contribution card last', () => {
 		const merged = addHistoryPanel(page, history);
-		expect(ids(merged)).toEqual(['health_card', 'contribution_card', 'product_card']);
+		expect(ids(merged)).toEqual(['health_card', 'product_card', 'contribution_card']);
 		expect(merged.product_history).toBeDefined();
 	});
 

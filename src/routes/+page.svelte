@@ -1,14 +1,20 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
+	import { fade } from 'svelte/transition';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { resolve } from '#lib/paths.js';
 
-	import { _ } from '#lib/i18n/index.js';
+	import { _, getLocale } from '#lib/i18n/index.js';
+	import { getLanguageCode, preferences } from '#lib/settings.js';
+	import { formatUrlLocation } from '#lib/url-location.js';
 	import { createRobotoffApi, getBulkProductAttributes, getBulkProductCards } from '#lib/api.js';
 	import { deduplicate } from '#lib/utils.js';
 	import { personalizedSearch } from '#lib/stores/preferencesStore.js';
 	import type { ProductAttributeForScoringGroup } from '#lib/api/product.js';
 
 	import Logo from '#lib/ui/Logo.svelte';
+	import JsonLd from '#lib/JsonLd.svelte';
 	import Metadata from '#lib/Metadata.svelte';
 	import ProductGrid from '#lib/ui/ProductGrid.svelte';
 	import PersonalizedSearchToggle from '../lib/ui/PersonalizedSearchToggle.svelte';
@@ -39,8 +45,7 @@
 
 	const heroIcons = [chocoBarIcon, cheeseIcon, butterIcon, eggIcon, pastaIcon];
 
-	// random icons
-	heroIcons.sort(() => Math.random() - 0.5);
+	let selectedHeroIcons = $state<string[]>([]);
 
 	const INSIGHT_COUNT = 12;
 	const SKELETON_COUNT = 6;
@@ -69,7 +74,29 @@
 		return attrs;
 	}
 
+	function pickRandomHeroIcons() {
+		const first = Math.floor(Math.random() * heroIcons.length);
+		const second =
+			(first + 1 + Math.floor(Math.random() * (heroIcons.length - 1))) % heroIcons.length;
+		return [heroIcons[first], heroIcons[second]];
+	}
+
 	onMount(() => {
+		selectedHeroIcons = pickRandomHeroIcons();
+
+		if (window.location.pathname === '/') {
+			const language = $preferences.locale
+				? getLanguageCode($preferences.locale)
+				: getLanguageCode(getLocale());
+			const location = formatUrlLocation($preferences.country, language);
+			void goto(`/${location}${window.location.search}${window.location.hash}`, {
+				replace: true
+			}).then(() => {
+				products = getProducts();
+			});
+			return;
+		}
+
 		products = getProducts();
 	});
 </script>
@@ -79,8 +106,30 @@
 	<link rel="preconnect" href="https://images.openfoodfacts.org" crossorigin="anonymous" />
 </svelte:head>
 
+<JsonLd
+	type="WebSite"
+	data={{
+		name: 'Open Food Facts',
+		url: page.url.origin,
+		potentialAction: {
+			'@type': 'SearchAction',
+			target: `${new URL(resolve('/search'), page.url.href).href}?q={search_term_string}`,
+			'query-input': 'required name=search_term_string'
+		}
+	}}
+/>
+<JsonLd
+	type="Organization"
+	data={{
+		name: 'Open Food Facts',
+		url: page.url.origin,
+		logo: 'https://static.openfoodfacts.org/images/logos/off-logo-vertical-light.svg',
+		sameAs: ['https://www.facebook.com/OpenFoodFacts', 'https://x.com/OpenFoodFacts']
+	}}
+/>
+
 <Metadata
-	title={$_('landing.title', { default: 'Open Food Facts Explorer' })}
+	title="Open Food Facts"
 	description={$_('landing.subtitle', {
 		default:
 			'A collaborative, free and open database of food products from around the world. Discover, search, and contribute to food transparency for everyone.'
@@ -92,14 +141,23 @@
 >
 	<!-- Decorative SVG assets -->
 
-	<img src={heroIcons[0]} alt="" aria-hidden="true" class="decorative-svg -top-10 -left-10 w-40" />
+	{#if selectedHeroIcons.length}
+		<img
+			src={selectedHeroIcons[0]}
+			alt=""
+			aria-hidden="true"
+			class="decorative-svg -top-10 -left-10 w-40"
+			in:fade={{ duration: 200 }}
+		/>
 
-	<img
-		src={heroIcons[1]}
-		alt=""
-		aria-hidden="true"
-		class="decorative-svg -right-10 -bottom-10 w-40"
-	/>
+		<img
+			src={selectedHeroIcons[1]}
+			alt=""
+			aria-hidden="true"
+			class="decorative-svg -right-10 -bottom-10 w-40"
+			in:fade={{ duration: 200 }}
+		/>
+	{/if}
 
 	<div
 		class="flex w-full max-w-2xl flex-col items-center rounded-3xl border border-base-200/40 bg-white/90 p-6 shadow-xl backdrop-blur-md lg:p-8 dark:bg-base-300/90"
@@ -155,7 +213,7 @@
 		<p class="text-base-content/70">{$_('landing.products_count')}</p>
 	</a>
 	<a
-		href={resolve('/facets/[facet]', { facet: 'contributors' })}
+		href={resolve('/facets/[...path=facetList]', { path: 'contributors' })}
 		class="flex flex-col items-center rounded-lg border border-secondary p-6 text-center transition outline-none hover:bg-base-200 focus:bg-base-200 focus:ring-2 focus:ring-primary"
 	>
 		<IconMdiAccountGroup class="mb-4 h-12 w-12 text-primary" />

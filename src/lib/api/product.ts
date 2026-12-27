@@ -64,12 +64,10 @@ export function addHistoryPanel(
 	const elements = [...(panels.root?.elements ?? [])] as typeof historyRoot;
 
 	// A page load without the login token (anonymous, or the first server-side render) has no
-	// Contribution card in root, so add it above the product card like the server orders it.
+	// Contribution card in root, so add it last like the server orders it.
 	// A logged-in page load already has it, and must not get a second one.
 	const present = new Set(elements.map(panelId));
-	const missing = historyRoot.filter((e) => !present.has(panelId(e)));
-	const productCard = elements.findIndex((e) => panelId(e) === 'product_card');
-	elements.splice(productCard < 0 ? elements.length : productCard, 0, ...missing);
+	elements.push(...historyRoot.filter((e) => !present.has(panelId(e))));
 
 	return { ...panels, ...history, root: { ...panels.root, elements } };
 }
@@ -86,6 +84,7 @@ export async function getBulkProductAttributes(
 
 	const params = new URLSearchParams({
 		code: productCodes.join(','),
+		page_size: String(productCodes.length),
 		fields: 'product_name,code,attribute_groups'
 	});
 
@@ -436,6 +435,7 @@ export async function getBulkProductCards(fetch: typeof window.fetch, codes: str
 
 	const params = new URLSearchParams({
 		code: codes.join(','),
+		page_size: String(codes.length),
 		fields: REDUCED_FIELDS.join(',')
 	});
 
@@ -739,7 +739,7 @@ export type Product = ProductDataSection & {
 	Partial<Record<LangPackagingText, string>> &
 	Partial<Record<LangGenericName, string>>;
 
-const REDUCED_FIELDS = [
+export const REDUCED_FIELDS = [
 	'image_front_small_url',
 	'code',
 	'product_name',

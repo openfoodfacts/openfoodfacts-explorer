@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { resolve } from '#lib/paths.js';
 	import type { Product } from '@openfoodfacts/openfoodfacts-nodejs';
 	import type { Snippet } from 'svelte';
 	import { _ } from '#lib/i18n/index.js';
 	import { shareContent } from '#lib/utils/webShare.js';
+	import { trackOffEvent } from '#lib/analytics.js';
 
 	import { navigating } from '$app/state';
 
@@ -18,14 +20,15 @@
 	import IconMdiPencil from '@iconify-svelte/mdi/pencil';
 	import IconMdiShareVariant from '@iconify-svelte/mdi/share-variant';
 	import IconMdiCameraOutline from '@iconify-svelte/mdi/camera-outline';
-	import { resolve } from '$app/paths';
 	type Props = {
 		product: Product;
 		lc?: string;
 		tiles?: Snippet;
 		score?: Snippet;
+		oldRevision?: boolean;
+		rev?: number;
 	};
-	let { product, lc, tiles, score }: Props = $props();
+	let { product, lc, tiles, score, oldRevision = false, rev }: Props = $props();
 
 	let { locale: preferredLocale } = $derived($preferences);
 
@@ -52,7 +55,7 @@
 	async function sharePage() {
 		await shareContent(
 			{
-				url: `${window.location.origin}${window.location.pathname}`,
+				url: `${window.location.origin}${window.location.pathname}${rev != null ? `?rev=${rev}` : ''}`,
 				title: product.product_name || product.code,
 				text: $_('product.share_text', {
 					default: 'Check out this product on Open Food Facts: {productName}',
@@ -60,10 +63,15 @@
 				})
 			},
 			{
-				onClipboard: () =>
+				onSuccess: () => {
+					trackOffEvent('engagement', 'share_product', 'native_share');
+				},
+				onClipboard: () => {
+					trackOffEvent('engagement', 'share_product', 'clipboard_copy');
 					toastCtx.success(
 						$_('product.toast.copied_link', { default: 'Link copied to clipboard!' })
-					),
+					);
+				},
 				onError: () =>
 					toastCtx.error($_('product.toast.failed_copy', { default: 'Failed to copy link' }))
 			}
@@ -137,6 +145,7 @@
 							aria-hidden="true"
 						/>
 						<ImageButton
+							loading="eager"
 							src={frontImage}
 							alt={product.product_name}
 							productCode={product.code}
@@ -176,13 +185,13 @@
 					<p class="text-sm text-base-content/70 md:text-base">{metaLine}</p>
 				{/if}
 				<div class="flex flex-wrap items-center gap-2 text-sm text-base-content/70">
-					<span class="sr-only md:not-sr-only"
-						>{$_('product.barcode.code_label', { default: 'Barcode' })}</span
-					>
+					<span class="sr-only md:not-sr-only">
+						{$_('product.barcode.code_label', { default: 'Barcode' })}
+					</span>
 					{#if product.product_name}
-						<span class="rounded-lg bg-base-content/10 px-2 font-mono text-xs md:text-sm"
-							>{product.code}</span
-						>
+						<span class="rounded-lg bg-base-content/10 px-2 font-mono text-xs md:text-sm">
+							{product.code}
+						</span>
 					{/if}
 					<button class="btn rounded-full btn-outline btn-xs" onclick={copyBarcode}>
 						{$_('product.buttons.copy', { default: 'Copy' })}
@@ -192,16 +201,42 @@
 			<div
 				class="col-span-2 mt-4 flex flex-wrap items-center gap-2 md:col-span-1 md:col-start-2 md:mt-2 md:self-start"
 			>
-				<a
-					href={`/products/${product.code}/edit`}
-					class={['btn rounded-full btn-sm', product.product_name ? 'btn-outline' : 'btn-primary']}
-					class:pointer-events-none={navigating.to}
-				>
-					<IconMdiPencil class="h-4 w-4" aria-hidden="true" />
-					{product.product_name
-						? $_('product.buttons.edit', { default: 'Edit' })
-						: $_('product.edit.edit_product_title', { default: 'Edit product' })}
-				</a>
+				{#if !oldRevision && (!product.product_type || product.product_type === 'food')}
+					<a
+						href={resolve('/products/[barcode]/edit', { barcode: `${product.code}` })}
+						class={[
+							'btn rounded-full btn-sm',
+							product.product_name ? 'btn-outline' : 'btn-primary',
+							{ 'pointer-events-none': navigating.to }
+						]}
+					>
+						<IconMdiPencil class="h-4 w-4" aria-hidden="true" />
+						{product.product_name
+							? $_('product.buttons.edit', { default: 'Edit' })
+							: $_('product.edit.edit_product_title', { default: 'Edit product' })}
+					</a>
+				{:else if !oldRevision}
+					<div
+						class="tooltip tooltip-top"
+						data-tip={$_('product.edit.food_only', {
+							default: 'Editing is currently available only for food products.'
+						})}
+					>
+						<button
+							class="btn btn-disabled rounded-full btn-outline btn-sm"
+							aria-disabled="true"
+							aria-describedby="edit-food-only"
+						>
+							<IconMdiPencil class="h-4 w-4" aria-hidden="true" />
+							{$_('product.buttons.edit', { default: 'Edit' })}
+						</button>
+						<span id="edit-food-only" class="sr-only">
+							{$_('product.edit.food_only', {
+								default: 'Editing is currently available only for food products.'
+							})}
+						</span>
+					</div>
+				{/if}
 				<button class="btn rounded-full btn-outline btn-sm" onclick={sharePage}>
 					<IconMdiShareVariant class="h-4 w-4" aria-hidden="true" />
 					{$_('product.buttons.share', { default: 'Share' })}
@@ -256,9 +291,9 @@
 				{#if product.emb_codes_tags != null && product.emb_codes_tags.length > 0}
 					<div class="mb-2">
 						<div class="mb-2 text-sm font-bold text-secondary">
-							<span
-								>{$_('product.header.traceability_codes', { default: 'Traceability Codes' })}</span
-							>
+							<span>
+								{$_('product.header.traceability_codes', { default: 'Traceability Codes' })}
+							</span>
 							<a
 								href={TRACEABILITY_CODES_URL}
 								target="_blank"
@@ -271,7 +306,10 @@
 
 						<div class="flex flex-wrap items-center justify-center gap-2 md:justify-start">
 							{#each product.emb_codes_tags as unknown as string[] as tag, i (i)}
-								<a class="badge font-mono wrap-break-word" href="/facets/packager-codes/{tag}">
+								<a
+									class="badge font-mono wrap-break-word"
+									href={resolve('/facets/[...path=facetValue]', { path: `packager-codes/${tag}` })}
+								>
 									{tag.toUpperCase()}
 								</a>
 							{/each}
@@ -343,7 +381,7 @@
 				tags={tags.map((tag, idx) => ({
 					id: tag,
 					name: localizedTags && localizedTags[idx] ? localizedTags[idx] : tag,
-					href: resolve('/facets/[facet]/[value]', { facet, value: tag })
+					href: resolve('/facets/[...path=facetValue]', { path: `${facet}/${tag}` })
 				}))}
 			/>
 		</div>

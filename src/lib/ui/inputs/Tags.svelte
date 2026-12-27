@@ -197,13 +197,14 @@
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<ul tabindex="0" class="divide-y divide-base-200">
 				{#each filteredAutocomplete as suggestion, index (suggestion.item)}
-					{@const key = suggestion.item}
+					{const key = $derived(suggestion.item)}
 					<li>
 						<button
 							type="button"
-							class="w-full rounded-md bg-base-200 px-4 py-2 text-left text-base-content transition-colors duration-150 hover:bg-primary hover:text-primary-content focus:bg-primary focus:text-primary-content"
-							class:bg-primary={autoCompleteIndex === index}
-							class:text-primary-content={autoCompleteIndex === index}
+							class={[
+								'w-full rounded-md bg-base-200 px-4 py-2 text-left text-base-content transition-colors duration-150 hover:bg-primary hover:text-primary-content focus:bg-primary focus:text-primary-content',
+								{ 'bg-primary text-primary-content': autoCompleteIndex === index }
+							]}
 							onmousedown={(e) => {
 								// Use mousedown instead of click to fire selectSuggestion before the input's blur event
 								e.preventDefault();
@@ -236,7 +237,7 @@
 								if (editingIndex === index) saveEdit(index);
 							}, 150);
 						}}
-						use:focus
+						{@attach focus}
 					/>
 					{@render autocompleteDropdown()}
 				</div>

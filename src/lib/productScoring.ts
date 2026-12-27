@@ -35,6 +35,13 @@ export function scoreProduct<T>(
 	};
 }
 
+// The server ranks on the unrounded score, while `score` is rounded for display
+const rankingScore = <T>({ matchStatus, scoreData }: ScoredProduct<T>): number => {
+	const { totalWeights, totalWeightedScore } = scoreData;
+	if (matchStatus === 'does_not_match' || totalWeights === 0) return 0;
+	return totalWeightedScore / totalWeights;
+};
+
 /**
  * Comparator function for sorting products by their match score and status
  * @param a - First scored product to compare
@@ -46,11 +53,8 @@ export function byMatchScore<T>(a: ScoredProduct<T>, b: ScoredProduct<T>): numbe
 	if (a.matchStatus === 'does_not_match' && b.matchStatus !== 'does_not_match') return 1;
 	if (b.matchStatus === 'does_not_match' && a.matchStatus !== 'does_not_match') return -1;
 
-	// Then by score (highest first)
-	if (b.score !== a.score) return (b.score ?? 0) - (a.score ?? 0);
-
-	// Original order as tiebreaker (maintain existing order)
-	return 0;
+	// Then by score (highest first). Ties keep their original order, as the sort is stable.
+	return rankingScore(b) - rankingScore(a);
 }
 
 /**

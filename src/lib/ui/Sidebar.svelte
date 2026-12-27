@@ -1,6 +1,7 @@
 <script lang="ts">
+	import type { ClassValue } from 'svelte/elements';
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { goto } from '#lib/navigation.js';
 	import type { Component, ComponentType } from 'svelte';
 	import { _ } from '#lib/i18n/index.js';
 	import IconMdiChevronRight from '@iconify-svelte/mdi/chevron-right';
@@ -33,7 +34,7 @@
 		hidden?: boolean;
 		collapsible?: boolean;
 		ariaLabel?: string;
-		class?: string;
+		class?: ClassValue;
 		title?: string;
 		headerActionLabel?: string;
 		onHeaderAction?: () => void;
@@ -248,7 +249,7 @@
 	});
 </script>
 
-<div class={['hidden h-full lg:block', hidden ? 'lg:hidden' : '', className]}>
+<div class={['hidden h-full lg:block', { 'lg:hidden': hidden }, className]}>
 	<aside class="sticky top-24 max-h-[calc(100vh-140px)] w-50 overflow-y-auto pr-2">
 		{#if title || (headerActionLabel && onHeaderAction)}
 			<div class={['mb-4 flex items-center px-1', title ? 'justify-between' : 'justify-end']}>
@@ -298,7 +299,7 @@
 						class={getSectionClass(section)}
 					>
 						{#if section.icon}
-							{@const Icon = section.icon}
+							{const Icon = $derived(section.icon)}
 							<Icon
 								aria-hidden="true"
 								class="mr-2 h-4 w-4 transition-transform duration-200 group-hover:scale-110"
@@ -316,7 +317,7 @@
 						class={getSectionClass(section)}
 					>
 						{#if section.icon}
-							{@const Icon = section.icon}
+							{const Icon = $derived(section.icon)}
 							<Icon
 								aria-hidden="true"
 								class="mr-2 h-4 w-4 transition-transform duration-200 group-hover:scale-110"

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '#lib/paths.js';
 	import type { AutocompleteOption } from '#lib/api/search.js';
 	import { _, getBrowserLocale } from '#lib/i18n/index.js';
 	import { getLanguageCode } from '#lib/settings.js';
@@ -178,7 +179,7 @@
 								<li>
 									<button
 										onmousedown={() => handleSelect(item)}
-										class:bg-base-300={highlightedIndex === i}
+										class={{ 'bg-base-300': highlightedIndex === i }}
 									>
 										<div class="flex flex-col gap-1">
 											<p class="">{item.text}</p>
@@ -194,9 +195,8 @@
 				</div>
 			{/if}
 			<button
-				class="btn join-item px-10 btn-secondary"
+				class={['btn join-item px-10 btn-secondary', { 'btn-loading': loading }]}
 				onclick={handleEnter}
-				class:btn-loading={loading}
 				disabled={searchQuery == null || searchQuery.trim() === '' || loading}
 			>
 				{#if loading}
@@ -207,7 +207,7 @@
 			</button>
 		</div>
 		<a
-			href="/scan"
+			href={resolve('scan')}
 			title={$_('search.scan')}
 			aria-label={$_('search.scan')}
 			class="btn join-item text-lg btn-secondary"
