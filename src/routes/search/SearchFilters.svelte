@@ -145,14 +145,14 @@
 
 <!-- Aggregated Facets -->
 {#each Object.entries(allAggregatedFacets) as [facetKey, facet] (facetKey)}
-	{@const sel = selectedFacets[facetKey]}
-	{@const selectedInclude = sel?.include ?? []}
-	{@const selectedExclude = sel?.exclude ?? []}
-	{@const activeCount = selectedInclude.length + selectedExclude.length}
-	{@const visibleItems = getFacetItems(facetKey, facet)}
-	{@const isExpanded = showAllFacets[facetKey] ?? false}
-	{@const isScoreFacet = SCORE_FACET_KEYS.has(facetKey)}
-	{@const displayName = getFacetDisplayName(facetKey, facet)}
+	{const sel = $derived(selectedFacets[facetKey])}
+	{const selectedInclude = $derived(sel?.include ?? [])}
+	{const selectedExclude = $derived(sel?.exclude ?? [])}
+	{const activeCount = $derived(selectedInclude.length + selectedExclude.length)}
+	{const visibleItems = $derived(getFacetItems(facetKey, facet))}
+	{const isExpanded = $derived(showAllFacets[facetKey] ?? false)}
+	{const isScoreFacet = $derived(SCORE_FACET_KEYS.has(facetKey))}
+	{const displayName = $derived(getFacetDisplayName(facetKey, facet))}
 
 	<details
 		class="group mb-1 rounded-md border-b border-base-300/40 pb-1 transition-colors last:mb-0 last:border-b-0 last:pb-0"
@@ -202,8 +202,8 @@
 				<!-- Horizontal badges for score facets (Nutri-Score, NOVA, Eco-Score) -->
 				<div class="flex flex-wrap gap-1.5 py-1">
 					{#each visibleItems as item (item.key)}
-						{@const isIncluded = selectedInclude.includes(item.key)}
-						{@const isExcluded = selectedExclude.includes(item.key)}
+						{const isIncluded = $derived(selectedInclude.includes(item.key))}
+						{const isExcluded = $derived(selectedExclude.includes(item.key))}
 						<div class="join shrink-0 overflow-hidden rounded-md border border-base-300 shadow-2xs">
 							<!-- Exclude (-) Button -->
 							<button
@@ -309,8 +309,8 @@
 				<!-- Items list -->
 				<ul class="flex flex-col gap-0.5">
 					{#each visibleItems as item (item.key)}
-						{@const isIncluded = selectedInclude.includes(item.key)}
-						{@const isExcluded = selectedExclude.includes(item.key)}
+						{const isIncluded = $derived(selectedInclude.includes(item.key))}
+						{const isExcluded = $derived(selectedExclude.includes(item.key))}
 						<li
 							class="flex items-center justify-between gap-1.5 rounded-md px-1 py-0.5 transition-colors hover:bg-base-200/60"
 						>
@@ -373,7 +373,7 @@
 						</li>
 					{:else}
 						{#if searchQueries[facetKey]}
-							{@const currentInput = searchQueries[facetKey].trim()}
+							{const currentInput = $derived(searchQueries[facetKey].trim())}
 							<li
 								class="flex items-center justify-between gap-1.5 rounded-md px-1 py-0.5 transition-colors hover:bg-base-200/60"
 							>
@@ -457,11 +457,11 @@
 
 <!-- Free-Text Filter Sections (Origins, Manufacturing Places, EMB Codes, etc.) -->
 {#each allFreeTextFacets as freeFacet (freeFacet.key)}
-	{@const sel = selectedFacets[freeFacet.key]}
-	{@const selectedInclude = sel?.include ?? []}
-	{@const selectedExclude = sel?.exclude ?? []}
-	{@const activeCount = selectedInclude.length + selectedExclude.length}
-	{@const freeLabel = $_(freeFacet.labelKey, { default: freeFacet.defaultLabel })}
+	{const sel = $derived(selectedFacets[freeFacet.key])}
+	{const selectedInclude = $derived(sel?.include ?? [])}
+	{const selectedExclude = $derived(sel?.exclude ?? [])}
+	{const activeCount = $derived(selectedInclude.length + selectedExclude.length)}
+	{const freeLabel = $derived($_(freeFacet.labelKey, { default: freeFacet.defaultLabel }))}
 
 	<details
 		class="group mb-1 rounded-md border-b border-base-300/40 pb-1 transition-colors last:mb-0 last:border-b-0 last:pb-0"
@@ -544,7 +544,7 @@
 
 			<!-- Dynamic suggestion action buttons when typing -->
 			{#if (searchQueries[freeFacet.key] || '').trim()}
-				{@const currentInput = (searchQueries[freeFacet.key] || '').trim()}
+				{const currentInput = $derived((searchQueries[freeFacet.key] || '').trim())}
 				<div
 					class="mb-1 flex items-center justify-between gap-1.5 rounded-md px-1 py-0.5 transition-colors hover:bg-base-200/60"
 				>
@@ -600,11 +600,11 @@
 
 			<!-- Items list matching standard facets -->
 			{#if activeCount > 0}
-				{@const allValues = Array.from(new Set([...selectedInclude, ...selectedExclude]))}
+				{const allValues = $derived(Array.from(new Set([...selectedInclude, ...selectedExclude])))}
 				<ul class="flex flex-col gap-0.5">
 					{#each allValues as val (val)}
-						{@const isIncluded = selectedInclude.includes(val)}
-						{@const isExcluded = selectedExclude.includes(val)}
+						{const isIncluded = $derived(selectedInclude.includes(val))}
+						{const isExcluded = $derived(selectedExclude.includes(val))}
 						<li
 							class="flex items-center justify-between gap-1.5 rounded-md px-1 py-0.5 transition-colors hover:bg-base-200/60"
 						>
@@ -740,19 +740,19 @@
 					</div>
 				{:else}
 					{#each Object.entries(groupedCatalogFacets) as [category, items] (category)}
-						{@const categoryMeta = FACET_CATEGORY_LABELS[
-							category as keyof typeof FACET_CATEGORY_LABELS
-						] || {
-							labelKey: `facets.category_${category.toLowerCase()}`,
-							defaultLabel: category
-						}}
+						{const categoryMeta = $derived(
+							FACET_CATEGORY_LABELS[category as keyof typeof FACET_CATEGORY_LABELS] || {
+								labelKey: `facets.category_${category.toLowerCase()}`,
+								defaultLabel: category
+							}
+						)}
 						<div class="mb-2 last:mb-0">
 							<div class="px-1 py-0.5 text-[10px] font-semibold text-base-content/50 uppercase">
 								{$_(categoryMeta.labelKey, { default: categoryMeta.defaultLabel })}
 							</div>
 							<ul class="flex flex-col gap-0.5">
 								{#each items as item (item.key)}
-									{@const ItemIcon = item.icon}
+									{const ItemIcon = $derived(item.icon)}
 									<li>
 										<button
 											type="button"

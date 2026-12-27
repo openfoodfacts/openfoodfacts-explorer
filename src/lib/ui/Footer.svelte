@@ -179,7 +179,7 @@
 		</div>
 		<div class="mt-2 flex gap-3">
 			{#each LINKS_SOCIAL as social (social.url)}
-				{@const Icon = social.icon}
+				{const Icon = $derived(social.icon)}
 				<a
 					href={social.url}
 					target="_blank"

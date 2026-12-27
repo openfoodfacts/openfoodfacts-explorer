@@ -136,7 +136,7 @@
 <div class="mb-6 hidden md:block">
 	<div class="steps w-full text-xs sm:text-sm">
 		{#each STEPS as step, i (step.title)}
-			{@const isStepDisabled = i > 0 && !isProductTypeSelected}
+			{const isStepDisabled = $derived(i > 0 && !isProductTypeSelected)}
 			<button
 				type="button"
 				class="step {i <= currentStep ? 'step-secondary' : ''} {isStepDisabled
