@@ -511,7 +511,8 @@
 				{/each}
 			</tr>
 		</thead>
-		<tbody>
+		<!-- Above the header, so that its sticky corner does not cover the tooltips -->
+		<tbody class="relative z-10">
 			<tr>
 				<td class="sticky left-0 w-40 bg-base-100 font-semibold">
 					<span class="flex items-center gap-1">
