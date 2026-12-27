@@ -32,11 +32,13 @@
 	let activeSearchValue = $derived(editingIndex === -1 ? newValue : editingValue);
 
 	let remoteSuggestions = $state<readonly string[]>([]);
+	// Derived, so typing only surrounding spaces does not restart the request
+	let remoteQuery = $derived(activeSearchValue.trim());
 
 	// Fetch remote suggestions after the user stops typing, ignoring stale responses
 	$effect(() => {
 		if (!getSuggestions) return;
-		const query = activeSearchValue.trim();
+		const query = remoteQuery;
 		// Drop results for the previous query so they can't be picked while waiting
 		remoteSuggestions = [];
 		if (query.length < 3) return;
