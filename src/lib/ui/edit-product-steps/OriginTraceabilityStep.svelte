@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { _ } from '#lib/i18n/index.js';
-	import { getTaxonomySuggestions, type Product } from '#lib/api.js';
+	import { taxonomySuggester, type Product } from '#lib/api.js';
 
 	import TagsString from '#lib/ui/inputs/TagsString.svelte';
 	import InfoTooltip from '../InfoTooltip.svelte';
@@ -117,8 +117,7 @@
 		</label>
 		<TagsString
 			tagsString={product.emb_codes ?? ''}
-			getSuggestions={async (query) =>
-				(await getTaxonomySuggestions(fetch, 'emb_codes', query, 10)).data?.suggestions ?? []}
+			getSuggestions={taxonomySuggester(fetch, 'emb_codes')}
 			placeholder={$_('product.edit.traceability_examples', {
 				default: 'Examples: FR 38.012.001 CE, ES 12.03456/B CE, IT 1234 L CE'
 			})}
