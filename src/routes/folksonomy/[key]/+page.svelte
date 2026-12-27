@@ -2,6 +2,7 @@
 	import { resolve } from '#lib/paths.js';
 	import { page } from '$app/state';
 	import Metadata from '#lib/Metadata.svelte';
+	import Pagination from '#lib/Pagination.svelte';
 	import { _ } from '#lib/i18n/index.js';
 	import type { PageData } from './$types';
 
@@ -10,15 +11,6 @@
 	}
 
 	let { data }: Props = $props();
-
-	function productNameOrBarcode(
-		product: { product_name?: string } | null,
-		tag: { product: string }
-	) {
-		console.debug('Product:', product);
-		console.debug('Tag:', tag);
-		return product?.product_name ?? tag.product;
-	}
 </script>
 
 <Metadata
@@ -52,7 +44,7 @@
 			<tr>
 				<td>
 					<a class="link" href={resolve('/products/[barcode]', { barcode: tag.product })}>
-						{productNameOrBarcode(data.products[i], tag)}
+						{data.names[tag.product] || tag.product}
 					</a>
 				</td>
 				<td>
@@ -65,3 +57,9 @@
 		{/each}
 	</tbody>
 </table>
+
+{#if data.totalPages > 1}
+	<div class="mt-4">
+		<Pagination page={data.page} totalPages={data.totalPages} pageUrl={(n) => `?page=${n}`} />
+	</div>
+{/if}
