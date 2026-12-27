@@ -11,14 +11,13 @@
 	import type { FolksonomyKey } from '@openfoodfacts/openfoodfacts-nodejs';
 	import { _ } from '#lib/i18n/index.js';
 
+	import { sortKeys, type SortOrder } from './sortKeys.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
-	// Ensure data.keys exists and has a default empty array if undefined
-	let sortedTags = $derived.by(() => {
-		return data.keys != null ? data.keys.toSorted((a, b) => a.k.localeCompare(b.k)) : [];
-	});
+	let sortOrder = $state<SortOrder>('name');
+	let sortedTags = $derived(sortKeys(data.keys ?? [], sortOrder));
 
 	// Search functionality
 	let searchQuery = $state('');
@@ -128,6 +127,19 @@
 					</div>
 				</div>
 
+				<label class="mt-3 flex flex-wrap items-center gap-2 text-sm">
+					{$_('folksonomy.sort_by', { default: 'Sort by' })}
+					<select class="select w-full sm:w-auto" bind:value={sortOrder}>
+						<option value="name">
+							{$_('folksonomy.sort_name', { default: 'Name (grouped)' })}
+						</option>
+						<option value="count">{$_('folksonomy.sort_count', { default: 'Most used' })}</option>
+						<option value="values">
+							{$_('folksonomy.sort_values', { default: 'Most distinct values' })}
+						</option>
+					</select>
+				</label>
+
 				<div class="mt-2 text-sm">
 					{filteredTags.length}
 					{filteredTags.length === 1 ? $_('folksonomy.key_found') : $_('folksonomy.keys_found')}
@@ -226,14 +238,18 @@
 		</div>
 	{/snippet}
 
+	{#snippet keyGrid(keys: FolksonomyKey[])}
+		<div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+			{#each keys as key (key)}
+				{@render keyCard(key)}
+			{/each}
+		</div>
+	{/snippet}
+
 	{#snippet groupContent(group: string, keys: FolksonomyKey[])}
 		{#if expandedGroups[group]}
 			<div class="group-keys card-body p-4 pt-0" transition:fade={{ duration: 200 }}>
-				<div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-					{#each keys as key (key)}
-						{@render keyCard(key)}
-					{/each}
-				</div>
+				{@render keyGrid(keys)}
 			</div>
 		{/if}
 	{/snippet}
@@ -265,15 +281,19 @@
 		</div>
 
 		<div class="keys-container">
-			{#each groupedTags as [group, keys] (group)}
-				<div
-					class="group-container card mb-4 bg-base-200 shadow-md"
-					transition:fly={{ y: 20, duration: 300 }}
-				>
-					{@render groupHeader(group, keys)}
-					{@render groupContent(group, keys)}
-				</div>
-			{/each}
+			{#if sortOrder === 'name'}
+				{#each groupedTags as [group, keys] (group)}
+					<div
+						class="group-container card mb-4 bg-base-200 shadow-md"
+						transition:fly={{ y: 20, duration: 300 }}
+					>
+						{@render groupHeader(group, keys)}
+						{@render groupContent(group, keys)}
+					</div>
+				{/each}
+			{:else}
+				{@render keyGrid(filteredTags)}
+			{/if}
 		</div>
 	{/if}
 </div>
