@@ -7,9 +7,10 @@
 	type Props = {
 		mismatches: PhotoTextMismatch[];
 		onSaveAnyway: () => void;
+		onReview: () => void;
 	};
 
-	let { mismatches, onSaveAnyway }: Props = $props();
+	let { mismatches, onSaveAnyway, onReview }: Props = $props();
 
 	let dialogEl: HTMLDialogElement | null = $state(null);
 
@@ -76,7 +77,14 @@
 			>
 				{$_('product.edit.photo_text_mismatch.save_anyway', { default: 'Save anyway' })}
 			</button>
-			<button type="button" class="btn btn-primary" onclick={close}>
+			<button
+				type="button"
+				class="btn btn-primary"
+				onclick={() => {
+					close();
+					onReview();
+				}}
+			>
 				{$_('product.edit.photo_text_mismatch.review', { default: 'Review' })}
 			</button>
 		</div>

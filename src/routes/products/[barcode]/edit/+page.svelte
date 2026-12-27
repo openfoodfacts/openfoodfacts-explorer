@@ -332,6 +332,12 @@
 
 	let photoTextMismatches = $state<PhotoTextMismatch[]>([]);
 	let photoTextMismatchDialog: ReturnType<typeof PhotoTextMismatchDialog> | undefined = $state();
+	let editProductForm: ReturnType<typeof EditProductForm> | undefined = $state();
+
+	function reviewPhotoTextMismatch() {
+		const mismatch = photoTextMismatches[0];
+		if (mismatch) void editProductForm?.reviewPhotoTextMismatch(mismatch);
+	}
 
 	async function submit() {
 		// Photo changes are saved immediately and reloaded into `data`,
@@ -634,6 +640,7 @@
 		/>
 	{:else}
 		<EditProductForm
+			bind:this={editProductForm}
 			bind:comment
 			bind:product
 			{handleNutrimentInput}
@@ -662,5 +669,6 @@
 <PhotoTextMismatchDialog
 	bind:this={photoTextMismatchDialog}
 	mismatches={photoTextMismatches}
+	onReview={reviewPhotoTextMismatch}
 	onSaveAnyway={saveAnyway}
 />

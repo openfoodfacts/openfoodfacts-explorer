@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { page } from '$app/state';
 	import ImagesStep from './edit-product-steps/ImagesStep.svelte';
 	import BasicInfoStep from './edit-product-steps/BasicInfoStep.svelte';
@@ -30,6 +30,7 @@
 	import { getPermissionsCtx } from '#lib/stores/user.js';
 	import BarcodeCorrectionCard from './BarcodeCorrectionCard.svelte';
 	import { scrollToAndHighlight } from '#lib/utils/fieldFocus.js';
+	import type { PhotoTextMismatch } from '#lib/utils/photoTextMismatch.js';
 	import DeleteProductCard from './DeleteProductCard.svelte';
 	import ObsoleteProductCard from './ObsoleteProductCard.svelte';
 	import ImageManagerCard from './ImageManagerCard.svelte';
@@ -161,9 +162,20 @@
 	});
 
 	let sidebar = $state<ReturnType<typeof Sidebar>>();
+	let ingredientsStep = $state<ReturnType<typeof IngredientsStep>>();
 	let activeSection = $state('languages');
 	let isMobile = $state(false);
 	let openSections = $state<Record<string, boolean>>({});
+
+	export async function reviewPhotoTextMismatch(mismatch: PhotoTextMismatch) {
+		openSections[mismatch.type] = true;
+		handleCollapseToggle(mismatch.type);
+		await tick();
+		if (mismatch.type === 'ingredients' && (await ingredientsStep?.focusLanguage(mismatch.lang))) {
+			return;
+		}
+		sidebar?.scrollToSection(mismatch.type);
+	}
 
 	const editSections = $derived.by(() => {
 		const sections: SidebarSection[] = DEFAULT_SECTIONS.map((sec) => ({
@@ -321,7 +333,13 @@
 				{$_('product.edit.sections.ingredients')}
 			</div>
 			<div class="collapse-content">
-				<IngredientsStep bind:product {getIngredientsImage} {allergenNames} editMode />
+				<IngredientsStep
+					bind:this={ingredientsStep}
+					bind:product
+					{getIngredientsImage}
+					{allergenNames}
+					editMode
+				/>
 			</div>
 		</div>
 
