@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { _ } from '$lib/i18n';
-	import type { Product, RawImage } from '$lib/api';
-	import { getProductImageUrl, moveImages, deleteImages } from '$lib/api/product';
-	import { getToastCtx } from '$lib/stores/toasts';
+	import { _ } from '#lib/i18n/index.js';
+	import type { Product, RawImage } from '#lib/api.js';
+	import { getProductImageUrl, moveImages, deleteImages } from '#lib/api/product.js';
+	import { getToastCtx } from '#lib/stores/toasts.js';
 	import IconMdiImageMove from '@iconify-svelte/mdi/image-move';
 	import IconMdiImageRemove from '@iconify-svelte/mdi/image-remove';
 	import IconMdiImageMultiple from '@iconify-svelte/mdi/image-multiple';
@@ -45,7 +45,7 @@
 			default: 'Uploaded on {date}',
 			values: { date: formatDate(img.uploaded_t) }
 		});
-		modal.displayImage(fullUrl, `${uploaderText} ${dateText}`, img.imgid, product.code);
+		modal.displayImage(fullUrl, `${uploaderText} ${dateText}`, img.imgid, product.code, img.url);
 	}
 
 	// Extract numeric raw images from product.images
@@ -149,8 +149,8 @@
 				selectedImgIds.clear();
 				targetBarcode = '';
 				copyData = false;
-				const { invalidateAll } = await import('$app/navigation');
-				await invalidateAll();
+				const { refreshAll } = await import('$app/navigation');
+				await refreshAll();
 			}
 		} finally {
 			isSubmitting = false;
@@ -189,8 +189,8 @@
 				);
 				selectedImgIds.clear();
 				deleteConfirm = false;
-				const { invalidateAll } = await import('$app/navigation');
-				await invalidateAll();
+				const { refreshAll } = await import('$app/navigation');
+				await refreshAll();
 			}
 		} finally {
 			isSubmitting = false;
@@ -324,6 +324,7 @@
 					>
 						<img
 							src={img.url}
+							loading="lazy"
 							alt={$_('product.moderator.image_manager_image_alt', {
 								default: 'Uploaded image {imgid}',
 								values: { imgid: img.imgid }
@@ -402,11 +403,11 @@
 		{#if activeTab === 'move'}
 			<div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-end">
 				<label class="input w-full">
-					<span class="label"
-						>{$_('product.moderator.image_manager_move_target_label', {
+					<span class="label">
+						{$_('product.moderator.image_manager_move_target_label', {
 							default: 'Destination Barcode'
-						})}</span
-					>
+						})}
+					</span>
 					<input
 						type="text"
 						bind:value={targetBarcode}

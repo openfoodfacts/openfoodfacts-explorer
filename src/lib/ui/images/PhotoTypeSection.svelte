@@ -1,22 +1,22 @@
 <script lang="ts">
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 
-	import { getImageFieldName } from '$lib/utils';
-	import { fileToBase64, unselectImageV3, uploadImageV3 } from '$lib/api';
-	import type { Product, ProductImage } from '$lib/api';
-	import { getToastCtx } from '$lib/stores/toasts';
-	import { getLanguageName } from '$lib/languages';
-	import { _, getDateFormatter } from 'svelte-i18n';
-	import { resolve } from '$app/paths';
+	import { getImageFieldName } from '#lib/utils.js';
+	import { fileToBase64, unselectImageV3, uploadImageV3 } from '#lib/api.js';
+	import type { Product, ProductImage } from '#lib/api.js';
+	import { getToastCtx } from '#lib/stores/toasts.js';
+	import { getLanguageName } from '#lib/languages.js';
+	import { _, getDateFormatter } from '#lib/i18n/index.js';
+	import { resolve } from '#lib/paths.js';
 
 	import IconMdiUpload from '@iconify-svelte/mdi/upload';
 	import IconMdiImageRemove from '@iconify-svelte/mdi/image-remove';
 	import IconMdiPencil from '@iconify-svelte/mdi/pencil';
 	import IconMdiImagePlus from '@iconify-svelte/mdi/image-plus';
 	import IconMdiFlagOutline from '@iconify-svelte/mdi/flag-outline';
-	import { IMAGE_REPORT_URL } from '$lib/const';
-	import { trackOffEvent } from '$lib/analytics';
-	import { userInfo } from '$lib/stores/user';
+	import { IMAGE_REPORT_URL } from '#lib/const.js';
+	import { trackOffEvent } from '#lib/analytics.js';
+	import { userInfo } from '#lib/stores/user.js';
 
 	type PhotoType = { id: string; label: string };
 
@@ -118,7 +118,7 @@
 							);
 						}
 
-						trackOffEvent('product', 'upload_image', sectionType.id);
+						trackOffEvent('contribution', 'image_upload_succeeded', sectionType.id);
 						onImageUploaded(imgid);
 					} else {
 						console.warn('Image upload successful but no valid imgid received:', uploadResult.data);
@@ -158,8 +158,8 @@
 
 			if (result.data?.status === 'success' || !result.error) {
 				toast.success($_('product.edit.images.toast.unselect_success'));
-				trackOffEvent('product', 'unselect_image', sectionType.id);
-				await invalidateAll();
+				trackOffEvent('contribution', 'image_unselected', sectionType.id);
+				await refreshAll();
 			} else {
 				console.warn('Image unselect failed:', result);
 				toast.error($_('product.edit.images.toast.unselect_failed'));
@@ -205,24 +205,23 @@
 			{#if !(isStandardType && hasImagesOfType)}
 				<button
 					type="button"
-					class="btn w-full btn-outline btn-xs sm:w-auto sm:btn-sm"
-					class:loading={isUploading}
+					class={['btn w-full btn-outline btn-xs sm:w-auto sm:btn-sm', { loading: isUploading }]}
 					disabled={isUploading}
 					onclick={() => triggerFileInput(inputId)}
 				>
 					{#if isUploading}
 						<span class="loading h-3 w-3 loading-spinner sm:h-4 sm:w-4"></span>
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.uploading', { default: 'Uploading...' })}</span
-						>
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.uploading', { default: 'Uploading...' })}
+						</span>
 					{:else}
 						<IconMdiUpload class="h-3 w-3 sm:h-4 sm:w-4" />
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.upload_type', {
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.upload_type', {
 								values: { type: sectionType.label },
 								default: 'Upload ' + sectionType.label
-							})}</span
-						>
+							})}
+						</span>
 					{/if}
 				</button>
 			{/if}
@@ -234,30 +233,32 @@
 					onclick={() => triggerFileInput(inputId)}
 				>
 					<IconMdiUpload class="h-3 w-3 sm:h-4 sm:w-4" />
-					<span class="text-xs sm:text-sm"
-						>{$_('product.edit.images.replace', { default: 'Replace' })}</span
-					>
+					<span class="text-xs sm:text-sm">
+						{$_('product.edit.images.replace', { default: 'Replace' })}
+					</span>
 				</button>
 				<button
 					type="button"
-					class="btn w-full btn-outline btn-error btn-xs sm:w-auto sm:btn-sm"
-					class:loading={isUnselecting}
+					class={[
+						'btn w-full btn-outline btn-error btn-xs sm:w-auto sm:btn-sm',
+						{ loading: isUnselecting }
+					]}
 					disabled={isUploading || isUnselecting}
 					onclick={() => handleImageUnselect()}
 				>
 					{#if isUnselecting}
 						<span class="loading h-3 w-3 loading-spinner sm:h-4 sm:w-4"></span>
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.unselecting', { default: 'Unselecting...' })}</span
-						>
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.unselecting', { default: 'Unselecting...' })}
+						</span>
 					{:else}
 						<IconMdiImageRemove class="h-3 w-3 sm:h-4 sm:w-4" />
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.unselect_type', {
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.unselect_type', {
 								values: { type: sectionType.label },
 								default: 'Unselect ' + sectionType.label
-							})}</span
-						>
+							})}
+						</span>
 					{/if}
 				</button>
 			{/if}
@@ -268,14 +269,14 @@
 					disabled={isUploading}
 					onclick={() => onToggleExpansion(sectionType.label)}
 				>
-					<span class="text-xs sm:text-sm"
-						>{isExpanded
+					<span class="text-xs sm:text-sm">
+						{isExpanded
 							? $_('product.edit.images.show_less', { default: 'Show Less' })
 							: $_('product.edit.images.see_all', {
 									values: { count: imagesOfType.length },
 									default: 'See All (' + imagesOfType.length + ')'
-								})}</span
-					>
+								})}
+					</span>
 				</button>
 			{/if}
 		</div>
@@ -291,20 +292,23 @@
 	{#if imagesOfType.length > 0}
 		<div class="relative">
 			<div
-				class="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-				class:opacity-50={isUploading || isUnselecting}
+				class={[
+					'grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6',
+					{ 'opacity-50': isUploading || isUnselecting }
+				]}
 			>
 				{#each imagesToShow as image (image.url)}
 					<div>
 						<button
 							type="button"
-							class="group relative aspect-square cursor-pointer overflow-hidden rounded border bg-transparent p-0 transition-shadow hover:shadow-lg"
+							class="group relative aspect-square w-full cursor-pointer overflow-hidden rounded border bg-transparent p-0 transition-shadow hover:shadow-lg"
 							disabled={isUploading || isUnselecting}
 							onclick={() => onImageEdit?.(image.url, image.alt)}
 							title="Click to edit this image"
 						>
 							<img
 								src={image.url}
+								loading="lazy"
 								alt={image.alt}
 								class="h-full w-full object-cover transition-transform group-hover:scale-105"
 							/>
@@ -326,7 +330,10 @@
 								rel="noopener noreferrer"
 								aria-label="Report to NutriPatrol"
 								title="Report to NutriPatrol"
-								onclick={(e) => e.stopPropagation()}
+								onclick={(e) => {
+									e.stopPropagation();
+									trackOffEvent('feature', 'report_problem_opened', 'image_report');
+								}}
 							>
 								<IconMdiFlagOutline class="h-3.5 w-3.5" />
 							</a>
@@ -368,24 +375,26 @@
 				</p>
 				<button
 					type="button"
-					class="btn w-full btn-outline btn-xs sm:w-auto sm:btn-sm"
-					class:loading={isSelectingImage}
+					class={[
+						'btn w-full btn-outline btn-xs sm:w-auto sm:btn-sm',
+						{ loading: isSelectingImage }
+					]}
 					disabled={isSelectingImage}
 					onclick={() => onSelectImage?.()}
 				>
 					{#if isSelectingImage}
 						<span class="loading h-3 w-3 loading-spinner sm:h-4 sm:w-4"></span>
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.selecting', { default: 'Selecting...' })}</span
-						>
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.selecting', { default: 'Selecting...' })}
+						</span>
 					{:else}
 						<IconMdiImagePlus class="h-3 w-3 sm:h-4 sm:w-4" />
-						<span class="text-xs sm:text-sm"
-							>{$_('product.edit.images.select_type', {
+						<span class="text-xs sm:text-sm">
+							{$_('product.edit.images.select_type', {
 								values: { type: sectionType.label },
 								default: 'Select ' + sectionType.label
-							})}</span
-						>
+							})}
+						</span>
 					{/if}
 				</button>
 			{/if}

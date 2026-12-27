@@ -2,8 +2,8 @@ import { persisted } from 'svelte-local-storage-store';
 import { get } from 'svelte/store';
 
 const DEFAULT_PREFERENCES = {
-	version: 5,
-	lang: undefined as string | undefined,
+	version: 9,
+	locale: undefined as string | undefined,
 	country: 'world',
 	currency: 'USD',
 	nutriscoreInfluence: 50,
@@ -15,15 +15,21 @@ const DEFAULT_PREFERENCES = {
 	},
 
 	editing: {
-		expandAllSections: true
+		expandAllSections: true,
+		monospaceIngredients: false
 	},
 
 	displayPricesInSearch: true,
+	productSidebarVisible: true,
 
-	moderator: false
+	hideModeratorTools: false
 };
 
 type Preferences = typeof DEFAULT_PREFERENCES;
+
+export function getLanguageCode(locale: string | undefined): string {
+	return locale?.replaceAll('_', '-').split('-')[0]?.toLowerCase() || 'en';
+}
 
 export const preferences = persisted('preferences', DEFAULT_PREFERENCES);
 
@@ -56,6 +62,7 @@ const MIGRATIONS: {
 	{
 		version: 1,
 		upgrade: (preferences) => {
+			// @ts-expect-error - legacy migration schema
 			preferences.editing = {
 				expandAllSections: false
 			};
@@ -106,8 +113,55 @@ const MIGRATIONS: {
 					preferences.editing.expandAllSections = true;
 				}
 			} else {
+				// @ts-expect-error - legacy migration schema
 				preferences.editing = {
 					expandAllSections: true
+				};
+			}
+			return preferences;
+		}
+	},
+	{
+		version: 6,
+		upgrade: (preferences) => {
+			if (!('productSidebarVisible' in preferences)) {
+				// @ts-expect-error - adding new field
+				preferences.productSidebarVisible = true;
+			}
+			return preferences;
+		}
+	},
+	{
+		// 2026-08-26: Store the UI locale separately from the API language code.
+		version: 7,
+		upgrade: (preferences) => {
+			const legacyPreferences = preferences as Preferences & { lang?: string };
+			if (legacyPreferences.locale == null && legacyPreferences.lang != null) {
+				legacyPreferences.locale = legacyPreferences.lang;
+			}
+			delete legacyPreferences.lang;
+			return preferences;
+		}
+	},
+	{
+		// 2026-10-02: Replace the opt-in `moderator` flag with an opt-out `hideModeratorTools` flag.
+		version: 8,
+		upgrade: (preferences) => {
+			const legacyPreferences = preferences as Preferences & { moderator?: boolean };
+			delete legacyPreferences.moderator;
+			legacyPreferences.hideModeratorTools = false;
+			return preferences;
+		}
+	},
+	{
+		version: 9,
+		upgrade: (preferences) => {
+			if (preferences.editing) {
+				preferences.editing.monospaceIngredients = false;
+			} else {
+				preferences.editing = {
+					expandAllSections: true,
+					monospaceIngredients: false
 				};
 			}
 			return preferences;

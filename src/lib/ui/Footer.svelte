@@ -1,10 +1,11 @@
 <script lang="ts">
-	import footerTopLeft from '$lib/assets/footer-top-left.svg';
-	import footerBottomRight from '$lib/assets/footer-bottom-right.svg';
-	import { _ } from '$lib/i18n';
+	import { resolve } from '#lib/paths.js';
+	import footerTopLeft from '#lib/assets/footer-top-left.svg';
+	import footerBottomRight from '#lib/assets/footer-bottom-right.svg';
+	import { _ } from '#lib/i18n/index.js';
 	import { page } from '$app/state';
 	import Logo from './Logo.svelte';
-	import { shouldBeContainer } from '$lib/layout';
+	import { shouldBeContainer } from '#lib/layout.js';
 
 	import IconSimpleIconsX from '@iconify-svelte/simple-icons/x';
 	import IconSimpleIconsMastodon from '@iconify-svelte/simple-icons/mastodon';
@@ -15,59 +16,93 @@
 	import IconMdiSlack from '@iconify-svelte/mdi/slack';
 
 	const LINKS_STAY_UPDATED = [
-		{ url: 'https://link.openfoodfacts.org/newsletter-en', key: 'footer.links.newsletter' },
-		{ url: 'https://forum.openfoodfacts.org/', key: 'footer.links.forum' }
+		{
+			url: 'https://link.openfoodfacts.org/newsletter-en',
+			key: 'footer.links.newsletter',
+			default: 'Newsletter'
+		},
+		{ url: 'https://forum.openfoodfacts.org/', key: 'footer.links.forum', default: 'Forum' }
 	];
 
 	const LINKS_SOCIAL = [
 		{
 			url: 'https://twitter.com/OpenFoodFacts',
 			key: 'footer.social.x',
+			default: 'X (formerly Twitter)',
 			icon: IconSimpleIconsX,
 			iconClass: 'h-6 w-5'
 		},
 		{
 			url: 'https://mastodon.social/@openfoodfacts',
 			key: 'footer.social.mastodon',
+			default: 'Mastodon',
 			icon: IconSimpleIconsMastodon
 		},
 		{
 			url: 'https://bsky.app/profile/openfoodfacts.bsky.social',
 			key: 'footer.social.bluesky',
+			default: 'Bluesky',
 			icon: IconSimpleIconsBluesky
 		},
 		{
 			url: 'https://www.instagram.com/open.food.facts/',
 			key: 'footer.social.instagram',
+			default: 'Instagram',
 			icon: IconMdiInstagram
 		},
 		{
 			url: 'https://github.com/openfoodfacts/openfoodfacts-explorer',
 			key: 'footer.social.github',
+			default: 'GitHub',
 			icon: IconMdiGithub
 		},
 		{
 			url: 'https://www.facebook.com/OpenFoodFacts',
 			key: 'footer.social.facebook',
+			default: 'Facebook',
 			icon: IconMdiFacebook
 		},
-		{ url: 'https://slack.openfoodfacts.org/', key: 'footer.social.slack', icon: IconMdiSlack }
+		{
+			url: 'https://slack.openfoodfacts.org/',
+			key: 'footer.social.slack',
+			default: 'Slack',
+			icon: IconMdiSlack
+		}
 	];
 
-	const LINKS_CONTRIBUTE = [
-		{ url: 'https://world.pro.openfoodfacts.org/', key: 'footer.links.producers' },
+	const LINKS_CONTRIBUTE = $derived([
+		{
+			url: 'https://world.pro.openfoodfacts.org/',
+			key: 'footer.links.producers',
+			default: 'Producers Platform'
+		},
 		{
 			url: 'https://world.openfoodfacts.org/cgi/top_translators.pl',
-			key: 'footer.links.translators'
+			key: 'footer.links.translators',
+			default: 'Translators'
 		},
-		{ url: 'https://github.com/openfoodfacts', key: 'footer.links.github' },
-		{ url: '/static/data', key: 'footer.links.data_api_sdks' },
-		{ url: 'https://wiki.openfoodfacts.org/', key: 'footer.links.wiki' }
-	];
-
-	const LINKS_DISCOVER_PROJECTS = [
 		{
-			url: '/static/who-we-are',
+			url: 'https://hunger.openfoodfacts.org/',
+			target: '_blank',
+			key: 'footer.links.hunger_games',
+			default: 'Hunger Games'
+		},
+		{
+			url: 'https://github.com/openfoodfacts',
+			key: 'footer.links.github',
+			default: 'GitHub'
+		},
+		{
+			url: resolve('/static/[id]', { id: 'data' }),
+			key: 'footer.links.data_api_sdks',
+			default: 'Data, API, SDKs'
+		},
+		{ url: 'https://wiki.openfoodfacts.org/', key: 'footer.links.wiki', default: 'Wiki' }
+	]);
+
+	const LINKS_DISCOVER_PROJECTS = $derived([
+		{
+			url: resolve('/static/[id]', { id: 'who-we-are' }),
 			key: 'footer.discover.who_we_are'
 		},
 		{
@@ -75,62 +110,100 @@
 			key: 'footer.discover.blog'
 		},
 		{
-			url: '/static/code-of-conduct',
+			url: resolve('/static/[id]', { id: 'code-of-conduct' }),
 			key: 'footer.discover.code_of_conduct'
 		},
 		{
-			url: '/static/open-food-facts-vision-mission-values-and-programs',
+			url: resolve('/static/[id]', { id: 'open-food-facts-vision-mission-values-and-programs' }),
 			key: 'footer.discover.vision_mission_values_and_programs'
 		},
 		{
-			url: '/static/partners',
+			url: resolve('/static/[id]', { id: 'partners' }),
 			key: 'footer.discover.partners'
 		},
 		{
-			url: 'https://support.openfoodfacts.org/help/en-gb',
+			url: resolve('/static/[id]', { id: 'faq' }),
 			key: 'footer.discover.faq'
 		},
 		{
-			url: '/static/presskit',
+			url: resolve('/static/[id]', { id: 'presskit' }),
 			key: 'footer.discover.press'
+		}
+	]);
+
+	const LINKS_OPEN_X_FACTS = [
+		{
+			flavor: 'off',
+			key: 'footer.open_x_facts.open_food_facts',
+			default: 'Open Food Facts'
+		},
+		{
+			flavor: 'obf',
+			key: 'footer.open_x_facts.open_beauty_facts',
+			default: 'Open Beauty Facts'
+		},
+		{
+			flavor: 'opff',
+			key: 'footer.open_x_facts.open_pet_food_facts',
+			default: 'Open Pet Food Facts'
+		},
+		{
+			flavor: 'opf',
+			key: 'footer.open_x_facts.open_products_facts',
+			default: 'Open Products Facts'
 		}
 	];
 
-	const LINKS_FOOTER = [
-		{ url: '/static/legal', key: 'footer.links.legal' },
-		{ url: '/static/privacy', key: 'footer.links.privacy' },
-		{ url: '/static/terms-of-use', key: 'footer.links.terms_of_use' }
-	];
+	const LINKS_FOOTER = $derived([
+		{ url: resolve('/static/[id]', { id: 'legal' }), key: 'footer.links.legal' },
+		{ url: resolve('/static/[id]', { id: 'privacy' }), key: 'footer.links.privacy' },
+		{ url: resolve('/static/[id]', { id: 'terms-of-use' }), key: 'footer.links.terms_of_use' }
+	]);
 </script>
 
 <div
-	class="relative mt-2 flex flex-col justify-between gap-0 overflow-hidden bg-secondary px-10 py-8 text-secondary-content md:flex-row md:px-20 lg:px-36"
-	class:mt-10={shouldBeContainer(page.url.pathname)}
+	class={[
+		'relative mt-2 flex flex-col justify-between gap-0 overflow-hidden bg-secondary px-10 py-8 text-secondary-content md:flex-row md:px-20 lg:px-36',
+		{ 'mt-10': shouldBeContainer(page.url.pathname) }
+	]}
 >
 	<div class="relative z-20 order-1 flex w-full flex-col gap-2 md:w-1/2">
 		<h2 class="text-3xl font-extrabold">{$_('footer.stay_updated')}</h2>
-		<div class="flex flex-col gap-0">
+		<div class="mt-2 flex flex-wrap gap-2">
 			{#each LINKS_STAY_UPDATED as stayUpdatedLink (stayUpdatedLink.url)}
-				<a href={stayUpdatedLink.url} class="link link-hover">{$_(stayUpdatedLink.key)}</a>
+				<a
+					href={stayUpdatedLink.url}
+					class="rounded-full bg-secondary-content px-4 py-2 text-primary transition-opacity hover:opacity-80"
+				>
+					{$_(stayUpdatedLink.key, { default: stayUpdatedLink.default })}
+				</a>
 			{/each}
-			<div class="mt-1 flex gap-3">
-				{#each LINKS_SOCIAL as social (social.url)}
-					<a
-						href={social.url}
-						target="_blank"
-						rel="noopener noreferrer"
-						aria-label={$_(social.key)}
-					>
-						<svelte:component this={social.icon} class={social.iconClass ?? 'h-6 w-6'} />
-					</a>
-				{/each}
-			</div>
+		</div>
+		<div class="mt-2 flex gap-3">
+			{#each LINKS_SOCIAL as social (social.url)}
+				{const Icon = $derived(social.icon)}
+				<a
+					href={social.url}
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label={$_(social.key, { default: social.default })}
+				>
+					<Icon class={social.iconClass ?? 'h-6 w-6'} />
+				</a>
+			{/each}
 		</div>
 
-		<h2 class="mt-3 text-3xl font-extrabold">{$_('footer.contribute')}</h2>
-		<div class="flex flex-wrap gap-3">
+		<h2 class="mt-6 text-3xl font-extrabold">{$_('footer.contribute')}</h2>
+		<div class="mt-2 flex flex-wrap gap-2">
 			{#each LINKS_CONTRIBUTE as contributeLink (contributeLink.url)}
-				<a href={contributeLink.url} class="link link-hover">{$_(contributeLink.key)}</a>
+				<a
+					href={contributeLink.url}
+					target={contributeLink.target}
+					rel={contributeLink.target ? 'noopener noreferrer' : undefined}
+					class="rounded-full bg-secondary-content px-4 py-2 text-primary transition-opacity hover:opacity-80"
+				>
+					{$_(contributeLink.key, { default: contributeLink.default })}
+				</a>
 			{/each}
 		</div>
 	</div>
@@ -146,6 +219,24 @@
 				</a>
 			{/each}
 		</div>
+		<h2 class="mt-6 text-3xl font-extrabold">
+			{$_('footer.open_x_facts_title', { default: 'Open X Facts' })}
+		</h2>
+		<p class="text-sm text-secondary-content/80">
+			{$_('footer.open_x_facts_description', {
+				default: 'Try the temporary landing pages for each Open X Facts project.'
+			})}
+		</p>
+		<div class="mt-2 flex flex-wrap gap-2">
+			{#each LINKS_OPEN_X_FACTS as link (link.flavor)}
+				<a
+					href={`${resolve('/')}?flavor=${link.flavor}`}
+					class="rounded-full bg-secondary-content px-4 py-2 text-primary transition-opacity hover:opacity-80"
+				>
+					{$_(link.key, { default: link.default })}
+				</a>
+			{/each}
+		</div>
 	</div>
 </div>
 
@@ -155,6 +246,7 @@
 	<div class="absolute top-0 left-0 z-0 hidden md:block">
 		<img
 			src={footerTopLeft}
+			loading="lazy"
 			style="width: 177px; height: 177px;"
 			alt={$_('footer.decorative_alt')}
 		/>
@@ -162,6 +254,7 @@
 	<div class="absolute right-0 bottom-0 z-0 hidden md:block">
 		<img
 			src={footerBottomRight}
+			loading="lazy"
 			style="width: 251px; height: 178px;"
 			alt={$_('footer.decorative_alt')}
 		/>

@@ -1,12 +1,13 @@
 <script lang="ts">
+	import { resolve } from '#lib/paths.js';
 	import { page } from '$app/state';
-	import { _ } from '$lib/i18n';
-	import NetworkError from '$lib/ui/NetworkError.svelte';
-	import StandardError from '$lib/ui/StandardError.svelte';
-	import { ERROR_TYPES } from '$lib/errors';
-	import { tracker } from '$lib/matomo';
+	import { _ } from '#lib/i18n/index.js';
+	import NetworkError from '#lib/ui/NetworkError.svelte';
+	import StandardError from '#lib/ui/StandardError.svelte';
+	import { ERROR_TYPES } from '#lib/errors.js';
+	import { trackOffEvent } from '#lib/analytics.js';
 
-	import { ERR_PRODUCT_NOT_FOUND } from '$lib/api/errorUtils';
+	import { ERR_PRODUCT_NOT_FOUND } from '#lib/api/errorUtils.js';
 
 	let errorMessage = $derived(page.error?.message || '');
 	let errorDetails = $derived(page.error?.errors || []);
@@ -19,8 +20,7 @@
 			for (const err of errorDetails) console.error('Error detail:', err);
 		}
 
-		// track the error event with Matomo
-		$tracker?.trackEvent('Error', 'Error Occurred', errorMessage, errorDetails.length);
+		trackOffEvent('system', 'error', String(page.status), errorDetails.length);
 	});
 </script>
 
@@ -39,7 +39,7 @@
 				})}
 			</p>
 			<div class="flex justify-center gap-4">
-				<a href="/" class="btn btn-lg btn-primary">
+				<a href={resolve('/')} class="btn btn-lg btn-primary">
 					{$_('general.return_home', { default: 'Return Home' })}
 				</a>
 			</div>

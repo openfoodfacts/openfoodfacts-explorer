@@ -3,7 +3,9 @@ import ts from 'typescript-eslint';
 import svelte from 'eslint-plugin-svelte';
 import prettier from 'eslint-config-prettier';
 import globals from 'globals';
-import svelteConfig from './svelte.config.js';
+import { loadConfig } from '@sveltejs/load-config';
+
+const svelteConfig = (await loadConfig('./', { traverse: false }))?.config;
 
 export default [
 	js.configs.recommended,
@@ -36,6 +38,24 @@ export default [
 		files: ['svelte.config.js'],
 		languageOptions: {
 			globals: { ...globals.node }
+		}
+	},
+	{
+		files: ['**/*.{js,ts,svelte}'],
+		ignores: ['src/lib/paths.ts'],
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{
+					paths: [
+						{
+							name: '$app/paths',
+							importNames: ['resolve'],
+							message: 'Use resolve from #lib/paths.js to preserve the location prefix.'
+						}
+					]
+				}
+			]
 		}
 	},
 	{

@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { goto } from '#lib/navigation.js';
+	import { resolve } from '#lib/paths.js';
 
-	import Card from '$lib/ui/Card.svelte';
-	import Metadata from '$lib/Metadata.svelte';
-	import ComparisonDisplay from '$lib/ui/ComparisonDisplay.svelte';
-	import { compareStore } from '$lib/stores/compareStore';
+	import Card from '#lib/ui/Card.svelte';
+	import Metadata from '#lib/Metadata.svelte';
+	import ComparisonDisplay from '#lib/ui/ComparisonDisplay.svelte';
+	import { compareStore } from '#lib/stores/compareStore.js';
 	import IconMdiDownload from '@iconify-svelte/mdi/download';
 	import IconMdiClose from '@iconify-svelte/mdi/close';
 	import type { PageData } from './$types';
-	import { _ } from '$lib/i18n';
+	import { _ } from '#lib/i18n/index.js';
 
 	type Props = {
 		data: PageData;
@@ -69,22 +69,27 @@
 						</button>
 						<div class="join">
 							<button
-								class="btn join-item btn-sm"
-								class:btn-active={comparisonMode === 'absolute'}
+								class={['btn join-item btn-sm', { 'btn-active': comparisonMode === 'absolute' }]}
 								onclick={() => (comparisonMode = 'absolute')}
 							>
 								{$_('compare.mode_absolute')}
 							</button>
+
 							<button
-								class="btn join-item btn-sm"
-								class:btn-active={comparisonMode === 'relative-first'}
+								class={[
+									'btn join-item btn-sm',
+									{ 'btn-active': comparisonMode === 'relative-first' }
+								]}
 								onclick={() => (comparisonMode = 'relative-first')}
 							>
 								{$_('compare.mode_vs_first')}
 							</button>
+
 							<button
-								class="btn join-item btn-sm"
-								class:btn-active={comparisonMode === 'relative-best'}
+								class={[
+									'btn join-item btn-sm',
+									{ 'btn-active': comparisonMode === 'relative-best' }
+								]}
 								onclick={() => (comparisonMode = 'relative-best')}
 							>
 								{$_('compare.mode_vs_best')}
@@ -98,10 +103,8 @@
 		{#if data.products.length === 0}
 			<div class="py-8 text-center">
 				<p class="mb-4 text-lg">{$_('compare.no_products_to_compare')}</p>
-				<p class="mb-4 text-sm text-gray-600">
-					{$_('compare.invalid_link_hint')}
-				</p>
-				<a href={resolve('/explore')} class="btn btn-primary">{$_('compare.browse_products')}</a>
+				<p class="mb-4 text-sm text-gray-600">{$_('compare.invalid_link_hint')}</p>
+				<a href={resolve('explore')} class="btn btn-primary">{$_('compare.browse_products')}</a>
 			</div>
 		{:else}
 			<ComparisonDisplay products={data.products} {comparisonMode} readonly />
@@ -135,12 +138,12 @@
 		</p>
 
 		<div class="flex justify-end gap-2">
-			<button type="button" class="btn btn-outline" onclick={closeDialog}
-				>{$_('common.cancel')}</button
-			>
-			<button type="button" class="btn btn-primary" onclick={confirmImport}
-				>{$_('compare.import')}</button
-			>
+			<button type="button" class="btn btn-outline" onclick={closeDialog}>
+				{$_('common.cancel')}
+			</button>
+			<button type="button" class="btn btn-primary" onclick={confirmImport}>
+				{$_('compare.import')}
+			</button>
 		</div>
 	</div>
 </dialog>

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { _ } from '$lib/i18n';
-	import type { Product } from '$lib/api';
-	import { getLanguageName } from '$lib/languages';
+	import { _ } from '#lib/i18n/index.js';
+	import type { Product } from '#lib/api.js';
+	import { getLanguageName } from '#lib/languages.js';
 
 	import IconMdiLanguage from '@iconify-svelte/mdi/language';
 
@@ -72,12 +72,12 @@
 				&rarr; {$_('product.edit.packaging_component.recycling_instructions_combination')}
 			</p>
 			<p class="text-xs">
-				<span class="font-semibold text-success"
-					>{$_('product.edit.packaging_component.recycling_instructions_examples_label')}</span
-				>
-				<span class="text-success"
-					>{$_('product.edit.packaging_component.recycling_instructions_examples')}</span
-				>
+				<span class="font-semibold text-success">
+					{$_('product.edit.packaging_component.recycling_instructions_examples_label')}
+				</span>
+				<span class="text-success">
+					{$_('product.edit.packaging_component.recycling_instructions_examples')}
+				</span>
 			</p>
 		</div>
 	</div>

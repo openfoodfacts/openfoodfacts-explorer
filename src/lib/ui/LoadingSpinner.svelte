@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
-	import { _ } from '$lib/i18n';
+	import { _ } from '#lib/i18n/index.js';
 
-	import chocoBarIcon from '$lib/assets/chocolate-bar.svg';
-	import cheeseIcon from '$lib/assets/cheese.svg';
-	import butterIcon from '$lib/assets/butter.svg';
-	import eggIcon from '$lib/assets/egg-01.svg';
-	import pastaIcon from '$lib/assets/pasta.svg';
+	import chocoBarIcon from '#lib/assets/chocolate-bar.svg';
+	import cheeseIcon from '#lib/assets/cheese.svg';
+	import butterIcon from '#lib/assets/butter.svg';
+	import eggIcon from '#lib/assets/egg-01.svg';
+	import pastaIcon from '#lib/assets/pasta.svg';
 
 	const foodIcons = [chocoBarIcon, cheeseIcon, butterIcon, eggIcon, pastaIcon];
 
@@ -52,7 +52,7 @@
 				src={icon}
 				alt=""
 				aria-hidden="true"
-				class={['icon-bounce-img h-14 w-14 sm:h-18 sm:w-18', i > 2 && 'hidden md:block']}
+				class={['icon-bounce-img h-14 w-14 sm:h-18 sm:w-18', { 'hidden md:block': i > 2 }]}
 				style="animation-delay: {i * 0.15}s;"
 			/>
 		{/each}

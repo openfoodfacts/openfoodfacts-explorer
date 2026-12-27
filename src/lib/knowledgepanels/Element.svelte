@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { tracker } from '$lib/matomo';
-	import type { KnowledgeElement, KnowledgePanels } from '$lib/api';
+	import { trackOffEvent } from '#lib/analytics.js';
+	import type { KnowledgeElement, KnowledgePanels } from '#lib/api.js';
 
-	import Debug from '$lib/ui/Debug.svelte';
-	import ImageButton from '$lib/ui/ImageButton.svelte';
+	import Debug from '#lib/ui/Debug.svelte';
+	import ImageButton from '#lib/ui/ImageButton.svelte';
 
 	import Panel from './Panel.svelte';
 	import Map from './Map.svelte';
@@ -11,6 +11,7 @@
 	import PanelGroup from './PanelGroup.svelte';
 	import Action from './Action.svelte';
 	import Table from './Table.svelte';
+	import ProductHistoryTable from './ProductHistoryTable.svelte';
 
 	type Props = {
 		panels: KnowledgePanels;
@@ -21,12 +22,11 @@
 </script>
 
 {#snippet panel(id: string)}
-	{@const panel = panels[id]}
-	{#if panel !== null}
+	{const panel = $derived(panels[id])}
+	{#if panel != null}
 		<Panel {panel} {panels} {id} {productCode} />
 	{:else}
-		{$tracker?.trackEvent('Panel Not Found', 'Panel ID', id)}
-		<div class="alert alert-warning">Panel not found: {id}</div>
+		{trackOffEvent('system', 'knowledge_panel_missing', id)}
 	{/if}
 {/snippet}
 
@@ -45,13 +45,15 @@
 			alt={element.image_element.alt_text}
 			{productCode}
 		/>
+	{:else if element.element_type === 'table' && element.table_element.id === 'product_history_table'}
+		<ProductHistoryTable {element} />
 	{:else if element.element_type === 'table'}
 		<Table {element} />
 	{:else if element.element_type === 'map'}
 		<Map {element} />
 	{:else}
 		<div class="alert alert-warning">No renderer for element type!</div>
-		{$tracker?.trackEvent('Element Not Found', 'Element', JSON.stringify(element))}
+		{trackOffEvent('system', 'unsupported_knowledge_element', 'unknown')}
 		<Debug data={element} />
 	{/if}
 </div>

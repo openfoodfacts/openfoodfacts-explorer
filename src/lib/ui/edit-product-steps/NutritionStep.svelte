@@ -1,10 +1,22 @@
 <script lang="ts">
 	import InfoTooltip from '../InfoTooltip.svelte';
-	import { _ } from '$lib/i18n';
-	import { getLanguageName } from '$lib/languages';
-	import { NUTRIENTS, type NutrientKey, type Product, type Nutriments } from '$lib/api';
-	import { preferences } from '$lib/settings';
-	import { getPermissionsCtx } from '$lib/stores/user';
+	import InputAutocomplete from '../InputAutocomplete.svelte';
+	import { _, locale } from '#lib/i18n/index.js';
+	import { getLanguageName } from '#lib/languages.js';
+	import {
+		getNutrients,
+		getMissingNutrientOptions,
+		getSelectableNutrients,
+		NUTRIENTS,
+		type NutrientOption,
+		type NutrientKey,
+		type Product,
+		type Nutriments
+	} from '#lib/api.js';
+	import { preferences } from '#lib/settings.js';
+	import { page } from '$app/state';
+	import { parseUrlLocation } from '#lib/url-location.js';
+	import { getPermissionsCtx } from '#lib/stores/user.js';
 
 	import IconMdiNutrition from '@iconify-svelte/mdi/nutrition';
 	import IconMdiHelpCircleOutline from '@iconify-svelte/mdi/help-circle-outline';
@@ -24,10 +36,10 @@
 		type IssueSeverity
 	} from './nutrition';
 
-	import { createProductsApi } from '$lib/api';
-	import { getShortcutCtx } from '$lib/stores/shortcuts';
+	import { createProductsApi } from '#lib/api.js';
+	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
 	import { onMount } from 'svelte';
-	import { focusEditField } from '$lib/utils/fieldFocus';
+	import { focusEditField } from '#lib/utils/fieldFocus.js';
 
 	type Props = {
 		product: Product;
@@ -46,16 +58,60 @@
 	}: Props = $props();
 
 	let showNutrientExtractionModal = $state(false);
+	let preModalNutriments: Record<string, unknown> | null = null;
+
+	async function openNutrientExtractionModal() {
+		showNutrientExtractionModal = true;
+		preModalNutriments = null;
+		try {
+			const api = createProductsApi(fetch);
+			const { data: response } = await api.getProductV3(product.code);
+			if (
+				response &&
+				'product' in response &&
+				response.product?.nutriments &&
+				typeof response.product.nutriments === 'object'
+			) {
+				preModalNutriments = {
+					...(response.product.nutriments as unknown as Record<string, unknown>)
+				};
+			}
+		} catch (err) {
+			console.error('Failed to snapshot nutriments:', err);
+		}
+	}
 
 	async function refreshNutriments() {
 		try {
 			const api = createProductsApi(fetch);
 			const { data: response } = await api.getProductV3(product.code);
-			if (response && 'product' in response && response.product) {
-				if (response.product.nutriments) {
+			if (
+				response &&
+				'product' in response &&
+				response.product?.nutriments &&
+				typeof response.product.nutriments === 'object'
+			) {
+				const fetched = response.product.nutriments as unknown as Record<string, unknown>;
+				const current = { ...((product.nutriments ?? {}) as Record<string, unknown>) };
+				let updated = false;
+				for (const [key, value] of Object.entries(fetched)) {
+					if (preModalNutriments) {
+						// Only merge fields that actually changed on the server during the workflow.
+						if (preModalNutriments[key] !== value) {
+							current[key] = value;
+							preModalNutriments[key] = value;
+							updated = true;
+						}
+					} else if (current[key] === undefined || current[key] === null || current[key] === '') {
+						// Without a pre-modal snapshot, only fill missing fields to preserve unsaved edits.
+						current[key] = value;
+						updated = true;
+					}
+				}
+				if (updated) {
 					product = {
 						...product,
-						nutriments: response.product.nutriments as unknown as Nutriments
+						nutriments: current as unknown as Nutriments
 					};
 				}
 			}
@@ -78,6 +134,26 @@
 	const EMPTY_NUTRIENT_TOOLTIPS: Record<string, string> = {
 		fibers: 'product.edit.tooltips.empty_fiber'
 	};
+	const FALLBACK_NUTRIENTS: NutrientOption[] = [
+		...NUTRIENTS.map((id) => ({
+			id,
+			name: id,
+			unit: id === 'energy-kcal' ? 'kcal' : id.startsWith('energy') ? 'kJ' : 'g'
+		})),
+		{ id: 'added-sugars', name: 'Added sugars', unit: 'g' },
+		{ id: 'calcium', name: 'Calcium', unit: 'mg' },
+		{
+			id: 'carbohydrates-total',
+			name: 'Total carbohydrates (includes fiber)',
+			unit: 'g'
+		},
+		{ id: 'cholesterol', name: 'Cholesterol', unit: 'mg' },
+		{ id: 'iron', name: 'Iron', unit: 'mg' },
+		{ id: 'potassium', name: 'Potassium', unit: 'mg' },
+		{ id: 'trans-fat', name: 'Trans fat', unit: 'g' },
+		{ id: 'vitamin-d', name: 'Vitamin D', unit: 'µg' }
+	];
+	const DEFAULT_NUTRIENT_IDS = new Set<string>([...DEFAULT_SHOWN, ...IGNORE_NUTRIENTS, 'fiber']);
 
 	let showInfo = $state(false);
 	function toggleInfo() {
@@ -86,24 +162,102 @@
 
 	const permissions = getPermissionsCtx();
 
-	let additionalNutrients: NutrientKey[] = $state(
-		NUTRIENTS.filter(
-			(key) =>
-				!IGNORE_NUTRIENTS.includes(key) &&
-				!DEFAULT_SHOWN.includes(key) &&
-				product.nutriments[key] != null
-		)
-	);
+	let nutrientCatalog = $state<NutrientOption[]>(FALLBACK_NUTRIENTS);
+	let additionalNutrients = $state<string[]>([]);
+	let nutrientLoadFailed = $state(false);
+	let nutrientPickerOpen = $state(false);
+
+	function addPersistedNutrientsToFallbackCatalog() {
+		nutrientCatalog = [
+			...nutrientCatalog,
+			...getMissingNutrientOptions(product.nutriments, nutrientCatalog)
+		];
+	}
+
+	function syncExistingNutrients() {
+		const existingNutrients = nutrientCatalog
+			.filter((nutrient) => !DEFAULT_NUTRIENT_IDS.has(nutrient.id))
+			.filter((nutrient) => product.nutriments?.[nutrient.id] != null)
+			.map((nutrient) => nutrient.id);
+
+		additionalNutrients = [...new Set([...additionalNutrients, ...existingNutrients])];
+	}
+
+	addPersistedNutrientsToFallbackCatalog();
+	syncExistingNutrients();
+
+	$effect(() => {
+		const currentLocale = $locale ?? 'en';
+		const country = parseUrlLocation(page.url.pathname)?.country ?? 'world';
+		let cancelled = false;
+
+		getNutrients(fetch, currentLocale, country)
+			.then((nutrients) => {
+				if (cancelled) return;
+				nutrientCatalog = nutrients;
+				nutrientLoadFailed = false;
+				syncExistingNutrients();
+			})
+			.catch((error) => {
+				if (cancelled) return;
+				console.error('Failed to load nutrients', error);
+				nutrientLoadFailed = true;
+			});
+
+		return () => {
+			cancelled = true;
+		};
+	});
+
+	let nutrientById = $derived(new Map(nutrientCatalog.map((nutrient) => [nutrient.id, nutrient])));
 
 	let canAddNutrients = $derived(
-		NUTRIENTS.filter((key) => {
-			return (
-				!IGNORE_NUTRIENTS.includes(key) && // Ignore certain nutrients
-				!DEFAULT_SHOWN.includes(key) && // Ignore default shown nutrients
-				!additionalNutrients.includes(key) // Ignore already added nutrients
-			);
-		})
+		getSelectableNutrients(nutrientCatalog, DEFAULT_NUTRIENT_IDS, additionalNutrients)
 	);
+
+	// Shape the nutrient catalog for the shared searchable picker:
+	// `label` is the translated name; `name` and `id` keep raw matching working.
+	let nutrientPickerItems = $derived(
+		canAddNutrients.map((nutrient) => ({
+			id: nutrient.id,
+			label: nutrientName(nutrient),
+			name: nutrient.name
+		}))
+	);
+
+	function nutrientName(nutrient: NutrientOption) {
+		return $_(`product.edit.nutrient.${nutrient.id}`, { default: nutrient.name });
+	}
+
+	function hasNutrientValue(id: string): boolean {
+		const value = product.nutriments?.[id] as string | number | undefined;
+		return value !== undefined && value !== '';
+	}
+
+	function addNutrient(id: string) {
+		if (!id || additionalNutrients.includes(id)) return;
+
+		additionalNutrients = [...additionalNutrients, id];
+		const unit = nutrientById.get(id)?.unit;
+		if (unit && product.nutriments?.[`${id}_unit`] == null) {
+			product = {
+				...product,
+				nutriments: { ...product.nutriments, [`${id}_unit`]: unit }
+			};
+		}
+	}
+
+	function removeNutrient(id: string) {
+		additionalNutrients = additionalNutrients.filter((nutrient) => nutrient !== id);
+		product = {
+			...product,
+			nutriments: Object.fromEntries(
+				Object.entries(product.nutriments ?? {}).filter(
+					([key]) => key !== id && key !== `${id}_unit`
+				)
+			) as Nutriments
+		};
+	}
 
 	function switchKjAndKcal() {
 		const energyKj = product.nutriments?.['energy-kj_100g'] ?? product.nutriments?.['energy_100g'];
@@ -247,22 +401,22 @@
 	});
 </script>
 
-{#snippet issueTooltip(issue: Issue)}
-	{@const isError = issue.severity === 'error'}
-	{@const Icon = isError ? IconMdiAlertCircle : IconMdiAlert}
-	{@const iconColorClass = isError ? 'text-error' : 'text-warning'}
+{#snippet issueTooltip(issue: Issue, extraClass: string = '')}
+	{const isError = $derived(issue.severity === 'error')}
+	{const Icon = $derived(isError ? IconMdiAlertCircle : IconMdiAlert)}
+	{const iconColorClass = $derived(isError ? 'text-error' : 'text-warning')}
 	<div
-		class={['tooltip cursor-default', isError ? 'tooltip-error' : 'tooltip-warning']}
+		class={['tooltip cursor-default', isError ? 'tooltip-error' : 'tooltip-warning', extraClass]}
 		data-tip={issue.title}
 	>
-		<Icon class={[iconColorClass, 'ml-2 h-5 w-5 text-lg']} />
+		<Icon class={[iconColorClass, 'ml-1 h-4 w-4 text-lg sm:ml-2 sm:h-5 sm:w-5']} />
 	</div>
 {/snippet}
 
 {#snippet issueAlert(issue: Issue)}
-	{@const isError = issue.severity === 'error'}
-	{@const Icon = isError ? IconMdiAlertCircle : IconMdiAlert}
-	{@const alertColorClass = isError ? 'alert-error' : 'alert-warning'}
+	{const isError = $derived(issue.severity === 'error')}
+	{const Icon = $derived(isError ? IconMdiAlertCircle : IconMdiAlert)}
+	{const alertColorClass = $derived(isError ? 'alert-error' : 'alert-warning')}
 	<div class={[alertColorClass, 'mt-4 alert']}>
 		<Icon class="h-5 w-5" />
 		<div>
@@ -299,9 +453,9 @@
 				<IconMdiClose class="h-5 w-5 text-primary" />
 			</button>
 			<IconMdiInformation class="mt-0.5 h-6 w-6 flex-shrink-0 text-primary" />
-			<span class="p-6 text-sm text-base-content/80 sm:text-base"
-				>{$_('product.edit.info.nutrition')}</span
-			>
+			<span class="p-6 text-sm text-base-content/80 sm:text-base">
+				{$_('product.edit.info.nutrition')}
+			</span>
 		</div>
 	{/if}
 {/if}
@@ -355,7 +509,7 @@
 				</span>
 			</div>
 
-			{#if $preferences.moderator && permissions.isModerator}
+			{#if permissions.isModerator && !$preferences.hideModeratorTools}
 				<div class="mb-4 flex items-center gap-2">
 					<button type="button" class="btn btn-error btn-sm" onclick={wipeAllNutrientValues}>
 						<IconMdiDeleteSweep class="h-4 w-4" />
@@ -369,11 +523,10 @@
 
 			<!-- Energy -->
 			<fieldset class="fieldset">
-				<div class="flex gap-2">
-					<label class={['input grow', fieldInputClasses('energy')]}>
-						<span class="label">
-							{$_('product.edit.energy')}
-						</span>
+				<!-- Mobile: fields stack beside the swap button. md and up: one row -->
+				<legend class="fieldset-legend">{$_('product.edit.energy')}</legend>
+				<div class="grid grid-cols-[1fr_auto] items-center gap-2 md:flex">
+					<label class={['input grow max-md:w-full', fieldInputClasses('energy')]}>
 						<input
 							id="energy-kj-input"
 							type="number"
@@ -395,17 +548,16 @@
 
 					<button
 						type="button"
-						class="btn btn-square btn-ghost btn-sm"
-						aria-label="Swap units"
+						class="btn row-span-2 btn-square btn-ghost btn-sm"
+						aria-label={$_('product.edit.swap_energy_units', { default: 'Swap units' })}
 						onclick={switchKjAndKcal}
 					>
-						<IconMdiSwapHorizontal class="h-5 w-5" />
+						<IconMdiSwapHorizontal class="h-5 w-5 max-md:rotate-90" aria-hidden="true" />
 					</button>
 
-					<label class={['input grow', fieldInputClasses('energy')]}>
-						<span class="label">
-							{$_('product.edit.energy')}
-						</span>
+					<label
+						class={['input grow max-md:col-start-1 max-md:w-full', fieldInputClasses('energy')]}
+					>
 						<input
 							id="energy-kcal-input"
 							type="number"
@@ -425,20 +577,30 @@
 				</div>
 			</fieldset>
 			<fieldset class="fieldset">
+				<legend class="fieldset-legend">
+					{$_('product.edit.macronutrients', { default: 'Macro-nutrients' })}
+				</legend>
 				{#each DEFAULT_SHOWN as nutrient (nutrient)}
-					{@const issueKeys = [nutrient, 'all']}
-					{@const issue = issuesByField(issueKeys)[0]}
-					<label class={['input w-full', fieldInputClasses(issueKeys)]}>
-						<span class="label w-60">
-							<span class="flex grow items-center gap-2">
-								{$_(`product.edit.nutrient.${nutrient}`)}
+					{const issue = $derived(issuesByField(nutrient)[0])}
+					{const label = $derived($_(`product.edit.nutrient.${nutrient}`))}
+					<label class={['input h-auto min-h-10 w-full', fieldInputClasses(nutrient)]}>
+						<span
+							class="label h-auto w-24 shrink-0 justify-start pr-1 min-[390px]:w-37 sm:w-40 sm:pr-3 md:w-60"
+						>
+							<span class="flex min-w-0 grow items-center gap-1 sm:gap-2">
+								<span
+									class="min-w-0 leading-tight break-words hyphens-auto whitespace-normal sm:truncate"
+									title={label}
+								>
+									{label}
+								</span>
 
 								{#if EMPTY_NUTRIENT_TOOLTIPS[nutrient] && (product.nutriments?.[nutrient] === undefined || product.nutriments?.[nutrient] === null || (product.nutriments?.[nutrient] as unknown) === '')}
 									<InfoTooltip text={$_(EMPTY_NUTRIENT_TOOLTIPS[nutrient])} />
 								{/if}
 							</span>
 							{#if issue}
-								{@render issueTooltip(issue)}
+								{@render issueTooltip(issue, 'ml-auto shrink-0')}
 							{/if}
 						</span>
 
@@ -469,18 +631,28 @@
 				{/each}
 			</fieldset>
 
-			<fieldset class="fieldset">
+			<fieldset class="fieldset grid-cols-1">
 				<legend class="fieldset-legend">
-					{$_('product.edit.additional_nutrients')}
+					{$_('product.edit.other_nutrients', { default: 'Others' })}
 				</legend>
 				{#each additionalNutrients as nutrient (nutrient)}
+					{const nutrientDetails = $derived(nutrientById.get(nutrient))}
+					{const label = $derived(nutrientDetails ? nutrientName(nutrientDetails) : nutrient)}
 					<div class="join">
-						<label class="input join-item w-full">
-							<span class="label w-60">
-								{$_(`product.edit.nutrient.${nutrient}`)}
+						<label class="input join-item h-auto min-h-10 w-full">
+							<span
+								class="label h-auto w-24 shrink-0 pr-1 min-[390px]:w-37 sm:w-40 sm:pr-3 md:w-60"
+							>
+								<span
+									class="min-w-0 leading-tight break-words hyphens-auto whitespace-normal sm:truncate"
+									title={label}
+								>
+									{label}
+								</span>
 							</span>
 							<input
 								id={`${nutrient}-input`}
+								class="min-w-0 flex-1"
 								type="number"
 								value={product.nutriments?.[nutrient] ?? ''}
 								oninput={(e) => handleNutrimentInput(e, nutrient)}
@@ -488,50 +660,58 @@
 								step="0.1"
 								min="0"
 							/>
-							<span class="label">
-								{$_('product.edit.si_grams')}
+							<span class="label shrink-0">
+								{product.nutriments?.[`${nutrient}_unit`] ?? nutrientDetails?.unit ?? 'g'}
 							</span>
 						</label>
 						<button
 							type="button"
-							class="btn join-item btn-error"
+							class="btn join-item btn-square shrink-0 btn-error disabled:border-base-300 disabled:bg-base-300 disabled:text-base-content/60"
 							aria-label={$_('product.edit.remove_nutrient', { default: 'Remove nutrient' })}
-							disabled={product.nutriments?.[nutrient] !== undefined &&
-								(product.nutriments?.[nutrient] as string | number) !== ''}
-							onclick={() => {
-								// Remove the nutrient from additional nutrients
-								additionalNutrients = additionalNutrients.filter((n) => n !== nutrient);
-							}}
+							title={$_('product.edit.remove_nutrient', { default: 'Remove nutrient' })}
+							disabled={hasNutrientValue(nutrient)}
+							onclick={() => removeNutrient(nutrient)}
 						>
-							<IconMdiClose />
+							<IconMdiClose class="h-5 w-5" aria-hidden="true" />
 						</button>
 					</div>
 				{/each}
 
 				{#if canAddNutrients.length > 0}
-					<span class="label">
-						{$_('product.edit.add_nutrient')}
-					</span>
-
-					<select
-						class="select w-full"
-						oninput={(e) => {
-							const selectedNutrient = e.currentTarget.value;
-							if (selectedNutrient) {
-								// Add the selected nutrient to the additional nutrients
-								additionalNutrients.push(selectedNutrient as NutrientKey);
-							}
-						}}
+					<div
+						class="collapse-arrow collapse rounded-lg border-2 border-base-300 bg-base-300 dark:bg-base-200"
 					>
-						<option disabled selected>
-							{$_('product.edit.additional_nutrients')}
-						</option>
-						{#each canAddNutrients as nutrient (nutrient)}
-							<option value={nutrient}>
-								{$_(`product.edit.nutrient.${nutrient}`)}
-							</option>
-						{/each}
-					</select>
+						<input
+							type="checkbox"
+							bind:checked={nutrientPickerOpen}
+							aria-label={$_('product.edit.add_nutrient', { default: 'Add nutrient' })}
+						/>
+						<div class="collapse-title text-sm font-semibold sm:text-base">
+							{$_('product.edit.add_nutrient', { default: 'Add nutrient' })}
+						</div>
+						<div class="collapse-content">
+							<InputAutocomplete
+								items={nutrientPickerItems}
+								searchKeys={['label', 'name', 'id']}
+								placeholder={$_('product.edit.search_nutrients', {
+									default: 'Search nutrients'
+								})}
+								emptyText={$_('product.edit.no_nutrients_found', {
+									default: 'No nutrients found'
+								})}
+								inline
+								onselect={(item) => addNutrient(item.id)}
+								onEscape={() => (nutrientPickerOpen = false)}
+							/>
+						</div>
+					</div>
+				{/if}
+				{#if nutrientLoadFailed}
+					<p class="text-sm text-base-content/70">
+						{$_('product.edit.nutrients_load_failed', {
+							default: 'The complete nutrient list could not be loaded.'
+						})}
+					</p>
 				{/if}
 			</fieldset>
 
@@ -552,9 +732,9 @@
 			</div>
 		{/if}
 	</div>
-	<div class="tabs tabs-box mb-4">
+	<div class="tabs tabs-box mb-4 bg-base-100">
 		{#each Object.keys(product.languages_codes ?? {}) as code (code)}
-			{@const nutritionImage = getNutritionImage(code)}
+			{const nutritionImage = $derived(getNutritionImage(code))}
 			<input
 				type="radio"
 				name="nutrition_image_tabs"
@@ -580,11 +760,12 @@
 						<button
 							type="button"
 							class="btn self-start btn-outline btn-primary btn-sm"
-							onclick={() => (showNutrientExtractionModal = true)}
+							onclick={openNutrientExtractionModal}
 						>
 							<IconMdiAutoFix class="h-4 w-4" />
-							<span>{$_('product.edit.prefill_nutrition', { default: 'Pre-fill from photo' })}</span
-							>
+							<span>
+								{$_('product.edit.prefill_nutrition', { default: 'Pre-fill from photo' })}
+							</span>
 						</button>
 					</div>
 				{/if}
@@ -605,6 +786,7 @@
 			<button
 				type="button"
 				class="btn absolute top-2 right-2 z-10 btn-circle btn-ghost btn-sm"
+				aria-label={$_('product.edit.close', { default: 'Close' })}
 				onclick={() => (showNutrientExtractionModal = false)}
 			>
 				✕
@@ -622,7 +804,9 @@
 			></robotoff-nutrient-extraction>
 		</div>
 		<form method="dialog" class="modal-backdrop">
-			<button type="button" onclick={() => (showNutrientExtractionModal = false)}>close</button>
+			<button type="button" onclick={() => (showNutrientExtractionModal = false)}>
+				{$_('product.edit.close', { default: 'Close' })}
+			</button>
 		</form>
 	</dialog>
 {/if}

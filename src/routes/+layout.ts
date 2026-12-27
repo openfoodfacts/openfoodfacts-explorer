@@ -1,13 +1,13 @@
-import { locale, waitLocale } from '$lib/i18n';
-import { browser } from '$app/environment';
+import { getLocaleForUrl, locale, waitLocale } from '#lib/i18n/index.js';
+import { browser } from '$app/env';
 import type { LayoutLoad } from './$types';
 
-export const load: LayoutLoad = async () => {
+export const load: LayoutLoad = async ({ url }) => {
 	if (browser) {
-		locale.set(window.navigator.language);
-		console.debug('i18n: Set locale to', window.navigator.language);
+		const initialLocale = getLocaleForUrl(url);
+		await locale.set(initialLocale);
+		await waitLocale(initialLocale);
+		console.debug('i18n: Set locale to', initialLocale);
 	}
-	await waitLocale();
-
 	return {};
 };

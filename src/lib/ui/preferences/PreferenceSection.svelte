@@ -1,20 +1,22 @@
 <script lang="ts">
-	import { _ } from '$lib/i18n';
+	import { _ } from '#lib/i18n/index.js';
 	import {
 		getPreference,
 		personalizedSearch,
 		type AttributeGroup,
 		type AttributeParameters,
 		type UserPreference
-	} from '$lib/stores/preferencesStore';
-	import Tags from '../../../routes/products/[barcode]/edit/Tags.svelte';
+	} from '#lib/stores/preferencesStore.js';
+	import Tags from '#lib/ui/inputs/Tags.svelte';
 
 	type Props = {
 		group: AttributeGroup;
+		open?: boolean;
 		onChange: (preference: UserPreference) => void;
+		onToggle?: (open: boolean) => void;
 	};
 
-	let { group, onChange }: Props = $props();
+	let { group, open = true, onChange, onToggle }: Props = $props();
 
 	let { name: groupName, id: groupId, attributes = [], warning: warningText } = $derived(group);
 
@@ -59,7 +61,12 @@
 {/snippet}
 
 <div class="collapse-arrow collapse rounded-box bg-base-200">
-	<input type="checkbox" checked />
+	<input
+		type="checkbox"
+		checked={open}
+		aria-label={groupName || groupId}
+		onchange={(e) => onToggle?.(e.currentTarget.checked)}
+	/>
 	<div class="collapse-title text-lg font-medium">
 		{groupName || groupId || 'Unnamed Group'}
 	</div>
@@ -100,7 +107,7 @@
 							{/each}
 						{/if}
 						{#if attribute.values}
-							{@const selectedValue = attributePreferenceValue(attribute.id)}
+							{const selectedValue = $derived(attributePreferenceValue(attribute.id))}
 							{#each attribute.values as value (value)}
 								<label class="flex cursor-pointer items-center gap-2">
 									<input

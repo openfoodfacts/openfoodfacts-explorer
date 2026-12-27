@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { ProductImage } from '$lib/api';
-	import { _ } from '$lib/i18n';
+	import type { ProductImage } from '#lib/api.js';
+	import { _ } from '#lib/i18n/index.js';
 	import IconMdiClose from '@iconify-svelte/mdi/close';
 
 	type Props = {
@@ -54,6 +54,7 @@
 				>
 					<img
 						src={image.url}
+						loading="lazy"
 						alt={image.alt}
 						class="block h-40 w-full object-cover group-hover:opacity-80"
 					/>

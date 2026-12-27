@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { _ } from '$lib/i18n';
-	// TODO: switch to SDK
-	import type { Product, PackagingComponent } from '$lib/api';
-	import { getTaxonomySuggestions } from '$lib/api';
+	import { _ } from '#lib/i18n/index.js';
+	import type { PackagingComponent } from '@openfoodfacts/openfoodfacts-nodejs';
+	import type { Product } from '#lib/api.js';
+	import { getTaxonomySuggestions } from '#lib/api.js';
 
 	import IconMdiPlus from '@iconify-svelte/mdi/plus';
 	import IconMdiDelete from '@iconify-svelte/mdi/delete';
@@ -167,6 +167,17 @@
 		if (!tag) return '';
 		return tag.lc_name || tag.id || '';
 	}
+
+	function getComponentTitle(component: PackagingComponent, index: number): string {
+		const shape = getTaxonomyDisplayValue(component, 'shape').trim();
+		return (
+			shape ||
+			$_('product.edit.packaging_component.component_number', {
+				values: { number: index + 1 },
+				default: `Packaging component ${index + 1}`
+			})
+		);
+	}
 </script>
 
 <div class="space-y-4">
@@ -178,59 +189,59 @@
 		</p>
 		<ul class="list-disc space-y-1 pl-5 text-base-content/70">
 			<li>
-				<span class="font-medium"
-					>{$_('product.edit.packaging_component.number_of_units', {
+				<span class="font-medium">
+					{$_('product.edit.packaging_component.number_of_units', {
 						default: 'Number of units'
-					})}:</span
-				>
+					})}:
+				</span>
 				{$_('product.edit.packaging_component.number_of_units_desc', {
 					default:
 						'Enter the number of packaging units of the same shape and material contained in the product.'
 				})}
 			</li>
 			<li>
-				<span class="font-medium"
-					>{$_('product.edit.packaging_component.shape', { default: 'Shape' })}:</span
-				>
+				<span class="font-medium">
+					{$_('product.edit.packaging_component.shape', { default: 'Shape' })}:
+				</span>
 				{$_('product.edit.packaging_component.shape_desc', {
 					default:
 						'Enter the shape name listed in the recycling instructions if they are available, or select a shape.'
 				})}
 			</li>
 			<li>
-				<span class="font-medium"
-					>{$_('product.edit.packaging_component.material', { default: 'Material' })}:</span
-				>
+				<span class="font-medium">
+					{$_('product.edit.packaging_component.material', { default: 'Material' })}:
+				</span>
 				{$_('product.edit.packaging_component.material_desc', {
 					default:
 						'Enter the specific material if it can be determined (a material code inside a triangle can often be found on packaging parts), or a generic material (for instance plastic or metal) if you are unsure.'
 				})}
 			</li>
 			<li>
-				<span class="font-medium"
-					>{$_('product.edit.packaging_component.recycling', { default: 'Recycling' })}:</span
-				>
+				<span class="font-medium">
+					{$_('product.edit.packaging_component.recycling', { default: 'Recycling' })}:
+				</span>
 				{$_('product.edit.packaging_component.recycling_desc', {
 					default: 'Enter recycling instructions only if they are listed on the product.'
 				})}
 			</li>
 			<li>
-				<span class="font-medium"
-					>{$_('product.edit.packaging_component.weight_measured_label', {
+				<span class="font-medium">
+					{$_('product.edit.packaging_component.weight_measured_label', {
 						default: 'Weight of one empty unit'
-					})}:</span
-				>
+					})}:
+				</span>
 				{$_('product.edit.packaging_component.weight_measured_desc', {
 					default:
 						'Remove any remaining food and wash and dry the packaging part before weighting. If possible, use a scale with 0.1g or 0.01g precision.'
 				})}
 			</li>
 			<li>
-				<span class="font-medium"
-					>{$_('product.edit.packaging_component.quantity_per_unit_label', {
+				<span class="font-medium">
+					{$_('product.edit.packaging_component.quantity_per_unit_label', {
 						default: 'Quantity of product contained per unit'
-					})}:</span
-				>
+					})}:
+				</span>
 				{$_('product.edit.packaging_component.quantity_per_unit_desc', {
 					default: 'Enter the net weight or net volume and indicate the unit (for example g or ml).'
 				})}
@@ -242,11 +253,7 @@
 		<div class="rounded-lg border border-base-300 bg-base-100 p-4 shadow-sm">
 			<div class="mb-3 flex items-center justify-between">
 				<h3 class="label-text text-sm font-semibold sm:text-base">
-					{index === 0
-						? $_('product.edit.packaging_component.parts_title')
-						: $_('product.edit.packaging_component.component_number', {
-								values: { number: index + 1 }
-							})}
+					{getComponentTitle(component, index)}
 				</h3>
 				{#if (product.packagings?.length ?? 0) > 1}
 					<button
@@ -256,9 +263,9 @@
 						aria-label={$_('product.edit.packaging_component.remove_component')}
 					>
 						<IconMdiDelete class="h-4 w-4" />
-						<span class="hidden sm:inline"
-							>{$_('product.edit.packaging_component.remove_component')}</span
-						>
+						<span class="hidden sm:inline">
+							{$_('product.edit.packaging_component.remove_component')}
+						</span>
 					</button>
 				{/if}
 			</div>

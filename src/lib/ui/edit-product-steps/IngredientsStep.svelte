@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { _ } from '$lib/i18n';
-	import { createProductsApi, type Product } from '$lib/api';
-	import { getLanguageName } from '$lib/languages';
+	import { _ } from '#lib/i18n/index.js';
+	import { createProductsApi, type Product } from '#lib/api.js';
+	import { getLanguageName } from '#lib/languages.js';
 
 	import InfoTooltip from '../InfoTooltip.svelte';
 	import ImageButton from '../ImageButton.svelte';
@@ -14,12 +14,14 @@
 	import IconMdiLanguage from '@iconify-svelte/mdi/language';
 	import IconMdiAutoFix from '@iconify-svelte/mdi/auto-fix';
 	import IconMdiSpellcheck from '@iconify-svelte/mdi/spellcheck';
+	import IconMdiCodeTags from '@iconify-svelte/mdi/code-tags';
 
-	import { getShortcutCtx } from '$lib/stores/shortcuts';
+	import { preferences } from '#lib/settings.js';
+	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
 	import { onMount } from 'svelte';
-	import { focusEditField } from '$lib/utils/fieldFocus';
-	import { trackOffEvent } from '$lib/analytics';
-	import TagsString from '../../../routes/products/[barcode]/edit/TagsString.svelte';
+	import { focusEditField } from '#lib/utils/fieldFocus.js';
+	import { trackOffEvent } from '#lib/analytics.js';
+	import TagsString from '#lib/ui/inputs/TagsString.svelte';
 
 	type OCRResult = {
 		status?: number;
@@ -48,6 +50,37 @@
 	let ocrLoading = $state(false);
 	let activeDetectionCode = $state<string | null>(null);
 	let activeSpellcheckCode = $state<string | null>(null);
+	let preModalIngredientsText: Record<string, string | undefined> = {};
+	let preModalLocalIngredientsText: Record<string, string | undefined> = {};
+
+	async function snapshotIngredientsBeforeModal(code: string) {
+		preModalLocalIngredientsText[code] = product[`ingredients_text_${code}`];
+		preModalIngredientsText[code] = undefined;
+		try {
+			const api = createProductsApi(fetch);
+			const { data: response } = await api.getProductV3(product.code);
+			if (response && 'product' in response && response.product) {
+				const serverText = (response.product as Record<string, unknown>)[
+					`ingredients_text_${code}`
+				];
+				if (typeof serverText === 'string') {
+					preModalIngredientsText[code] = serverText;
+				}
+			}
+		} catch (err) {
+			console.error('Failed to snapshot ingredients text:', err);
+		}
+	}
+
+	function openDetectionModal(code: string) {
+		activeDetectionCode = code;
+		void snapshotIngredientsBeforeModal(code);
+	}
+
+	function openSpellcheckModal(code: string) {
+		activeSpellcheckCode = code;
+		void snapshotIngredientsBeforeModal(code);
+	}
 
 	function toggleInfo() {
 		showInfo = !showInfo;
@@ -59,7 +92,7 @@
 		}
 
 		ocrLoading = true;
-		trackOffEvent('product', 'launch_ocr', 'ingredients');
+		trackOffEvent('contribution', 'ocr_started', 'ingredients');
 
 		try {
 			const openfoodfacts = createProductsApi(fetch);
@@ -71,37 +104,52 @@
 			const { data: tmpData, error } = await openfoodfacts.performOCR(product.code, imagefield);
 			if (error) {
 				console.error('Error performing OCR:', error);
+				trackOffEvent('contribution', 'ocr_failed', 'ingredients');
 				return;
 			}
 
 			const data = tmpData as OCRResult;
 			if (!data || typeof data !== 'object') {
 				console.warn('OCR failed - invalid result:', data);
+				trackOffEvent('contribution', 'ocr_failed', 'ingredients');
 				return;
 			}
 			const ocrText = data.ingredients_text_from_image || data.text || data.ingredients_text || '';
 			if (!ocrText || !ocrText.trim()) {
 				console.warn('OCR returned empty text:', data);
+				trackOffEvent('contribution', 'ocr_failed', 'ingredients');
 				return;
 			}
 
 			// Set OCR result
 			product[`ingredients_text_${languageCode}`] = ocrText;
+			trackOffEvent('contribution', 'ocr_succeeded', 'ingredients');
 		} catch (error) {
 			console.error('Error performing OCR:', error);
+			trackOffEvent('contribution', 'ocr_failed', 'ingredients');
 		} finally {
 			ocrLoading = false;
 		}
 	}
 
 	async function refreshIngredientsText(code: string) {
+		const baselineServer = preModalIngredientsText[code];
+		const baselineLocal = preModalLocalIngredientsText[code];
 		try {
 			const api = createProductsApi(fetch);
 			const { data: response } = await api.getProductV3(product.code);
 			if (response && 'product' in response && response.product) {
 				const newText = (response.product as Record<string, unknown>)[`ingredients_text_${code}`];
-				if (typeof newText === 'string') {
+				if (typeof newText !== 'string' || !newText.trim()) return;
+				// Do not overwrite the local draft with an unverified/stale pre-annotation snapshot
+				// or clobber edits the user made while the modal was open.
+				const currentLocal = product[`ingredients_text_${code}`];
+				if (baselineServer !== undefined && newText === baselineServer) return;
+				if (baselineLocal !== undefined && currentLocal !== baselineLocal) return;
+				if (newText !== currentLocal) {
 					product = { ...product, [`ingredients_text_${code}`]: newText };
+					preModalIngredientsText[code] = newText;
+					preModalLocalIngredientsText[code] = newText;
 				}
 			}
 		} catch (err) {
@@ -111,6 +159,11 @@
 
 	let activeLang = $state(product.lang);
 	const shortcutCtx = getShortcutCtx();
+
+	function toggleMonospace() {
+		$preferences.editing.monospaceIngredients = !$preferences.editing.monospaceIngredients;
+	}
+
 	onMount(() => {
 		shortcutCtx.set('Shift+I', {
 			description: $_('product.shortcuts.edit_product_ingredients'),
@@ -177,17 +230,24 @@
 							<!-- OCR Button -->
 							<button
 								type="button"
-								class="btn btn-outline btn-sm"
-								class:loading={ocrLoading}
+								class={['btn btn-outline btn-sm', { loading: ocrLoading }]}
 								disabled={ocrLoading}
 								onclick={() => performOCR(code)}
 							>
 								{#if ocrLoading}
 									<span class="loading h-4 w-4 loading-spinner"></span>
-									<span>Extracting ingredients...</span>
+									<span>
+										{$_('product.edit.extracting_ingredients', {
+											default: 'Extracting ingredients...'
+										})}
+									</span>
 								{:else}
 									<IconMdiTextRecognition class="h-4 w-4" />
-									<span>Extract ingredients from image</span>
+									<span>
+										{$_('product.edit.extract_ingredients_from_image', {
+											default: 'Extract ingredients from image'
+										})}
+									</span>
 								{/if}
 							</button>
 
@@ -195,7 +255,7 @@
 							<button
 								type="button"
 								class="btn btn-outline btn-primary btn-sm"
-								onclick={() => (activeDetectionCode = code)}
+								onclick={() => openDetectionModal(code)}
 							>
 								<IconMdiAutoFix class="h-4 w-4" />
 								<span>{$_('product.edit.scan_with_ai', { default: 'Scan with AI' })}</span>
@@ -209,17 +269,37 @@
 				{/if}
 			</div>
 
-			<label class="label text-sm sm:text-base" for={`ingredients-list-${code}`}>
-				<span class="flex items-center gap-2">
-					{$_('product.edit.ingredients_list')} ({getLanguageName(code)})
-					<InfoTooltip text={$_('product.edit.tooltips.ingredients_list')} />
-				</span>
-			</label>
+			<div class="mb-1 flex items-center justify-between">
+				<label class="label text-sm sm:text-base" for={`ingredients-list-${code}`}>
+					<span class="flex items-center gap-2">
+						{$_('product.edit.ingredients_list')} ({getLanguageName(code)})
+						<InfoTooltip text={$_('product.edit.tooltips.ingredients_list')} />
+					</span>
+				</label>
+
+				<button
+					type="button"
+					class={[
+						'btn btn-square btn-ghost btn-xs sm:btn-sm',
+						{ 'btn-active': $preferences.editing.monospaceIngredients }
+					]}
+					aria-pressed={Boolean($preferences.editing.monospaceIngredients)}
+					aria-label={$_('product.edit.monospace_font', { default: 'Monospace font' })}
+					title={$_('product.edit.monospace_tooltip', {
+						default: "Switch to monospace font to spot OCR errors (e.g. 'rn' vs 'm', 'I' vs 'l')"
+					})}
+					onclick={toggleMonospace}
+				>
+					<IconMdiCodeTags class="h-4 w-4" />
+				</button>
+			</div>
 
 			<textarea
 				id={`ingredients-list-${code}`}
-				class="textarea-bordered textarea w-full text-sm sm:text-base"
-				class:opacity-50={ocrLoading}
+				class={[
+					'textarea-bordered textarea w-full text-sm sm:text-base',
+					{ 'font-mono': $preferences.editing.monospaceIngredients, 'opacity-50': ocrLoading }
+				]}
 				value={product[`ingredients_text_${code}`] ?? ''}
 				oninput={(e) => {
 					product = {
@@ -234,14 +314,14 @@
 				<button
 					type="button"
 					class="btn gap-1.5 btn-ghost text-primary btn-xs"
-					onclick={() => (activeSpellcheckCode = code)}
+					onclick={() => openSpellcheckModal(code)}
 				>
 					<IconMdiSpellcheck class="h-4 w-4" />
-					<span
-						>{$_('product.edit.spellcheck_ingredients', {
+					<span>
+						{$_('product.edit.spellcheck_ingredients', {
 							default: 'Spellcheck ingredients'
-						})}</span
-					>
+						})}
+					</span>
 				</button>
 			</div>
 		</div>
@@ -302,6 +382,7 @@
 			<button
 				type="button"
 				class="btn absolute top-2 right-2 z-10 btn-circle btn-ghost btn-sm"
+				aria-label={$_('product.edit.close', { default: 'Close' })}
 				onclick={() => (activeDetectionCode = null)}
 			>
 				✕
@@ -319,7 +400,9 @@
 			></robotoff-ingredient-detection>
 		</div>
 		<form method="dialog" class="modal-backdrop">
-			<button type="button" onclick={() => (activeDetectionCode = null)}>close</button>
+			<button type="button" onclick={() => (activeDetectionCode = null)}>
+				{$_('product.edit.close', { default: 'Close' })}
+			</button>
 		</form>
 	</dialog>
 {/if}
@@ -331,6 +414,7 @@
 			<button
 				type="button"
 				class="btn absolute top-2 right-2 z-10 btn-circle btn-ghost btn-sm"
+				aria-label={$_('product.edit.close', { default: 'Close' })}
 				onclick={() => (activeSpellcheckCode = null)}
 			>
 				✕
@@ -346,7 +430,9 @@
 			></robotoff-ingredient-spellcheck>
 		</div>
 		<form method="dialog" class="modal-backdrop">
-			<button type="button" onclick={() => (activeSpellcheckCode = null)}>close</button>
+			<button type="button" onclick={() => (activeSpellcheckCode = null)}>
+				{$_('product.edit.close', { default: 'Close' })}
+			</button>
 		</form>
 	</dialog>
 {/if}

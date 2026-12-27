@@ -1,17 +1,75 @@
-import { API_HOST, PRODUCT_IMAGE_URL } from '$lib/const';
+import { API_HOST, PRODUCT_IMAGE_URL } from '#lib/const.js';
 import { get } from 'svelte/store';
 import type { KnowledgePanels } from './knowledgepanels';
 import type { Nutriments } from './nutriments';
-import { preferences } from '$lib/settings';
-import { type ProductV3, OpenFoodFacts } from '@openfoodfacts/openfoodfacts-nodejs';
-import { wrapFetchWithAuth } from '$lib/stores/auth';
+import { getLanguageCode, preferences } from '#lib/settings.js';
+import {
+	type PackagingComponent,
+	type PackagingTaxonomyTag,
+	type ProductV3,
+	OpenFoodFacts
+} from '@openfoodfacts/openfoodfacts-nodejs';
+import { wrapFetchWithAuth } from '#lib/stores/auth.js';
 
-import type { PackagingTaxonomyTag, PackagingComponent } from '$lib/types/sdk-overrides';
 export type { PackagingTaxonomyTag, PackagingComponent };
 
 export function createProductsApi(fetch: typeof window.fetch) {
 	const fetchToUse = wrapFetchWithAuth(fetch);
 	return new OpenFoodFacts(fetchToUse, { host: API_HOST });
+}
+
+/**
+ * Fetch the Contribution card with the product history table in it.
+ * The server only builds the history for a logged-in user, so this runs in the browser after login.
+ * @returns The panels, or an empty object when there is no history or the request fails
+ */
+export async function getProductHistoryPanels(
+	fetch: typeof window.fetch,
+	code: string,
+	lc: string
+): Promise<KnowledgePanels> {
+	try {
+		const { data } = await createProductsApi(fetch).getProductV3(code, {
+			product_type: 'all',
+			fields: ['knowledge_panels'],
+			knowledge_panels_included: 'contribution_card',
+			// @ts-expect-error - This is a temporary workaround until the SDK supports these parameters.
+			activate_knowledge_panel_product_history: 1,
+			knowledge_panels_client: 'web',
+			lc
+		});
+		const panels = (data?.status === 'success' ? data.product.knowledge_panels : undefined) as
+			KnowledgePanels | undefined;
+		return panels?.product_history ? panels : {};
+	} catch {
+		return {};
+	}
+}
+
+/**
+ * Add the history panels to the product's panels, so the Contribution card shows the history table.
+ * @param panels - The product's panels from the page load
+ * @param history - The result of `getProductHistoryPanels` for the same product
+ * @returns The product's panels, with the Contribution card that has the history added or swapped in
+ */
+export function addHistoryPanel(
+	panels: KnowledgePanels,
+	history: KnowledgePanels
+): KnowledgePanels {
+	const historyRoot = history.root?.elements;
+	if (!historyRoot) return panels;
+
+	const panelId = (e: unknown) =>
+		(e as { panel_element?: { panel_id?: string } }).panel_element?.panel_id;
+	const elements = [...(panels.root?.elements ?? [])] as typeof historyRoot;
+
+	// A page load without the login token (anonymous, or the first server-side render) has no
+	// Contribution card in root, so add it last like the server orders it.
+	// A logged-in page load already has it, and must not get a second one.
+	const present = new Set(elements.map(panelId));
+	elements.push(...historyRoot.filter((e) => !present.has(panelId(e))));
+
+	return { ...panels, ...history, root: { ...panels.root, elements } };
 }
 
 export async function getBulkProductAttributes(
@@ -26,6 +84,7 @@ export async function getBulkProductAttributes(
 
 	const params = new URLSearchParams({
 		code: productCodes.join(','),
+		page_size: String(productCodes.length),
 		fields: 'product_name,code,attribute_groups'
 	});
 
@@ -80,7 +139,6 @@ export async function updateBarcode(
 
 /**
  * Move images from one product to another (moderator-only action).
- * // TODO: switch to `moveImages` from the SDK
  * @param fetch - The fetch function
  * @param code - source product barcode
  * @param imgids - comma-separated list of image IDs (e.g. "1,2,3")
@@ -94,33 +152,12 @@ export async function moveImages(
 	moveToBarcode: string,
 	copyData: boolean = false
 ): Promise<{ data?: boolean; error?: string }> {
-	if (!code || code.trim().length === 0) {
-		return { error: 'A non-empty source product barcode is required.' };
-	}
-	if (!imgids || imgids.trim().length === 0) {
-		return { error: 'A non-empty list of image IDs is required.' };
-	}
-	if (!moveToBarcode || moveToBarcode.trim().length === 0) {
-		return { error: 'A non-empty destination product barcode is required.' };
-	}
-
-	const wrapFetch = wrapFetchWithAuth(fetch);
-	const url = `${API_HOST}/cgi/product_image_move.pl`;
-	const body = new FormData();
-	body.append('code', code);
-	body.append('imgids', imgids);
-	body.append('move_to_override', moveToBarcode);
-	body.append('copy_data_override', copyData ? 'true' : 'false');
-
 	try {
-		const res = await wrapFetch(url, {
-			method: 'POST',
-			body
-		});
-		if (res.status === 200) {
-			return { data: true };
+		const result = await createProductsApi(fetch).moveImages(code, imgids, moveToBarcode, copyData);
+		if ('error' in result) {
+			return { error: result.error.message };
 		}
-		return { error: `Failed to move images (status: ${res.status})` };
+		return { data: true };
 	} catch (error) {
 		console.error('Error moving images:', error);
 		return { error: error instanceof Error ? error.message : String(error) };
@@ -129,7 +166,6 @@ export async function moveImages(
 
 /**
  * Delete product images by moving them to trash (moderator-only action).
- * // TODO: switch to `deleteImages` from the SDK
  * @param fetch - The fetch function
  * @param code - product barcode
  * @param imgids - comma-separated list of image IDs (e.g. "1,2,3")
@@ -139,30 +175,12 @@ export async function deleteImages(
 	code: string,
 	imgids: string
 ): Promise<{ data?: boolean; error?: string }> {
-	if (!code || code.trim().length === 0) {
-		return { error: 'A non-empty product barcode is required.' };
-	}
-	if (!imgids || imgids.trim().length === 0) {
-		return { error: 'A non-empty list of image IDs is required.' };
-	}
-
-	const wrapFetch = wrapFetchWithAuth(fetch);
-	const url = `${API_HOST}/cgi/product_image_move.pl`;
-	const body = new FormData();
-	body.append('code', code);
-	body.append('imgids', imgids);
-	body.append('move_to_override', 'trash');
-	body.append('copy_data_override', 'false');
-
 	try {
-		const res = await wrapFetch(url, {
-			method: 'POST',
-			body
-		});
-		if (res.status === 200) {
-			return { data: true };
+		const result = await createProductsApi(fetch).deleteImages(code, imgids);
+		if ('error' in result) {
+			return { error: result.error.message };
 		}
-		return { error: `Failed to delete images (status: ${res.status})` };
+		return { data: true };
 	} catch (error) {
 		console.error('Error deleting images:', error);
 		return { error: error instanceof Error ? error.message : String(error) };
@@ -182,28 +200,8 @@ export async function deleteProduct(
 	code: string,
 	comment: string
 ): Promise<{ data?: boolean; error?: string }> {
-	// TODO: switch to `deleteProduct` from SDK
 	try {
-		const formData = new FormData();
-		formData.append('type', 'delete');
-		formData.append('action', 'process');
-		formData.append('code', code);
-		formData.append('comment', comment);
-
-		const fetchToUse = wrapFetchWithAuth(fetch);
-		const url = `${API_HOST}/cgi/product.pl`;
-		const response = await fetchToUse(url, {
-			method: 'POST',
-			body: formData
-		});
-
-		if (!response.ok) {
-			return {
-				error: `HTTP error: ${response.status} ${response.statusText}`
-			};
-		}
-
-		return { data: true };
+		return { data: await createProductsApi(fetch).deleteProduct(code, comment) };
 	} catch (error) {
 		console.error('Error deleting product:', error);
 		return {
@@ -214,7 +212,6 @@ export async function deleteProduct(
 
 /**
  * Fetch taxonomy suggestions for packaging fields (shapes, materials, labels, recycling, etc.)
- * // TODO: switch to the generic `getTaxonomySuggestions` from the SDK
  * @param fetch - The fetch function
  * @param tagtype - The taxonomy type (e.g. 'packaging_shapes', 'labels')
  * @param searchString - Optional search string for autocomplete filtering
@@ -228,19 +225,15 @@ export async function getTaxonomySuggestions(
 	limit: number = 25
 ) {
 	const off = createProductsApi(fetch);
-	const lc = get(preferences).lang || 'en';
+	const lc = getLanguageCode(get(preferences).locale);
 	const cc = get(preferences).country;
 
-	return off.apiv3.client.GET('/api/v3/taxonomy_suggestions', {
-		params: {
-			query: {
-				tagtype,
-				lc,
-				...(cc && { cc }),
-				...(searchString && { string: searchString }),
-				limit: String(limit)
-			}
-		}
+	return off.apiv3.getTaxonomySuggestions({
+		tagtype,
+		lc,
+		...(cc && { cc }),
+		...(searchString && { string: searchString }),
+		limit: String(limit)
 	});
 }
 
@@ -297,7 +290,7 @@ export async function updatePackagingsV3(
 	packagingText?: string
 ): Promise<{ data?: unknown; error?: string }> {
 	const off = createProductsApi(fetch);
-	const lc = get(preferences).lang || 'en';
+	const lc = getLanguageCode(get(preferences).locale);
 
 	const filteredPackagings = packagings
 		.map(cleanPackagingComponent)
@@ -344,7 +337,7 @@ export async function updateObsoleteStatusV3(
 ): Promise<{ data?: unknown; error?: string }> {
 	// TODO: switch to `updateObsoleteStatus` from SDK
 	const off = createProductsApi(fetch);
-	const lc = get(preferences).lang || 'en';
+	const lc = getLanguageCode(get(preferences).locale);
 
 	const { data, error } = await off.apiv3.client.PATCH('/api/v3/product/{code}', {
 		params: { path: { code } },
@@ -377,7 +370,7 @@ export async function uploadImageV3(
 	imagefield?: string
 ) {
 	const off = createProductsApi(fetch);
-	const lc = get(preferences).lang;
+	const lc = getLanguageCode(get(preferences).locale);
 	const cc = get(preferences).country;
 
 	return off.apiv3.uploadProductImage(barcode, {
@@ -442,10 +435,41 @@ export async function getBulkProductCards(fetch: typeof window.fetch, codes: str
 
 	const params = new URLSearchParams({
 		code: codes.join(','),
+		page_size: String(codes.length),
 		fields: REDUCED_FIELDS.join(',')
 	});
 
 	return off.apiv2.search(Object.fromEntries(params.entries()));
+}
+
+/**
+ * Fetch the canonical product-card fields and index them by barcode.
+ *
+ * The Search API returns indexed taxonomy values (for example, brands as
+ * `['xx:brand']`) rather than the display fields expected by <product-card>.
+ */
+export async function getBulkProductCardsByCode(
+	fetch: typeof window.fetch,
+	codes: string[]
+): Promise<Record<string, ProductReduced>> {
+	if (codes.length === 0) {
+		return {};
+	}
+
+	const { data, error } = await getBulkProductCards(fetch, codes);
+	if (error != null || data == null) {
+		console.error('Error fetching canonical product-card data:', error);
+		return {};
+	}
+
+	const cardsByCode: Record<string, ProductReduced> = {};
+	for (const product of data.products ?? []) {
+		if (product.code != null) {
+			cardsByCode[product.code] = product as unknown as ProductReduced;
+		}
+	}
+
+	return cardsByCode;
 }
 
 export type ProductStateBase = {
@@ -715,7 +739,7 @@ export type Product = ProductDataSection & {
 	Partial<Record<LangPackagingText, string>> &
 	Partial<Record<LangGenericName, string>>;
 
-const REDUCED_FIELDS = [
+export const REDUCED_FIELDS = [
 	'image_front_small_url',
 	'code',
 	'product_name',

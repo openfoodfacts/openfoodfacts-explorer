@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { IMAGE_REPORT_URL } from '$lib/const';
-	import { userInfo } from '$lib/stores/user';
-	import { resolve } from '$app/paths';
-	import { _ } from 'svelte-i18n';
+	import { IMAGE_REPORT_URL } from '#lib/const.js';
+	import { userInfo } from '#lib/stores/user.js';
+	import { resolve } from '#lib/paths.js';
+	import { _ } from '#lib/i18n/index.js';
+	import { trackOffEvent } from '#lib/analytics.js';
 	import ResizableImage from './ResizableImage.svelte';
 
 	import IconMdiMagnifyPlusOutline from '@iconify-svelte/mdi/magnify-plus-outline';
@@ -13,8 +14,16 @@
 	import IconMdiFlagOutline from '@iconify-svelte/mdi/flag-outline';
 	import IconMdiPencilOutline from '@iconify-svelte/mdi/pencil-outline';
 
-	type ImageState = { url: string; alt?: string; imageid?: number; productCode?: string };
+	type ImageState = {
+		url: string;
+		previewUrl?: string;
+		alt?: string;
+		caption?: string;
+		imageid?: number;
+		productCode?: string;
+	};
 	let image: ImageState | undefined = $state();
+	let isImageLoading = $state(false);
 
 	let dialog: HTMLDialogElement | undefined = $state();
 	let zoomLevel = $state(1);
@@ -23,8 +32,16 @@
 
 	let rotation = $state(0);
 
-	export function displayImage(url: string, alt?: string, imageid?: number, productCode?: string) {
-		image = { url, alt, imageid, productCode };
+	export function displayImage(
+		url: string,
+		alt?: string,
+		imageid?: number,
+		productCode?: string,
+		previewUrl?: string,
+		caption?: string
+	) {
+		image = { url, previewUrl, alt, caption, imageid, productCode };
+		isImageLoading = true;
 
 		zoomLevel = 1;
 		dialog?.showModal();
@@ -64,7 +81,7 @@
 </script>
 
 <dialog
-	class="h-screen max-h-screen w-screen max-w-screen border border-base-300 bg-base-100 p-0 shadow-lg md:inset-0 md:m-auto md:h-[90vh] md:w-[90vw] md:rounded-xl"
+	class="h-dvh max-h-dvh w-screen max-w-screen border border-base-300 bg-base-100 p-0 shadow-lg md:inset-0 md:m-auto md:h-[90vh] md:w-[90vw] md:rounded-xl"
 	bind:this={dialog}
 	onclose={() => (image = undefined)}
 	onclick={(e) => {
@@ -76,14 +93,36 @@
 	<div class="relative flex h-full w-full flex-col">
 		<div class="h-full w-full p-5">
 			{#if image}
-				<ResizableImage
-					src={image.url}
-					alt={image.alt ?? 'Image'}
-					bind:zoom={zoomLevel}
-					bind:rotation
-					bind:translation
-					maxzoom={10}
-				/>
+				<div class="relative h-full w-full overflow-hidden">
+					{#if isImageLoading}
+						<img
+							src={image.previewUrl ?? image.url}
+							alt=""
+							class="absolute inset-0 h-full w-full scale-105 object-contain opacity-60 blur-lg"
+							aria-hidden="true"
+						/>
+						<div class="absolute inset-0 z-10 flex items-center justify-center" aria-hidden="true">
+							<span class="loading loading-lg loading-spinner text-primary"></span>
+						</div>
+					{/if}
+					<div
+						class={[
+							'h-full w-full transition-opacity duration-200',
+							{ 'opacity-0': isImageLoading }
+						]}
+					>
+						<ResizableImage
+							src={image.url}
+							alt={image.alt ?? $_('product.image_alt', { default: 'Image' })}
+							bind:zoom={zoomLevel}
+							bind:rotation
+							bind:translation
+							maxzoom={10}
+							onload={() => (isImageLoading = false)}
+							onerror={() => (isImageLoading = false)}
+						/>
+					</div>
+				</div>
 			{/if}
 		</div>
 		<div class="absolute right-2 z-10 flex h-full flex-col items-center justify-center gap-2">
@@ -151,11 +190,11 @@
 		</div>
 
 		<div class="absolute bottom-2 left-2 z-10">
-			{#if image?.alt}
+			{#if image?.caption ?? image?.alt}
 				<div
 					class="rounded-md bg-base-100/80 px-3 py-1 text-sm font-medium text-base-content shadow-md backdrop-blur-sm"
 				>
-					{image.alt}
+					{image.caption ?? image.alt}
 				</div>
 			{/if}
 		</div>
@@ -180,6 +219,7 @@
 						href={IMAGE_REPORT_URL(image.productCode, image.imageid)}
 						target="_blank"
 						rel="noopener noreferrer"
+						onclick={() => trackOffEvent('feature', 'report_problem_opened', 'image_report')}
 					>
 						<IconMdiFlagOutline class="h-5 w-5" />
 						<span>{$_('product.buttons.report_issue', { default: 'Report' })}</span>

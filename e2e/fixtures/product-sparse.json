@@ -1,0 +1,18 @@
+{
+	"status": "success",
+	"code": "2000000000008",
+	"result": {
+		"id": "product_found",
+		"name": "Product found",
+		"lc_name": "Product found"
+	},
+	"product": {
+		"code": "2000000000008",
+		"_id": "2000000000008",
+		"product_type": "food",
+		"lang": "en",
+		"lc": "en",
+		"rev": 1,
+		"knowledge_panels": {}
+	}
+}

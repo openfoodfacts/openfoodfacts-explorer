@@ -13,15 +13,16 @@ import {
 	type Allergen,
 	createProductsApi,
 	type ProductStateFailure
-} from '$lib/api';
-import { type ProductStateResponse } from '$lib/api/errorUtils';
-import { userInfo } from '$lib/stores/user';
-import { PRODUCT_STATUS, type ProductType } from '$lib/const';
+} from '#lib/api.js';
+import { ERR_EDIT_FOOD_ONLY, type ProductStateResponse } from '#lib/api/errorUtils.js';
+import { userInfo } from '#lib/stores/user.js';
+import { PRODUCT_STATUS, type ProductType } from '#lib/const.js';
 
 import type { PageLoad } from './$types';
-import { dev } from '$app/environment';
-import { preferences } from '$lib/settings';
-import { resolve } from '$app/paths';
+import { dev } from '$app/env';
+import { getLanguageCode, preferences } from '#lib/settings.js';
+import { resolveForUrl } from '#lib/paths.js';
+import { parseUrlLocation } from '#lib/url-location.js';
 
 export const ssr = false;
 
@@ -33,20 +34,26 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
 	if (get(userInfo) == null && !dev) {
 		redirect(
 			302,
-			resolve('/loginrequired') + `?redirect=${encodeURIComponent(url.pathname + url.search)}`
+			resolveForUrl(url, 'loginrequired') +
+				`?redirect=${encodeURIComponent(url.pathname + url.search)}`
 		);
 	}
 
 	const off = createProductsApi(fetch);
+	const location = parseUrlLocation(url.pathname);
+	const logoutRedirect = `/products/${encodeURIComponent(params.barcode)}`;
 
 	const productReq = await off.getProductV3(params.barcode, {
-		lc: get(preferences).lang,
-		cc: get(preferences).country
+		lc: location?.language ?? getLanguageCode(get(preferences).locale),
+		cc: location?.country ?? get(preferences).country
 	});
 
 	const { data: productState, error: productError } = productReq;
 	const parsedError = (productError || null) as ProductStateResponse | null;
-
+	// FIXME: Support editing products from the other Open Facts databases.
+	if (parsedError?.result?.id === 'product_found_with_a_different_product_type') {
+		error(403, ERR_EDIT_FOOD_ONLY);
+	}
 	const isNotFound =
 		(parsedError && parsedError.result?.id === 'product_not_found') ||
 		(productState &&
@@ -62,8 +69,7 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
 		productState.status === 'failure' &&
 		productState.result?.id !== 'product_not_found'
 	) {
-		error(500, {
-			message: 'Failure to load product',
+		error(500, 'Failure to load product', {
 			errors: (productState as ProductStateFailure).errors
 		});
 	}
@@ -73,6 +79,9 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
 		productState && 'product' in productState
 			? (productState.product.product_type as ProductType)
 			: undefined;
+	if (productType && productType !== 'food') {
+		error(403, ERR_EDIT_FOOD_ONLY);
+	}
 
 	const [categories, labels, brands, stores, origins, countries, units, allergens] =
 		await Promise.all([
@@ -95,6 +104,7 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
 				: undefined;
 
 		return {
+			logoutRedirect,
 			state: {
 				status: PRODUCT_STATUS.EMPTY,
 				product: null,
@@ -112,6 +122,7 @@ export const load: PageLoad = async ({ fetch, params, url }) => {
 	}
 
 	return {
+		logoutRedirect,
 		state: productState!,
 		categories,
 		labels,

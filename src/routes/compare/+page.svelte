@@ -1,18 +1,19 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
+	import { resolve } from '#lib/paths.js';
 
-	import Card from '$lib/ui/Card.svelte';
-	import Metadata from '$lib/Metadata.svelte';
-	import { compareStore } from '$lib/stores/compareStore';
-	import ComparisonDisplay from '$lib/ui/ComparisonDisplay.svelte';
-	import { _ } from '$lib/i18n';
-	import { shareContent } from '$lib/utils/webShare';
+	import Card from '#lib/ui/Card.svelte';
+	import Metadata from '#lib/Metadata.svelte';
+	import { compareStore } from '#lib/stores/compareStore.js';
+	import ComparisonDisplay from '#lib/ui/ComparisonDisplay.svelte';
+	import { _ } from '#lib/i18n/index.js';
+	import { shareContent } from '#lib/utils/webShare.js';
 
 	import IconMdiShareVariant from '@iconify-svelte/mdi/share-variant';
-	import { getToastCtx } from '$lib/stores/toasts';
+	import IconMdiInformation from '@iconify-svelte/mdi/information';
+	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 
 	type ComparisonMode = 'absolute' | 'relative-first' | 'relative-best';
 
@@ -24,6 +25,7 @@
 	});
 
 	let comparisonTitle = $state('');
+	let draftTitle = $state('');
 	let isEditingTitle = $state(false);
 	let titleInput: HTMLInputElement | null = $state(null);
 
@@ -35,7 +37,7 @@
 		if (comparisonTitle.trim()) {
 			params.set('title', comparisonTitle.trim());
 		}
-		return `${window.location.origin}/compare/shared?${params.toString()}`;
+		return `${window.location.origin}${resolve('/compare/shared')}?${params.toString()}`;
 	}
 
 	const toastCtx = getToastCtx();
@@ -57,13 +59,14 @@
 	}
 
 	function startEditingTitle() {
+		draftTitle = comparisonTitle;
 		isEditingTitle = true;
 		setTimeout(() => titleInput?.focus(), 0);
 	}
 
 	function finishEditingTitle() {
 		isEditingTitle = false;
-		comparisonTitle = comparisonTitle.trim();
+		comparisonTitle = draftTitle.trim();
 	}
 </script>
 
@@ -81,7 +84,7 @@
 				{#if isEditingTitle}
 					<input
 						bind:this={titleInput}
-						bind:value={comparisonTitle}
+						bind:value={draftTitle}
 						type="text"
 						placeholder={$_('compare.title_placeholder')}
 						class="input-bordered input w-full max-w-md text-2xl font-bold input-lg"
@@ -89,8 +92,8 @@
 						onkeydown={(e) => {
 							if (e.key === 'Enter') finishEditingTitle();
 							if (e.key === 'Escape') {
-								comparisonTitle = '';
-								finishEditingTitle();
+								draftTitle = comparisonTitle;
+								isEditingTitle = false;
 							}
 						}}
 					/>
@@ -101,9 +104,9 @@
 					>
 						<h1 class="text-2xl font-bold">
 							{comparisonTitle || $_('compare.page_title')}
-							<span class="ml-2 text-sm opacity-0 transition-opacity group-hover:opacity-50"
-								>✏️</span
-							>
+							<span class="ml-2 text-sm opacity-0 transition-opacity group-hover:opacity-50">
+								✏️
+							</span>
 						</h1>
 						<p class="text-xs text-base-content/50">{$_('compare.click_to_edit')}</p>
 					</button>
@@ -113,25 +116,39 @@
 				{#if $compareStore.length > 0}
 					<div class="flex flex-wrap items-center gap-2">
 						<button
-							class="btn btn-sm"
-							class:btn-outline={comparisonMode === 'absolute'}
-							class:btn-ghost={comparisonMode !== 'absolute'}
+							class={[
+								'btn btn-sm',
+								{
+									'btn-outline': comparisonMode === 'absolute',
+									'btn-ghost': comparisonMode !== 'absolute'
+								}
+							]}
 							onclick={() => (comparisonMode = 'absolute')}
 						>
 							{$_('compare.mode_absolute')}
 						</button>
+
 						<button
-							class="btn btn-sm"
-							class:btn-outline={comparisonMode === 'relative-first'}
-							class:btn-ghost={comparisonMode !== 'relative-first'}
+							class={[
+								'btn btn-sm',
+								{
+									'btn-outline': comparisonMode === 'relative-first',
+									'btn-ghost': comparisonMode !== 'relative-first'
+								}
+							]}
 							onclick={() => (comparisonMode = 'relative-first')}
 						>
 							{$_('compare.mode_vs_first')}
 						</button>
+
 						<button
-							class="btn btn-sm"
-							class:btn-outline={comparisonMode === 'relative-best'}
-							class:btn-ghost={comparisonMode !== 'relative-best'}
+							class={[
+								'btn btn-sm',
+								{
+									'btn-outline': comparisonMode === 'relative-best',
+									'btn-ghost': comparisonMode !== 'relative-best'
+								}
+							]}
 							onclick={() => (comparisonMode = 'relative-best')}
 						>
 							{$_('compare.mode_vs_best')}
@@ -160,12 +177,32 @@
 				<div class="py-8 text-center">
 					<p class="mb-4 text-lg">{$_('compare.no_products_selected')}</p>
 					<p class="mb-4 text-sm text-gray-600">{$_('compare.add_products_hint')}</p>
-					<a href={resolve('/explore')} class="btn btn-primary">
-						{$_('compare.browse_products')}
-					</a>
+					<a href={resolve('explore')} class="btn btn-primary">{$_('compare.browse_products')}</a>
 				</div>
 			{/if}
 		{:else}
+			{#if $compareStore.length === 1}
+				<div class="mb-4 alert alert-info">
+					<IconMdiInformation class="h-5 w-5 flex-shrink-0" />
+					<div>
+						<p class="font-semibold">
+							{$_('compare.single_product_title', {
+								default: 'Add one more product to compare'
+							})}
+						</p>
+						<p class="text-sm">
+							{$_('compare.single_product_hint', {
+								default:
+									'Comparisons work with at least 2 products. Add another one to see how they stack up.'
+							})}
+						</p>
+					</div>
+
+					<a href={resolve('explore')} class="btn btn-primary btn-sm">
+						{$_('compare.browse_products', { default: 'Browse Products' })}
+					</a>
+				</div>
+			{/if}
 			<ComparisonDisplay
 				products={$compareStore}
 				{comparisonMode}

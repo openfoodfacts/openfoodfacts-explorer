@@ -9,6 +9,8 @@
 		rotation?: number;
 		minzoom?: number;
 		maxzoom?: number;
+		onload?: (event: Event) => void;
+		onerror?: (event: Event) => void;
 	};
 	let {
 		src,
@@ -17,7 +19,9 @@
 		rotation = $bindable(0),
 		translation = $bindable({ x: 0, y: 0 }),
 		minzoom = 1,
-		maxzoom = 3
+		maxzoom = 3,
+		onload,
+		onerror
 	}: Props = $props();
 
 	let containerEl: HTMLElement | undefined;
@@ -99,10 +103,18 @@
 </script>
 
 <div
-	class="relative flex h-full w-full max-w-full items-center justify-center overflow-hidden select-none"
-	class:cursor-grab={!isDragging}
-	class:cursor-grabbing={isDragging}
+	class={[
+		'relative flex h-full w-full max-w-full items-center justify-center overflow-hidden select-none',
+		{ 'cursor-grab': !isDragging, 'cursor-grabbing': isDragging }
+	]}
 	bind:this={containerEl}
 >
-	<img class="pointer-events-none block h-full w-full object-contain" {src} {alt} {style} />
+	<img
+		class="pointer-events-none block h-full w-full object-contain"
+		{src}
+		{alt}
+		{style}
+		{onload}
+		{onerror}
+	/>
 </div>
