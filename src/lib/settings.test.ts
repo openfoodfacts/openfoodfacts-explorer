@@ -28,7 +28,11 @@ describe('external source preferences', () => {
 	});
 
 	it('keeps the sources a user already turned on', () => {
-		preferences.set({ ...get(preferences), externalSources: { enabled: { source: true } } });
+		preferences.set({
+			...get(preferences),
+			version: 9,
+			externalSources: { enabled: { source: true } }
+		});
 
 		runPreferencesMigrations();
 

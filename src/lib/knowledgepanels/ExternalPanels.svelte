@@ -119,7 +119,7 @@
 
 {#snippet sourceCard(
 	request: ExternalKnowledgePanelRequest,
-	state: 'loading' | 'ready' | 'error',
+	state: 'loading' | 'ready' | 'empty' | 'error',
 	panels: ExternalKnowledgePanelResult | null
 )}
 	{const source = $derived(request.source)}
@@ -186,61 +186,55 @@
 							})}
 						</span>
 					</div>
-					<div class="mt-4 flex justify-end">
-						<button
-							type="button"
-							class="btn btn-ghost btn-sm"
-							aria-label={$_('product.external_sources.disable_label', {
-								default: 'Turn off this source: {name}',
-								values: { name: source.name }
-							})}
-							onclick={() => setEnabled(source.id, false)}
-						>
-							{$_('product.external_sources.disable', { default: 'Turn off this source' })}
-						</button>
-					</div>
+				{:else if state === 'empty'}
+					<p>
+						{$_('product.external_sources.no_data', {
+							default: '{name} has no information about this product.',
+							values: { name: source.name }
+						})}
+					</p>
 				{:else if panels != null}
 					<Panels panels={panels.knowledgePanels} roots={['root']} summary={false} />
-					<div class="mt-6 flex flex-wrap items-center gap-2 border-t border-base-300 pt-4">
-						{#if source.provider_website}
-							<a
-								href={source.provider_website}
-								target="_blank"
-								rel="noopener"
-								class="badge gap-1 border-base-300 bg-base-100 text-base-content/70 hover:bg-base-200"
-							>
-								{$_('product.external_sources.provider_website', {
-									default: 'Provider website'
-								})}
-								<IconMdiOpenInNew class="h-3.5 w-3.5" aria-hidden="true" />
-							</a>
-						{/if}
-						{#if source.privacy_policy_url}
-							<a
-								href={source.privacy_policy_url}
-								target="_blank"
-								rel="noopener"
-								class="badge gap-1 border-base-300 bg-base-100 text-base-content/70 hover:bg-base-200"
-							>
-								{$_('product.external_sources.privacy_policy', {
-									default: 'Privacy policy'
-								})}
-								<IconMdiOpenInNew class="h-3.5 w-3.5" aria-hidden="true" />
-							</a>
-						{/if}
-						<button
-							type="button"
-							class="btn ml-auto btn-ghost btn-sm"
-							aria-label={$_('product.external_sources.disable_label', {
-								default: 'Turn off this source: {name}',
-								values: { name: source.name }
-							})}
-							onclick={() => setEnabled(source.id, false)}
-						>
-							{$_('product.external_sources.disable', { default: 'Turn off this source' })}
-						</button>
-					</div>
 				{/if}
+				<div class="mt-6 flex flex-wrap items-center gap-2 border-t border-base-300 pt-4">
+					{#if source.provider_website}
+						<a
+							href={source.provider_website}
+							target="_blank"
+							rel="noopener"
+							class="badge gap-1 border-base-300 bg-base-100 text-base-content/70 hover:bg-base-200"
+						>
+							{$_('product.external_sources.provider_website', {
+								default: 'Provider website'
+							})}
+							<IconMdiOpenInNew class="h-3.5 w-3.5" aria-hidden="true" />
+						</a>
+					{/if}
+					{#if source.privacy_policy_url}
+						<a
+							href={source.privacy_policy_url}
+							target="_blank"
+							rel="noopener"
+							class="badge gap-1 border-base-300 bg-base-100 text-base-content/70 hover:bg-base-200"
+						>
+							{$_('product.external_sources.privacy_policy', {
+								default: 'Privacy policy'
+							})}
+							<IconMdiOpenInNew class="h-3.5 w-3.5" aria-hidden="true" />
+						</a>
+					{/if}
+					<button
+						type="button"
+						class="btn ml-auto btn-ghost btn-sm"
+						aria-label={$_('product.external_sources.disable_label', {
+							default: 'Turn off this source: {name}',
+							values: { name: source.name }
+						})}
+						onclick={() => setEnabled(source.id, false)}
+					>
+						{$_('product.external_sources.disable', { default: 'Turn off this source' })}
+					</button>
+				</div>
 			{/if}
 		</div>
 	</div>
@@ -261,9 +255,7 @@
 			{#await request.load()}
 				{@render sourceCard(request, 'loading', null)}
 			{:then panels}
-				{#if panels != null}
-					{@render sourceCard(request, 'ready', panels)}
-				{/if}
+				{@render sourceCard(request, panels == null ? 'empty' : 'ready', panels)}
 			{:catch}
 				{@render sourceCard(request, 'error', null)}
 			{/await}

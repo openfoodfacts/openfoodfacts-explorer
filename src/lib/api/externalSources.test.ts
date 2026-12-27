@@ -154,4 +154,21 @@ describe('external knowledge panel sources', () => {
 		await first;
 		expect(providerCalls(fetch)).toHaveLength(1);
 	});
+
+	it('tries again on the next load() after a failure', async () => {
+		const answers = [
+			new Response(null, { status: 500 }),
+			Response.json({ panels: { root: { elements: [] } } })
+		];
+		const fetch = vi.fn(async (input: RequestInfo | URL) => {
+			const url = input instanceof Request ? input.url : String(input);
+			return url.includes('/api/v3/external_sources')
+				? Response.json({ external_sources: [source()] })
+				: answers.shift()!;
+		});
+		const { requests } = await getExternalKnowledgePanelRequests(fetch, productContext);
+
+		await expect(requests[0].load()).rejects.toThrow('500');
+		await expect(requests[0].load()).resolves.toHaveProperty('knowledgePanels');
+	});
 });

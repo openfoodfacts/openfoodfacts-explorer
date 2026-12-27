@@ -26,7 +26,8 @@ export type ExternalKnowledgePanelRequest = {
 	/**
 	 * Ask the provider for its panels. Nothing is sent to the provider until
 	 * this is called, so callers can wait for the user to enable the source.
-	 * Repeated calls share the same request.
+	 * Repeated calls share the same request, unless it failed: the next call
+	 * then tries again. Resolves to null if the provider has no data.
 	 */
 	load: () => Promise<ExternalKnowledgePanelResult | null>;
 };
@@ -224,7 +225,11 @@ export async function getExternalKnowledgePanelRequests(
 		return {
 			source,
 			matchReasons,
-			load: () => (promise ??= fetchExternalSourcePanels(fetch, source, context))
+			load: () =>
+				(promise ??= fetchExternalSourcePanels(fetch, source, context).catch((error) => {
+					promise = undefined;
+					throw error;
+				}))
 		};
 	});
 
