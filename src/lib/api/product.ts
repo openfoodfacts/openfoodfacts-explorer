@@ -324,6 +324,13 @@ export async function updatePackagingsV3(
 	return { data };
 }
 
+const PRODUCT_WRITE_STATUSES = new Set([
+	'success',
+	'success_with_warnings',
+	'success_with_errors',
+	'failure'
+]);
+
 /**
  * Update the obsolete status of a product (moderator-only action).
  * @param fetch - The fetch function
@@ -352,6 +359,52 @@ export async function updateObsoleteStatusV3(
 
 	if (error) {
 		return { error: `Failed to update obsolete status: ${JSON.stringify(error)}` };
+	}
+
+	if (!data || typeof data !== 'object' || Array.isArray(data)) {
+		return { error: 'Failed to update obsolete status: unexpected empty or malformed response' };
+	}
+
+	const { status, warnings, errors } = data;
+	if (typeof status !== 'string' || !PRODUCT_WRITE_STATUSES.has(status)) {
+		return {
+			error: `Failed to update obsolete status: unexpected status ${JSON.stringify(status)}`
+		};
+	}
+
+	if (warnings !== undefined && !Array.isArray(warnings)) {
+		return { error: 'Failed to update obsolete status: malformed warnings list' };
+	}
+
+	if (errors !== undefined && !Array.isArray(errors)) {
+		return { error: 'Failed to update obsolete status: malformed errors list' };
+	}
+
+	if (status === 'failure') {
+		return { error: `Failed to update obsolete status: ${JSON.stringify(errors ?? data)}` };
+	}
+
+	const unrecognizedObsoleteWarning = warnings?.find(
+		(w) =>
+			w != null &&
+			typeof w === 'object' &&
+			w.message?.id === 'unrecognized_field' &&
+			w.field?.id === 'obsolete'
+	);
+	if (unrecognizedObsoleteWarning) {
+		return {
+			error: 'Failed to update obsolete status: obsolete field is not supported by the API'
+		};
+	}
+
+	const obsoleteError = errors?.find(
+		(e) =>
+			e != null &&
+			typeof e === 'object' &&
+			(e.field?.id === 'obsolete' || e.impact?.id === 'failure')
+	);
+	if (obsoleteError) {
+		return { error: `Failed to update obsolete status: ${JSON.stringify(obsoleteError)}` };
 	}
 
 	return { data };
