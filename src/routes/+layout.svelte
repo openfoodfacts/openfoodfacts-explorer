@@ -144,7 +144,9 @@
 		[
 			'Shift+?',
 			{
-				description: $_('help.show_shortcuts', { default: 'Show this help modal' }),
+				get description() {
+					return $_('help.show_shortcuts', { default: 'Show this help modal' });
+				},
 				action: () => shortcutsComp.show()
 			}
 		]
@@ -370,7 +372,7 @@
 							<li>
 								<button
 									type="button"
-									onclick={startLogout}
+									onclick={() => startLogout(page.data.logoutRedirect)}
 									class="flex gap-2 px-4 py-2 text-error hover:bg-error/10 active:bg-error active:text-error-content"
 								>
 									<IconMdiLogout class="h-5 w-5" />
@@ -449,8 +451,10 @@
 		id={mobileMenuId}
 		role="region"
 		aria-label={$_('menu.mobile_nav', { default: 'Mobile navigation menu' })}
-		class:hidden={!accordionOpen}
-		class="mt-3 flex flex-col gap-2 md:flex-row md:flex-wrap md:justify-center"
+		class={[
+			'mt-3 flex flex-col gap-2 md:flex-row md:flex-wrap md:justify-center',
+			{ hidden: !accordionOpen }
+		]}
 	>
 		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'discover' })}>
 			{$_('discover_link')}
@@ -522,7 +526,7 @@
 
 						<button
 							type="button"
-							onclick={startLogout}
+							onclick={() => startLogout(page.data.logoutRedirect)}
 							class="btn gap-2 btn-outline btn-error btn-sm"
 						>
 							<IconMdiLogout class="h-4 w-4" />

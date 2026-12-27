@@ -169,8 +169,7 @@
 						<!-- OCR Button -->
 						<button
 							type="button"
-							class="btn self-start btn-outline btn-sm"
-							class:loading={ocrLoading}
+							class={['btn self-start btn-outline btn-sm', { loading: ocrLoading }]}
 							disabled={ocrLoading}
 							onclick={() => performOCR(code)}
 						>
@@ -200,8 +199,10 @@
 
 				<button
 					type="button"
-					class="btn btn-square btn-ghost btn-xs sm:btn-sm"
-					class:btn-active={$preferences.editing.monospaceIngredients}
+					class={[
+						'btn btn-square btn-ghost btn-xs sm:btn-sm',
+						{ 'btn-active': $preferences.editing.monospaceIngredients }
+					]}
 					aria-pressed={Boolean($preferences.editing.monospaceIngredients)}
 					aria-label={$_('product.edit.monospace_font', { default: 'Monospace font' })}
 					title={$_('product.edit.monospace_tooltip', {
@@ -215,9 +216,10 @@
 
 			<textarea
 				id={`ingredients-list-${code}`}
-				class="textarea-bordered textarea w-full text-sm sm:text-base"
-				class:font-mono={$preferences.editing.monospaceIngredients}
-				class:opacity-50={ocrLoading}
+				class={[
+					'textarea-bordered textarea w-full text-sm sm:text-base',
+					{ 'font-mono': $preferences.editing.monospaceIngredients, 'opacity-50': ocrLoading }
+				]}
 				value={product[`ingredients_text_${code}`] ?? ''}
 				oninput={(e) => {
 					product = {

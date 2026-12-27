@@ -13,7 +13,10 @@ declare global {
 		interface Locals {
 			timing: ServerTiming;
 		}
-		// interface PageData {}
+		interface PageData {
+			/** Where to go after logout, without the location prefix. Set it on pages that need an account. */
+			logoutRedirect?: string;
+		}
 		interface PageState {
 			currentStep?: number;
 		}

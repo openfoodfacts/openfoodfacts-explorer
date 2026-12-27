@@ -22,7 +22,7 @@
 </script>
 
 {#snippet panel(id: string)}
-	{@const panel = panels[id]}
+	{const panel = $derived(panels[id])}
 	{#if panel != null}
 		<Panel {panel} {panels} {id} {productCode} />
 	{:else}

@@ -33,7 +33,7 @@
 	}: Props = $props();
 </script>
 
-<div class={['hidden h-full lg:block', hidden ? 'lg:hidden' : '']}>
+<div class={['hidden h-full lg:block', { 'lg:hidden': hidden }]}>
 	<aside class="sticky top-24 flex max-h-[calc(100vh-140px)] w-50 flex-col pr-2 xl:w-60">
 		<div class="mb-3 flex shrink-0 items-center justify-between px-1">
 			<div class="flex items-center gap-1.5">

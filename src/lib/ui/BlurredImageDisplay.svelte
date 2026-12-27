@@ -1,8 +1,9 @@
 <script lang="ts">
+	import type { ClassValue } from 'svelte/elements';
 	type Props = {
 		src: string;
 		alt?: string;
-		class?: string;
+		class?: ClassValue;
 	};
 	let { src, alt, class: className }: Props = $props();
 </script>

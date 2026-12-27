@@ -112,9 +112,10 @@
 							id={`${id}-option-${index}`}
 							aria-selected={option.code === value}
 							tabindex="-1"
-							class="w-full cursor-pointer px-4 py-2 text-left text-sm break-words hover:bg-base-200"
-							class:bg-primary={activeIndex === index}
-							class:text-primary-content={activeIndex === index}
+							class={[
+								'w-full cursor-pointer px-4 py-2 text-left text-sm break-words hover:bg-base-200',
+								{ 'bg-primary text-primary-content': activeIndex === index }
+							]}
 							onclick={() => selectOption(option.code)}
 						>
 							{option.label}{option.code !== option.label ? ` - ${option.code}` : ''}
