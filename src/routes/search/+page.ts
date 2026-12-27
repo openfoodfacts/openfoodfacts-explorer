@@ -2,49 +2,47 @@ import { error, redirect } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 
 import { compatSearch, type SearchResult } from '#lib/api/search.js';
+import { Gs1Barcode } from '#lib/barcodes/gs1.js';
+import { resolveForUrl } from '#lib/paths.js';
+import { parseUrlLocation } from '#lib/url-location.js';
 import { createPricesApi, isConfigured as isPricesConfigured } from '#lib/api/prices.js';
+import { createProductsApi } from '#lib/api/product.js';
 import {
-	createProductsApi,
-	getBulkProductAttributes,
-	getBulkProductCardsByCode
-} from '#lib/api/product.js';
+	getBulkProductCardsAndAttributes,
+	MAX_PRODUCTS_PER_REQUEST
+} from '#lib/api/bulk-product-details.js';
 
-function isValidEAN13(code: string): boolean {
-	if (!/^\d{13}$/.test(code)) {
-		return false;
-	}
-
-	const digits = code.split('').map(Number);
-	const checksum =
-		digits.slice(0, 12).reduce((sum, digit, index) => {
-			return sum + digit * (index % 2 === 0 ? 1 : 3);
-		}, 0) % 10;
-
-	const checkDigit = (10 - checksum) % 10;
-	return checkDigit === digits[12];
-}
-
+/** Returns the number of prices for each barcode, using one Prices API request per 100 codes. */
 async function getPrices(
 	baseFetch: typeof fetch,
 	barcodes: string[]
 ): Promise<Record<string, number>> {
 	const prices: Record<string, number> = {};
 	const api = createPricesApi(baseFetch);
+
+	const batches: string[][] = [];
+	for (let i = 0; i < barcodes.length; i += 100) {
+		batches.push(barcodes.slice(i, i + 100));
+	}
+
 	const results = await Promise.all(
-		barcodes.map(async (code) => {
+		batches.map(async (codes) => {
 			try {
-				const res = await api.getPrices({ product_code: code });
-				return { code, prices: res };
+				const query = { code__in: codes.join(','), size: codes.length } as Parameters<
+					typeof api.getProducts
+				>[0];
+				const res = await api.getProducts(query);
+				return { codes, items: res.data?.items.flat() ?? null };
 			} catch {
-				return { code, prices: { data: null } };
+				return { codes, items: null };
 			}
 		})
 	);
 
-	for (const result of results) {
-		if (result.prices && result.prices.data && result.prices.data.items) {
-			prices[result.code] = result.prices.data.total;
-		}
+	for (const { codes, items } of results) {
+		if (!items) continue;
+		for (const code of codes) prices[code] = 0;
+		for (const item of items) prices[item.code] = item.price_count ?? 0;
 	}
 
 	return prices;
@@ -59,17 +57,30 @@ export const load: PageLoad = async ({ fetch, url }) => {
 	}
 
 	// If the code is an EAN13 code, we can directly fetch the product
-	if (isValidEAN13(query)) {
-		redirect(308, `/products/${query}`);
+	// The digits-only check keeps GS1 Digital Link URLs, which the parser also accepts, as searches
+	if (/^\d{13}$/.test(query) && Gs1Barcode.parse(query)) {
+		redirect(308, resolveForUrl(url, '/products/[barcode]', { barcode: query }));
 	}
 
-	const page = parseInt(url.searchParams.get('page') || '1', 10);
-	const pageSize = parseInt(url.searchParams.get('page_size') || '24', 10);
+	const rawPage = url.searchParams.get('page') || '1';
+	if (!/^-?\d+$/.test(rawPage)) error(400, 'Invalid page number');
+	const requestedPage = Number(rawPage);
+
+	const rawPageSize = url.searchParams.get('page_size') || '24';
+	if (!/^-?\d+$/.test(rawPageSize)) error(400, 'Invalid page size');
+	const requestedPageSize = Number(rawPageSize);
+
+	if (requestedPage < 1 || requestedPageSize < 1) {
+		error(400, 'Page and page size must be positive');
+	}
+
+	// Product details are fetched in one request, so do not ask for more results than it can return
+	const pageSize = Math.min(requestedPageSize, MAX_PRODUCTS_PER_REQUEST);
 
 	const { data: searchData, error: searchError } = await compatSearch(fetch, {
 		q: query,
-		langs: ['en'],
-		page,
+		langs: [parseUrlLocation(url.pathname)?.language ?? 'en'],
+		page: requestedPage,
 		page_size: pageSize,
 		sort_by: sortBy
 	});
@@ -101,8 +112,12 @@ export const load: PageLoad = async ({ fetch, url }) => {
 	const off = createProductsApi(fetch);
 
 	// Create promises
-	const attributesPromise = getBulkProductAttributes(fetch, productCodes);
-	const productCardsPromise = getBulkProductCardsByCode(fetch, productCodes);
+	const productDetailsPromise = getBulkProductCardsAndAttributes(fetch, productCodes).catch(
+		(error): Awaited<ReturnType<typeof getBulkProductCardsAndAttributes>> => {
+			console.error('Product cards and attributes fetch failed:', error);
+			return { cardsByCode: {}, attributesByCode: {} };
+		}
+	);
 
 	const pricesPromise = isPricesConfigured()
 		? getPrices(fetch, productCodes)
@@ -111,9 +126,13 @@ export const load: PageLoad = async ({ fetch, url }) => {
 	const attributeGroupsPromise = off.getAttributeGroups();
 
 	// Load data in parallel
-	const [attributesByCode, prices, productCardsByCode, attributeGroupsResponse] = await Promise.all(
-		[attributesPromise, pricesPromise, productCardsPromise, attributeGroupsPromise]
-	);
+	const [productDetails, prices, attributeGroupsResponse] = await Promise.all([
+		productDetailsPromise,
+		pricesPromise,
+		attributeGroupsPromise
+	]);
+	const productCardsByCode = productDetails.cardsByCode;
+	const attributesByCode = productDetails.attributesByCode;
 
 	const attributeGroups = attributeGroupsResponse.data ?? [];
 

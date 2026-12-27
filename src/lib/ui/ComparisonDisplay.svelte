@@ -1,9 +1,19 @@
 <script lang="ts">
+	import { resolve } from '#lib/paths.js';
 	import { flip } from 'svelte/animate';
 
 	import { _ } from '#lib/i18n/index.js';
 	import { KP_ATTRIBUTE_IMG } from '#lib/const.js';
 	import BlurredImageDisplay from '#lib/ui/BlurredImageDisplay.svelte';
+	import {
+		calculatePercentageDiff,
+		getBestValue,
+		getDirection,
+		getNovaComparison,
+		getNutrientValue,
+		getRank,
+		getScoreComparison
+	} from './comparison';
 
 	import IconMdiClose from '@iconify-svelte/mdi/close';
 	import IconMdiDrag from '@iconify-svelte/mdi/drag';
@@ -35,22 +45,6 @@
 		isBest: boolean;
 		isWorst: boolean;
 	};
-
-	// Helper to safely get a nutrient value from a product
-	function getNutrientValue(product: Product, nutrientKey: string): number | null {
-		const rawValue = product.nutriments?.[nutrientKey];
-		if (typeof rawValue === 'number') {
-			return rawValue;
-		}
-
-		// Try to parse if it's a string
-		if (typeof rawValue === 'string') {
-			const parsed = parseFloat(rawValue);
-			return isNaN(parsed) ? null : parsed;
-		}
-
-		return null;
-	}
 
 	type AvailableNutrient = {
 		key: string;
@@ -88,7 +82,7 @@
 			unit: $_('product.edit.si_grams')
 		},
 		{
-			key: 'fibers_100g',
+			key: 'fiber_100g',
 			label: $_('product.edit.nutrient.fibers'),
 			unit: $_('product.edit.si_grams')
 		},
@@ -118,47 +112,6 @@
 			unit: '%'
 		}
 	];
-	// Nutrients to compare
-	const nutrientRules: Record<string, 'min' | 'max'> = {
-		proteins_100g: 'max',
-		fibers_100g: 'max',
-		'fruits-vegetables-nuts-estimate-from-ingredients_100g': 'max',
-		sugars_100g: 'min',
-		salt_100g: 'min',
-		sodium_100g: 'min',
-		alcohol_100g: 'min',
-		carbohydrates_100g: 'min',
-		'energy-kcal_100g': 'min',
-		'energy-kj_100g': 'min',
-		fat_100g: 'min',
-		'saturated-fat_100g': 'min'
-	};
-	// Get the direction of the nutrient
-	function getDirection(nutrientKey: string): 'min' | 'max' {
-		return nutrientRules[nutrientKey] ?? 'min';
-	}
-	// Get the best value for a nutrient
-	function getBestValue(products: Product[], nutrientKey: NutrientKey): number | null {
-		const values = products
-			.map((p) => getNutrientValue(p, nutrientKey))
-			.filter((v): v is number => v !== null);
-		if (!values.length) return null;
-
-		const direction = getDirection(nutrientKey);
-		return direction === 'min' ? Math.min(...values) : Math.max(...values);
-	}
-
-	// Get the worst value for a nutrient
-	function getWorstValue(products: Product[], nutrientKey: NutrientKey): number | null {
-		const values = products
-			.map((p) => getNutrientValue(p, nutrientKey))
-			.filter((v): v is number => v !== null);
-		if (!values.length) return null;
-
-		const direction = getDirection(nutrientKey);
-		return direction === 'min' ? Math.max(...values) : Math.min(...values);
-	}
-
 	// Get nutrient value with comparison data
 	function getNutrientComparison(
 		product: Product,
@@ -191,24 +144,20 @@
 		let diffFormatted = '';
 		if (referenceValue != null && referenceValue !== value) {
 			diff = calculatePercentageDiff(value, referenceValue);
-			diffFormatted = `${percentageFormatter.format(diff)}%`;
+			if (diff !== null) {
+				diffFormatted = `${percentageFormatter.format(diff)}%`;
+			}
 		}
 
-		const bestValue = getBestValue(products, nutrientKey);
-		const worstValue = getWorstValue(products, nutrientKey);
-
-		// Count how many products have this nutrient to avoid highlighting "best" when only one is compared
-		const comparableCount = products
-			.map((p) => getNutrientValue(p, nutrientKey))
-			.filter((v): v is number => v !== null).length;
+		const rank = getRank(products, nutrientKey, value);
 
 		return {
 			value,
 			formatted,
 			diff,
 			diffFormatted,
-			isBest: comparableCount > 1 && bestValue === value,
-			isWorst: comparableCount > 1 && worstValue === value
+			isBest: rank.isBest,
+			isWorst: rank.isWorst
 		};
 	}
 
@@ -267,63 +216,10 @@
 		return decimalFormatter.format(value);
 	}
 
-	// Calculate percentage difference between two values
-	function calculatePercentageDiff(value: number, reference: number): number {
-		if (reference === 0) return 0;
-		return ((value - reference) / reference) * 100;
-	}
-
 	const percentageFormatter = new Intl.NumberFormat(undefined, {
 		maximumFractionDigits: 0,
 		signDisplay: 'exceptZero'
 	});
-
-	// Get score comparison
-	function getScoreComparison(
-		grade: string | undefined,
-		products: Product[],
-		scoreType: 'nutriscore' | 'ecoscore'
-	): { isBest: boolean; isWorst: boolean } {
-		if (!grade) return { isBest: false, isWorst: false };
-
-		const grades = products
-			.map((p) => (scoreType === 'nutriscore' ? p.nutriscore_grade : p.ecoscore_grade))
-			.filter((g): g is string => g != null);
-
-		if (grades.length <= 1) return { isBest: false, isWorst: false };
-
-		const gradeOrder = ['a', 'b', 'c', 'd', 'e'];
-		const currentIndex = gradeOrder.indexOf(grade.toLowerCase());
-		const indices = grades.map((g) => gradeOrder.indexOf(g.toLowerCase()));
-
-		const bestIndex = Math.min(...indices);
-		const worstIndex = Math.max(...indices);
-
-		return {
-			isBest: currentIndex === bestIndex && currentIndex !== -1,
-			isWorst: currentIndex === worstIndex && currentIndex !== -1 && grades.length > 1
-		};
-	}
-
-	// Get Nova score comparison (lower is better)
-	function getNovaComparison(
-		novaGroup: number | undefined,
-		products: Product[]
-	): { isBest: boolean; isWorst: boolean } {
-		if (!novaGroup) return { isBest: false, isWorst: false };
-
-		const groups = products.map((p) => p.nova_group).filter((g): g is number => g != null);
-
-		if (groups.length <= 1) return { isBest: false, isWorst: false };
-
-		const bestGroup = Math.min(...groups);
-		const worstGroup = Math.max(...groups);
-
-		return {
-			isBest: novaGroup === bestGroup,
-			isWorst: novaGroup === worstGroup
-		};
-	}
 
 	let dragSrcIndex: { code: string; idx: number } | null = null;
 	let expandedNutrients = $state<Record<string, boolean>>({});
@@ -423,12 +319,13 @@
 					{#if product.image_front_small_url}
 						<img
 							src={product.image_front_small_url}
+							loading="lazy"
 							alt={product.product_name ?? product.code}
 							class="mb-2 h-24 object-contain"
 						/>
 					{/if}
 					<h3 class="mt-2 text-center font-semibold">
-						<a href={`/products/${product.code}`} class="link">
+						<a href={resolve('/products/[barcode]', { barcode: product.code })} class="link">
 							{product.product_name ?? product.code}
 						</a>
 					</h3>
@@ -444,10 +341,8 @@
 						<p class="mb-2 text-sm font-semibold">{$_('compare.scores')}</p>
 						<div class="flex items-center justify-around gap-2">
 							{#if product.nutriscore_grade}
-								{@const comparison = getScoreComparison(
-									product.nutriscore_grade,
-									products,
-									'nutriscore'
+								{const comparison = $derived(
+									getScoreComparison(product.nutriscore_grade, products, 'nutriscore')
 								)}
 								{@render scoreImage(
 									getNutriScoreImage(product.nutriscore_grade),
@@ -456,7 +351,7 @@
 								)}
 							{/if}
 							{#if product.nova_group}
-								{@const comparison = getNovaComparison(product.nova_group, products)}
+								{const comparison = $derived(getNovaComparison(product.nova_group, products))}
 								{@render scoreImage(
 									getNovaImage(product.nova_group),
 									`${$_('compare.nova_group', { default: 'Ultra-processing level' })} ${product.nova_group}`,
@@ -464,10 +359,8 @@
 								)}
 							{/if}
 							{#if product.ecoscore_grade}
-								{@const comparison = getScoreComparison(
-									product.ecoscore_grade,
-									products,
-									'ecoscore'
+								{const comparison = $derived(
+									getScoreComparison(product.ecoscore_grade, products, 'ecoscore')
 								)}
 								{@render scoreImage(
 									getGreenScoreImage(product.ecoscore_grade),
@@ -489,22 +382,19 @@
 							}}
 							aria-expanded={expandedNutrients[product.code] ?? false}
 						>
-							<span
-								>{$_('compare.nutrients_per_100g', {
+							<span>
+								{$_('compare.nutrients_per_100g', {
 									default: 'Nutrients /100g:'
-								})}</span
-							>
+								})}
+							</span>
 							<span>{expandedNutrients[product.code] ? '▲' : '▼'}</span>
 						</button>
 
 						{#if expandedNutrients[product.code]}
 							<div class="mt-2 space-y-1 text-sm">
 								{#each availableNutrients as nutrient (nutrient.key)}
-									{@const comparison = getNutrientComparison(
-										product,
-										nutrient.key,
-										products,
-										index
+									{const comparison = $derived(
+										getNutrientComparison(product, nutrient.key, products, index)
 									)}
 
 									{#if comparison.value != null}
@@ -580,7 +470,7 @@
 							{/if}
 							{#if product.image_front_small_url}
 								<a
-									href={`/products/${product.code}`}
+									href={resolve('/products/[barcode]', { barcode: product.code })}
 									class="contents"
 									aria-label={product.product_name ?? product.code}
 								>
@@ -601,7 +491,10 @@
 				<td class="sticky left-0 w-40 bg-base-100 font-semibold">{$_('compare.name')}</td>
 				{#each products as product (product.code)}
 					<td class="text-center text-sm" animate:flip={{ duration: 300 }}>
-						<a href={`/products/${product.code}`} class="no-underline hover:text-primary">
+						<a
+							href={resolve('/products/[barcode]', { barcode: product.code })}
+							class="no-underline hover:text-primary"
+						>
 							{product.product_name ?? '-'}
 						</a>
 					</td>
@@ -634,7 +527,9 @@
 			<tr>
 				<td class="sticky left-0 w-40 bg-base-100 font-semibold">{$_('nutriscore')}</td>
 				{#each products as product (product.code)}
-					{@const comparison = getScoreComparison(product.nutriscore_grade, products, 'nutriscore')}
+					{const comparison = $derived(
+						getScoreComparison(product.nutriscore_grade, products, 'nutriscore')
+					)}
 					<td class="text-center" animate:flip={{ duration: 300 }}>
 						{#if product.nutriscore_grade}
 							{@render scoreImage(
@@ -649,11 +544,11 @@
 				{/each}
 			</tr>
 			<tr>
-				<td class="sticky left-0 w-40 bg-base-100 font-semibold"
-					>{$_('compare.nova_group', { default: 'Ultra-processing level' })}</td
-				>
+				<td class="sticky left-0 w-40 bg-base-100 font-semibold">
+					{$_('compare.nova_group', { default: 'Ultra-processing level' })}
+				</td>
 				{#each products as product (product.code)}
-					{@const comparison = getNovaComparison(product.nova_group, products)}
+					{const comparison = $derived(getNovaComparison(product.nova_group, products))}
 					<td class="text-center" animate:flip={{ duration: 300 }}>
 						{#if product.nova_group}
 							{@render scoreImage(
@@ -670,7 +565,9 @@
 			<tr>
 				<td class="sticky left-0 w-40 bg-base-100 font-semibold">{$_('ecoscore')}</td>
 				{#each products as product (product.code)}
-					{@const comparison = getScoreComparison(product.ecoscore_grade, products, 'ecoscore')}
+					{const comparison = $derived(
+						getScoreComparison(product.ecoscore_grade, products, 'ecoscore')
+					)}
 					<td class="text-center" animate:flip={{ duration: 300 }}>
 						{#if product.ecoscore_grade}
 							{@render scoreImage(
@@ -702,10 +599,13 @@
 				<tr>
 					<td
 						class="sticky left-0 w-40 overflow-hidden bg-base-100 leading-tight font-semibold break-words whitespace-normal"
-						>{nutrient.label}</td
 					>
+						{nutrient.label}
+					</td>
 					{#each products as product, index (product.code)}
-						{@const comparison = getNutrientComparison(product, nutrient.key, products, index)}
+						{const comparison = $derived(
+							getNutrientComparison(product, nutrient.key, products, index)
+						)}
 						<td animate:flip={{ duration: 300 }}>
 							{@render nutrientValueDesktop(comparison, nutrient.unit, nutrient.key)}
 						</td>

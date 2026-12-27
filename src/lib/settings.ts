@@ -2,7 +2,7 @@ import { persisted } from 'svelte-local-storage-store';
 import { get } from 'svelte/store';
 
 const DEFAULT_PREFERENCES = {
-	version: 9,
+	version: 11,
 	theme: 'system' as 'system' | 'light' | 'dark',
 	locale: undefined as string | undefined,
 	country: 'world',
@@ -16,7 +16,8 @@ const DEFAULT_PREFERENCES = {
 	},
 
 	editing: {
-		expandAllSections: true
+		expandAllSections: true,
+		monospaceIngredients: false
 	},
 
 	displayPricesInSearch: true,
@@ -62,6 +63,7 @@ const MIGRATIONS: {
 	{
 		version: 1,
 		upgrade: (preferences) => {
+			// @ts-expect-error - legacy migration schema
 			preferences.editing = {
 				expandAllSections: false
 			};
@@ -112,6 +114,7 @@ const MIGRATIONS: {
 					preferences.editing.expandAllSections = true;
 				}
 			} else {
+				// @ts-expect-error - legacy migration schema
 				preferences.editing = {
 					expandAllSections: true
 				};
@@ -152,7 +155,21 @@ const MIGRATIONS: {
 		}
 	},
 	{
-		version: 9,
+		version: 10,
+		upgrade: (preferences) => {
+			if (preferences.editing) {
+				preferences.editing.monospaceIngredients = false;
+			} else {
+				preferences.editing = {
+					expandAllSections: true,
+					monospaceIngredients: false
+				};
+			}
+			return preferences;
+		}
+	},
+	{
+		version: 11,
 		upgrade: (preferences) => {
 			if (!('theme' in preferences)) {
 				// @ts-expect-error - adding new field

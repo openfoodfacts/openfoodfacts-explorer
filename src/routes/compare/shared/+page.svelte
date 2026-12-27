@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { goto } from '#lib/navigation.js';
+	import { resolve } from '#lib/paths.js';
 
 	import Card from '#lib/ui/Card.svelte';
 	import Metadata from '#lib/Metadata.svelte';
@@ -71,22 +71,26 @@
 							<button
 								class="btn join-item btn-sm"
 								class:btn-active={comparisonMode === 'absolute'}
-								onclick={() => (comparisonMode = 'absolute')}>{$_('compare.mode_absolute')}</button
+								onclick={() => (comparisonMode = 'absolute')}
 							>
+								{$_('compare.mode_absolute')}
+							</button>
 
 							<button
 								class="btn join-item btn-sm"
 								class:btn-active={comparisonMode === 'relative-first'}
 								onclick={() => (comparisonMode = 'relative-first')}
-								>{$_('compare.mode_vs_first')}</button
 							>
+								{$_('compare.mode_vs_first')}
+							</button>
 
 							<button
 								class="btn join-item btn-sm"
 								class:btn-active={comparisonMode === 'relative-best'}
 								onclick={() => (comparisonMode = 'relative-best')}
-								>{$_('compare.mode_vs_best')}</button
 							>
+								{$_('compare.mode_vs_best')}
+							</button>
 						</div>
 					{/if}
 				</div>
@@ -131,12 +135,12 @@
 		</p>
 
 		<div class="flex justify-end gap-2">
-			<button type="button" class="btn btn-outline" onclick={closeDialog}
-				>{$_('common.cancel')}</button
-			>
-			<button type="button" class="btn btn-primary" onclick={confirmImport}
-				>{$_('compare.import')}</button
-			>
+			<button type="button" class="btn btn-outline" onclick={closeDialog}>
+				{$_('common.cancel')}
+			</button>
+			<button type="button" class="btn btn-primary" onclick={confirmImport}>
+				{$_('compare.import')}
+			</button>
 		</div>
 	</div>
 </dialog>

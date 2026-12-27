@@ -57,13 +57,9 @@ export function deduplicate<T>(array: T[], key: (el: T) => string): T[] {
 }
 
 export function requireInt(value: string | null, error: () => never) {
-	if (value == null) {
-		error();
-	}
-	const intValue = parseInt(value, 10);
-	if (isNaN(intValue)) {
-		error();
-	}
+	if (value === null || !/^[+-]?\d+$/.test(value.trim())) return error();
+	const intValue = Number(value);
+	if (!Number.isSafeInteger(intValue)) return error();
 	return intValue;
 }
 
@@ -99,4 +95,11 @@ export function getSafeRedirectUrl(redirectUrl: string | null | undefined, origi
 	} catch {
 		return '/';
 	}
+}
+
+/**
+ * @returns Whether the URL is an absolute http or https link, safe to use as a link target
+ */
+export function isHttpUrl(url: string | undefined): url is string {
+	return url != null && /^https?:\/\//.test(url);
 }

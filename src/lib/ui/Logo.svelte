@@ -2,8 +2,8 @@
 	import { onMount } from 'svelte';
 	import { getWebsiteCtx } from '#lib/stores/website.js';
 	import { WEBSITE_FLAVOR_METADATA } from '#lib/flavor.js';
+	import { STATIC_HOST } from '#lib/const.js';
 	import { preferences } from '#lib/settings.js';
-	import { _ } from '#lib/i18n/index.js';
 
 	let websiteCtx = getWebsiteCtx();
 
@@ -26,36 +26,29 @@
 	});
 
 	let isDark = $derived(
-		$preferences.theme === 'dark' || ($preferences.theme !== 'light' && isSystemDark)
+		$preferences.theme === 'dark' || ($preferences.theme === 'system' && isSystemDark)
 	);
 
 	let {
 		class: className = '',
-		mono = false
+		mono = false,
+		fetchpriority
 	}: {
 		mono?: boolean;
+		fetchpriority?: 'high' | 'low' | 'auto';
 		class?: string;
 	} = $props();
 
 	let logoSrc = $derived(
-		mono
-			? isDark
-				? `https://static.openfoodfacts.org/images/logos/${logoSuffix}-logo-horizontal-mono-white.svg`
-				: `https://static.openfoodfacts.org/images/logos/${logoSuffix}-logo-horizontal-mono-black.svg`
-			: isDark
-				? `https://static.openfoodfacts.org/images/logos/${logoSuffix}-logo-horizontal-dark.svg`
-				: `https://static.openfoodfacts.org/images/logos/${logoSuffix}-logo-horizontal-light.svg`
+		`${STATIC_HOST}/images/logos/${logoSuffix}-logo-horizontal-${mono ? (isDark ? 'mono-white' : 'mono-black') : isDark ? 'dark' : 'light'}.svg`
 	);
 </script>
 
 <picture class={className}>
-	<source
-		srcset={mono
-			? `https://static.openfoodfacts.org/images/logos/${logoSuffix}-logo-horizontal-mono-white.svg`
-			: `https://static.openfoodfacts.org/images/logos/${logoSuffix}-logo-horizontal-dark.svg`}
-		media={$preferences.theme !== 'light' && $preferences.theme !== 'dark'
-			? '(prefers-color-scheme: dark)'
-			: 'not all'}
+	<img
+		src={logoSrc}
+		{fetchpriority}
+		alt="Open Food Facts Explorer"
+		class="h-full w-full object-contain"
 	/>
-	<img src={logoSrc} alt="Open Food Facts Explorer" class="h-full w-full object-contain" />
 </picture>

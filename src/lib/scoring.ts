@@ -1,5 +1,8 @@
 import { getPreference, type UserPreference } from '#lib/stores/preferencesStore.js';
-import type { ProductAttributeForScoringGroup } from '#lib/api/product.js';
+import type {
+	ProductAttributeForScoring,
+	ProductAttributeForScoringGroup
+} from '#lib/api/product.js';
 
 export type MatchStatus =
 	| 'unknown_match'
@@ -24,6 +27,8 @@ const PREF_WEIGHTS = {
 	not_important: 0
 } as const;
 
+const MISMATCH_MAX_MATCH = 10;
+
 // Get weight for preference importance
 const getWeight = (importance: string): number =>
 	PREF_WEIGHTS[importance as keyof typeof PREF_WEIGHTS] ?? 0;
@@ -37,6 +42,7 @@ export function calculateScore(
 	let totalWeights = 0;
 	let hasMandatoryMismatch = false;
 	let hasMandatoryUncertain = false;
+	let hasMandatoryUnknown = false;
 	let unknownWeightSum = 0;
 
 	for (const group of productAttributes) {
@@ -49,44 +55,42 @@ export function calculateScore(
 			}
 
 			const prefValue = pref.value;
-
 			const weight = getWeight(prefValue);
+			if (weight === 0) continue;
 
-			if (weight > 0) {
-				totalWeights += weight;
+			totalWeights += weight;
 
-				// Calculate weighted score
-				const match = attr.match ?? 0;
-				totalWeightedScore += match * weight;
+			// An unknown attribute adds its weight but no match, so it can't count as a mismatch.
+			if (attr.status === 'unknown') {
+				unknownWeightSum += weight;
+				if (prefValue === 'mandatory') hasMandatoryUnknown = true;
+				continue;
+			}
 
-				// Check for mandatory mismatches and uncertainties
-				if (prefValue === 'mandatory') {
-					if (match <= 10) {
-						hasMandatoryMismatch = true;
-					} else if (match <= 50) {
-						hasMandatoryUncertain = true;
-					}
-				}
+			const match = attr.match ?? 0;
+			totalWeightedScore += match * weight;
 
-				// Track unknown attributes
-				if (attr.status === 'unknown') {
-					unknownWeightSum += weight;
+			if (prefValue === 'mandatory') {
+				if (match <= MISMATCH_MAX_MATCH) {
+					hasMandatoryMismatch = true;
+				} else if (match <= 50) {
+					hasMandatoryUncertain = true;
 				}
 			}
 		}
 	}
 
-	// Normalize score to 0-100
-	const normalizedScore = totalWeights > 0 ? Math.round(totalWeightedScore / totalWeights) : 0;
+	// Normalize score to 0-100. Thresholds apply to the unrounded value, as on the server.
+	const normalizedScore = totalWeights > 0 ? totalWeightedScore / totalWeights : 0;
 
 	let matchStatus: MatchStatus;
-	const unknownRatio = totalWeights > 0 ? unknownWeightSum / totalWeights : 0;
 
 	if (hasMandatoryMismatch) {
 		matchStatus = 'does_not_match';
 	} else if (hasMandatoryUncertain) {
 		matchStatus = 'may_not_match';
-	} else if (unknownRatio > 0.5) {
+	} else if (hasMandatoryUnknown || unknownWeightSum >= totalWeights / 2) {
+		// Also true when nothing is weighted (0 >= 0) or the product has no attributes.
 		matchStatus = 'unknown_match';
 	} else if (normalizedScore >= 75) {
 		matchStatus = 'very_good_match';
@@ -97,9 +101,27 @@ export function calculateScore(
 	}
 
 	return {
-		score: normalizedScore,
+		// A failed mandatory preference overrides the weighted average
+		score: hasMandatoryMismatch ? 0 : Math.round(normalizedScore),
 		matchStatus,
 		totalWeights,
 		totalWeightedScore
 	};
+}
+
+export function getMismatchedAttributes(
+	productAttributes: ProductAttributeForScoringGroup[],
+	currentPrefs: UserPreference[]
+): ProductAttributeForScoring[] {
+	return productAttributes.flatMap((group) =>
+		group.attributes.filter((attr) => {
+			const pref = getPreference(currentPrefs, group.id, attr.id);
+			return (
+				pref?.type === 'attribute' &&
+				getWeight(pref.value) > 0 &&
+				attr.status === 'known' &&
+				(attr.match ?? 0) <= MISMATCH_MAX_MATCH
+			);
+		})
+	);
 }
