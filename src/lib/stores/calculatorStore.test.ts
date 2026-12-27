@@ -15,8 +15,7 @@ const item = (id: string): CalculatorItem => ({
 describe('calculator items saved by an earlier visit', () => {
 	let storage: Map<string, string>;
 
-	const savedIds = () =>
-		JSON.parse(storage.get(STORAGE_KEY)!).map((saved: CalculatorItem) => saved.id);
+	const savedItems = (): CalculatorItem[] => JSON.parse(storage.get(STORAGE_KEY)!);
 
 	beforeEach(() => {
 		storage = new Map([[STORAGE_KEY, JSON.stringify([item('1')])]]);
@@ -40,7 +39,7 @@ describe('calculator items saved by an earlier visit', () => {
 		const { addItemToCalculator, calculatorItems } = await import('./calculatorStore');
 		addItemToCalculator(item('2'));
 
-		expect(savedIds()).toEqual(['1', '2']);
+		expect(savedItems().map(({ id }) => id)).toEqual(['1', '2']);
 		expect(get(calculatorItems).map(({ id }) => id)).toEqual(['1', '2']);
 	});
 
@@ -48,6 +47,7 @@ describe('calculator items saved by an earlier visit', () => {
 		const { addItemToCalculator, calculatorItems } = await import('./calculatorStore');
 		addItemToCalculator(item('1'));
 
+		expect(savedItems()).toEqual([{ ...item('1'), quantity: 200 }]);
 		expect(get(calculatorItems)).toEqual([{ ...item('1'), quantity: 200 }]);
 	});
 });
