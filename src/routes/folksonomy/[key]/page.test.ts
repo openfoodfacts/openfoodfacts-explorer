@@ -52,10 +52,16 @@ describe('Folksonomy key page loader', () => {
 
 		const ans = await loadPage('?page=3');
 
+		const codes = [];
+		for (let i = 101; i <= 120; i++) {
+			codes.push(`"${i}"`);
+		}
+
 		expect(ans.tags).toHaveLength(20);
 		expect(ans.tags[0].product).toBe('101');
 		expect(ans.totalPages).toBe(3);
 		expect(searchGet.mock.calls[0][0].page_size).toBe(20);
+		expect(searchGet.mock.calls[0][0].q).toBe(`code:(${codes.join(' OR ')})`);
 	});
 
 	it('shows the last page when the page number is too high', async () => {
