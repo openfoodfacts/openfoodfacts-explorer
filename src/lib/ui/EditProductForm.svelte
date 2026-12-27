@@ -25,6 +25,7 @@
 
 	import type { Product } from '#lib/api.js';
 	import { _ } from '#lib/i18n/index.js';
+	import LicenceNotice from '#lib/ui/LicenceNotice.svelte';
 	import { OPEN_PRICES_ADD_PRICE_URL } from '#lib/const.js';
 	import { preferences } from '#lib/settings.js';
 	import { getPermissionsCtx } from '#lib/stores/user.js';
@@ -441,7 +442,8 @@
 	</div>
 </div>
 
-<div class="mt-8 flex justify-end">
+<div class="mt-8 flex flex-col items-end gap-3">
+	<LicenceNotice />
 	<button
 		class="btn w-full text-sm btn-primary sm:w-auto sm:text-base"
 		onclick={submit}
