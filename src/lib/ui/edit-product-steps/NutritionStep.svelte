@@ -667,7 +667,7 @@
 			</div>
 		{/if}
 	</div>
-	<div class="tabs tabs-box mb-4 bg-base-100">
+	<div class="tabs-box mb-4 tabs bg-base-100">
 		{#each Object.keys(product.languages_codes ?? {}) as code (code)}
 			{@const nutritionImage = getNutritionImage(code)}
 			<input
