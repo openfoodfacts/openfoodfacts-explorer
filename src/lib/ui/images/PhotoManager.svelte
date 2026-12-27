@@ -431,8 +431,10 @@
 				onchange={() => handleLanguageChange(code)}
 			/>
 			<div
-				class="tab-content border-base-300 bg-base-100 p-3 sm:p-6"
-				class:hidden={code !== activeLanguageCode}
+				class={[
+					'tab-content border-base-300 bg-base-100 p-3 sm:p-6',
+					{ hidden: code !== activeLanguageCode }
+				]}
 			>
 				<!-- Show standard photo types first -->
 				{#each photoTypes as photoType (photoType.id)}

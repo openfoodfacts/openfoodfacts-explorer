@@ -7,11 +7,19 @@
 	type Props = {
 		tags?: string[];
 		autocomplete?: readonly string[];
+		/** When set, loads suggestions for the typed value and is used instead of the preloaded `autocomplete` list */
+		getSuggestions?: (query: string) => Promise<readonly string[]>;
 		placeholder?: string;
 		onChange?: (tags: string[]) => void;
 	};
 
-	let { tags = $bindable([]), autocomplete = [], placeholder, onChange }: Props = $props();
+	let {
+		tags = $bindable([]),
+		autocomplete = [],
+		getSuggestions,
+		placeholder,
+		onChange
+	}: Props = $props();
 
 	let autoCompleteFuse = $derived(new Fuse(autocomplete, { threshold: 0.2 }));
 	let autoCompleteIndex = $state(-1);
@@ -23,8 +31,38 @@
 	// Track active search value (newValue for additions, editingValue for inline edits)
 	let activeSearchValue = $derived(editingIndex === -1 ? newValue : editingValue);
 
+	let remoteSuggestions = $state<readonly string[]>([]);
+	// Derived, so typing only surrounding spaces does not restart the request
+	let remoteQuery = $derived(activeSearchValue.trim());
+
+	// Fetch remote suggestions after the user stops typing, ignoring stale responses
+	$effect(() => {
+		if (!getSuggestions) return;
+		const query = remoteQuery;
+		// Drop results for the previous query so they can't be picked while waiting
+		remoteSuggestions = [];
+		if (query.length < 3) return;
+		let cancelled = false;
+		const timer = setTimeout(async () => {
+			try {
+				const suggestions = await getSuggestions(query);
+				if (!cancelled) remoteSuggestions = suggestions;
+			} catch (error) {
+				console.warn('Failed to load suggestions:', error);
+			}
+		}, 300);
+		return () => {
+			cancelled = true;
+			clearTimeout(timer);
+		};
+	});
+
 	let filteredAutocomplete = $derived(
-		activeSearchValue.length < 3 ? [] : autoCompleteFuse.search(activeSearchValue).slice(0, 10)
+		activeSearchValue.length < 3
+			? []
+			: getSuggestions
+				? remoteSuggestions.slice(0, 10).map((item) => ({ item }))
+				: autoCompleteFuse.search(activeSearchValue).slice(0, 10)
 	);
 
 	// Reactive bounds check: reset suggestion index to -1 if list shrinks under it
@@ -165,9 +203,10 @@
 					<li>
 						<button
 							type="button"
-							class="w-full rounded-md bg-base-200 px-4 py-2 text-left text-base-content transition-colors duration-150 hover:bg-primary hover:text-primary-content focus:bg-primary focus:text-primary-content"
-							class:bg-primary={autoCompleteIndex === index}
-							class:text-primary-content={autoCompleteIndex === index}
+							class={[
+								'w-full rounded-md bg-base-200 px-4 py-2 text-left text-base-content transition-colors duration-150 hover:bg-primary hover:text-primary-content focus:bg-primary focus:text-primary-content',
+								{ 'bg-primary text-primary-content': autoCompleteIndex === index }
+							]}
 							onmousedown={(e) => {
 								// Use mousedown instead of click to fire selectSuggestion before the input's blur event
 								e.preventDefault();

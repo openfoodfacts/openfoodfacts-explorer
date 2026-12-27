@@ -72,8 +72,10 @@
 					class={[
 						'kp-icon mr-4 ml-2 h-12 w-12 object-contain',
 						title.icon_size && `kp-icon-${title.icon_size}`,
-						title.icon_color_from_evaluation && 'kp-icon-from-eval',
-						title.icon_url.includes(MONOCHROME_ICON_PATH) && 'kp-icon-monochrome'
+						{
+							'kp-icon-from-eval': title.icon_color_from_evaluation,
+							'kp-icon-monochrome': title.icon_url.includes(MONOCHROME_ICON_PATH)
+						}
 					]}
 					src={title.icon_url}
 					alt={title.title}

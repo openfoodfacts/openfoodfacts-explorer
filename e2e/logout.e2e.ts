@@ -19,7 +19,11 @@ test.describe('logout', () => {
 				const params = new URL(route.request().url()).searchParams;
 				const callback = new URL(params.get('post_logout_redirect_uri')!);
 				callback.searchParams.set('state', params.get('state')!);
-				await route.fulfill({ status: 302, headers: { location: callback.toString() } });
+				// WebKit cannot fulfil a request with a redirect status, so the page redirects itself
+				await route.fulfill({
+					contentType: 'text/html',
+					body: `<script>location.replace(${JSON.stringify(callback.toString())})</script>`
+				});
 			});
 
 			await page.goto(from);
