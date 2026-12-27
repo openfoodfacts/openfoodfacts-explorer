@@ -420,7 +420,8 @@
 
 <!-- Desktop: Table View -->
 <div class="hidden overflow-x-auto lg:block">
-	<table class="table w-full table-fixed table-zebra">
+	<!-- A sticky cell traps its tooltip's z-index, so the cell itself has to sit above the sticky header cell. -->
+	<table class="table w-full table-fixed table-zebra [&_td:has(.tooltip)]:z-10">
 		<thead>
 			<tr>
 				<th class="sticky left-0 z-10 w-40 bg-base-100"></th>
