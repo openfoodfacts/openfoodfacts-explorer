@@ -48,6 +48,14 @@ export async function loginAs(page: Page, username = 'e2e-tester') {
  */
 export async function blockExternalHosts(page: Page) {
 	await page.route(/^https:\/\/[^/]*openfoodfacts\.(org|net)\//, (route) => route.abort());
+	// The app-store badges must load: <mobile-badges> retries a failed one forever, so the page
+	// would never become idle
+	await page.route(/^https:\/\/(play\.google\.com|fdroid\.gitlab\.io)\//, (route) =>
+		route.fulfill({
+			contentType: 'image/svg+xml',
+			body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'
+		})
+	);
 	await page.route('https://static.openfoodfacts.org/data/taxonomies/*.json', (route) =>
 		route.fulfill({ json: {} })
 	);

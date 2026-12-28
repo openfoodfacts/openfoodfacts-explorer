@@ -758,8 +758,7 @@
 				</button>
 				<button
 					type="button"
-					class="btn btn-primary"
-					class:loading={isSaving}
+					class={['btn btn-primary', { loading: isSaving }]}
 					onclick={handleSave}
 					disabled={!canPerformActions}
 					aria-label="Save changes and close modal"

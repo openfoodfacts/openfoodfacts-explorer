@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getFacetDistribution, queryValuesToDistribution } from './map-facets';
+import { getFacetDistribution, queryValuesToDistribution } from './facet-distribution';
 
 describe('queryValuesToDistribution', () => {
 	it('preserves full-result counts and localizes names', () => {

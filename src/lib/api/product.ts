@@ -237,6 +237,12 @@ export async function getTaxonomySuggestions(
 	});
 }
 
+/** Creates the callback that tag inputs use to search a taxonomy while the user types. */
+export function taxonomySuggester(fetch: typeof window.fetch, tagtype: string) {
+	return async (query: string) =>
+		(await getTaxonomySuggestions(fetch, tagtype, query, 10)).data?.suggestions ?? [];
+}
+
 /**
  * Cleans a packaging component object before sending it to the API.
  * This extracts localized strings from taxonomy fields and removes null/empty values.

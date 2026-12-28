@@ -337,9 +337,9 @@
 </script>
 
 {#snippet issueTooltip(issue: Issue, extraClass: string = '')}
-	{@const isError = issue.severity === 'error'}
-	{@const Icon = isError ? IconMdiAlertCircle : IconMdiAlert}
-	{@const iconColorClass = isError ? 'text-error' : 'text-warning'}
+	{const isError = $derived(issue.severity === 'error')}
+	{const Icon = $derived(isError ? IconMdiAlertCircle : IconMdiAlert)}
+	{const iconColorClass = $derived(isError ? 'text-error' : 'text-warning')}
 	<div
 		class={['tooltip cursor-default', isError ? 'tooltip-error' : 'tooltip-warning', extraClass]}
 		data-tip={issue.title}
@@ -349,9 +349,9 @@
 {/snippet}
 
 {#snippet issueAlert(issue: Issue)}
-	{@const isError = issue.severity === 'error'}
-	{@const Icon = isError ? IconMdiAlertCircle : IconMdiAlert}
-	{@const alertColorClass = isError ? 'alert-error' : 'alert-warning'}
+	{const isError = $derived(issue.severity === 'error')}
+	{const Icon = $derived(isError ? IconMdiAlertCircle : IconMdiAlert)}
+	{const alertColorClass = $derived(isError ? 'alert-error' : 'alert-warning')}
 	<div class={[alertColorClass, 'mt-4 alert']}>
 		<Icon class="h-5 w-5" />
 		<div>
@@ -516,8 +516,8 @@
 					{$_('product.edit.macronutrients', { default: 'Macro-nutrients' })}
 				</legend>
 				{#each DEFAULT_SHOWN as nutrient (nutrient)}
-					{@const issue = issuesByField(nutrient)[0]}
-					{@const label = $_(`product.edit.nutrient.${nutrient}`)}
+					{const issue = $derived(issuesByField(nutrient)[0])}
+					{const label = $derived($_(`product.edit.nutrient.${nutrient}`))}
 					<label class={['input h-auto min-h-10 w-full', fieldInputClasses(nutrient)]}>
 						<span
 							class="label h-auto w-24 shrink-0 justify-start pr-1 min-[390px]:w-37 sm:w-40 sm:pr-3 md:w-60"
@@ -571,8 +571,8 @@
 					{$_('product.edit.other_nutrients', { default: 'Others' })}
 				</legend>
 				{#each additionalNutrients as nutrient (nutrient)}
-					{@const nutrientDetails = nutrientById.get(nutrient)}
-					{@const label = nutrientDetails ? nutrientName(nutrientDetails) : nutrient}
+					{const nutrientDetails = $derived(nutrientById.get(nutrient))}
+					{const label = $derived(nutrientDetails ? nutrientName(nutrientDetails) : nutrient)}
 					<div class="join">
 						<label class="input join-item h-auto min-h-10 w-full">
 							<span
@@ -669,7 +669,7 @@
 	</div>
 	<div class="tabs tabs-box mb-4 bg-base-100">
 		{#each Object.keys(product.languages_codes ?? {}) as code (code)}
-			{@const nutritionImage = getNutritionImage(code)}
+			{const nutritionImage = $derived(getNutritionImage(code))}
 			<input
 				type="radio"
 				name="nutrition_image_tabs"

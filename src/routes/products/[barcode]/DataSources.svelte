@@ -179,7 +179,7 @@
 			</div>
 			<div class="stat-desc">
 				{#if product.checkers_tags && product.checkers_tags.length > 0}
-					{@const last_checker = product.checkers_tags[0]}
+					{const last_checker = $derived(product.checkers_tags[0])}
 					{$_('product.datasources.user')}
 					<a href={resolve('/users/[user]', { user: last_checker })} class="underline">
 						{last_checker ?? $_('product.datasources.unknown')}
@@ -261,7 +261,7 @@
 			<p class="my-2 font-bold">{$_('product.datasources.done')}:</p>
 			{#each doneStates as state, i (i)}
 				<a
-					href={resolve('/facets/[facet]/[value]', { facet: 'states', value: state.key })}
+					href={resolve('/facets/[...path=facetValue]', { path: `states/${state.key}` })}
 					class="badge badge-secondary"
 				>
 					{state.label}
@@ -275,7 +275,7 @@
 			<p class="my-2 font-bold">{$_('product.datasources.toDo')}:</p>
 			{#each toDoStates as state, i (i)}
 				<a
-					href={resolve('/facets/[facet]/[value]', { facet: 'states', value: state.key })}
+					href={resolve('/facets/[...path=facetValue]', { path: `states/${state.key}` })}
 					class="badge badge-secondary"
 				>
 					{state.label}

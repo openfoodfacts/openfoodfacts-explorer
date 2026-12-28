@@ -72,8 +72,10 @@
 					class={[
 						'kp-icon mr-4 ml-2 h-12 w-12 object-contain',
 						title.icon_size && `kp-icon-${title.icon_size}`,
-						title.icon_color_from_evaluation && 'kp-icon-from-eval',
-						title.icon_url.includes(MONOCHROME_ICON_PATH) && 'kp-icon-monochrome'
+						{
+							'kp-icon-from-eval': title.icon_color_from_evaluation,
+							'kp-icon-monochrome': title.icon_url.includes(MONOCHROME_ICON_PATH)
+						}
 					]}
 					src={title.icon_url}
 					alt={title.title}
@@ -105,7 +107,7 @@
 			<div>{@render elementList(panel.elements)}</div>
 		{/if}
 	{:else if panel.type === 'card' && panel.title_element != null && panel.elements != null && panel.expanded === false}
-		{@const badges = badgeUrls(panel.title_element)}
+		{const badges = $derived(badgeUrls(panel.title_element))}
 		<div class="collapse-arrow collapse rounded-2xl bg-white shadow-md dark:bg-base-200">
 			<input type="checkbox" aria-labelledby="{id}-title" data-card-toggle />
 			<div class="collapse-title flex min-h-0 items-start gap-4 py-3 ps-6">
