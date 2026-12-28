@@ -21,6 +21,7 @@
 	import DataSources from './DataSources.svelte';
 
 	import ProductHeader from './ProductHeader.svelte';
+	import RevisionBanner from './RevisionBanner.svelte';
 	import BarcodeInfo from '#lib/ui/BarcodeInfo.svelte';
 	import Prices from './Prices.svelte';
 
@@ -34,6 +35,8 @@
 	import IconMdiNutrition from '@iconify-svelte/mdi/nutrition';
 	import IconMdiLeaf from '@iconify-svelte/mdi/leaf';
 	import IconMdiHeartPulse from '@iconify-svelte/mdi/heart-pulse';
+	import IconMdiFormatListChecks from '@iconify-svelte/mdi/format-list-checks';
+	import IconMdiFoodApple from '@iconify-svelte/mdi/food-apple';
 	import IconMdiFlag from '@iconify-svelte/mdi/flag';
 	import IconMdiHelpCircleOutline from '@iconify-svelte/mdi/help-circle-outline';
 	import IconMdiFormatListBulleted from '@iconify-svelte/mdi/format-list-bulleted';
@@ -49,11 +52,8 @@
 	import { onMount } from 'svelte';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
 	import type { ProductGroupedAttributes } from './types';
-	import {
-		attributesToDefaultPreferences,
-		personalizedSearch,
-		type AttributeGroup
-	} from '#lib/stores/preferencesStore.js';
+	import { personalizedSearch, type AttributePreference } from '#lib/stores/preferencesStore.js';
+	import { loadDefaultPreferences } from '#lib/defaultPreferences.js';
 	import { PRODUCT_URL } from '#lib/const.js';
 	import { toWebsiteFlavor } from '#lib/flavor.js';
 	import { resolve } from '#lib/paths.js';
@@ -85,9 +85,8 @@
 	};
 
 	// TODO: Remove the casts once the external types are fixed
-	let product = $derived(
-		productState.status === 'success' ? (productState.product as UiProduct) : ({} as UiProduct)
-	);
+	let product = $derived(productState.product as UiProduct);
+	let isOldRev = $derived(data.rev != null && product.rev !== data.latestRev);
 
 	const productDescription = $derived(
 		$_('product.description', {
@@ -220,15 +219,30 @@
 				label: $_('product.sections.attributes', { default: 'Attributes' }),
 				icon: IconMdiNutrition
 			},
+			product.knowledge_panels?.ingredients_card && {
+				id: 'ingredients_card',
+				label: $_('product.sections.ingredients', { default: 'Ingredients' }),
+				icon: IconMdiFormatListChecks
+			},
+			product.knowledge_panels?.nutrition_card && {
+				id: 'nutrition_card',
+				label: $_('product.sections.nutrition', { default: 'Nutrition' }),
+				icon: IconMdiFoodApple
+			},
 			product.knowledge_panels?.health_card && {
 				id: 'health_card',
-				label: $_('product.sections.health', { default: 'Health' }),
+				label: $_('product.sections.health_card', { default: 'Health' }),
 				icon: IconMdiHeartPulse
 			},
 			product.knowledge_panels?.environment_card && {
 				id: 'environment_card',
 				label: $_('product.sections.environment', { default: 'Environment' }),
 				icon: IconMdiLeaf
+			},
+			product.knowledge_panels?.product_card && {
+				id: 'product_card',
+				label: $_('product.sections.product_information', { default: 'Product information' }),
+				icon: IconMdiFormatListBulleted
 			},
 			product.knowledge_panels?.report_problem_card && {
 				id: 'report_problem_card',
@@ -239,11 +253,6 @@
 				id: 'contribution_card',
 				label: $_('product.sections.contribution', { default: 'Contribution' }),
 				icon: IconMdiHelpCircleOutline
-			},
-			product.knowledge_panels?.product_card && {
-				id: 'product_card',
-				label: $_('product.sections.product_information', { default: 'Product information' }),
-				icon: IconMdiFormatListBulleted
 			},
 			hasExternalKnowledgePanelsSection && {
 				id: 'external-sources',
@@ -307,6 +316,7 @@
 	$effect(() => {
 		// FIXME: Enable editing shortcuts for other Open Facts product types.
 		if (product.product_type && product.product_type !== 'food') return;
+		if (isOldRev) return;
 		shortcutCtx.set('E', {
 			description: $_('product.shortcuts.edit_same_window'),
 			action: () => {
@@ -343,11 +353,13 @@
 
 	async function getProductAttributes(
 		code: string,
-		unwanted: string | undefined
+		unwanted: string | undefined,
+		rev: number | undefined
 	): Promise<ProductGroupedAttributes[]> {
 		const offApi = createProductsApi(fetch);
 		const searchParams: Record<string, unknown> = { fields: ['attribute_groups_en'] };
 		if (unwanted !== undefined) searchParams.attribute_unwanted_ingredients_tags = unwanted;
+		if (rev !== undefined) searchParams.rev = rev;
 
 		const { data: prodData, error } = await offApi.apiv3.getProductV3(code, { ...searchParams });
 
@@ -367,22 +379,15 @@
 
 	let productAttributes = $derived.by(() => {
 		if (attributeProductCode && browser) {
-			return getProductAttributes(attributeProductCode, unwantedIngredients);
+			return getProductAttributes(attributeProductCode, unwantedIngredients, data.rev);
 		}
 		return new Promise<ProductGroupedAttributes[]>(() => {});
 	});
 
-	async function getDefaultPreferences() {
-		const { data, error } = await createProductsApi(fetch).getAttributeGroups();
-		if (error || !data) throw new Error('Failed to load default attribute preferences');
-		// FIXME: Remove cast when SDK fixes ids type being string | undefined
-		return attributesToDefaultPreferences(data as AttributeGroup[]);
-	}
-
 	let hasSavedPreferences = $derived($personalizedSearch.userPreferences.length > 0);
 	let defaultPreferences = $derived.by(() => {
-		if (!browser) return new Promise<ReturnType<typeof attributesToDefaultPreferences>>(() => {});
-		return hasSavedPreferences ? Promise.resolve([]) : getDefaultPreferences();
+		if (!browser) return new Promise<AttributePreference[]>(() => {});
+		return hasSavedPreferences ? Promise.resolve([]) : loadDefaultPreferences(fetch);
 	});
 	let scoreAttributes = $derived(Promise.all([productAttributes, defaultPreferences]));
 
@@ -396,8 +401,9 @@
 
 <Metadata
 	canonicalUrl={data.canonicalUrl}
+	alternates={data.alternates}
 	title={$_('product.title', {
-		default: '{productName} - Open Food Facts Explorer',
+		default: '{productName}',
 		values: { productName: product.product_name }
 	})}
 	description={$_('product.description', {
@@ -427,7 +433,23 @@
 
 		<div class="flex w-full min-w-0 flex-col gap-4 space-y-4">
 			<div id="overview" class="flex flex-col gap-4">
-				<ProductHeader {product} lc={data.lc} {score} {tiles} />
+				{#if isOldRev}
+					<RevisionBanner
+						code={product.code}
+						rev={product.rev}
+						latestRev={data.latestRev}
+						editor={product.last_editor ?? product.last_modified_by}
+						modifiedT={product.last_modified_t}
+					/>
+				{/if}
+				<ProductHeader
+					{product}
+					lc={data.lc}
+					{score}
+					{tiles}
+					oldRevision={isOldRev}
+					rev={data.rev}
+				/>
 			</div>
 
 			<div>
@@ -487,9 +509,9 @@
 						{#await pricesPromise}
 							<div class="flex items-center justify-center py-8" role="status">
 								<span class="loading loading-lg loading-spinner"></span>
-								<span class="ml-2"
-									>{$_('product.prices.loading', { default: 'Loading prices…' })}</span
-								>
+								<span class="ml-2">
+									{$_('product.prices.loading', { default: 'Loading prices…' })}
+								</span>
 							</div>
 						{:then prices}
 							<Prices {prices} barcode={product.code} />
@@ -513,7 +535,7 @@
 					{product}
 					{panels}
 					barcode={product.code}
-					canEdit={!product.product_type || product.product_type === 'food'}
+					canEdit={!isOldRev && (!product.product_type || product.product_type === 'food')}
 				/>
 			</div>
 
@@ -560,9 +582,9 @@
 								{#await folksonomyPromise}
 									<div class="flex items-center justify-center py-8" role="status">
 										<span class="loading loading-lg loading-spinner"></span>
-										<span class="ml-2"
-											>{$_('product.folksonomy.loading', { default: 'Loading properties…' })}</span
-										>
+										<span class="ml-2">
+											{$_('product.folksonomy.loading', { default: 'Loading properties…' })}
+										</span>
 									</div>
 								{:then folksonomy}
 									<Folksonomy

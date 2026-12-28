@@ -42,7 +42,7 @@ export function attributesToDefaultPreferences(
 	attributeGroups: AttributeGroup[]
 ): AttributePreference[] {
 	return attributeGroups.flatMap((group) =>
-		group.attributes!.map((attr) => ({
+		(group.attributes ?? []).map((attr) => ({
 			type: 'attribute' as const,
 			groupId: group.id,
 			attributeId: attr.id,
@@ -51,9 +51,17 @@ export function attributesToDefaultPreferences(
 	);
 }
 
-export function updateAttributePreference(preference: UserPreference) {
+/**
+ * Saves one preference. When nothing is saved yet, `defaults` are saved with it,
+ * so the first change doesn't drop the defaults the scores were using.
+ */
+export function updateAttributePreference(
+	preference: UserPreference,
+	defaults: UserPreference[] = []
+) {
 	personalizedSearch.update((store) => {
-		const prefs = store.userPreferences;
+		const prefs =
+			store.userPreferences.length > 0 ? store.userPreferences : structuredClone(defaults);
 
 		const existingPreferenceIndex = prefs.findIndex(
 			(p) => p.groupId === preference.groupId && p.attributeId === preference.attributeId

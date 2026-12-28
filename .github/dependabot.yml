@@ -78,7 +78,6 @@ updates:
       i18n:
         patterns:
           - 'svelte-i18n'
-          - 'sveltekit-i18n'
           - '@formatjs/*'
           - '@crowdin/cli'
 
@@ -97,6 +96,10 @@ updates:
     labels:
       - 'dependencies'
       - 'GitHub Actions'
+    groups:
+      github-actions:
+        patterns:
+          - '*'
 
   - package-ecosystem: 'docker'
     directory: '/'

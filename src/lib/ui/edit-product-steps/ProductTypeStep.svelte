@@ -47,8 +47,8 @@
 
 	<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
 		{#each PRODUCT_TYPES as type (type)}
-			{@const isSelected = product.product_type === type}
-			{@const fallbackLabel = TYPE_FALLBACKS[type]}
+			{const isSelected = $derived(product.product_type === type)}
+			{const fallbackLabel = $derived(TYPE_FALLBACKS[type])}
 			<button
 				type="button"
 				aria-pressed={isSelected}

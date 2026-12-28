@@ -2,7 +2,7 @@ import { resolveAvailableLocale } from '#lib/i18n/index.js';
 import { parseUrlLocation } from '#lib/url-location.js';
 
 const UNPREFIXED_PATH_ALLOWLIST = [
-	/^\/(?:health|site\.webmanifest)$/,
+	/^\/(?:health|site\.webmanifest|sitemap\.xml)$/,
 	/^\/oauth\/(?:login|logout)\/callback$/,
 	/^\/(?:_app|assets)\//,
 	/^\/(?:favicon\.ico|Placeholder\.svg|login\.svg)$/
