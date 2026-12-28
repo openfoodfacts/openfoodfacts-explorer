@@ -1,14 +1,13 @@
 import { getOrDefault } from '#lib/api/taxonomy/types.js';
-import type { getTaxo } from '#lib/api/taxonomy/api.js';
+import type { TaxonomyNames } from '#lib/api/taxonomy/entries.js';
 
 import type { MapFacet } from './map-facets';
 
 type Products = Array<Partial<Record<MapFacet['tagsField'], unknown>>>;
-type Taxonomy = Awaited<ReturnType<typeof getTaxo>>;
 
 export function queryValuesToDistribution(
 	values: { _id: string; count: number }[],
-	taxonomy: Taxonomy | undefined,
+	taxonomy: TaxonomyNames | undefined,
 	lang: string
 ) {
 	if (!values.length) return null;
@@ -24,7 +23,7 @@ export function queryValuesToDistribution(
 export function getFacetDistribution(
 	products: Products,
 	tagsField: MapFacet['tagsField'],
-	taxonomy: Taxonomy | undefined,
+	taxonomy: TaxonomyNames | undefined,
 	lang: string
 ) {
 	const tagCounts: Record<string, number> = {};

@@ -679,6 +679,9 @@
 			"comment": "Comentario",
 			"comment_placeholder": "Añade un comentario a esta edición",
 			"save_btn": "Guardar",
+			"licence_notice": "By adding information, data and/or images, you agree to irrevocably place your contribution under the {data_licence} for information and data, and under the {photo_licence} for images.",
+			"data_licence": "Database Contents License 1.0",
+			"photo_licence": "Creative Commons Attribution - ShareAlike 3.0",
 			"toast": {
 				"save_success": "¡Producto guardado correctamente!",
 				"save_error": "Error al guardar el producto. Por favor, inténtelo de nuevo."
@@ -920,6 +923,7 @@
 		"of": "de",
 		"cancel": "Cancelar",
 		"close": "cerrar",
+		"more_information": "More information",
 		"scroll_to_top": "Scroll to top"
 	},
 	"menu": {
@@ -1266,11 +1270,10 @@
 		"worst": "Peor",
 		"scores": "Puntuaciones:",
 		"nutrients_per_100g": "Nutrientes / 100g:",
-		"name": "Nombre",
-		"code_barcode": "Código (Código de barras)",
-		"brand": "Marca",
-		"quantity": "Cantidad",
 		"nova_group": "Ultra-processing level",
+		"nova_group_explanation": "NOVA classifies foods by how much they are processed, from 1 (unprocessed or minimally processed) to 4 (ultra-processed).",
+		"nutriscore_explanation": "Nutri-Score rates the nutritional quality of a food from A to E.",
+		"green_score_explanation": "Green-Score estimates the environmental impact of a food, based on its life cycle and packaging.",
 		"num_additives": "N.º de aditivos",
 		"nutritional_values_per_100g": "Valores nutricionales (por 100 g)",
 		"fruits_vegetables_nuts": "Frutas/Verduras/Frutos secos",

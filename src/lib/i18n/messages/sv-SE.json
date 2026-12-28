@@ -679,6 +679,9 @@
 			"comment": "Kommentar",
 			"comment_placeholder": "Lägg till en kommentar till den här redigeringen",
 			"save_btn": "Spara",
+			"licence_notice": "By adding information, data and/or images, you agree to irrevocably place your contribution under the {data_licence} for information and data, and under the {photo_licence} for images.",
+			"data_licence": "Database Contents License 1.0",
+			"photo_licence": "Creative Commons Attribution - ShareAlike 3.0",
 			"toast": {
 				"save_success": "Produkten har sparats!",
 				"save_error": "Det gick inte att spara produkten. Försök igen."
@@ -920,6 +923,7 @@
 		"of": "av",
 		"cancel": "Annulera",
 		"close": "Stäng",
+		"more_information": "Mer information",
 		"scroll_to_top": "Skrolla till toppen"
 	},
 	"menu": {
@@ -1266,11 +1270,10 @@
 		"worst": "Sämst",
 		"scores": "Betyg:",
 		"nutrients_per_100g": "Näringsämnen / 100 g:",
-		"name": "Namn",
-		"code_barcode": "Kod (streckkod)",
-		"brand": "Varumärke",
-		"quantity": "Kvantitet",
 		"nova_group": "Ultrabearbetningsgrad",
+		"nova_group_explanation": "NOVA classifies foods by how much they are processed, from 1 (unprocessed or minimally processed) to 4 (ultra-processed).",
+		"nutriscore_explanation": "Nutri-Score rates the nutritional quality of a food from A to E.",
+		"green_score_explanation": "Green-Score estimates the environmental impact of a food, based on its life cycle and packaging.",
 		"num_additives": "Antal tillsatser",
 		"nutritional_values_per_100g": "Näringsvärden (per 100 g)",
 		"fruits_vegetables_nuts": "Frukt/grönsaker/nötter",

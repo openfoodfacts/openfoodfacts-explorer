@@ -7,7 +7,7 @@ import {
 	getTagKnowledgePanels
 } from '#lib/api/facets.js';
 import { getBulkProductAttributesAndImages } from '#lib/api/bulk-product-details.js';
-import { getTaxo } from '#lib/api/taxonomy/api.js';
+import { getTaxonomyNames } from '#lib/api/taxonomy/entries.js';
 import { getOrDefault } from '#lib/api/taxonomy/types.js';
 import { getLocale } from '#lib/i18n/index.js';
 import { facetSeo } from '#lib/canonical/facet.js';
@@ -24,17 +24,6 @@ export const load: PageLoad = async ({ fetch, data, url }) => {
 	const isNested = facetPairs.length > 1;
 	const lang = parseUrlLocation(url.pathname)?.language ?? getLocale().split('-')[0].toLowerCase();
 	const mapFacet = Object.hasOwn(MAP_FACETS, facet) ? MAP_FACETS[facet] : undefined;
-
-	// Geographic taxonomy supplies localized names for the facet and map.
-	const taxonomy = (async () => {
-		if (!mapFacet) return undefined;
-		try {
-			return await getTaxo(facet, fetch);
-		} catch (error) {
-			console.error('Taxonomy fetch failed:', error);
-			return undefined;
-		}
-	})();
 
 	// Use Query products when configured, or fall back to Product Opener.
 	const results = (async (): Promise<FacetValueResponse> => {
@@ -65,6 +54,26 @@ export const load: PageLoad = async ({ fetch, data, url }) => {
 		} catch (error) {
 			console.error('Product fetch failed:', error);
 			return empty;
+		}
+	})();
+
+	// Localized names for the facet value and the map. Only the tags the page shows are looked up.
+	const taxonomy = (async () => {
+		if (!mapFacet) return undefined;
+		let mapTags: string[];
+		if (mapValues) {
+			mapTags = mapValues.map(({ _id }) => _id);
+		} else {
+			const { products } = await results;
+			mapTags = products.flatMap(
+				(product) => (product as Record<string, unknown>)[mapFacet.tagsField] ?? []
+			) as string[];
+		}
+		try {
+			return await getTaxonomyNames(fetch, facet, [value, ...mapTags], lang);
+		} catch (error) {
+			console.error('Taxonomy fetch failed:', error);
+			return undefined;
 		}
 	})();
 
