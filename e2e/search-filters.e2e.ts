@@ -42,6 +42,16 @@ for (const name of ['Clear All', 'Remove 3017620422003 filter']) {
 	});
 }
 
+test('a last filter with " AND " in its value is kept too', async ({ page }) => {
+	const filter = 'brands:("Salt AND Pepper")';
+	await openSearch(page, filter);
+
+	await button(page, 'Clear All').click();
+
+	await expect(notice(page)).toBeVisible();
+	expect(query(page)).toBe(filter);
+});
+
 test('the last filter can be removed when the search has text', async ({ page }) => {
 	await openSearch(page, `chocolate AND ${FILTER}`);
 

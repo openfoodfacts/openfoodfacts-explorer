@@ -144,3 +144,9 @@ export function parseLuceneFacets(luceneQuery: string): FacetsSelection {
 
 	return sel;
 }
+
+/** Whether the query has search text besides its filters, ignoring any " AND " inside a quoted value. */
+export function hasSearchText(luceneQuery: string): boolean {
+	const withoutQuotedValues = luceneQuery.replace(/"(?:\\.|[^"\\])*"/g, '""');
+	return extractQuery(luceneQuery) !== '' && extractQuery(withoutQuotedValues) !== '';
+}
