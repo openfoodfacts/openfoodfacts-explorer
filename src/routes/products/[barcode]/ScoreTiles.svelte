@@ -52,7 +52,7 @@
 						<a href={addAction.href} class="mt-0.5 block text-xs font-semibold text-secondary">
 							{$_(`product.knowledge_panels.action.${addAction.action}`, {
 								default: addAction.action
-							})}
+							})}&nbsp;›
 						</a>
 					{:else if tile.description_short}
 						<p class="mt-0.5 text-xs text-base-content/75">{tile.description_short}</p>

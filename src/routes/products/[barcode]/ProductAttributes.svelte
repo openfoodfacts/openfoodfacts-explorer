@@ -89,7 +89,7 @@
 								<a href={addAction.href} class="mt-0.5 block text-xs font-semibold text-secondary">
 									{$_(`product.knowledge_panels.action.${addAction.action}`, {
 										default: addAction.action
-									})}
+									})}&nbsp;›
 								</a>
 							{/if}
 						</div>
