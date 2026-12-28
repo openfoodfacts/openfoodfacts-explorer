@@ -23,6 +23,28 @@ const routes = [
 		body: () => fixture('product-sparse')
 	},
 	{
+		// The real API normalizes 12 and 14 digit barcodes to 13 digits, and says so in a warning
+		match: (url) => /^\/api\/v3\/product\/(049000006346|02000000000008)$/.test(url.pathname),
+		body: (url) => {
+			const code = url.pathname.split('/').at(-1).padStart(14, '0').slice(1);
+			const sparse = fixture('product-sparse');
+			return {
+				...sparse,
+				code,
+				product: { ...sparse.product, code, _id: code },
+				status: 'success_with_warnings',
+				errors: [],
+				warnings: [
+					{
+						field: { id: 'code', value: code },
+						impact: { id: 'none', name: 'None', lc_name: 'None' },
+						message: { id: 'different_normalized_product_code', name: '', lc_name: '' }
+					}
+				]
+			};
+		}
+	},
+	{
 		match: (url) => url.pathname.startsWith('/api/v3/product/'),
 		// The real API answers 404 for unknown barcodes
 		status: 404,

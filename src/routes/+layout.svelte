@@ -451,8 +451,10 @@
 		id={mobileMenuId}
 		role="region"
 		aria-label={$_('menu.mobile_nav', { default: 'Mobile navigation menu' })}
-		class:hidden={!accordionOpen}
-		class="mt-3 flex flex-col gap-2 md:flex-row md:flex-wrap md:justify-center"
+		class={[
+			'mt-3 flex flex-col gap-2 md:flex-row md:flex-wrap md:justify-center',
+			{ hidden: !accordionOpen }
+		]}
 	>
 		<a class="btn link btn-outline" href={resolve('/static/[id]', { id: 'discover' })}>
 			{$_('discover_link')}
