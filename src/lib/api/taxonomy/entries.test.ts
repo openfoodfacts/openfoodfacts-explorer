@@ -6,6 +6,8 @@ type Names = Record<string, Record<string, string>>;
 /** A stand-in for the taxonomy API: only the asked tags and languages come back. */
 function taxonomyApi(taxonomy: Names) {
 	return vi.fn<typeof globalThis.fetch>(async (input) => {
+		// The real API refuses long URLs
+		if (String(input).length > 8000) return new Response('', { status: 414 });
 		const params = new URL(String(input)).searchParams;
 		const languages = params.get('lc')!.split(',');
 		const entries: Record<string, { name?: Record<string, string> }> = {};
@@ -38,7 +40,8 @@ describe('getTaxonomyNames', () => {
 	});
 
 	it('returns every name when there are too many tags for one request', async () => {
-		const tags = Array.from({ length: 250 }, (_, i) => `en:tag-${i}`);
+		// Too long for a single URL
+		const tags = Array.from({ length: 500 }, (_, i) => `en:plant-based-beverage-${i}`);
 		const fetch = taxonomyApi(Object.fromEntries(tags.map((tag) => [tag, { en: tag }])));
 
 		const names = await getTaxonomyNames(fetch, 'categories', tags, 'en');
