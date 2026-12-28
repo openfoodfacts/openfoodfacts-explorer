@@ -220,15 +220,17 @@
 {/if}
 
 {#if editingImage}
-	<PhotoEditDialog
-		bind:this={editModal}
-		reportImageUrl=""
-		image={editingImage}
-		{isSaving}
-		onClose={() => (editingImage = undefined)}
-		onSave={handleSaveCrop}
-		onImageUnselected={handleUnselect}
-	/>
+	{#key editingImage.imgid}
+		<PhotoEditDialog
+			bind:this={editModal}
+			reportImageUrl=""
+			image={editingImage}
+			{isSaving}
+			onClose={() => (editingImage = undefined)}
+			onSave={handleSaveCrop}
+			onImageUnselected={handleUnselect}
+		/>
+	{/key}
 {/if}
 
 <PhotoSelectDialog bind:this={selectModal} images={selectableImages} onSelect={handleSelectImage} />
