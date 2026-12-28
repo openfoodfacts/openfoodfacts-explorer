@@ -54,6 +54,7 @@ You can test it in the staging environment at [https://beta.openfoodfacts.net](h
 The Open Food Facts community uses Slack for communication. You can join the `#off-explorer` channel on the [Open Food Facts Slack](https://slack.openfoodfacts.org).
 
 ## Developing
+
 Native Windows development is not officially supported. On Windows, use WSL or a Docker container. Check the Node.js version requirement in [package.json](package.json) before installing dependencies.
 
 This project uses pnpm. If you have corepack enabled, you should be able to directly use `pnpm` commands. Otherwise, you can install pnpm with `npm install -g pnpm`.
