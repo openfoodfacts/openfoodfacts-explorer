@@ -679,6 +679,9 @@
 			"comment": "Comment",
 			"comment_placeholder": "为本次编辑添加评论",
 			"save_btn": "保存",
+			"licence_notice": "By adding information, data and/or images, you agree to irrevocably place your contribution under the {data_licence} for information and data, and under the {photo_licence} for images.",
+			"data_licence": "Database Contents License 1.0",
+			"photo_licence": "Creative Commons Attribution - ShareAlike 3.0",
 			"toast": {
 				"save_success": "产品保存成功！",
 				"save_error": "保存产品失败。请重试。"
@@ -920,6 +923,7 @@
 		"of": "的",
 		"cancel": "取消",
 		"close": "关闭",
+		"more_information": "更多信息",
 		"scroll_to_top": "返回顶部"
 	},
 	"menu": {
@@ -1266,11 +1270,10 @@
 		"worst": "最差",
 		"scores": "评分：",
 		"nutrients_per_100g": "每 100 克营养素：",
-		"name": "名称",
-		"code_barcode": "代码（条形码）",
-		"brand": "品牌",
-		"quantity": "数量",
 		"nova_group": "超加工等级",
+		"nova_group_explanation": "NOVA classifies foods by how much they are processed, from 1 (unprocessed or minimally processed) to 4 (ultra-processed).",
+		"nutriscore_explanation": "Nutri-Score rates the nutritional quality of a food from A to E.",
+		"green_score_explanation": "Green-Score estimates the environmental impact of a food, based on its life cycle and packaging.",
 		"num_additives": "添加剂数量",
 		"nutritional_values_per_100g": "营养价值（每 100 克）",
 		"fruits_vegetables_nuts": "水果/蔬菜/坚果",
