@@ -1,3 +1,4 @@
+import type { FacetPair } from '../facets';
 import { createProductsApi } from '../product';
 
 type CanonicalTag = { tag: string; exists_in_taxonomy?: boolean };
@@ -52,4 +53,40 @@ export async function getCanonicalTagId(
 	} catch {
 		return undefined;
 	}
+}
+
+/**
+ * The pairs of a facet path with every unprefixed value replaced by its tag id,
+ * e.g. categories/breakfast-cereals/brands/ferrero -> categories/en:breakfast-cereals/brands/ferrero.
+ * All values are looked up at the same time.
+ *
+ * @returns the new pairs, or undefined when no value changes
+ */
+export async function getCanonicalPairs(
+	fetch: typeof window.fetch,
+	pairs: FacetPair[],
+	lang: string
+): Promise<FacetPair[] | undefined> {
+	const lookups = [];
+	for (const pair of pairs) {
+		lookups.push(getCanonicalTagId(fetch, pair.facet, pair.value, lang));
+	}
+	const tagIds = await Promise.all(lookups);
+
+	let changed = false;
+	const newPairs: FacetPair[] = [];
+	for (let i = 0; i < pairs.length; i++) {
+		const tagId = tagIds[i];
+		if (tagId) {
+			changed = true;
+			newPairs.push({ facet: pairs[i].facet, value: tagId });
+		} else {
+			newPairs.push(pairs[i]);
+		}
+	}
+
+	if (!changed) {
+		return undefined;
+	}
+	return newPairs;
 }

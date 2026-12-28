@@ -73,8 +73,8 @@
 </script>
 
 {#if activeChips.length > 0}
-	{@const includeCount = activeChips.filter((c) => c.type === 'include').length}
-	{@const excludeCount = activeChips.filter((c) => c.type === 'exclude').length}
+	{const includeCount = $derived(activeChips.filter((c) => c.type === 'include').length)}
+	{const excludeCount = $derived(activeChips.filter((c) => c.type === 'exclude').length)}
 
 	<!-- Desktop view-->
 	<div

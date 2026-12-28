@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { _ } from '#lib/i18n/index.js';
-	import type { Product } from '#lib/api.js';
+	import { taxonomySuggester, type Product } from '#lib/api.js';
 	import { preferences } from '#lib/settings.js';
 	import { getPermissionsCtx } from '#lib/stores/user.js';
 	import { PRODUCT_TYPES } from '#lib/const.js';
@@ -8,9 +8,8 @@
 	import TagsString from '#lib/ui/inputs/TagsString.svelte';
 	import { getLanguageName } from '#lib/languages.js';
 	import InfoTooltip from '../InfoTooltip.svelte';
-	import IconMdiInformation from '@iconify-svelte/mdi/information';
-	import IconMdiHelpCircleOutline from '@iconify-svelte/mdi/help-circle-outline';
 	import IconMdiClose from '@iconify-svelte/mdi/close';
+	import IconMdiHelpCircleOutline from '@iconify-svelte/mdi/help-circle-outline';
 	import IconMdiInformationOutline from '@iconify-svelte/mdi/information';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
 	import { onMount } from 'svelte';
@@ -126,7 +125,6 @@
 	<h2
 		class="mb-6 items-center justify-center gap-2 text-center text-base font-bold text-primary md:text-lg lg:text-xl xl:text-2xl"
 	>
-		<IconMdiInformation class="mr-1 h-6 w-6 align-middle" />
 		{$_('product.edit.sections.basic_info', { default: 'Basic Information' })}
 		<button type="button" class="ml-2 align-middle" aria-label="Info" onclick={toggleInfo}>
 			<IconMdiHelpCircleOutline
@@ -201,7 +199,7 @@
 				</div>
 				<div class="space-y-3">
 					{#each Object.keys(product.languages_codes ?? {}) as code (code)}
-						{@const langName = getLanguageName(code)}
+						{const langName = $derived(getLanguageName(code))}
 						<div class="flex items-center gap-2">
 							<div
 								class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary uppercase"
@@ -362,7 +360,6 @@
 	<h2
 		class="mb-6 items-center justify-center gap-2 text-center text-base font-bold text-primary md:text-lg lg:text-xl xl:text-2xl"
 	>
-		<IconMdiInformation class="mr-1 h-6 w-6 align-middle" />
 		{$_('product.edit.sections.basic_info', { default: 'Basic Information' })}
 		<button type="button" class="ml-2 align-middle" aria-label="Info" onclick={toggleInfo}>
 			<IconMdiHelpCircleOutline
@@ -425,7 +422,7 @@
 			{/if}
 			<div class="space-y-3">
 				{#each Object.keys(product.languages_codes ?? {}) as code (code)}
-					{@const langName = getLanguageName(code)}
+					{const langName = $derived(getLanguageName(code))}
 					<div class="flex items-center gap-2">
 						<div
 							class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary uppercase"
@@ -576,7 +573,7 @@
 							</div>
 							<div class="space-y-3">
 								{#each Object.keys(product.languages_codes ?? {}) as code (code)}
-									{@const langName = getLanguageName(code)}
+									{const langName = $derived(getLanguageName(code))}
 									<div class="flex items-center gap-2">
 										<div
 											class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary uppercase"
@@ -759,7 +756,7 @@
 							</label>
 							<TagsString
 								tagsString={product.emb_codes ?? ''}
-								autocomplete={[]}
+								getSuggestions={taxonomySuggester(fetch, 'emb_codes')}
 								placeholder={$_('product.edit.traceability_examples', {
 									default: 'Examples: FR 38.012.001 CE, ES 12.03456/B CE, IT 1234 L CE'
 								})}
