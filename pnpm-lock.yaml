@@ -218,6 +218,12 @@ importers:
 
   .:
     dependencies:
+      '@lit-labs/ssr':
+        specifier: ^4.1.0
+        version: 4.1.0(@types/node@26.6.12)
+      '@lit-labs/ssr-client':
+        specifier: ^1.1.8
+        version: 1.1.8
       '@openfoodfacts/openfoodfacts-webcomponents':
         specifier: ^1.22.1
         version: 1.22.1
@@ -239,6 +245,12 @@ importers:
       isomorphic-dompurify:
         specifier: ^4.10.0
         version: 4.10.0
+      lit:
+        specifier: ^3.3.3
+        version: 3.3.3
+      lit-html:
+        specifier: ^3.3.3
+        version: 3.3.3
       zxing-wasm:
         specifier: 3.1.9
         version: 3.1.9(@types/emscripten@1.41.6)
@@ -267,6 +279,9 @@ importers:
       '@iconify-svelte/simple-icons':
         specifier: ^1.0.44
         version: 1.0.44(svelte@5.63.0(@typescript-eslint/types@8.77.0))
+      '@openfoodfacts/lit-sveltekit':
+        specifier: workspace:*
+        version: link:packages/lit-sveltekit
       '@openfoodfacts/openfoodfacts-nodejs':
         specifier: 2.0.0-alpha.36
         version: 2.0.0-alpha.36
