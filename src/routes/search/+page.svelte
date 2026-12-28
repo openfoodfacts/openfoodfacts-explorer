@@ -50,6 +50,7 @@
 	import BulkActionsBar from '#lib/ui/bulk/BulkActionsBar.svelte';
 	import BulkSelectCheckbox from '#lib/ui/bulk/BulkSelectCheckbox.svelte';
 	import { canUseBulkActions } from '#lib/bulkActions.js';
+	import { bulkSelection } from '#lib/stores/bulkSelectionStore.js';
 	import { getPermissionsCtx } from '#lib/stores/user.js';
 	import type { SearchResult } from '#lib/api/search.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
@@ -610,6 +611,22 @@
 
 		<div class="divider my-1 lg:hidden"></div>
 
+		{#snippet bulkToolbar(shown: typeof visibleProducts)}
+			<div class="mb-4 max-md:me-4">
+				<BulkActionsBar
+					products={shown.map(({ product }) => ({
+						code: product.code,
+						name: product.product_name
+					}))}
+				/>
+			</div>
+		{/snippet}
+
+		<!-- Without results on screen, keep an earlier selection visible so it can be copied or cleared -->
+		{#if bulkEnabled && $bulkSelection.length > 0 && (isNavigatingToSearch || searchResult.count === 0)}
+			{@render bulkToolbar([])}
+		{/if}
+
 		{#if isNavigatingToSearch}
 			<!-- Product Card Skeleton Loading State during API Call -->
 			<div class="my-6 max-md:me-4">
@@ -670,14 +687,7 @@
 			</div>
 
 			{#if bulkEnabled}
-				<div class="mb-4 max-md:me-4">
-					<BulkActionsBar
-						products={visibleProducts.map(({ product }) => ({
-							code: product.code,
-							name: product.product_name
-						}))}
-					/>
-				</div>
+				{@render bulkToolbar(visibleProducts)}
 			{/if}
 
 			<div class="max-md:me-4">

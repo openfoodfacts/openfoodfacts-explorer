@@ -12,7 +12,6 @@
 	import Tabs from '#lib/ui/Tabs.svelte';
 	import { personalizedSearch, type AttributeGroup } from '#lib/stores/preferencesStore.js';
 	import { userInfo, getPermissionsCtx } from '#lib/stores/user.js';
-	import { bulkSelection } from '#lib/stores/bulkSelectionStore.js';
 	import Metadata from '#lib/Metadata.svelte';
 	import { COMMIT_SHA } from '#lib/const.js';
 
@@ -185,11 +184,7 @@
 										id="bulk-actions-toggle"
 										type="checkbox"
 										class="toggle toggle-primary"
-										checked={$preferences.bulkActions}
-										onchange={(e) => {
-											$preferences.bulkActions = e.currentTarget.checked;
-											if (!e.currentTarget.checked) bulkSelection.clear();
-										}}
+										bind:checked={$preferences.bulkActions}
 									/>
 								</label>
 								<p class="mt-1 text-xs text-base-content/70">

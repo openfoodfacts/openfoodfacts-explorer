@@ -165,6 +165,7 @@
 
 	import { setPermissionsCtx, type UserPermissionsContext } from '#lib/stores/user.js';
 	import { bulkSelection } from '#lib/stores/bulkSelectionStore.js';
+	import { canUseBulkActions } from '#lib/bulkActions.js';
 	import { fetchCurrentUserPermissions } from '#lib/api/permissions.js';
 	import { wrapFetchWithAuth } from '#lib/stores/auth.js';
 
@@ -175,9 +176,18 @@
 
 	setPermissionsCtx(() => permissionsCtx);
 
-	// Bulk actions are for moderators: drop any selection when the user is no longer one.
+	// Drop any selection when the user may no longer use bulk actions, or turned them off,
+	// here or in another tab (preferences are shared between tabs, the selection is not).
 	$effect(() => {
-		if (!permissionsCtx.isModerator) bulkSelection.clear();
+		if (!canUseBulkActions(permissionsCtx, $preferences)) bulkSelection.clear();
+	});
+
+	// A selection belongs to the account that made it. Compare names, not `$userInfo`,
+	// which also changes on every token refresh.
+	const username = $derived($userInfo?.preferred_username);
+	$effect(() => {
+		void username;
+		bulkSelection.clear();
 	});
 
 	$effect(() => {

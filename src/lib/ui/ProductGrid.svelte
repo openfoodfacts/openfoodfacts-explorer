@@ -75,26 +75,29 @@
 	});
 </script>
 
-{#if bulkEnabled}
-	<div class="mb-4">
-		<BulkActionsBar
-			products={sortedProducts.map(({ product }) => ({
-				code: product.code,
-				name: product.product_name
-			}))}
-		/>
-	</div>
-{/if}
+<!-- One element, so that the toolbar stays above the grid whatever the parent's layout is -->
+<div class={bulkEnabled ? 'w-full' : 'contents'}>
+	{#if bulkEnabled}
+		<div class="mb-4">
+			<BulkActionsBar
+				products={sortedProducts.map(({ product }) => ({
+					code: product.code,
+					name: product.product_name
+				}))}
+			/>
+		</div>
+	{/if}
 
-<div class="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-2 xl:grid-cols-3">
-	{#each sortedProducts as { product, scoreData } (product.code)}
-		{#if bulkEnabled}
-			<div class="relative">
+	<div class="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-2 xl:grid-cols-3">
+		{#each sortedProducts as { product, scoreData } (product.code)}
+			{#if bulkEnabled}
+				<div class="relative">
+					<WcProductCard {product} personalScore={sortByScore ? scoreData : undefined} />
+					<BulkSelectCheckbox code={product.code} name={product.product_name} />
+				</div>
+			{:else}
 				<WcProductCard {product} personalScore={sortByScore ? scoreData : undefined} />
-				<BulkSelectCheckbox code={product.code} name={product.product_name} />
-			</div>
-		{:else}
-			<WcProductCard {product} personalScore={sortByScore ? scoreData : undefined} />
-		{/if}
-	{/each}
+			{/if}
+		{/each}
+	</div>
 </div>

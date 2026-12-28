@@ -79,7 +79,8 @@ const routes = [
 			count: BULK_PRODUCTS.length,
 			page: 1,
 			page_count: 1,
-			page_size: 24
+			page_size: 24,
+			took: 1
 		})
 	},
 	{
