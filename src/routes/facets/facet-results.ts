@@ -1,5 +1,5 @@
 import type { FacetResponse, QueryFacetValue } from '@openfoodfacts/openfoodfacts-nodejs';
-import { getTaxo } from '#lib/api/taxonomy/api.js';
+import { getTaxonomyNames } from '#lib/api/taxonomy/entries.js';
 import { getOrDefault } from '#lib/api/taxonomy/types.js';
 
 // TODO: Select taxonomy facets for the current product domain; this list is hardcoded for food.
@@ -24,11 +24,13 @@ export async function getPairNames(
 	pairs: { facet: string; value: string }[],
 	lang: string
 ): Promise<string[]> {
-	// Start every taxonomy download first, so they load at the same time
+	// Start every lookup first, so they load at the same time
 	const downloads = [];
 	for (const pair of pairs) {
 		if (FACETS_WITH_TAXONOMY.has(pair.facet)) {
-			downloads.push(getTaxo(pair.facet, fetch).catch(() => undefined));
+			downloads.push(
+				getTaxonomyNames(fetch, pair.facet, [pair.value], lang).catch(() => undefined)
+			);
 		} else {
 			downloads.push(undefined);
 		}
@@ -58,7 +60,12 @@ export async function toFacetResults(
 	lang: string
 ): Promise<FacetResponse> {
 	const taxonomy = FACETS_WITH_TAXONOMY.has(facet)
-		? await getTaxo(facet, fetch).catch(() => undefined)
+		? await getTaxonomyNames(
+				fetch,
+				facet,
+				results.values.map(({ _id }) => _id),
+				lang
+			).catch(() => undefined)
 		: undefined;
 
 	// The API uses 1/0; -1 represents a taxonomy that could not be loaded.
