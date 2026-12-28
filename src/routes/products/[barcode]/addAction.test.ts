@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { KnowledgePanels } from '#lib/api/knowledgepanels.js';
 import { getAddAction } from './addAction.js';
+
+vi.mock('$app/state', () => ({
+	page: { url: new URL('https://example.com/fr-fr/products/123') }
+}));
 
 const panels = {
 	ingredients: {
@@ -18,10 +22,10 @@ const panels = {
 } as unknown as KnowledgePanels;
 
 describe('getAddAction', () => {
-	it('links to the edit section for the missing data, skipping photo actions', () => {
+	it('links to the edit section in the active location, skipping photo actions', () => {
 		const result = getAddAction({ status: 'unknown', panel_id: 'ingredients' }, panels, '123');
 		expect(result?.action).toBe('add_ingredients_text');
-		expect(result?.href).toMatch(/\/products\/123\/edit#ingredients$/);
+		expect(result?.href).toBe('/fr-fr/products/123/edit#ingredients');
 	});
 
 	it.each([
