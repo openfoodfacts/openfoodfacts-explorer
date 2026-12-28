@@ -159,17 +159,16 @@ test.describe('bulk actions', () => {
 		await blockExternalHosts(page);
 		await mockPermissions(page, true);
 		await turnOnBulkActions(page);
-		await page.route('http://localhost:4010/search', (route) =>
-			(route.request().postData() ?? '').includes('no-such-product')
-				? route.fulfill({
-						json: { hits: [], count: 0, page: 1, page_count: 0, page_size: 24, took: 1 }
-					})
-				: route.fallback()
-		);
 		await page.goto(SEARCH_URL);
 		const toolbar = page.getByRole('toolbar', { name: 'Bulk actions' });
 		await productCheckbox(page, CODES[0]).check();
 
+		// From now on searches find nothing. The query is not checked: WebKit hides request bodies.
+		await page.route('http://localhost:4010/search', (route) =>
+			route.fulfill({
+				json: { hits: [], count: 0, page: 1, page_count: 0, page_size: 24, took: 1 }
+			})
+		);
 		// Search again through an in-app link: a page load would empty the selection
 		await page.evaluate(() => {
 			const link = document.createElement('a');
