@@ -514,7 +514,7 @@
 		</thead>
 		<tbody>
 			<tr>
-				<td class="sticky left-0 w-40 bg-base-100 font-semibold">
+				<td class="sticky left-0 z-10 w-40 bg-base-100 font-semibold">
 					<span class="flex items-center gap-1">
 						{$_('nutriscore')}
 						<InfoTooltip
@@ -542,7 +542,7 @@
 				{/each}
 			</tr>
 			<tr>
-				<td class="sticky left-0 w-40 bg-base-100 font-semibold">
+				<td class="sticky left-0 z-10 w-40 bg-base-100 font-semibold">
 					<span class="flex items-center gap-1">
 						{$_('compare.nova_group', { default: 'Ultra-processing level' })}
 						<InfoTooltip
@@ -569,7 +569,7 @@
 				{/each}
 			</tr>
 			<tr>
-				<td class="sticky left-0 w-40 bg-base-100 font-semibold">
+				<td class="sticky left-0 z-10 w-40 bg-base-100 font-semibold">
 					<span class="flex items-center gap-1">
 						{$_('ecoscore')}
 						<InfoTooltip
