@@ -1286,6 +1286,10 @@
 		},
 		"floating_label": "Compare ({count})"
 	},
+	"faq": {
+		"search_placeholder": "Search questions or keywords (e.g. Nutri-Score, account, scan...)",
+		"no_results": "No questions match your search"
+	},
 	"static_iframe": {
 		"load_failed": "Failed to load content."
 	}

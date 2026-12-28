@@ -61,6 +61,44 @@ export function makeSiteRelativeUrlsAbsolute(content: Element, base: string): vo
 	}
 }
 
+// Controls that only work with the main site's scripts
+const FAQ_CONTROLS =
+	'.faq-search-box, .faq-pills-container, .faq-counter-text, .faq-toolbar button, .faq-summary-actions, .faq-feedback, .faq-empty-state';
+
+/** Group the FAQ questions into one titled section per topic, each question a collapsible card */
+function groupFaqByTopic(content: Element): void {
+	const faq = content.querySelector('.faq-wrapper');
+	if (!faq) return;
+	content.replaceChildren(...faq.childNodes);
+	for (const control of content.querySelectorAll(FAQ_CONTROLS)) control.remove();
+
+	let section: Element | undefined;
+	let topic: string | null = null;
+	for (const card of content.querySelectorAll('.faq-card')) {
+		const badge = card.querySelector('.faq-category-badge');
+		if (!section || card.getAttribute('data-category') !== topic) {
+			topic = card.getAttribute('data-category');
+			section = content.ownerDocument.createElement('section');
+			const title = content.ownerDocument.createElement('h2');
+			title.textContent = badge?.textContent?.trim() ?? '';
+			section.append(title);
+			card.before(section);
+		}
+		badge?.remove();
+		section.append(card);
+
+		card.classList.add('mb-2', 'scroll-mt-20');
+		card.querySelector('details')?.classList.add('collapse', 'collapse-arrow', 'bg-base-200');
+		card.querySelector('summary')?.classList.add('collapse-title', 'not-prose', 'font-semibold');
+		card.querySelector('.faq-answer')?.classList.add('collapse-content');
+	}
+
+	content.querySelector('.faq-tool-btn')?.classList.add('text-sm');
+	for (const link of content.querySelectorAll('.faq-footer-btn')) {
+		link.classList.add('btn', 'btn-sm', 'btn-outline', 'not-prose', 'me-2', 'mb-2');
+	}
+}
+
 export function extractStaticPageContent(
 	page: string,
 	base: string = STATIC_PAGES_BASE_URL
@@ -82,6 +120,8 @@ export function extractStaticPageContent(
 	for (const button of content.querySelectorAll('a.button')) {
 		button.classList.add('btn', 'btn-sm', 'btn-primary', 'not-prose', 'h-auto', 'py-2');
 	}
+
+	groupFaqByTopic(content);
 
 	// Spacer paragraphs and empty titles the main site hides with its own CSS
 	for (const block of content.querySelectorAll('p, h1, h2, h3, h4, h5, h6')) {
