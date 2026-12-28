@@ -89,7 +89,7 @@
 					<AttributeIcon
 						id={attribute.id}
 						fallback={attribute.icon_url}
-						class="h-8 w-8 text-secondary md:h-10 md:w-10"
+						class="h-8 w-8 text-[color-mix(in_oklab,var(--color-success)_55%,var(--color-base-content))] md:h-10 md:w-10"
 					/>
 				</div>
 
