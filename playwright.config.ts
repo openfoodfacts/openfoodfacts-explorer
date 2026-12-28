@@ -14,6 +14,9 @@ const mockEnv = {
 	PUBLIC_ROBOTOFF_URL: MOCK_URL,
 	PUBLIC_IMAGES_URL: MOCK_URL,
 	PUBLIC_NUTRIPATROL_URL: MOCK_URL,
+	PUBLIC_AUTH_BASE_URL: MOCK_URL,
+	PUBLIC_AUTH_PKCE_ID: 'e2e',
+	PUBLIC_KEYCLOAK_REALM: 'e2e',
 	PUBLIC_SENTRY_DSN: ''
 };
 
@@ -32,7 +35,8 @@ export default defineConfig({
 	},
 	projects: [
 		{ name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-		{ name: 'mobile', use: { ...devices['Pixel 7'] } }
+		{ name: 'mobile', use: { ...devices['Pixel 7'] } },
+		{ name: 'mobile-safari', use: { ...devices['iPhone 15'] } }
 	],
 	webServer: [
 		{

@@ -9,6 +9,15 @@ describe('getGs1Allocation()', () => {
 		});
 	});
 
+	it.each([
+		['03017620422003', 'FR-MC'],
+		['13017620422000', 'FR-MC'],
+		['26901234567896', 'CN'],
+		['00012345678905', 'US-CA']
+	])('looks up the GS1 prefix after the indicator or padding digit in %s', (barcode, code) => {
+		expect(getGs1Allocation(barcode).code).toBe(code);
+	});
+
 	it('supports shorter GS1 prefixes', () => {
 		expect(getGs1Allocation('4006381333931')).toMatchObject({ name: 'Germany', code: 'DE' });
 		expect(getGs1Allocation('023456789012')).toMatchObject({
