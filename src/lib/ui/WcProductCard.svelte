@@ -168,7 +168,8 @@ Wraps the <product-card> web component and adds accessibility features.
 />
 
 <ProductCard
-	class="block h-44 w-full cursor-pointer [&:not(:defined)]:skeleton"
+	ssr
+	class="block h-44 w-full cursor-pointer [&:not(:defined):not([data-lit-ssr-rendered])]:skeleton"
 	product={productForCard}
 	onclick={navigateToProduct}
 	onkeyup={(e: KeyboardEvent) => e.key === 'Enter' && navigateToProduct()}
