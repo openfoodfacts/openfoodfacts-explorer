@@ -2,6 +2,7 @@
 	import { resolve } from '#lib/paths.js';
 	import { _ } from '#lib/i18n/index.js';
 	import type { ProductAttributeForScoringGroup } from '#lib/api/product.js';
+	import type { KnowledgePanels } from '#lib/api/knowledgepanels.js';
 	import { calculateScore } from '#lib/scoring.js';
 	import {
 		getPreferenceRows,
@@ -10,6 +11,8 @@
 		type PreferenceVerdict
 	} from './visibleAttributes.js';
 	import { personalizedSearch, type AttributePreference } from '#lib/stores/preferencesStore.js';
+	import AttributeIcon from '#lib/ui/AttributeIcon.svelte';
+	import { getAddAction } from './addAction.js';
 	import OverallScore from './OverallScore.svelte';
 	import IconMdiChevronDown from '@iconify-svelte/mdi/chevron-down';
 	import IconMdiChevronRight from '@iconify-svelte/mdi/chevron-right';
@@ -24,9 +27,11 @@
 	type Props = {
 		groups: ProductGroupedAttributes[];
 		defaultPreferences: AttributePreference[];
+		panels: KnowledgePanels;
+		code: string;
 	};
 
-	const { groups, defaultPreferences }: Props = $props();
+	const { groups, defaultPreferences, panels, code }: Props = $props();
 
 	const MATCH_STATUS_LABELS = $derived({
 		very_good_match: $_('product.score.match_status.very_good_match', {
@@ -63,23 +68,29 @@
 </script>
 
 {#snippet preferenceGroup(title: string, groupRows: Row[])}
-	{@const shown = showMatching ? groupRows : groupRows.filter((row) => row.verdict !== 'match')}
+	{const shown = $derived(
+		showMatching ? groupRows : groupRows.filter((row) => row.verdict !== 'match')
+	)}
 	{#if shown.length > 0}
 		<section class="mt-3 rounded-box bg-base-100 px-3 pt-2 pb-1">
 			<h3 class="text-sm font-semibold">{title}</h3>
 			<ul class="divide-y divide-base-content/10">
 				{#each shown as { attribute, verdict } (attribute.id)}
+					{const addAction = $derived(getAddAction(attribute, panels, code))}
 					<li class="flex items-center gap-3 py-2">
-						{#if attribute.icon_url}<img
-								src={attribute.icon_url}
-								loading="lazy"
-								alt=""
-								class="h-8 w-8 shrink-0 object-contain"
-							/>{/if}
+						<AttributeIcon
+							id={attribute.id}
+							fallback={attribute.icon_url}
+							class={['h-8 w-8', VERDICT_STYLES[verdict]]}
+						/>
 						<div class="min-w-0 flex-1">
-							<p class="text-sm font-medium">{attribute.name ?? attribute.title}</p>
-							{#if attribute.name && attribute.title}
-								<p class="text-xs text-base-content/70">{attribute.title}</p>
+							<p class="text-sm font-medium">{attribute.title ?? attribute.name}</p>
+							{#if addAction}
+								<a href={addAction.href} class="mt-0.5 block text-xs font-semibold text-secondary">
+									{$_(`product.knowledge_panels.action.${addAction.action}`, {
+										default: addAction.action
+									})}
+								</a>
 							{/if}
 						</div>
 						<span

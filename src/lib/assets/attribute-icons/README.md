@@ -1,0 +1,1 @@
+Icons from [smooth-app](https://github.com/openfoodfacts/smooth-app/tree/develop/packages/smooth_app/assets/fonts/food_icons) (Apache 2.0), optimized with SVGO. Each file is named after the attribute id it stands for.

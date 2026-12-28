@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { _ } from '#lib/i18n/index.js';
 	import type { KnowledgePanels } from '#lib/api/knowledgepanels.js';
-	import { getEditActionHref } from '#lib/knowledgepanels/actions.js';
 	import { getWebsiteCtx } from '#lib/stores/website.js';
+	import { getAddAction } from './addAction.js';
 	import { SCORE_TILE_IDS } from './scoreTiles.js';
 	import type { ProductGroupedAttributes } from './types';
 	let {
@@ -23,23 +23,6 @@
 		d: 'bg-error/20',
 		e: 'bg-error/20'
 	};
-	function getAddAction(attribute: ProductGroupedAttributes['attributes'][number]) {
-		if (attribute.status !== 'unknown' || attribute.panel_id == null) return undefined;
-		const actions = (panels[attribute.panel_id]?.elements ?? []).flatMap((element) =>
-			element.element_type === 'action' ? element.action_element.actions : []
-		);
-		// Photo actions are skipped: the server offers them even when the photo exists
-		for (const action of actions) {
-			const href = action.endsWith('_image') ? undefined : getEditActionHref(action, code);
-			if (href != null) {
-				return {
-					href,
-					label: $_(`product.knowledge_panels.action.${action}`, { default: action })
-				};
-			}
-		}
-		return undefined;
-	}
 </script>
 
 {#if tiles.length > 0}
@@ -50,7 +33,7 @@
 		]}
 	>
 		{#each tiles as tile (tile.id)}
-			{const addAction = $derived(getAddAction(tile))}
+			{const addAction = $derived(getAddAction(tile, panels, code))}
 			<div
 				class={[
 					'flex items-center gap-3 rounded-box p-3 sm:block',
@@ -67,7 +50,9 @@
 					<p class="text-sm leading-tight font-bold sm:mt-1.5">{tile.title}</p>
 					{#if addAction}
 						<a href={addAction.href} class="mt-0.5 block text-xs font-semibold text-secondary">
-							{addAction.label}
+							{$_(`product.knowledge_panels.action.${addAction.action}`, {
+								default: addAction.action
+							})}
 						</a>
 					{:else if tile.description_short}
 						<p class="mt-0.5 text-xs text-base-content/75">{tile.description_short}</p>

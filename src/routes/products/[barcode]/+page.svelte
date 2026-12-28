@@ -612,7 +612,12 @@
 		</div>
 	{:then [attributes, defaults]}
 		{#if attributes != null}
-			<ProductAttributes groups={attributes} defaultPreferences={defaults} />
+			<ProductAttributes
+				groups={attributes}
+				defaultPreferences={defaults}
+				{panels}
+				code={product.code}
+			/>
 		{:else}
 			<div class="alert alert-warning">
 				<IconMdiWarning class="h-6 w-6 shrink-0" />
