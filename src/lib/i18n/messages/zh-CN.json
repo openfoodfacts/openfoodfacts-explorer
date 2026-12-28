@@ -21,7 +21,7 @@
 		"back_to_explore_by": "Back to explore by"
 	},
 	"navbar": {
-		"login": "用户名",
+		"login": "登录",
 		"logout": "注销",
 		"account": "账户",
 		"dashboard": "仪表板"
@@ -188,7 +188,7 @@
 			"forum": "论坛",
 			"producers": "生产商平台",
 			"translators": "翻译人员",
-			"hunger_games": "饥饿游戏",
+			"hunger_games": "Hunger Games",
 			"github": "GitHub",
 			"data_api_sdks": "数据、API、SDK",
 			"wiki": "维基（Wiki）",
