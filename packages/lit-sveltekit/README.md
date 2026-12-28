@@ -99,3 +99,16 @@ pnpm install
 pnpm check
 pnpm build
 ```
+
+## Server-side localisation
+
+`@lit/localize` keeps one active locale per process, so concurrent server renders would share it.
+To render each request in its own language:
+
+1. Add `litLocalizeSsrPlugin()` from `@openfoodfacts/lit-sveltekit/vite` to the Vite plugins.
+2. List `@lit/localize` in `ssr.noExternal`.
+3. Pass `getLocale` to `createLitSsrHandle`.
+
+In the server build only, the plugin replaces `configureLocalization` with a version based on
+`AsyncLocalStorage`. It relies on internal functions of `@lit/localize`, so check it after upgrading
+that library.

@@ -48,3 +48,5 @@ overrides:
   dompurify@<=3.4.10: ^3.4.11
   undici@>=7.0.0 <7.28.0: ^7.28.0
   undici@>=7.23.0 <7.28.0: ^7.28.0
+  # Exact version: the Lit SSR localisation uses internal functions of this library
+  '@lit/localize': 0.12.2

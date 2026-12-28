@@ -8,6 +8,7 @@ import {
 import type { Plugin } from 'vite';
 
 export type { LitSvelteWrapperSource } from './generateComponents.js';
+export { litLocalizeSsrPlugin } from './localizeSsrPlugin.ts';
 
 const resolvedVirtualModuleName = `\0${virtualModuleName}`;
 

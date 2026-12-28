@@ -1,4 +1,6 @@
 import type { Handle } from '@sveltejs/kit/hooks';
+import type { RequestEvent } from '@sveltejs/kit';
+import { SERVER_LOCALIZER_KEY, type ServerLocalizer } from './serverLocalize.js';
 import { LIT_SSR_STATE_ATTRIBUTE, parseLitSsrState } from './ssrState.js';
 import { splitWebComponentProps } from './splitWebComponentProps.js';
 
@@ -7,6 +9,11 @@ type LitSsrHandleOptions = {
 	registrationKey: string;
 	/** Dynamically imports the module that registers this bundle's custom elements. */
 	registerComponents: () => Promise<unknown>;
+	/**
+	 * Language of the components rendered for a request, such as `it`. Needs
+	 * `litLocalizeSsrPlugin`; without it components render in their source language.
+	 */
+	getLocale?: (event: RequestEvent) => string;
 };
 
 type LitSsrRuntime = {
@@ -168,7 +175,8 @@ async function renderLitElementSsr(
 	tagName: string,
 	encodedState: string,
 	registrationKey: string,
-	registerComponents: LitSsrHandleOptions['registerComponents']
+	registerComponents: LitSsrHandleOptions['registerComponents'],
+	locale: string | undefined
 ): Promise<string> {
 	if (!customElementName.test(tagName)) throw new Error(`Invalid custom element name: ${tagName}`);
 	const runtime = await getRuntime();
@@ -176,7 +184,10 @@ async function renderLitElementSsr(
 
 	const staticTagName = runtime.unsafeStatic(tagName);
 	const template = runtime.html`<${staticTagName} data-lit-ssr-rendered data-lit-ssr=${encodedState}></${staticTagName}>`;
-	const rendered = await runtime.collectResult(runtime.render(template));
+	const render = () => runtime.collectResult(runtime.render(template));
+	// Set when the component bundle configured `@lit/localize` through the Vite plugin
+	const localizer = Reflect.get(globalThis, SERVER_LOCALIZER_KEY) as ServerLocalizer | undefined;
+	const rendered = await (localizer && locale ? localizer.run(locale, render) : render());
 	// Lit wraps the element in its own comment markers, which break Svelte's hydration.
 	// Keep only the element: the markers inside its shadow root are still there for Lit.
 	const closingTag = `</${tagName}>`;
@@ -186,7 +197,7 @@ async function renderLitElementSsr(
 	);
 }
 
-function createPageTransform(options: LitSsrHandleOptions) {
+function createPageTransform(options: LitSsrHandleOptions, event: RequestEvent) {
 	let page = '';
 
 	return async ({ html, done }: { html: string; done: boolean }): Promise<string> => {
@@ -208,7 +219,9 @@ function createPageTransform(options: LitSsrHandleOptions) {
 					name,
 					state,
 					options.registrationKey,
-					options.registerComponents
+					options.registerComponents,
+					// Read while rendering: later handles may have set what it depends on
+					options.getLocale?.(event)
 				);
 			} catch (error) {
 				console.error(`Lit SSR failed for <${name}>; keeping the client-rendered element.`, error);
@@ -236,7 +249,7 @@ function createPageTransform(options: LitSsrHandleOptions) {
  */
 export function createLitSsrHandle(options: LitSsrHandleOptions): Handle {
 	return async ({ event, resolve }) => {
-		const transformPageChunk = createPageTransform(options);
+		const transformPageChunk = createPageTransform(options, event);
 		return resolve(event, { transformPageChunk });
 	};
 }
