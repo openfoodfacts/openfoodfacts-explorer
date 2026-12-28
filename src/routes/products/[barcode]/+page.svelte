@@ -87,6 +87,7 @@
 	// TODO: Remove the casts once the external types are fixed
 	let product = $derived(productState.product as UiProduct);
 	let isOldRev = $derived(data.rev != null && product.rev !== data.latestRev);
+	let canEdit = $derived(!isOldRev && (!product.product_type || product.product_type === 'food'));
 
 	const productDescription = $derived(
 		$_('product.description', {
@@ -529,12 +530,7 @@
 			{/if}
 
 			<div id="data-sources">
-				<DataSources
-					{product}
-					{panels}
-					barcode={product.code}
-					canEdit={!isOldRev && (!product.product_type || product.product_type === 'food')}
-				/>
+				<DataSources {product} {panels} barcode={product.code} {canEdit} />
 			</div>
 
 			{#if isFolksonomyConfigured()}
@@ -617,6 +613,7 @@
 				defaultPreferences={defaults}
 				{panels}
 				code={product.code}
+				{canEdit}
 			/>
 		{:else}
 			<div class="alert alert-warning">
@@ -650,7 +647,7 @@
 {#snippet tiles()}
 	{#await productAttributes.catch(() => null) then attributes}
 		{#if attributes != null}
-			<ScoreTiles groups={attributes} {panels} code={product.code} />
+			<ScoreTiles groups={attributes} {panels} code={product.code} {canEdit} />
 		{/if}
 	{/await}
 {/snippet}

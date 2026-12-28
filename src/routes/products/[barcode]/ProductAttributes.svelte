@@ -29,9 +29,10 @@
 		defaultPreferences: AttributePreference[];
 		panels: KnowledgePanels;
 		code: string;
+		canEdit: boolean;
 	};
 
-	const { groups, defaultPreferences, panels, code }: Props = $props();
+	const { groups, defaultPreferences, panels, code, canEdit }: Props = $props();
 
 	const MATCH_STATUS_LABELS = $derived({
 		very_good_match: $_('product.score.match_status.very_good_match', {
@@ -76,7 +77,7 @@
 			<h3 class="text-sm font-semibold">{title}</h3>
 			<ul class="divide-y divide-base-content/10">
 				{#each shown as { attribute, verdict } (attribute.id)}
-					{const addAction = $derived(getAddAction(attribute, panels, code))}
+					{const addAction = $derived(canEdit ? getAddAction(attribute, panels, code) : undefined)}
 					<li class="flex items-center gap-3 py-2">
 						<AttributeIcon
 							id={attribute.id}

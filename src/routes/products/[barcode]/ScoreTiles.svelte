@@ -8,8 +8,14 @@
 	let {
 		groups,
 		panels,
-		code
-	}: { groups: ProductGroupedAttributes[]; panels: KnowledgePanels; code: string } = $props();
+		code,
+		canEdit
+	}: {
+		groups: ProductGroupedAttributes[];
+		panels: KnowledgePanels;
+		code: string;
+		canEdit: boolean;
+	} = $props();
 	const websiteCtx = getWebsiteCtx();
 	let tileAttributeIds = $derived(SCORE_TILE_IDS[$websiteCtx.flavor]);
 	let allAttributes = $derived(groups.flatMap((group) => group.attributes));
@@ -33,7 +39,7 @@
 		]}
 	>
 		{#each tiles as tile (tile.id)}
-			{const addAction = $derived(getAddAction(tile, panels, code))}
+			{const addAction = $derived(canEdit ? getAddAction(tile, panels, code) : undefined)}
 			<div
 				class={[
 					'flex items-center gap-3 rounded-box p-3 sm:block',
