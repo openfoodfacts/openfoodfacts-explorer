@@ -346,23 +346,24 @@
 			}
 
 			// Submit packaging data via V3 API
-			const packagingTexts = getChangedPackagingTexts(packagingTextBaseline, product);
+			const submitted = $state.snapshot(product);
+			const packagingTexts = getChangedPackagingTexts(packagingTextBaseline, submitted);
 
 			if (
-				(product.packagings && product.packagings.length > 0) ||
+				(submitted.packagings && submitted.packagings.length > 0) ||
 				Object.keys(packagingTexts).length > 0
 			) {
 				console.group('Packaging update (V3)');
 				console.debug('Submitting packaging data');
-				const submittedBarcode = product.code;
+				const routeBarcode = page.params.barcode;
 				const packResult = await updatePackagingsV3(
 					fetch,
-					submittedBarcode,
-					product.packagings || [],
-					product.packagings_complete,
+					submitted.code,
+					submitted.packagings || [],
+					submitted.packagings_complete,
 					packagingTexts
 				);
-				if (page.params.barcode !== submittedBarcode) {
+				if (page.params.barcode !== routeBarcode) {
 					console.groupEnd();
 					return;
 				}
@@ -373,23 +374,7 @@
 					return;
 				} else {
 					console.debug('Packaging updated successfully');
-					if (Object.keys(packagingTexts).length > 0) {
-						const nextLanguagesCodes = {
-							...(packagingTextBaseline?.languages_codes ?? {})
-						};
-						const updatedPackagingFields: Partial<Record<`packaging_text_${string}`, string>> = {};
-						for (const [lang, text] of Object.entries(packagingTexts)) {
-							updatedPackagingFields[`packaging_text_${lang}`] = text;
-							if (text) {
-								nextLanguagesCodes[lang] = product.languages_codes?.[lang] ?? 1;
-							}
-						}
-						packagingTextBaseline = {
-							...(packagingTextBaseline ?? {}),
-							languages_codes: nextLanguagesCodes,
-							...updatedPackagingFields
-						};
-					}
+					packagingTextBaseline = submitted;
 				}
 				console.groupEnd();
 			}
