@@ -7,6 +7,7 @@
 	import { fetchAutocompleteOptions } from './searchbar';
 
 	import IconMdiBarcodeScan from '@iconify-svelte/mdi/barcode-scan';
+	import IconMdiClose from '@iconify-svelte/mdi/close';
 
 	let {
 		searchQuery = $bindable(''),
@@ -24,6 +25,7 @@
 	let autocompleteLoading = $state(false);
 	let autocompleteList = $state<AutocompleteOption[] | null>(null);
 	let highlightedIndex = $state<number | null>(null);
+	let inputElement = $state<HTMLInputElement | null>(null);
 
 	// debounce for autocomplete
 	let debounceTimeoutId: ReturnType<typeof setTimeout> | undefined;
@@ -87,6 +89,17 @@
 		autocompleteAbortController?.abort();
 	});
 
+	function handleClear() {
+		searchQuery = '';
+		autocompleteList = null;
+		highlightedIndex = null;
+		autocompleteLoading = false;
+		clearTimeout(debounceTimeoutId);
+		autocompleteAbortController?.abort();
+		requestId++;
+		inputElement?.focus();
+	}
+
 	function handleEnter() {
 		if (searchQuery.trim() !== '') {
 			onSearch?.(searchQuery);
@@ -144,6 +157,7 @@
 	<div class="flex w-full items-center gap-2">
 		<div class="dropdown dropdown-center dropdown-bottom join min-w-0 flex-1 md:w-98 md:flex-none">
 			<input
+				bind:this={inputElement}
 				type="text"
 				bind:value={searchQuery}
 				class="input-bordered input join-item w-full"
@@ -193,6 +207,18 @@
 						</ul>
 					{/if}
 				</div>
+			{/if}
+			{#if searchQuery}
+				<button
+					type="button"
+					class="btn join-item btn-ghost"
+					aria-label={$_('search.clear_search')}
+					title={$_('search.clear_search')}
+					disabled={loading}
+					onclick={handleClear}
+				>
+					<IconMdiClose class="h-5 w-5" />
+				</button>
 			{/if}
 			<button
 				class={['btn join-item px-10 btn-secondary', { 'btn-loading': loading }]}
