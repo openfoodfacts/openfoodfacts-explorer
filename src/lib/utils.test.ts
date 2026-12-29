@@ -26,6 +26,7 @@ describe('isHttpUrl', () => {
 	it('accepts http and https links', () => {
 		expect(isHttpUrl('https://world.openfoodfacts.org/editor/foo')).toBe(true);
 		expect(isHttpUrl('http://example.org')).toBe(true);
+		expect(isHttpUrl('HTTPS://example.org')).toBe(true);
 	});
 
 	it('rejects other schemes, relative links and missing values', () => {

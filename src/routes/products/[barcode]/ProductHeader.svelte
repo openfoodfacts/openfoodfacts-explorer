@@ -10,6 +10,7 @@
 
 	import { getLanguageCode, preferences } from '#lib/settings.js';
 	import { PRODUCT_WEBSITE_URL, TRACEABILITY_CODES_URL } from '#lib/const.js';
+	import { isHttpUrl } from '#lib/utils.js';
 	import TagChipList from '#lib/ui/TagChips.svelte';
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import Card from '#lib/ui/Card.svelte';
@@ -317,25 +318,30 @@
 					</div>
 				{/if}
 
-				{#if product.link != null}
+				{#if product.link}
 					<div class="mb-2">
 						<div class="mb-2 text-sm font-bold text-secondary">
 							{$_('product.header.producer_link', { default: 'Producer link' })}
 						</div>
-						<a
-							class="link break-all"
-							href={product.link}
-							target="_blank"
-							rel="noopener noreferrer"
-							title={$_('product.buttons.view_on_off', {
-								default: 'View product on Open Food Facts'
-							})}
-							aria-label={$_('product.buttons.view_on_off', {
-								default: 'View product on Open Food Facts'
-							})}
-						>
-							{product.link}
-						</a>
+						{#if isHttpUrl(product.link)}
+							<a
+								class="link break-all"
+								href={product.link}
+								target="_blank"
+								rel="noopener noreferrer"
+								title={$_('product.buttons.view_on_off', {
+									default: 'View product on Open Food Facts'
+								})}
+								aria-label={$_('product.buttons.view_on_off', {
+									default: 'View product on Open Food Facts'
+								})}
+							>
+								{product.link}
+							</a>
+						{:else}
+							<!-- Not a web address: shown, but not linked -->
+							<span class="break-all">{product.link}</span>
+						{/if}
 					</div>
 				{/if}
 
