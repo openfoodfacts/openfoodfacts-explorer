@@ -45,6 +45,24 @@ const routes = [
 		}
 	},
 	{
+		// Simulates a failed latest-revision lookup (`fields=rev`) while the main product fetch succeeds
+		match: (url) =>
+			url.pathname === '/api/v3/product/2000000000009' && url.searchParams.get('fields') === 'rev',
+		status: 500,
+		body: () => ({ status: 'failure' })
+	},
+	{
+		match: (url) => url.pathname === '/api/v3/product/2000000000009',
+		body: () => {
+			const sparse = fixture('product-sparse');
+			return {
+				...sparse,
+				code: '2000000000009',
+				product: { ...sparse.product, code: '2000000000009', _id: '2000000000009' }
+			};
+		}
+	},
+	{
 		match: (url) => url.pathname.startsWith('/api/v3/product/'),
 		// The real API answers 404 for unknown barcodes
 		status: 404,

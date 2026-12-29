@@ -5,6 +5,7 @@ import { blockExternalHosts, loadFixture } from './helpers';
 // by e2e/record-fixtures.sh, so expectations are read from it instead of being repeated here.
 const RICH = '3017620422003';
 const SPARSE = '2000000000008';
+const REV_LOOKUP_FAILED = '2000000000009';
 const UNKNOWN = '8000000000006';
 
 const rich = loadFixture('product-rich').product;
@@ -76,6 +77,22 @@ test.describe('product page', () => {
 			expect(errors).toEqual([]);
 		});
 	}
+
+	test('does not mark a ?rev= page as old when the latest revision lookup fails', async ({
+		page
+	}) => {
+		const errors: string[] = [];
+		page.on('pageerror', (err) => errors.push(err.message));
+
+		const response = await page.goto(`/products/${REV_LOOKUP_FAILED}?rev=1`);
+		expect(response?.status()).toBe(200);
+
+		await expect(page.getByRole('heading', { name: REV_LOOKUP_FAILED })).toBeVisible();
+		await expect(page.getByText('You are viewing an old version of this product')).toHaveCount(0);
+		await expect(page.getByRole('link', { name: 'Edit product' }).first()).toBeVisible();
+
+		expect(errors).toEqual([]);
+	});
 
 	test('shows a 404 page for an unknown barcode', async ({ page }) => {
 		const response = await page.goto(`/products/${UNKNOWN}`);
