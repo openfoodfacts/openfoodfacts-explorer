@@ -5,7 +5,12 @@ import { getLocale } from '#lib/i18n/index.js';
 import type { FacetResponse, QueryFacetValue } from '@openfoodfacts/openfoodfacts-nodejs';
 import { facetSeo } from '#lib/canonical/facet.js';
 import type { Alternate } from '#lib/canonical/shared.js';
-import { getPairNames, toFacetResults } from '../facet-results';
+import {
+	filterFacetTags,
+	getPairNames,
+	paginateFacetResults,
+	toFacetResults
+} from '../facet-results';
 
 function toMapResults(values: QueryFacetValue[]): FacetResponse {
 	return {
@@ -23,19 +28,43 @@ export const load: PageLoad = async ({ fetch, url, data }) => {
 	const list = data.list;
 	const page = data.page;
 	const pageSize = data.pageSize;
+	const countrySearch = data.countrySearch ?? '';
 	const isNested = list.pairs.length > 0;
 
 	try {
-		// Query counts when it can, otherwise Product Opener
 		let results: FacetResponse;
-		if (data.queryResults) {
-			results = await toFacetResults(fetch, list.listFacet, data.queryResults, getLocale());
-		} else if (isNested) {
-			results = await getFacetForPairs(fetch, list, { page, pageSize });
+		let pages: number;
+		let countrySearchIsPageLimited = false;
+
+		if (!isNested && list.listFacet === 'countries' && countrySearch && data.mapValues) {
+			// Filter across all country counts before paginating so matches on later pages are found
+			const allResults = await toFacetResults(
+				fetch,
+				list.listFacet,
+				{ count: data.mapValues.length, values: data.mapValues },
+				getLocale()
+			);
+			const filtered = filterFacetTags(allResults, countrySearch);
+			results = paginateFacetResults(filtered, page, pageSize);
+			pages = Math.ceil(results.count / pageSize);
 		} else {
-			results = await getFacet(fetch, list.listFacet, { page, pageSize });
+			// Query counts when it can, otherwise Product Opener
+			if (data.queryResults) {
+				results = await toFacetResults(fetch, list.listFacet, data.queryResults, getLocale());
+			} else if (isNested) {
+				results = await getFacetForPairs(fetch, list, { page, pageSize });
+			} else {
+				results = await getFacet(fetch, list.listFacet, { page, pageSize });
+			}
+			pages = Math.ceil(results.count / pageSize);
+
+			if (!isNested && list.listFacet === 'countries' && countrySearch) {
+				// Without full Query values, we can only filter the current Product Opener page
+				const filtered = filterFacetTags(results, countrySearch);
+				results = { ...results, tags: filtered.tags };
+				countrySearchIsPageLimited = true;
+			}
 		}
-		const pages = Math.ceil(results.count / pageSize);
 
 		let mapResults = results;
 		if (data.mapValues) {
@@ -65,6 +94,8 @@ export const load: PageLoad = async ({ fetch, url, data }) => {
 			results,
 			mapResults,
 			mapIsPageLimited: !data.mapValues,
+			countrySearch,
+			countrySearchIsPageLimited,
 			pages,
 			pageSize,
 			page,

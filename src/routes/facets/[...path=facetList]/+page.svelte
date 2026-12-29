@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { MAP_FACETS } from '../map-facets';
 	import { resolve } from '#lib/paths.js';
 	import { goto } from '#lib/navigation.js';
@@ -38,6 +39,44 @@
 
 	// Nested lists like /facets/brands/ferrero/categories only count the products of their filters
 	const isNested = $derived(list.pairs.length > 0);
+	const showCountrySearch = $derived(!isNested && facet === 'countries');
+
+	let countrySearchInput = $state(untrack(() => data.countrySearch ?? ''));
+	let searchDebounce: ReturnType<typeof setTimeout> | undefined;
+
+	$effect(() => {
+		const fromUrl = data.countrySearch ?? '';
+		if (fromUrl !== untrack(() => countrySearchInput.trim())) {
+			countrySearchInput = fromUrl;
+		}
+	});
+
+	$effect(() => {
+		return () => clearTimeout(searchDebounce);
+	});
+
+	function updateCountrySearch(value: string) {
+		const params = new SvelteURLSearchParams(page.url.search);
+		const trimmed = value.trim();
+		if (trimmed) {
+			params.set('country_search', trimmed);
+		} else {
+			params.delete('country_search');
+		}
+		params.delete('page');
+		const target = params.size > 0 ? `?${params}` : page.url.pathname;
+		goto(target, { reset: false, replace: true });
+	}
+
+	function handleCountrySearchInput(value: string) {
+		countrySearchInput = value;
+		clearTimeout(searchDebounce);
+		if (!value.trim()) {
+			updateCountrySearch('');
+			return;
+		}
+		searchDebounce = setTimeout(() => updateCountrySearch(value), 180);
+	}
 
 	// "Brands: ferrero › Labels: Organic"
 	const filtersLabel = $derived.by(() => {
@@ -53,7 +92,9 @@
 	/** Link to the products that have this value, keeping the search options. */
 	function valueHref(value: string) {
 		const pairs = [...list.pairs, { facet: facet, value: value }];
-		const query = searchWithoutPage(page.url.search);
+		const params = new SvelteURLSearchParams(searchWithoutPage(page.url.search));
+		params.delete('country_search');
+		const query = params.size > 0 ? `?${params}` : '';
 		return facetPairsHref(pairs, page.url.pathname, { query: query });
 	}
 
@@ -153,23 +194,48 @@
 		<h2 class="my-3 grow text-2xl font-bold">
 			{$_('facets.search_options', { default: 'Search options' })}
 		</h2>
-		<label class="select w-full">
-			<span class="label">{$_('facets.page_size', { default: 'Page size' })}</span>
-			<select
-				id="page_size"
-				value={`${data.pageSize}`}
-				oninput={(e) => {
-					const params = new SvelteURLSearchParams(page.url.search);
-					params.set('page_size', e.currentTarget.value);
-					goto(`?${params}`);
-				}}
-			>
-				<option value="10">10</option>
-				<option value="50">50</option>
-				<option value="100">100</option>
-				<option value="200">200</option>
-			</select>
-		</label>
+		<div class={showCountrySearch ? 'grid gap-4 sm:grid-cols-2' : ''}>
+			{#if showCountrySearch}
+				<label class="input w-full">
+					<span class="label">
+						{$_('facets.search_countries', { default: 'Search countries' })}
+					</span>
+					<input
+						id="country_search"
+						type="search"
+						placeholder={$_('facets.search_countries_placeholder', {
+							default: 'Filter by country name…'
+						})}
+						value={countrySearchInput}
+						oninput={(e) => handleCountrySearchInput(e.currentTarget.value)}
+					/>
+				</label>
+			{/if}
+			<label class="select w-full">
+				<span class="label">{$_('facets.page_size', { default: 'Page size' })}</span>
+				<select
+					id="page_size"
+					value={`${data.pageSize}`}
+					oninput={(e) => {
+						const params = new SvelteURLSearchParams(page.url.search);
+						params.set('page_size', e.currentTarget.value);
+						goto(`?${params}`);
+					}}
+				>
+					<option value="10">10</option>
+					<option value="50">50</option>
+					<option value="100">100</option>
+					<option value="200">200</option>
+				</select>
+			</label>
+		</div>
+		{#if showCountrySearch && data.countrySearchIsPageLimited}
+			<p class="mt-2 text-sm text-base-content/70">
+				{$_('facets.country_search_page_limited', {
+					default: 'Country search only filters values from the current page.'
+				})}
+			</p>
+		{/if}
 	</div>
 </div>
 
@@ -196,7 +262,11 @@
 			{:else}
 				<tr>
 					<td colspan="3">
-						{$_('facets.drilldown_empty', { default: 'No values found for these products.' })}
+						{#if showCountrySearch && data.countrySearch}
+							{$_('facets.no_matching_countries', { default: 'No matching countries' })}
+						{:else}
+							{$_('facets.drilldown_empty', { default: 'No values found for these products.' })}
+						{/if}
 					</td>
 				</tr>
 			{/each}

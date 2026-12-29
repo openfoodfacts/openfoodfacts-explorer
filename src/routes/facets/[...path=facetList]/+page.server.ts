@@ -40,8 +40,12 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
 		}
 	}
 
-	// On a nested list like brands/ferrero/categories, every facet must be known to Query
+	// Nested lists like brands/ferrero/categories filter by every pair; top-level countries supports country_search
 	const isNested = list.pairs.length > 0;
+	const countrySearch =
+		!isNested && list.listFacet === 'countries'
+			? (url.searchParams.get('country_search')?.trim() ?? '')
+			: '';
 	const filter = getQueryFilter(list.pairs);
 	if (isNested) {
 		if (filter == null || !isKnownFacet(list.listFacet)) {
@@ -75,5 +79,5 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
 		}
 	}
 
-	return { list, page, pageSize, queryResults, mapValues };
+	return { list, page, pageSize, queryResults, mapValues, countrySearch };
 };

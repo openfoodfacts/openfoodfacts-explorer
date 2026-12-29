@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { queryFacetCounts } from '#lib/server/query-facets.js';
+import { queryAllFacetValues, queryFacetCounts } from '#lib/server/query-facets.js';
 import { load } from './+page.server';
 
 vi.mock('$app/env/public', async (importOriginal) => {
@@ -9,7 +9,7 @@ vi.mock('$app/env/public', async (importOriginal) => {
 
 vi.mock('#lib/server/query-facets.js', async (importOriginal) => {
 	const original = await importOriginal<typeof import('#lib/server/query-facets.js')>();
-	return { ...original, queryFacetCounts: vi.fn() };
+	return { ...original, queryAllFacetValues: vi.fn(), queryFacetCounts: vi.fn() };
 });
 
 function callLoad() {
@@ -52,5 +52,31 @@ describe('facet list page server load', () => {
 			status: 308,
 			location: '/facets/categories/en%3Abreakfast-cereals/brands?page_size=20'
 		});
+	});
+
+	it('returns trimmed country_search on the top-level countries facet', async () => {
+		vi.mocked(queryFacetCounts).mockResolvedValue({ values: [], count: 0 });
+		vi.mocked(queryAllFacetValues).mockResolvedValue([{ _id: 'en:united-states', count: 100 }]);
+		const url = new URL('http://localhost/world-en/facets/countries?country_search=%20united%20');
+		const params = { path: 'countries' };
+
+		const data = await load({ fetch: vi.fn(), params, url } as unknown as Parameters<
+			typeof load
+		>[0]);
+
+		expect(data?.countrySearch).toBe('united');
+		expect(data?.mapValues).toEqual([{ _id: 'en:united-states', count: 100 }]);
+	});
+
+	it('ignores country_search on non-countries facets', async () => {
+		vi.mocked(queryFacetCounts).mockResolvedValue({ values: [], count: 0 });
+		const url = new URL('http://localhost/world-en/facets/brands?country_search=united');
+		const params = { path: 'brands' };
+
+		const data = await load({ fetch: vi.fn(), params, url } as unknown as Parameters<
+			typeof load
+		>[0]);
+
+		expect(data?.countrySearch).toBe('');
 	});
 });
