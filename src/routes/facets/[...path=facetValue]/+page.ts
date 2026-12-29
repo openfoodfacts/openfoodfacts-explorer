@@ -1,7 +1,7 @@
 import type { FacetValueResponse } from '@openfoodfacts/openfoodfacts-nodejs';
 import type { PageLoad } from './$types';
 import {
-	getFacetKnowledgePanels,
+	getFacetKnowledgePanelsOrEmpty,
 	getFacetValue,
 	getProductsForFacetFilter,
 	getTagKnowledgePanels
@@ -79,15 +79,7 @@ export const load: PageLoad = async ({ fetch, data, url }) => {
 
 	// Knowledge panels are independent of the product list.
 	// They describe one facet value, so nested pages do not show them.
-	const knowledgePanels = (async () => {
-		if (isNested) return {};
-		try {
-			return (await getFacetKnowledgePanels(fetch, facet, value)).knowledge_panels || {};
-		} catch (error) {
-			console.error('Knowledge panel fetch failed:', error);
-			return {};
-		}
-	})();
+	const knowledgePanels = getFacetKnowledgePanelsOrEmpty(fetch, facet, isNested, value);
 
 	const tagKnowledgePanels = (async () => {
 		if (isNested) return {};

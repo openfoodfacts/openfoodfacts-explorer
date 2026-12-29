@@ -243,3 +243,19 @@ export async function getTagKnowledgePanels(
 	const tagData = data as { tag?: { knowledge_panels?: KnowledgePanels } } | undefined;
 	return tagData?.tag?.knowledge_panels ?? {};
 }
+
+/** The knowledge panels of a facet, or none for nested pages and when the panel service fails. */
+export async function getFacetKnowledgePanelsOrEmpty(
+	fetch: typeof window.fetch,
+	facet: string,
+	isNested: boolean,
+	value?: string
+): Promise<KnowledgePanels> {
+	if (isNested) return {};
+	try {
+		return (await getFacetKnowledgePanels(fetch, facet, value)).knowledge_panels || {};
+	} catch (error) {
+		console.error('Knowledge panel fetch failed:', error);
+		return {};
+	}
+}

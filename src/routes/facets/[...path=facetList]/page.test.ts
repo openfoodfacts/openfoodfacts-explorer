@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getFacetKnowledgePanels, type FacetPair } from '#lib/api/facets.js';
+import type { FacetPair } from '#lib/api/facets.js';
 import { load } from './+page';
 
-vi.mock('#lib/api/facets.js', () => ({
+vi.mock('#lib/api/facets.js', async (importOriginal) => ({
+	...(await importOriginal<typeof import('#lib/api/facets.js')>()),
 	getFacet: vi.fn(async () => ({ count: 1, tags: [] })),
-	getFacetForPairs: vi.fn(async () => ({ count: 1, tags: [] })),
-	getFacetKnowledgePanels: vi.fn()
+	getFacetForPairs: vi.fn(async () => ({ count: 1, tags: [] }))
 }));
+
+const fetchPanels = vi.fn<typeof fetch>();
 
 async function callLoad(pairs: FacetPair[] = []) {
 	const data = {
@@ -17,7 +19,9 @@ async function callLoad(pairs: FacetPair[] = []) {
 		mapValues: null
 	};
 	const url = new URL('http://localhost/world-en/facets/categories');
-	const result = await load({ fetch: vi.fn(), url, data } as unknown as Parameters<typeof load>[0]);
+	const result = await load({ fetch: fetchPanels, url, data } as unknown as Parameters<
+		typeof load
+	>[0]);
 	if (!result) throw new Error('load returned nothing');
 	return result;
 }
@@ -31,13 +35,13 @@ describe('facet list page load', () => {
 
 	it('passes the knowledge panels to the page', async () => {
 		const panels = { HungerGames: { elements: [] } };
-		vi.mocked(getFacetKnowledgePanels).mockResolvedValue({ knowledge_panels: panels } as never);
+		fetchPanels.mockResolvedValue(Response.json({ knowledge_panels: panels }));
 
 		expect((await callLoad()).knowledgePanels).toEqual(panels);
 	});
 
 	it('still loads the list when the knowledge panels fail', async () => {
-		vi.mocked(getFacetKnowledgePanels).mockRejectedValue(new Error('service down'));
+		fetchPanels.mockRejectedValue(new Error('service down'));
 
 		const result = await callLoad();
 
@@ -47,12 +51,12 @@ describe('facet list page load', () => {
 
 	it('does not fetch knowledge panels for a nested list', async () => {
 		const panels = { HungerGames: { elements: [] } };
-		vi.mocked(getFacetKnowledgePanels).mockResolvedValue({ knowledge_panels: panels } as never);
+		fetchPanels.mockResolvedValue(Response.json({ knowledge_panels: panels }));
 
 		const result = await callLoad([{ facet: 'brands', value: 'ferrero' }]);
 
 		expect(result.results.count).toBe(1);
 		expect(result.knowledgePanels).toEqual({});
-		expect(getFacetKnowledgePanels).not.toHaveBeenCalled();
+		expect(fetchPanels).not.toHaveBeenCalled();
 	});
 });
