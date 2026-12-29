@@ -56,6 +56,13 @@
 			.join(' › ')
 	);
 
+	/** Link to a country's own facet page, keeping the location prefix and search options without page. */
+	function mapValueHref(value: string) {
+		return facetPairsHref([{ facet: 'countries', value }], page.url.pathname, {
+			query: searchWithoutPage(page.url.search)
+		});
+	}
+
 	/** Link to this page without one of its filters, back on the first page. */
 	function removeFilterHref(index: number) {
 		const otherPairs = facetPairs.filter((_, pairIndex) => pairIndex !== index);
@@ -270,7 +277,10 @@
 				default: mapFacet.defaultHeading
 			})}
 		</h2>
-		<MapComponent facet={distributionData} />
+		<MapComponent
+			facet={distributionData}
+			getValueHref={facet.name === 'countries' ? mapValueHref : undefined}
+		/>
 		{#if data.mapIsPageLimited}
 			<p class="mt-2 text-sm text-base-content/70">
 				{$_('facets.map_page_limited', {

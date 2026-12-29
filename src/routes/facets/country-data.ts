@@ -34,12 +34,12 @@ function resolveNumericId(entry: Country): string | null {
 export function buildCountryData(
 	taxo: Taxonomy<Country>,
 	facetTags: Array<{ id: string; products: number }>
-): Map<string, { name: string; products: number }> {
+): Map<string, { id: string; name: string; products: number }> {
 	const productsByTaxoId = new Map<string, number>(
 		facetTags.map(({ id, products }) => [id, products])
 	);
 
-	const countryData = new Map<string, { name: string; products: number }>();
+	const countryData = new Map<string, { id: string; name: string; products: number }>();
 	for (const [id, entry] of Object.entries(taxo)) {
 		const numericId = resolveNumericId(entry);
 		if (!numericId) continue;
@@ -48,6 +48,7 @@ export function buildCountryData(
 		if (products == null) continue;
 
 		countryData.set(numericId, {
+			id,
 			name: entry.name?.en ?? id,
 			products
 		});

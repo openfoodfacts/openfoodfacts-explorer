@@ -128,7 +128,10 @@
 	</h2>
 
 	{#if Object.hasOwn(MAP_FACETS, facet)}
-		<CountriesMap facet={data.mapResults} />
+		<CountriesMap
+			facet={data.mapResults}
+			getValueHref={facet === 'countries' ? valueHref : undefined}
+		/>
 		{#if data.mapIsPageLimited}
 			<p class="mt-2 text-sm text-base-content/70">
 				{$_('facets.map_page_limited', {
