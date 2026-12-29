@@ -128,14 +128,14 @@
 				</div>
 
 				<label class="mt-3 flex flex-wrap items-center gap-2 text-sm">
-					{$_('folksonomy.sort_by', { default: 'Sort by' })}
+					{$_('search.sort_by_label', { default: 'Sort by' })}
 					<select class="select w-full sm:w-auto" bind:value={sortOrder}>
 						<option value="name">
 							{$_('folksonomy.sort_name', { default: 'Name (grouped)' })}
 						</option>
 						<option value="count">{$_('folksonomy.sort_count', { default: 'Most used' })}</option>
 						<option value="values">
-							{$_('folksonomy.sort_values', { default: 'Most distinct values' })}
+							{$_('folksonomy.sort_values', { default: 'Most unique values' })}
 						</option>
 					</select>
 				</label>
