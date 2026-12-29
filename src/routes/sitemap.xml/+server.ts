@@ -34,9 +34,6 @@ const escapeXml = (text: string) => text.replace(/[&<>"']/g, (char) => XML_ESCAP
 
 async function buildSitemap(fetch: typeof globalThis.fetch) {
 	const signal = AbortSignal.timeout(SEARCH_TIMEOUT_MS);
-	const timedOut = new Promise<never>((_, reject) => {
-		signal.addEventListener('abort', () => reject(signal.reason));
-	});
 	const search = createSearchApi(async (input, init) => {
 		const response = await fetch(new Request(input, { ...init, signal }));
 		// Garbage collection can detach the request from the signal, so tie the body to it as well.
@@ -48,6 +45,9 @@ async function buildSitemap(fetch: typeof globalThis.fetch) {
 		fields: 'code'
 	});
 	// For the same reason, do not rely on the cancelled request to end the wait.
+	const timedOut = new Promise<never>((_, reject) => {
+		signal.addEventListener('abort', () => reject(signal.reason));
+	});
 	const { data } = await Promise.race([search, timedOut]);
 	if (!data || !('hits' in data)) throw new Error('Search API unavailable');
 

@@ -6,10 +6,14 @@ afterEach(() => {
 	vi.resetModules();
 });
 
-async function get(target: string, fetch = vi.fn()) {
+async function get(
+	target: string,
+	fetch = vi.fn(),
+	searchBaseUrl = 'https://search.example.org'
+) {
 	vi.doMock('$app/env/public', () => ({
 		ORIGIN: 'https://explorer.example.org',
-		PUBLIC_SEARCH_BASE_URL: 'https://search.example.org',
+		PUBLIC_SEARCH_BASE_URL: searchBaseUrl,
 		SEO_CANONICAL_TARGET: target
 	}));
 	const { GET } = await import('./+server.js');
@@ -103,6 +107,21 @@ describe('sitemap.xml', () => {
 		const response = await get('explorer', fetch);
 		expect(fetch).toHaveBeenCalledTimes(2);
 		expect(await response.text()).toContain('/world-en/products/3017620422003');
+	});
+
+	it('leaves no unhandled timeout when the search URL is missing', async () => {
+		const timeout = new AbortController();
+		const timeoutSpy = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(timeout.signal);
+		const unhandled = vi.fn();
+		process.on('unhandledRejection', unhandled);
+		onTestFinished(() => {
+			timeoutSpy.mockRestore();
+			process.off('unhandledRejection', unhandled);
+		});
+		await expect(get('explorer', vi.fn(), '')).rejects.toMatchObject({ status: 502 });
+		timeout.abort(new DOMException('timed out', 'TimeoutError'));
+		await new Promise((resolve) => setTimeout(resolve));
+		expect(unhandled).not.toHaveBeenCalled();
 	});
 
 	it('does not publish a sitemap without products', async () => {
