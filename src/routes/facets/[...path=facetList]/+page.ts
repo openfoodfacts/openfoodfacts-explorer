@@ -43,12 +43,19 @@ export const load: PageLoad = async ({ fetch, url, data }) => {
 		}
 
 		// Knowledge panels and the canonical URL describe a whole facet, so nested lists have none
-		let knowledgePanels = {};
+		const knowledgePanels = await (async () => {
+			if (isNested) return {};
+			try {
+				return (await getFacetKnowledgePanels(fetch, list.listFacet)).knowledge_panels || {};
+			} catch (error) {
+				console.error('Knowledge panel fetch failed:', error);
+				return {};
+			}
+		})();
 		let canonicalUrl: string | undefined = undefined;
 		let alternates: Alternate[] | undefined = undefined;
+
 		if (!isNested) {
-			const panelsResponse = await getFacetKnowledgePanels(fetch, list.listFacet);
-			knowledgePanels = panelsResponse.knowledge_panels;
 			const seo = facetSeo({ facet: list.listFacet }, url, page);
 			canonicalUrl = seo.canonicalUrl;
 			alternates = seo.alternates;
