@@ -2,54 +2,34 @@
 	import { splitWebComponentProps } from './splitWebComponentProps.js';
 	import { LIT_SSR_STATE_ATTRIBUTE, serializeLitSsrState } from './ssrState.js';
 
-	type RuntimeProps = { tag: string; ssr?: boolean; [name: string]: unknown };
-	type LitElementProps = {
+	type RuntimeProps = {
 		tag: string;
-		props: Record<string, unknown>;
+		litProperties: readonly string[];
+		ssr?: boolean;
+		[name: string]: unknown;
 	};
 
-	function applyLitElementProperties(node: HTMLElement, initialProps: LitElementProps) {
-		let currentProps = initialProps;
-		let currentProperties: Record<string, unknown> = {};
-		let active = true;
+	// Properties set before the element is registered are kept: Lit applies them on upgrade
+	function applyLitElementProperties(node: HTMLElement, initial: Record<string, unknown>) {
+		let current: Record<string, unknown> = {};
 
-		function applyProps() {
-			// Until registration, the allowlist is unavailable. whenDefined reapplies
-			// the latest props after Lit's declared properties become available.
-			const nextProperties = splitWebComponentProps(
-				currentProps.tag,
-				currentProps.props
-			).properties;
-
-			for (const name of Object.keys(currentProperties)) {
-				if (!(name in nextProperties)) Reflect.set(node, name, undefined);
+		function apply(next: Record<string, unknown>) {
+			for (const name of Object.keys(current)) {
+				if (!(name in next)) Reflect.set(node, name, undefined);
 			}
 
-			Object.assign(node, nextProperties);
-			currentProperties = nextProperties;
+			Object.assign(node, next);
+			current = next;
 			node.removeAttribute(LIT_SSR_STATE_ATTRIBUTE);
 		}
 
-		applyProps();
-		if (typeof customElements !== 'undefined') {
-			void customElements.whenDefined(initialProps.tag).then(() => {
-				if (active) applyProps();
-			});
-		}
+		apply(initial);
 
-		return {
-			update(nextProps: LitElementProps) {
-				currentProps = nextProps;
-				applyProps();
-			},
-			destroy() {
-				active = false;
-			}
-		};
+		return { update: apply };
 	}
 
-	let { tag, ssr = false, ...props }: RuntimeProps = $props();
-	const splitProps = $derived(splitWebComponentProps(tag, props));
+	let { tag, litProperties, ssr = false, ...props }: RuntimeProps = $props();
+	const splitProps = $derived(splitWebComponentProps(litProperties, props));
 	const ssrState = $derived(ssr ? serializeLitSsrState(props) : '');
 </script>
 
@@ -57,5 +37,5 @@
 	this={tag}
 	{...splitProps.attributes}
 	data-lit-ssr={ssrState || undefined}
-	use:applyLitElementProperties={{ tag, props }}
+	use:applyLitElementProperties={splitProps.properties}
 ></svelte:element>

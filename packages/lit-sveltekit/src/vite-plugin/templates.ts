@@ -1,11 +1,12 @@
-// JSON strings are valid JavaScript literals. Escape "<" as well so an import
-// path cannot terminate the generated Svelte script element.
-function literal(value: string): string {
+// JSON is a valid JavaScript literal. Escape "<" as well so a value cannot
+// terminate the generated Svelte script element.
+function literal(value: string | readonly string[]): string {
 	return JSON.stringify(value).replaceAll('<', '\\u003c');
 }
 
 export function componentSource(
 	tagName: string,
+	properties: readonly string[],
 	adapterImport: string,
 	typesImport: string
 ): string {
@@ -16,7 +17,7 @@ export function componentSource(
 	let props: WebComponentWrapperProps<${literal(tagName)}> = $props();
 </script>
 
-<LitElement tag=${literal(tagName)} {...props} />
+<LitElement {...props} tag=${literal(tagName)} litProperties={${literal(properties)}} />
 `;
 }
 

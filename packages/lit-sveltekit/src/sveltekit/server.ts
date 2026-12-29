@@ -89,8 +89,11 @@ function withBrowserGlobals<T>(task: () => Promise<T>): Promise<T> {
 }
 
 function applyState(element: HTMLElement, encodedState: string): void {
+	const component = customElements.get(element.localName) as
+		(CustomElementConstructor & { elementProperties?: Map<PropertyKey, unknown> }) | undefined;
+	// The state comes from the page HTML: only set what the registered component declares
 	const { properties, attributes } = splitWebComponentProps(
-		element.localName,
+		[...(component?.elementProperties?.keys() ?? [])],
 		parseLitSsrState(encodedState)
 	);
 	element.removeAttribute(LIT_SSR_STATE_ATTRIBUTE);

@@ -22,14 +22,24 @@ type CustomElementsManifest = {
 			customElement?: boolean;
 			tagName?: string;
 			name?: string;
+			members?: CustomElementMember[];
 		}>;
 	}>;
+};
+
+type CustomElementMember = {
+	kind: string;
+	name: string;
+	privacy?: 'public' | 'protected' | 'private';
+	static?: boolean;
+	readonly?: boolean;
 };
 
 type GeneratedComponent = {
 	tagName: string;
 	componentName: string;
 	fileName: string;
+	properties: string[];
 };
 
 function relativeModuleSpecifier(fromDirectory: string, targetPath: string): string {
@@ -44,6 +54,19 @@ function getComponentName(tag: string, declaredName?: string): string {
 		.filter(Boolean)
 		.map((part) => part[0].toUpperCase() + part.slice(1))
 		.join('');
+}
+
+/** The fields a consumer of the component can assign to. */
+function getPropertyNames(members: readonly CustomElementMember[]): string[] {
+	return members
+		.filter(
+			(member) =>
+				member.kind === 'field' &&
+				!member.static &&
+				!member.readonly &&
+				(member.privacy ?? 'public') === 'public'
+		)
+		.map((member) => member.name);
 }
 
 async function writeIfChanged(filePath: string, content: string): Promise<void> {
@@ -92,7 +115,12 @@ export async function generateLitSvelteComponents(
 
 				tags.add(tagName);
 				componentNames.add(componentName);
-				components.push({ tagName, componentName, fileName: `${componentName}.svelte` });
+				components.push({
+					tagName,
+					componentName,
+					fileName: `${componentName}.svelte`,
+					properties: getPropertyNames(declaration.members ?? [])
+				});
 			}
 		}
 	}
@@ -114,10 +142,10 @@ export async function generateLitSvelteComponents(
 		resolve(pluginDirectory, '../sveltekit/types.js')
 	);
 	await Promise.all(
-		components.map(({ tagName, fileName }) =>
+		components.map(({ tagName, fileName, properties }) =>
 			writeIfChanged(
 				resolve(directory, fileName),
-				componentSource(tagName, adapterImport, typesImport)
+				componentSource(tagName, properties, adapterImport, typesImport)
 			)
 		)
 	);

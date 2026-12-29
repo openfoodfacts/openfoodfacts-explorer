@@ -4,7 +4,7 @@ import { componentSource, declarationsSource } from './templates.js';
 
 describe('generated templates', () => {
 	it('escapes paths in Svelte script imports', () => {
-		const source = componentSource('product-card', `./it's</script>.svelte`, './types.js');
+		const source = componentSource('product-card', [], `./it's</script>.svelte`, './types.js');
 		expect(source).toContain(`"./it's\\u003c/script>.svelte"`);
 		expect(source.match(/<\/script>/g)).toHaveLength(1);
 		expect(() => compile(source, { filename: 'ProductCard.svelte' })).not.toThrow();
