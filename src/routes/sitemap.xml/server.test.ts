@@ -69,18 +69,22 @@ describe('sitemap.xml', () => {
 		expect(fetch).toHaveBeenCalledTimes(2);
 	});
 
-	it('gives up on a hanging request and retries later', async () => {
+	it.each([
+		[
+			'before the headers',
+			({ signal }: Request) =>
+				new Promise((_, reject) => {
+					signal.addEventListener('abort', () => reject(signal.reason));
+				})
+		],
+		['during the body', async () => new Response(new ReadableStream())]
+	])('gives up on a request that hangs %s and retries later', async (_, hang) => {
 		const timeout = new AbortController();
 		const timeoutSpy = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(timeout.signal);
 		onTestFinished(() => timeoutSpy.mockRestore());
 		const fetch = vi
 			.fn()
-			.mockImplementationOnce(
-				({ signal }: Request) =>
-					new Promise((_, reject) => {
-						signal.addEventListener('abort', () => reject(signal.reason));
-					})
-			)
+			.mockImplementationOnce(hang)
 			.mockImplementation(async () => Response.json({ hits: [{ code: '3017620422003' }] }));
 		const hanging = expect(get('explorer', fetch)).rejects.toMatchObject({ status: 502 });
 		await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
