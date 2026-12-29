@@ -81,7 +81,10 @@
 		};
 
 		const touchMoveListener = (e: TouchEvent) => {
-			if (isDragging && e.touches.length === 1) {
+			// Only a touch-owned drag may pan here. A mouse drag whose mouseup was missed
+			// leaves isDragging set with prev at mouse coordinates, and a later one-finger
+			// touch move would otherwise pan from that stale mouse point.
+			if (isDragging && dragPointer === 'touch' && e.touches.length === 1) {
 				const touch = e.touches[0];
 				const dx = touch.clientX - prev.x;
 				const dy = touch.clientY - prev.y;
@@ -91,6 +94,15 @@
 		};
 
 		const mouseUpListener = () => {
+			// Only a mouse-owned drag ends on mouseup: on a hybrid device a mouse release
+			// during a touch pan must not clear the touch drag.
+			if (dragPointer === 'mouse') {
+				isDragging = false;
+				dragPointer = null;
+			}
+		};
+
+		const blurListener = () => {
 			isDragging = false;
 			dragPointer = null;
 		};
@@ -109,7 +121,7 @@
 		window.addEventListener('mouseup', mouseUpListener);
 		// Alt-Tab, switching browser windows, or a fullscreen handoff can take focus away mid-drag
 		// without ever delivering a mouseup. Treat loss of window focus as the end of the drag.
-		window.addEventListener('blur', mouseUpListener);
+		window.addEventListener('blur', blurListener);
 		// Touch events keep targeting the element where the touch started, so the container
 		// receives them even after the finger leaves it.
 		containerEl?.addEventListener('touchmove', touchMoveListener);
@@ -123,7 +135,7 @@
 			containerEl?.removeEventListener('mousedown', mouseDownListener);
 			window.removeEventListener('mousemove', mouseMoveListener);
 			window.removeEventListener('mouseup', mouseUpListener);
-			window.removeEventListener('blur', mouseUpListener);
+			window.removeEventListener('blur', blurListener);
 			containerEl?.removeEventListener('touchmove', touchMoveListener);
 			containerEl?.removeEventListener('touchend', touchEndListener);
 			containerEl?.removeEventListener('touchcancel', touchEndListener);

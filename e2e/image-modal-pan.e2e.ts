@@ -13,21 +13,27 @@ const PNG = Buffer.from(
 
 async function readTranslation(img: Locator) {
 	const style = (await img.getAttribute('style')) ?? '';
-	const match = /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(style);
+	// WebKit collapses a zero y when serializing, writing translate(40px) with one value
+	const match = /translate\((-?[\d.]+)px(?:, (-?[\d.]+)px)?\)/.exec(style);
 	if (!match) throw new Error(`No translate() in style: ${style}`);
-	return { x: Number(match[1]), y: Number(match[2]) };
+	return { x: Number(match[1]), y: match[2] === undefined ? 0 : Number(match[2]) };
 }
 
 /** Opens the image viewer on the product image and returns the pannable image and its container. */
 async function openViewer(page: Page) {
 	await page.goto(`/products/${RICH}`);
-	await page
+	const imageButton = page
 		.getByRole('button')
 		.filter({ has: page.getByRole('img', { name: rich.product_name }) })
-		.first()
-		.click();
-
+		.first();
 	const dialog = page.locator('dialog[open]');
+	// On slow runners (WebKit under parallel load) the click can land before SvelteKit
+	// has hydrated the button and the dialog never opens, so retry until it does
+	await expect(async () => {
+		if (!(await dialog.isVisible())) await imageButton.click({ timeout: 2000 });
+		await expect(dialog).toBeVisible({ timeout: 2000 });
+	}).toPass({ timeout: 15000 });
+
 	await expect(dialog.locator('.loading-spinner')).toHaveCount(0);
 
 	const image = dialog.locator('img.pointer-events-none');
@@ -119,9 +125,12 @@ test.describe('image viewer pan', () => {
 	// before the fix. It guards the touch path, which still listens on the container.
 	test('a touch drag keeps panning outside the image and ends when lifted', async ({
 		page,
-		hasTouch
+		hasTouch,
+		browserName
 	}) => {
-		test.skip(!hasTouch, 'Needs touch input');
+		// touchscreen() dispatches touch input over the DevTools protocol, which only
+		// exists in Chromium; WebKit has no equivalent, so this cannot run there
+		test.skip(!hasTouch || browserName !== 'chromium', 'Needs touch input via CDP (Chromium only)');
 		const { image, container, center, outsideX } = await openViewer(page);
 		const touch = await touchscreen(page);
 
@@ -142,8 +151,10 @@ test.describe('image viewer pan', () => {
 		await expect(container).not.toHaveClass(/cursor-grabbing/);
 	});
 
-	test('a cancelled touch ends the drag', async ({ page, hasTouch }) => {
-		test.skip(!hasTouch, 'Needs touch input');
+	test('a cancelled touch ends the drag', async ({ page, hasTouch, browserName }) => {
+		// touchscreen() dispatches touch input over the DevTools protocol, which only
+		// exists in Chromium; WebKit has no equivalent, so this cannot run there
+		test.skip(!hasTouch || browserName !== 'chromium', 'Needs touch input via CDP (Chromium only)');
 		const { container, center } = await openViewer(page);
 		const touch = await touchscreen(page);
 
@@ -183,9 +194,12 @@ test.describe('image viewer pan', () => {
 	// returns early when dragPointer !== 'mouse'.
 	test('a bare mouse move during a touch drag does not disrupt the pan', async ({
 		page,
-		hasTouch
+		hasTouch,
+		browserName
 	}) => {
-		test.skip(!hasTouch, 'Needs touch input');
+		// touchscreen() dispatches touch input over the DevTools protocol, which only
+		// exists in Chromium; WebKit has no equivalent, so this cannot run there
+		test.skip(!hasTouch || browserName !== 'chromium', 'Needs touch input via CDP (Chromium only)');
 		const { image, container, center } = await openViewer(page);
 		const touch = await touchscreen(page);
 
