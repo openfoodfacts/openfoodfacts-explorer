@@ -6,7 +6,8 @@ Please provide a description of your changes below.
 ### Description
 
 <!-- Explain it to a maintainer who has not seen this code recently, in plain words:
-     1. What goes wrong for the user (or what is missing), as something you can see in the app.
+     1. What goes wrong or is missing: for users, as something you can see in the app;
+        for docs, CI or refactors, the problem it causes contributors or maintainers.
      2. Why it happens.
      3. What you changed.
      Short, complete sentences. Usually under 200 words. Do not retell the diff. -->
