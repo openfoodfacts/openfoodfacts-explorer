@@ -70,6 +70,51 @@ test.describe('edit product', () => {
 		await expect(page).toHaveURL(new RegExp(`/products/${BARCODE}$`));
 	});
 
+	// The brands are stored as "Ferrero, Nutella", so the second tag starts with a space
+	for (const [tag, existing] of [
+		['Ferrero', 'Nutella'],
+		['Nutella', 'Ferrero']
+	]) {
+		test(`merges ${tag} into ${existing} when it is renamed to it`, async ({ page }) => {
+			const errors: string[] = [];
+			page.on('pageerror', (err) => errors.push(err.message));
+			await loginAs(page);
+			await blockExternalHosts(page);
+			const saved = interceptSave(page, (route) =>
+				route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } })
+			);
+
+			await page.goto(EDIT_URL);
+			await quantityField(page);
+			await page.getByRole('button', { name: tag, exact: true }).dblclick();
+			await page.keyboard.type(existing);
+			await page.keyboard.press('Enter');
+
+			await expect(page.getByRole('button', { name: tag, exact: true })).toHaveCount(0);
+			await expect(page.getByRole('button', { name: existing, exact: true })).toHaveCount(1);
+
+			await page.getByRole('button', { name: /save/i }).click();
+			const { body, headers } = await saved;
+			expect(parseMultipart(body, headers['content-type']).brands.trim()).toBe(existing);
+			expect(errors).toEqual([]);
+		});
+	}
+
+	test('does not add a tag that is already there', async ({ page }) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+
+		await page.goto(EDIT_URL);
+		await quantityField(page);
+		const nutella = page.getByRole('button', { name: 'Nutella', exact: true });
+		const brands = page.locator('.form-control').filter({ has: nutella });
+		await brands.getByRole('textbox').fill('Nutella');
+		await brands.getByRole('textbox').press('Enter');
+
+		await expect(brands.getByRole('textbox')).toHaveValue('');
+		await expect(nutella).toHaveCount(1);
+	});
+
 	test('keeps the user on the form when saving fails', async ({ page }) => {
 		await loginAs(page);
 		await blockExternalHosts(page);
