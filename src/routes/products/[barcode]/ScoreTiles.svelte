@@ -8,7 +8,8 @@
 		expandKnowledgePanel,
 		getScoreTilePanelHref,
 		hasValidPanelTree,
-		SCORE_TILE_IDS
+		SCORE_TILE_IDS,
+		waitForCollapseTransitions
 	} from './scoreTiles.js';
 	import type { ProductGroupedAttributes } from './types';
 	let {
@@ -63,11 +64,17 @@
 		if (!target) return;
 
 		event.preventDefault();
-		expandKnowledgePanel(target);
-		// Wait a frame so collapsed DaisyUI containers have layout before scrolling.
+		const opened = expandKnowledgePanel(target);
+		// Let DaisyUI start and finish its collapse/content-visibility transitions before scrolling.
 		await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+		await waitForCollapseTransitions(opened);
+		// Move focus before scrolling so focus does not compete with the scroll animation.
+		const panelToggle = target.querySelector<HTMLInputElement>(
+			':scope > .collapse > input[type="checkbox"]'
+		);
+		panelToggle?.focus({ preventScroll: true });
 		await goto(panelHref, { reset: false });
-		target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		target.scrollIntoView({ behavior: 'instant', block: 'start' });
 	}
 </script>
 

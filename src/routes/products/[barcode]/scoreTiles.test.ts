@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { KnowledgePanels } from '#lib/api/knowledgepanels.js';
-import { expandKnowledgePanel, getScoreTilePanelHref, hasValidPanelTree } from './scoreTiles.js';
+import {
+	expandKnowledgePanel,
+	getScoreTilePanelHref,
+	hasValidPanelTree,
+	waitForCollapseTransitions
+} from './scoreTiles.js';
 
 const panelSet = (value: object) => value as KnowledgePanels;
 
@@ -59,8 +64,9 @@ describe('expandKnowledgePanel', () => {
 			parentElement: outer.collapse as unknown as HTMLElement
 		} as unknown as HTMLElement;
 
-		expandKnowledgePanel(target);
+		const opened = expandKnowledgePanel(target);
 
+		expect(opened).toEqual([inner.collapse, outer.collapse]);
 		expect(outer.toggle.checked).toBe(true);
 		expect(outer.dispatchEvent).toHaveBeenCalledTimes(1);
 		expect(outer.dispatchEvent.mock.calls[0][0]).toBeInstanceOf(Event);
@@ -78,10 +84,58 @@ describe('expandKnowledgePanel', () => {
 			parentElement: outer.collapse as unknown as HTMLElement
 		} as unknown as HTMLElement;
 
-		expandKnowledgePanel(target);
+		const opened = expandKnowledgePanel(target);
 
+		expect(opened).toEqual([]);
 		expect(outer.toggle.checked).toBe(true);
 		expect(outer.dispatchEvent).not.toHaveBeenCalled();
+	});
+});
+
+describe('waitForCollapseTransitions', () => {
+	it('resolves immediately when no animations are running (e.g. reduced motion)', async () => {
+		const collapse = {
+			querySelector: () => null,
+			getAnimations: () => []
+		} as unknown as Element;
+
+		await expect(waitForCollapseTransitions([collapse])).resolves.toBeUndefined();
+	});
+
+	it('waits for transitions on both the collapse and its direct collapse-content', async () => {
+		let resolveOuter!: () => void;
+		let resolveContent!: () => void;
+		const outerDone = new Promise<void>((resolve) => {
+			resolveOuter = resolve;
+		});
+		const contentDone = new Promise<void>((resolve) => {
+			resolveContent = resolve;
+		});
+
+		const content = {
+			getAnimations: () => [{ finished: contentDone }]
+		};
+		const collapse = {
+			querySelector: (selector: string) =>
+				selector === ':scope > .collapse-content' ? content : null,
+			getAnimations: () => [{ finished: outerDone }]
+		} as unknown as Element;
+
+		let settled = false;
+		const wait = waitForCollapseTransitions([collapse]).then(() => {
+			settled = true;
+		});
+
+		await Promise.resolve();
+		expect(settled).toBe(false);
+
+		resolveOuter();
+		await Promise.resolve();
+		expect(settled).toBe(false);
+
+		resolveContent();
+		await wait;
+		expect(settled).toBe(true);
 	});
 });
 
