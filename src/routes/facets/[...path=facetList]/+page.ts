@@ -1,6 +1,11 @@
-import { error } from '@sveltejs/kit';
+import { error, isHttpError } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
-import { getFacet, getFacetForPairs, getFacetKnowledgePanels } from '#lib/api/facets.js';
+import {
+	FacetHttpError,
+	getFacet,
+	getFacetForPairs,
+	getFacetKnowledgePanels
+} from '#lib/api/facets.js';
 import { getLocale } from '#lib/i18n/index.js';
 import type { FacetResponse, QueryFacetValue } from '@openfoodfacts/openfoodfacts-nodejs';
 import { facetSeo } from '#lib/canonical/facet.js';
@@ -47,8 +52,12 @@ export const load: PageLoad = async ({ fetch, url, data }) => {
 		let canonicalUrl: string | undefined = undefined;
 		let alternates: Alternate[] | undefined = undefined;
 		if (!isNested) {
-			const panelsResponse = await getFacetKnowledgePanels(fetch, list.listFacet);
-			knowledgePanels = panelsResponse.knowledge_panels;
+			try {
+				const panelsResponse = await getFacetKnowledgePanels(fetch, list.listFacet);
+				knowledgePanels = panelsResponse.knowledge_panels;
+			} catch (e) {
+				console.error('Facet knowledge panel fetch failed:', e);
+			}
 			const seo = facetSeo({ facet: list.listFacet }, url, page);
 			canonicalUrl = seo.canonicalUrl;
 			alternates = seo.alternates;
@@ -73,6 +82,10 @@ export const load: PageLoad = async ({ fetch, url, data }) => {
 			alternates
 		};
 	} catch (e) {
+		if (isHttpError(e)) throw e;
+		if (e instanceof FacetHttpError && e.status === 404) {
+			throw error(404, 'Facet not found');
+		}
 		throw error(500, 'An error occurred while fetching the facet data', {
 			errors: [e instanceof Error ? e.message : 'Unknown error']
 		});

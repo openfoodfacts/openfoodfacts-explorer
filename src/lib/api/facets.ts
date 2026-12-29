@@ -4,7 +4,31 @@ import type {
 	FacetSortOption as ProductFacetsSortOption
 } from '@openfoodfacts/openfoodfacts-nodejs';
 import { API_HOST } from '#lib/const.js';
+import { wrapFetchWithAuth } from '#lib/stores/auth.js';
+import { OpenFoodFacts } from '@openfoodfacts/openfoodfacts-nodejs';
 import { createProductsApi } from './product';
+
+export class FacetHttpError extends Error {
+	readonly status: number;
+
+	constructor(status: number, message: string) {
+		super(message);
+		this.name = 'FacetHttpError';
+		this.status = status;
+	}
+}
+
+function createFacetClient(fetch: typeof window.fetch) {
+	const authedFetch = wrapFetchWithAuth(fetch);
+	const facetFetch: typeof window.fetch = async (input, init) => {
+		const response = await authedFetch(input, init);
+		if (!response.ok) {
+			throw new FacetHttpError(response.status, `Facet request failed: HTTP ${response.status}`);
+		}
+		return response;
+	};
+	return new OpenFoodFacts(facetFetch, { host: API_HOST });
+}
 
 export type FacetSortOption = ProductFacetsSortOption;
 
@@ -137,8 +161,7 @@ export async function getFacet(
 	facet: string,
 	opts?: { page?: number; pageSize?: number; sortBy?: FacetSortOption }
 ) {
-	const client = createProductsApi(fetch);
-	return client.getFacet(facet, opts);
+	return createFacetClient(fetch).getFacet(facet, opts);
 }
 
 /**
@@ -156,8 +179,10 @@ export async function getFacetForPairs(
 	});
 	const path = `${getFacetPairsPath(list.pairs)}/${encodeURIComponent(list.listFacet)}`;
 
-	const response = await fetch(`${API_HOST}${path}.json?${params}`);
-	if (!response.ok) throw new Error(`Facet request failed: HTTP ${response.status}`);
+	const response = await wrapFetchWithAuth(fetch)(`${API_HOST}${path}.json?${params}`);
+	if (!response.ok) {
+		throw new FacetHttpError(response.status, `Facet request failed: HTTP ${response.status}`);
+	}
 	return (await response.json()) as FacetResponse;
 }
 
@@ -167,8 +192,7 @@ export async function getFacetValue(
 	value: string,
 	opts: { page?: number; pageSize?: number; sortBy?: FacetSortOption }
 ) {
-	const client = createProductsApi(fetch);
-	return client.getFacetValue(facet, value, opts);
+	return createFacetClient(fetch).getFacetValue(facet, value, opts);
 }
 
 export type DataQualityErrorTag = { id: string; name: string; products: number };
