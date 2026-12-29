@@ -139,7 +139,7 @@
 
 	function saveEdit(index: number) {
 		const trimmedValue = editingValue.trim();
-		if (trimmedValue !== '' && trimmedValue !== tags[index]) {
+		if (trimmedValue !== '' && !tags.some((tag) => tag.trim() === trimmedValue)) {
 			tags = tags.map((tag, i) => (i === index ? trimmedValue : tag));
 			onChange?.(tags);
 		}
