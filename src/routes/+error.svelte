@@ -1,4 +1,3 @@
-
 <script lang="ts">
 	import { resolve } from '#lib/paths.js';
 	import { page } from '$app/state';
@@ -13,9 +12,7 @@
 	let errorMessage = $derived(page.error?.message || '');
 	let errorDetails = $derived(page.error?.errors || []);
 	let isNetworkError = $derived(errorMessage === ERROR_TYPES.NETWORK_ERROR);
-	let isGlobal404 = $derived(
-		page.status === 404 && errorMessage !== ERR_PRODUCT_NOT_FOUND
-	);
+	let isGlobal404 = $derived(page.status === 404 && errorMessage !== ERR_PRODUCT_NOT_FOUND);
 
 	$effect(() => {
 		if (!isGlobal404) {
@@ -29,7 +26,6 @@
 <div class="flex min-h-[60vh] w-full flex-col items-center justify-center p-6">
 	{#if isNetworkError}
 		<NetworkError />
-
 	{:else if isGlobal404}
 		<div
 			class="animate-in fade-in w-full max-w-lg rounded-3xl border
@@ -71,10 +67,7 @@
 			</p>
 
 			<!-- Return Home button -->
-			<a
-				href={resolve('/')}
-				class="btn btn-primary btn-lg w-full gap-2 sm:w-auto"
-			>
+			<a href={resolve('/')} class="btn w-full gap-2 btn-lg btn-primary sm:w-auto">
 				<svg
 					xmlns="http://www.w3.org/2000/svg"
 					width="20"
@@ -97,10 +90,8 @@
 				})}
 			</a>
 		</div>
-
 	{:else if page.error != null}
 		<StandardError error={page.error} />
-
 	{:else}
 		<p>{$_('general.unknown_error')}</p>
 	{/if}

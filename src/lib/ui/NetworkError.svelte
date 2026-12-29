@@ -1,4 +1,3 @@
-
 <script lang="ts">
 	import { _ } from '#lib/i18n/index.js';
 </script>
@@ -59,8 +58,8 @@
 		href="https://status.openfoodfacts.org/"
 		target="_blank"
 		rel="noopener noreferrer"
-		class="btn btn-primary h-auto min-h-12 w-full gap-2
-		whitespace-normal py-3 sm:w-auto"
+		class="btn h-auto min-h-12 w-full gap-2 py-3
+		whitespace-normal btn-primary sm:w-auto"
 	>
 		<svg
 			xmlns="http://www.w3.org/2000/svg"
@@ -95,8 +94,10 @@
 		>
 			<path d="M15 3h6v6" />
 			<path d="m10 14 11-11" />
-			<path d="M21 14v5a2 2 0 0 1-2 2H5
-			a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5" />
+			<path
+				d="M21 14v5a2 2 0 0 1-2 2H5
+			a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"
+			/>
 		</svg>
 	</a>
 </div>
