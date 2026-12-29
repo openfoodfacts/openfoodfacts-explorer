@@ -8,7 +8,8 @@ export function formBody(params: Record<string, string | null | undefined>) {
 	return formBody;
 }
 
-const ALLOWED_CREDENTIALS_REGEX = /^[A-Za-z]*$/;
+// Printable ASCII
+const ALLOWED_CREDENTIALS_REGEX = /^[\x20-\x7E]*$/;
 
 export function wrapFetchWithCredentials(
 	fetch: typeof globalThis.fetch,
@@ -16,8 +17,9 @@ export function wrapFetchWithCredentials(
 ): { fetch: typeof globalThis.fetch; url: URL } {
 	let wrappedFetch = fetch;
 	if (url.username && url.password) {
-		const username = url.username; // copy value
-		const password = url.password; // copy value
+		// URL stores credentials percent-encoded
+		const username = decodeURIComponent(url.username);
+		const password = decodeURIComponent(url.password);
 
 		if (!ALLOWED_CREDENTIALS_REGEX.test(username) || !ALLOWED_CREDENTIALS_REGEX.test(password)) {
 			throw new Error('Non-ASCII characters are not allowed in credentials');
