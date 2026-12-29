@@ -15,11 +15,12 @@ const NATIVE_PAGES = new Set([
 	'open-food-facts-vision-mission-values-and-programs',
 	'discover',
 	'contribute',
-	'producers'
+	'producers',
+	'faq'
 ]);
 
 // These run their own scripts (filters, search, forms), so they only work on the main site
-const MAIN_SITE_PAGES = new Set(['data', 'faq', 'partners', 'presskit']);
+const MAIN_SITE_PAGES = new Set(['data', 'partners', 'presskit']);
 
 export const load: PageLoad = async ({ fetch, params, url }) => {
 	const language = getLanguageCode(parseUrlLocation(url.pathname)?.language ?? getLocale());
