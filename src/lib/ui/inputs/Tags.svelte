@@ -127,7 +127,13 @@
 	}
 
 	function removeTag(tag: string) {
+		const editedTag = tags[editingIndex];
 		tags = tags.filter((t) => t !== tag);
+
+		// Finish a pending edit now: it is tracked by index, and removing a tag shifts the others
+		if (editedTag === tag) cancelEdit();
+		else if (editingIndex !== -1) saveEdit(tags.indexOf(editedTag));
+
 		onChange?.(tags);
 	}
 
