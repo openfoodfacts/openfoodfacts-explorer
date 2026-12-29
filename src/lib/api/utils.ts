@@ -24,6 +24,10 @@ export function wrapFetchWithCredentials(
 		if (!ALLOWED_CREDENTIALS_REGEX.test(username) || !ALLOWED_CREDENTIALS_REGEX.test(password)) {
 			throw new Error('Non-ASCII characters are not allowed in credentials');
 		}
+		// Basic auth splits username and password at the first colon
+		if (username.includes(':')) {
+			throw new Error('Colons are not allowed in the username');
+		}
 
 		wrappedFetch = async (input, init) => {
 			const headers = new Headers(init?.headers);
