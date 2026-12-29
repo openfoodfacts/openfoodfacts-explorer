@@ -13,6 +13,8 @@ const STALE_MAX_AGE_SECONDS = 300;
 // After a failed build, do not query the Search API again for this long, so crawler
 // traffic does not add load to a service that is already struggling.
 const RETRY_COOLDOWN_SECONDS = 60;
+// The full query normally takes 5 to 8 seconds.
+const SEARCH_TIMEOUT_MS = 30_000;
 
 // The latest build (shared by concurrent requests) and the last one that succeeded.
 let cached: { at: number; body: Promise<string> } | undefined;
@@ -31,12 +33,18 @@ const XML_ESCAPES: Record<string, string> = {
 const escapeXml = (text: string) => text.replace(/[&<>"']/g, (char) => XML_ESCAPES[char]);
 
 async function buildSitemap(fetch: typeof globalThis.fetch) {
-	const { data } = await createSearchApi(fetch).searchGet({
-		q: '',
-		sort_by: '-unique_scans_n',
-		page_size: MAX_PRODUCTS,
-		fields: 'code'
-	});
+	const { data } = await Promise.race([
+		createSearchApi(fetch).searchGet({
+			q: '',
+			sort_by: '-unique_scans_n',
+			page_size: MAX_PRODUCTS,
+			fields: 'code'
+		}),
+		// Not an abort signal: SvelteKit's server fetch ignores `init` when given a Request.
+		new Promise<never>((_, reject) => {
+			setTimeout(reject, SEARCH_TIMEOUT_MS, new Error('Search API timed out'));
+		})
+	]);
 	if (!data || !('hits' in data)) throw new Error('Search API unavailable');
 
 	// Skip malformed records, and never publish a sitemap with no products

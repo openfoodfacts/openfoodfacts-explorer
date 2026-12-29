@@ -69,6 +69,23 @@ describe('sitemap.xml', () => {
 		expect(fetch).toHaveBeenCalledTimes(2);
 	});
 
+	it('gives up on a hanging request and retries later', async () => {
+		vi.useFakeTimers();
+		const fetch = vi
+			.fn()
+			.mockImplementationOnce(() => new Promise(() => {}))
+			.mockImplementation(async () => Response.json({ hits: [{ code: '3017620422003' }] }));
+		const hanging = expect(get('explorer', fetch)).rejects.toMatchObject({ status: 502 });
+		await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+		await vi.advanceTimersByTimeAsync(30_000);
+		await hanging;
+
+		await vi.advanceTimersByTimeAsync(61_000);
+		const response = await get('explorer', fetch);
+		expect(fetch).toHaveBeenCalledTimes(2);
+		expect(await response.text()).toContain('/world-en/products/3017620422003');
+	});
+
 	it('does not publish a sitemap without products', async () => {
 		const fetch = vi.fn(async () => Response.json({ hits: [] }));
 		await expect(get('explorer', fetch)).rejects.toMatchObject({ status: 502 });
