@@ -72,12 +72,12 @@
 				&rarr; {$_('product.edit.packaging_component.recycling_instructions_combination')}
 			</p>
 			<p class="text-xs">
-				<span class="font-semibold text-success"
-					>{$_('product.edit.packaging_component.recycling_instructions_examples_label')}</span
-				>
-				<span class="text-success"
-					>{$_('product.edit.packaging_component.recycling_instructions_examples')}</span
-				>
+				<span class="font-semibold text-success">
+					{$_('product.edit.packaging_component.recycling_instructions_examples_label')}
+				</span>
+				<span class="text-success">
+					{$_('product.edit.packaging_component.recycling_instructions_examples')}
+				</span>
 			</p>
 		</div>
 	</div>

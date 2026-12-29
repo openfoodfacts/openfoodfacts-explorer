@@ -25,6 +25,7 @@
 
 	import type { Product } from '#lib/api.js';
 	import { _ } from '#lib/i18n/index.js';
+	import LicenceNotice from '#lib/ui/LicenceNotice.svelte';
 	import { OPEN_PRICES_ADD_PRICE_URL } from '#lib/const.js';
 	import { preferences } from '#lib/settings.js';
 	import { getPermissionsCtx } from '#lib/stores/user.js';
@@ -294,7 +295,10 @@
 		</div>
 
 		<!-- Traceability & Origins Section -->
-		<div id="origin-traceability" class="collapse-arrow collapse bg-base-200 shadow-md">
+		<div
+			id="origin-traceability"
+			class="collapse-arrow collapse overflow-visible bg-base-200 shadow-md focus-within:z-10"
+		>
 			<input
 				type="checkbox"
 				bind:checked={openSections['origin-traceability']}
@@ -441,7 +445,8 @@
 	</div>
 </div>
 
-<div class="mt-8 flex justify-end">
+<div class="mt-8 flex flex-col items-end gap-3">
+	<LicenceNotice />
 	<button
 		class="btn w-full text-sm btn-primary sm:w-auto sm:text-base"
 		onclick={submit}

@@ -189,59 +189,59 @@
 		</p>
 		<ul class="list-disc space-y-1 pl-5 text-base-content/70">
 			<li>
-				<span class="font-medium"
-					>{$_('product.edit.packaging_component.number_of_units', {
+				<span class="font-medium">
+					{$_('product.edit.packaging_component.number_of_units', {
 						default: 'Number of units'
-					})}:</span
-				>
+					})}:
+				</span>
 				{$_('product.edit.packaging_component.number_of_units_desc', {
 					default:
 						'Enter the number of packaging units of the same shape and material contained in the product.'
 				})}
 			</li>
 			<li>
-				<span class="font-medium"
-					>{$_('product.edit.packaging_component.shape', { default: 'Shape' })}:</span
-				>
+				<span class="font-medium">
+					{$_('product.edit.packaging_component.shape', { default: 'Shape' })}:
+				</span>
 				{$_('product.edit.packaging_component.shape_desc', {
 					default:
 						'Enter the shape name listed in the recycling instructions if they are available, or select a shape.'
 				})}
 			</li>
 			<li>
-				<span class="font-medium"
-					>{$_('product.edit.packaging_component.material', { default: 'Material' })}:</span
-				>
+				<span class="font-medium">
+					{$_('product.edit.packaging_component.material', { default: 'Material' })}:
+				</span>
 				{$_('product.edit.packaging_component.material_desc', {
 					default:
 						'Enter the specific material if it can be determined (a material code inside a triangle can often be found on packaging parts), or a generic material (for instance plastic or metal) if you are unsure.'
 				})}
 			</li>
 			<li>
-				<span class="font-medium"
-					>{$_('product.edit.packaging_component.recycling', { default: 'Recycling' })}:</span
-				>
+				<span class="font-medium">
+					{$_('product.edit.packaging_component.recycling', { default: 'Recycling' })}:
+				</span>
 				{$_('product.edit.packaging_component.recycling_desc', {
 					default: 'Enter recycling instructions only if they are listed on the product.'
 				})}
 			</li>
 			<li>
-				<span class="font-medium"
-					>{$_('product.edit.packaging_component.weight_measured_label', {
+				<span class="font-medium">
+					{$_('product.edit.packaging_component.weight_measured_label', {
 						default: 'Weight of one empty unit'
-					})}:</span
-				>
+					})}:
+				</span>
 				{$_('product.edit.packaging_component.weight_measured_desc', {
 					default:
 						'Remove any remaining food and wash and dry the packaging part before weighting. If possible, use a scale with 0.1g or 0.01g precision.'
 				})}
 			</li>
 			<li>
-				<span class="font-medium"
-					>{$_('product.edit.packaging_component.quantity_per_unit_label', {
+				<span class="font-medium">
+					{$_('product.edit.packaging_component.quantity_per_unit_label', {
 						default: 'Quantity of product contained per unit'
-					})}:</span
-				>
+					})}:
+				</span>
 				{$_('product.edit.packaging_component.quantity_per_unit_desc', {
 					default: 'Enter the net weight or net volume and indicate the unit (for example g or ml).'
 				})}
@@ -263,9 +263,9 @@
 						aria-label={$_('product.edit.packaging_component.remove_component')}
 					>
 						<IconMdiDelete class="h-4 w-4" />
-						<span class="hidden sm:inline"
-							>{$_('product.edit.packaging_component.remove_component')}</span
-						>
+						<span class="hidden sm:inline">
+							{$_('product.edit.packaging_component.remove_component')}
+						</span>
 					</button>
 				{/if}
 			</div>
