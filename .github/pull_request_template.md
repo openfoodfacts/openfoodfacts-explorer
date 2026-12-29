@@ -33,10 +33,8 @@ Please provide a description of your changes below.
 
 <!-- replace [ ] by [x] for each item you have completed -->
 
-- [ ] I have performed a self-review of my own code (including running it).
+- [ ] I reproduced the problem and tried the change by hand (for docs, CI or refactors: I checked the result).
 - [ ] I understand the changes I'm proposing and why they are needed.
-- [ ] My changes generate no new warnings or errors (linting, console).
-- [ ] I have made corresponding changes to the documentation (if applicable).
 - [ ] This issue has been discussed with a maintainer and approved for implementation.
 
 ## Large Language Models usage disclosure

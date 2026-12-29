@@ -122,6 +122,8 @@ This applies only to `$bindable()` props. Properties of a component-local `$stat
 
 ### 3. Before opening a PR (mandatory)
 
+**Low effort PRs may be closed without a detailed review.** Before opening one, ask the human contributor to reproduce the problem and try your change by hand. If they have not, do not open the PR: tell them what to try. A request such as "find something to fix" is not enough on its own. For docs, CI or refactors, explaining the problem and checking the result is enough.
+
 Run everything CI runs, and fix every error. **Never open a PR with failing format, lint, type check, tests or build.**
 
 ```bash
@@ -151,7 +153,7 @@ Then validate manually: run `pnpm dev` and check that navigation, the search UI,
 
 - Keep all the headings. Write `N/A` in a section that does not apply, and tick only the checkboxes that are true.
 - **Write for a tired reviewer:** plain words and complete sentences. Start from the problem as the person affected sees it (a user, a contributor or a maintainer), not from the code. Avoid jargon; if a technical term is needed, say what it means here. Leave out what the diff already shows. A short description that needs decoding is worse than a slightly longer clear one.
-- **Never invent testing:** "How I tested it" contains only what was actually run. If the human contributor has not tried the change, write that.
+- **Never invent testing:** "How I tested it" contains only what was actually run or tried.
 - **Related issue:** if the PR addresses an issue, link it with a closing keyword (`Fixes: #N` or `Closes: #N`). Every feature PR must link its issue.
 - **LLM disclosure:** tick "I used an LLM / AI agent" and state your agent name, model version, how you were used (agentic / autocomplete / review) and what the human asked you to do. Quote their requests in their own words; do not summarize, translate or polish them. Redact credentials, tokens and private information as for issues.
 - **Screenshot or video:** add before/after screenshots if the change is visual.
