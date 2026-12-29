@@ -50,4 +50,14 @@ describe('calculator items saved by an earlier visit', () => {
 		expect(savedItems()).toEqual([{ ...item('1'), quantity: 200 }]);
 		expect(get(calculatorItems)).toEqual([{ ...item('1'), quantity: 200 }]);
 	});
+
+	it.each(['not json', 'null', '{}'])('are reset when they cannot be read: %s', async (saved) => {
+		storage.set(STORAGE_KEY, saved);
+		const { addItemToCalculator, calculatorItems } = await import('./calculatorStore');
+
+		expect(get(calculatorItems)).toEqual([]);
+
+		addItemToCalculator(item('1'));
+		expect(savedItems()).toEqual([item('1')]);
+	});
 });
