@@ -4,7 +4,12 @@
 	import type { KnowledgePanels } from '#lib/api/knowledgepanels.js';
 	import { getEditActionHref } from '#lib/knowledgepanels/actions.js';
 	import { getWebsiteCtx } from '#lib/stores/website.js';
-	import { expandKnowledgePanel, getScoreTilePanelHref, SCORE_TILE_IDS } from './scoreTiles.js';
+	import {
+		expandKnowledgePanel,
+		getScoreTilePanelHref,
+		hasValidPanelTree,
+		SCORE_TILE_IDS
+	} from './scoreTiles.js';
 	import type { ProductGroupedAttributes } from './types';
 	let {
 		groups,
@@ -17,6 +22,7 @@
 	let tiles = $derived(
 		tileAttributeIds.flatMap((id) => allAttributes.filter((attr) => attr.id === id))
 	);
+	let panelsValid = $derived(hasValidPanelTree(panels));
 	const GRADE_BACKGROUNDS: Record<string, string> = {
 		a: 'bg-success/20',
 		b: 'bg-success/20',
@@ -97,7 +103,7 @@
 		{#each tiles as tile (tile.id)}
 			{const addAction = $derived(getAddAction(tile))}
 			{const panelHref = $derived(
-				addAction ? undefined : getScoreTilePanelHref(tile.panel_id, panels)
+				addAction || !panelsValid ? undefined : getScoreTilePanelHref(tile.panel_id, panels)
 			)}
 			{const tileClasses = $derived([
 				'flex items-center gap-3 rounded-box p-3 sm:block',

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { KnowledgePanels } from '#lib/api/knowledgepanels.js';
-import { expandKnowledgePanel, getScoreTilePanelHref } from './scoreTiles.js';
+import { expandKnowledgePanel, getScoreTilePanelHref, hasValidPanelTree } from './scoreTiles.js';
 
 const panelSet = (value: object) => value as KnowledgePanels;
 
@@ -82,5 +82,29 @@ describe('expandKnowledgePanel', () => {
 
 		expect(outer.toggle.checked).toBe(true);
 		expect(outer.dispatchEvent).not.toHaveBeenCalled();
+	});
+});
+
+describe('hasValidPanelTree', () => {
+	it('returns true for a valid panel tree rooted at root', () => {
+		const validPanels = panelSet({
+			root: {
+				type: 'inline',
+				elements: [{ element_type: 'panel', panel_element: { panel_id: 'nova' } }]
+			},
+			nova: { type: 'card', elements: [] }
+		});
+		expect(hasValidPanelTree(validPanels)).toBe(true);
+	});
+
+	it('returns false when root validation fails due to a cycle', () => {
+		const cyclicPanels = panelSet({
+			root: {
+				type: 'inline',
+				elements: [{ element_type: 'panel', panel_element: { panel_id: 'root' } }]
+			},
+			nova: { type: 'card', elements: [] }
+		});
+		expect(hasValidPanelTree(cyclicPanels)).toBe(false);
 	});
 });

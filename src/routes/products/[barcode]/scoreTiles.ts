@@ -1,5 +1,6 @@
 import type { KnowledgePanels } from '#lib/api/knowledgepanels.js';
 import type { WebsiteFlavor } from '#lib/flavor.js';
+import { validatePanelTree } from '#lib/knowledgepanels/validatePanelTree.js';
 
 /** Attribute IDs to highlight for each Open Facts product flavor, in display order. */
 export const SCORE_TILE_IDS: Record<WebsiteFlavor, readonly string[]> = {
@@ -8,6 +9,20 @@ export const SCORE_TILE_IDS: Record<WebsiteFlavor, readonly string[]> = {
 	petfood: [],
 	product: []
 };
+
+const PRODUCT_PANEL_ROOTS: readonly string[] = ['root'];
+
+/** Match the root selection and tree validation used by `Panels.svelte` on the product page. */
+export function hasValidPanelTree(panels: KnowledgePanels): boolean {
+	const rootIds = Object.entries(panels)
+		.filter(
+			([id, panel]) =>
+				PRODUCT_PANEL_ROOTS.includes(id) ||
+				(panel?.type != null && PRODUCT_PANEL_ROOTS.includes(panel.type))
+		)
+		.map(([id]) => id);
+	return validatePanelTree(panels, rootIds).valid;
+}
 
 /** Return the in-page anchor for a score tile's knowledge panel when that panel is present. */
 export function getScoreTilePanelHref(
