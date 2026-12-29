@@ -21,8 +21,8 @@
 
 	let { groups, onPreferenceChange, onClose }: PreferencesFormProps = $props();
 
-	function handlePreferenceChange(preference: UserPreference) {
-		updateAttributePreference(preference);
+	function handlePreferenceChange(preference: UserPreference, groups: AttributeGroup[]) {
+		updateAttributePreference(preference, attributesToDefaultPreferences(groups));
 		onPreferenceChange?.(preference);
 	}
 
@@ -89,7 +89,7 @@
 				<PreferenceSection
 					{group}
 					open={!collapsed[group.id]}
-					onChange={handlePreferenceChange}
+					onChange={(preference) => handlePreferenceChange(preference, groups)}
 					onToggle={(open) => (collapsed[group.id] = !open)}
 				/>
 			{/each}

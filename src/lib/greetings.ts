@@ -21,26 +21,26 @@ export const GREETINGS: Record<GreetingPeriod, readonly Greeting[]> = {
 	morning: [
 		{ key: 'morning_1', fallback: 'Good morning, {user}' },
 		{ key: 'morning_2', fallback: 'Rise and shine, {user}' },
-		{ key: 'morning_3', fallback: 'Fresh start, {user}: breakfast labels await' },
-		{ key: 'morning_4', fallback: 'Coffee first, then contributions, {user}?' }
+		{ key: 'morning_3', fallback: 'Fresh start, {user}' },
+		{ key: 'morning_4', fallback: 'Coffee first, {user}?' }
 	],
 	afternoon: [
 		{ key: 'afternoon_1', fallback: 'Good afternoon, {user}' },
-		{ key: 'afternoon_2', fallback: 'Lunchtime label check, {user}?' },
-		{ key: 'afternoon_3', fallback: 'Welcome back, {user}' },
-		{ key: 'afternoon_4', fallback: 'Snack o clock, {user}' }
+		{ key: 'afternoon_2', fallback: 'Lunch break, {user}?' },
+		{ key: 'afternoon_3', fallback: 'Back again, {user}?' },
+		{ key: 'afternoon_4', fallback: 'Snack o’clock, {user}' }
 	],
 	evening: [
 		{ key: 'evening_1', fallback: 'Good evening, {user}' },
-		{ key: 'evening_2', fallback: 'Dinner plans, {user}?' },
-		{ key: 'evening_3', fallback: 'Cozy contributing time, {user}' },
-		{ key: 'evening_4', fallback: 'Welcome back, {user}' }
+		{ key: 'evening_2', fallback: 'Dinner can wait, {user}' },
+		{ key: 'evening_3', fallback: 'Ingredient lists tonight, {user}?' },
+		{ key: 'evening_4', fallback: 'Look who is back, {user}' }
 	],
 	night: [
 		{ key: 'night_1', fallback: 'Moonlit contributing, {user}' },
-		{ key: 'night_2', fallback: 'Burning the midnight oil, {user}?' },
-		{ key: 'night_3', fallback: 'Night owl mode on, {user}' },
-		{ key: 'night_4', fallback: 'Still up, {user}? Welcome back' }
+		{ key: 'night_2', fallback: 'Still awake, {user}?' },
+		{ key: 'night_3', fallback: 'Night owl mode, {user}' },
+		{ key: 'night_4', fallback: 'Sleep is overrated, {user}' }
 	]
 };
 
@@ -51,21 +51,24 @@ export const GREETINGS: Record<GreetingPeriod, readonly Greeting[]> = {
  */
 export const WEEKDAY_GREETINGS: Partial<Record<number, readonly Greeting[]>> = {
 	0: [
-		{ key: 'sunday_1', fallback: 'Slow Sunday, {user}: perfect for a few edits' },
-		{ key: 'sunday_2', fallback: 'Sunday brunch, {user}: a quick look at the labels?' }
+		{ key: 'sunday_1', fallback: 'Working on a Sunday, {user}?' },
+		{ key: 'sunday_2', fallback: 'Sunday, {user}, and you are here' }
 	],
 	1: [
-		{ key: 'monday_1', fallback: 'Happy Monday, {user}: fresh week, fresh labels' },
-		{ key: 'monday_2', fallback: 'Monday again, {user}? Let us make it a good one' }
+		{ key: 'monday_1', fallback: 'Fresh week, fresh labels, {user}!' },
+		{ key: 'monday_2', fallback: 'Monday again, {user}' }
 	],
-	3: [{ key: 'wednesday_1', fallback: 'Midweek check-in, {user}: how is it going?' }],
+	3: [
+		{ key: 'wednesday_1', fallback: 'How is your week going, {user}?' },
+		{ key: 'wednesday_2', fallback: 'Wednesday, {user}, halfway there' }
+	],
 	5: [
 		{ key: 'friday_1', fallback: 'Happy Friday, {user}' },
-		{ key: 'friday_2', fallback: 'Friday feeling, {user}: one more product before the weekend?' }
+		{ key: 'friday_2', fallback: 'One more product, {user}?' }
 	],
 	6: [
-		{ key: 'saturday_1', fallback: 'Weekend vibes, {user}' },
-		{ key: 'saturday_2', fallback: 'Saturday contributions, {user}: the best kind' }
+		{ key: 'saturday_1', fallback: 'Happy Saturday, {user}' },
+		{ key: 'saturday_2', fallback: 'Saturday, {user}, and you are here' }
 	]
 };
 
