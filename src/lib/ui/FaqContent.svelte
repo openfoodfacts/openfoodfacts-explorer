@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import { _ } from '#lib/i18n/index.js';
 	import HtmlPurify from './HtmlPurify.svelte';
@@ -27,9 +28,15 @@
 		matches = cards.filter((card) => !card.hidden).length;
 	});
 
-	function openLinkedQuestion() {
-		const details = document.getElementById(location.hash.slice(1))?.querySelector('details');
+	async function openLinkedQuestion() {
+		const card = document.getElementById(location.hash.slice(1));
+		const details = card?.querySelector('details');
 		if (details) details.open = true;
+		if (card?.hidden) {
+			query = '';
+			await tick();
+			card.scrollIntoView();
+		}
 	}
 	afterNavigate(openLinkedQuestion);
 </script>
