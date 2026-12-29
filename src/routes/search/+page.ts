@@ -49,17 +49,17 @@ async function getPrices(
 }
 
 export const load: PageLoad = async ({ fetch, url }) => {
-	const query = url.searchParams.get('q');
+	const query = url.searchParams.get('q')?.trim() ?? null;
 	const sortBy = url.searchParams.get('sort_by') || '-unique_scans_n';
 
 	if (query == null || query.length === 0) {
 		error(400, 'Missing query parameter');
 	}
 
-	// If the code is an EAN13 code, we can directly fetch the product
+	// If the code is an EAN13 or UPC-A code, we can directly fetch the product
 	// The digits-only check keeps GS1 Digital Link URLs, which the parser also accepts, as searches
-	if (/^\d{13}$/.test(query) && Gs1Barcode.parse(query)) {
-		redirect(308, resolveForUrl(url, '/products/[barcode]', { barcode: query }));
+	if (/^\d{12,13}$/.test(query) && Gs1Barcode.parse(query)) {
+		redirect(308, resolveForUrl(url, '/products/[barcode]', { barcode: query.padStart(13, '0') }));
 	}
 
 	const rawPage = url.searchParams.get('page') || '1';
