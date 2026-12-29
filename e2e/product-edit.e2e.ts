@@ -70,6 +70,26 @@ test.describe('edit product', () => {
 		await expect(page).toHaveURL(new RegExp(`/products/${BARCODE}$`));
 	});
 
+	test('rejects a duplicate brand rename and still allows a unique name', async ({ page }) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+		await page.goto(EDIT_URL);
+		await quantityField(page);
+
+		const brand = page.getByRole('button', { name: 'Nutella', exact: true });
+		const editor = page.locator('input:focus');
+		await brand.press('Enter');
+		await editor.fill(' Ferrero ');
+		await editor.press('Enter');
+		await expect(brand).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Ferrero', exact: true })).toHaveCount(1);
+
+		await brand.press('Enter');
+		await editor.fill('New brand');
+		await editor.press('Enter');
+		await expect(page.getByRole('button', { name: 'New brand', exact: true })).toBeVisible();
+	});
+
 	test('keeps the user on the form when saving fails', async ({ page }) => {
 		await loginAs(page);
 		await blockExternalHosts(page);
