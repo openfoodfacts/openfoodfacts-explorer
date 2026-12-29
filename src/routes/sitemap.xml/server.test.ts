@@ -6,11 +6,7 @@ afterEach(() => {
 	vi.resetModules();
 });
 
-async function get(
-	target: string,
-	fetch = vi.fn(),
-	searchBaseUrl = 'https://search.example.org'
-) {
+async function get(target: string, fetch = vi.fn(), searchBaseUrl = 'https://search.example.org') {
 	vi.doMock('$app/env/public', () => ({
 		ORIGIN: 'https://explorer.example.org',
 		PUBLIC_SEARCH_BASE_URL: searchBaseUrl,
