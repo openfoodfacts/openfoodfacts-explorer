@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 afterEach(() => {
 	vi.useRealTimers();
@@ -70,17 +70,26 @@ describe('sitemap.xml', () => {
 	});
 
 	it('gives up on a hanging request and retries later', async () => {
-		vi.useFakeTimers();
+		const timeout = new AbortController();
+		const timeoutSpy = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(timeout.signal);
+		onTestFinished(() => timeoutSpy.mockRestore());
 		const fetch = vi
 			.fn()
-			.mockImplementationOnce(() => new Promise(() => {}))
+			.mockImplementationOnce(
+				({ signal }: Request) =>
+					new Promise((_, reject) => {
+						signal.addEventListener('abort', () => reject(signal.reason));
+					})
+			)
 			.mockImplementation(async () => Response.json({ hits: [{ code: '3017620422003' }] }));
 		const hanging = expect(get('explorer', fetch)).rejects.toMatchObject({ status: 502 });
 		await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
-		await vi.advanceTimersByTimeAsync(30_000);
+		timeout.abort(new DOMException('timed out', 'TimeoutError'));
 		await hanging;
+		expect(timeoutSpy).toHaveBeenCalledWith(30_000);
 
-		await vi.advanceTimersByTimeAsync(61_000);
+		vi.useFakeTimers();
+		vi.setSystemTime(Date.now() + 61_000);
 		const response = await get('explorer', fetch);
 		expect(fetch).toHaveBeenCalledTimes(2);
 		expect(await response.text()).toContain('/world-en/products/3017620422003');

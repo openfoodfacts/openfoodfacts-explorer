@@ -33,18 +33,14 @@ const XML_ESCAPES: Record<string, string> = {
 const escapeXml = (text: string) => text.replace(/[&<>"']/g, (char) => XML_ESCAPES[char]);
 
 async function buildSitemap(fetch: typeof globalThis.fetch) {
-	const { data } = await Promise.race([
-		createSearchApi(fetch).searchGet({
-			q: '',
-			sort_by: '-unique_scans_n',
-			page_size: MAX_PRODUCTS,
-			fields: 'code'
-		}),
-		// Not an abort signal: SvelteKit's server fetch ignores `init` when given a Request.
-		new Promise<never>((_, reject) => {
-			setTimeout(reject, SEARCH_TIMEOUT_MS, new Error('Search API timed out'));
-		})
-	]);
+	const { data } = await createSearchApi((input, init) =>
+		fetch(new Request(input, { ...init, signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS) }))
+	).searchGet({
+		q: '',
+		sort_by: '-unique_scans_n',
+		page_size: MAX_PRODUCTS,
+		fields: 'code'
+	});
 	if (!data || !('hits' in data)) throw new Error('Search API unavailable');
 
 	// Skip malformed records, and never publish a sitemap with no products
