@@ -103,39 +103,45 @@ describe('waitForCollapseTransitions', () => {
 	});
 
 	it('waits for transitions on both the collapse and its direct collapse-content', async () => {
-		let resolveOuter!: () => void;
-		let resolveContent!: () => void;
-		const outerDone = new Promise<void>((resolve) => {
-			resolveOuter = resolve;
-		});
-		const contentDone = new Promise<void>((resolve) => {
-			resolveContent = resolve;
-		});
+		vi.useFakeTimers();
+		try {
+			let resolveOuter!: () => void;
+			let resolveContent!: () => void;
+			const outerDone = new Promise<void>((resolve) => {
+				resolveOuter = resolve;
+			});
+			const contentDone = new Promise<void>((resolve) => {
+				resolveContent = resolve;
+			});
 
-		const content = {
-			getAnimations: () => [{ finished: contentDone }]
-		};
-		const collapse = {
-			querySelector: (selector: string) =>
-				selector === ':scope > .collapse-content' ? content : null,
-			getAnimations: () => [{ finished: outerDone }]
-		} as unknown as Element;
+			const content = {
+				getAnimations: () => [{ finished: contentDone }]
+			};
+			const collapse = {
+				querySelector: (selector: string) =>
+					selector === ':scope > .collapse-content' ? content : null,
+				getAnimations: () => [{ finished: outerDone }]
+			} as unknown as Element;
 
-		let settled = false;
-		const wait = waitForCollapseTransitions([collapse]).then(() => {
-			settled = true;
-		});
+			let settled = false;
+			const wait = waitForCollapseTransitions([collapse]).then(() => {
+				settled = true;
+			});
 
-		await Promise.resolve();
-		expect(settled).toBe(false);
+			await vi.advanceTimersByTimeAsync(0);
+			expect(settled).toBe(false);
 
-		resolveOuter();
-		await Promise.resolve();
-		expect(settled).toBe(false);
+			resolveOuter();
+			await vi.advanceTimersByTimeAsync(0);
+			expect(settled).toBe(false);
 
-		resolveContent();
-		await wait;
-		expect(settled).toBe(true);
+			resolveContent();
+			await vi.advanceTimersByTimeAsync(0);
+			await wait;
+			expect(settled).toBe(true);
+		} finally {
+			vi.useRealTimers();
+		}
 	});
 });
 
