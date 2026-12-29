@@ -139,9 +139,13 @@
 
 	function saveEdit(index: number) {
 		const trimmedValue = editingValue.trim();
-		if (trimmedValue !== '' && !tags.some((tag) => tag.trim() === trimmedValue)) {
-			tags = tags.map((tag, i) => (i === index ? trimmedValue : tag));
-			onChange?.(tags);
+		if (trimmedValue !== '' && trimmedValue !== tags[index]) {
+			if (tags.some((tag, i) => i !== index && tag.trim() === trimmedValue)) {
+				console.warn(`Tag "${trimmedValue}" already exists.`);
+			} else {
+				tags = tags.map((tag, i) => (i === index ? trimmedValue : tag));
+				onChange?.(tags);
+			}
 		}
 		editingIndex = -1;
 		editingValue = '';
