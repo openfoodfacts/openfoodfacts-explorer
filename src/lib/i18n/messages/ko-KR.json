@@ -651,7 +651,7 @@
 			"no_nutrition_specified": "영양 정보가 지정되지 않았습니다",
 			"remove_all_nutrient_values": "모든 영양소 값 제거",
 			"nutritional_values": "영양가",
-			"energy": "에너지",
+			"energy": "열량",
 			"macronutrients": "거대 영양소",
 			"micronutrients": "미량 영양소",
 			"nutrient": {
