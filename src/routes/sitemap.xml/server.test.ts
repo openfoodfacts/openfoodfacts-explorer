@@ -72,24 +72,30 @@ describe('sitemap.xml', () => {
 	it.each([
 		[
 			'before the headers',
-			({ signal }: Request) =>
-				new Promise((_, reject) => {
-					signal.addEventListener('abort', () => reject(signal.reason));
-				})
+			// Never settles, even when cancelled
+			(cancel: () => void) => (request: Request) => {
+				request.signal.addEventListener('abort', cancel);
+				return new Promise(() => {});
+			}
 		],
-		['during the body', async () => new Response(new ReadableStream())]
-	])('gives up on a request that hangs %s and retries later', async (_, hang) => {
+		[
+			'during the body',
+			(cancel: () => void) => async () => new Response(new ReadableStream({ cancel }))
+		]
+	])('cancels a request that hangs %s and retries later', async (_, hang) => {
+		const cancel = vi.fn();
 		const timeout = new AbortController();
 		const timeoutSpy = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(timeout.signal);
 		onTestFinished(() => timeoutSpy.mockRestore());
 		const fetch = vi
 			.fn()
-			.mockImplementationOnce(hang)
+			.mockImplementationOnce(hang(cancel))
 			.mockImplementation(async () => Response.json({ hits: [{ code: '3017620422003' }] }));
 		const hanging = expect(get('explorer', fetch)).rejects.toMatchObject({ status: 502 });
 		await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
 		timeout.abort(new DOMException('timed out', 'TimeoutError'));
 		await hanging;
+		await vi.waitFor(() => expect(cancel).toHaveBeenCalled());
 		expect(timeoutSpy).toHaveBeenCalledWith(30_000);
 
 		vi.useFakeTimers();

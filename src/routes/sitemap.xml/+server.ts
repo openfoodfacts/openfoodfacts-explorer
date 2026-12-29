@@ -33,8 +33,11 @@ const XML_ESCAPES: Record<string, string> = {
 const escapeXml = (text: string) => text.replace(/[&<>"']/g, (char) => XML_ESCAPES[char]);
 
 async function buildSitemap(fetch: typeof globalThis.fetch) {
-	const { data } = await createSearchApi(async (input, init) => {
-		const signal = AbortSignal.timeout(SEARCH_TIMEOUT_MS);
+	const signal = AbortSignal.timeout(SEARCH_TIMEOUT_MS);
+	const timedOut = new Promise<never>((_, reject) => {
+		signal.addEventListener('abort', () => reject(signal.reason));
+	});
+	const search = createSearchApi(async (input, init) => {
 		const response = await fetch(new Request(input, { ...init, signal }));
 		// Garbage collection can detach the request from the signal, so tie the body to it as well.
 		return new Response(response.body?.pipeThrough(new TransformStream(), { signal }), response);
@@ -44,6 +47,8 @@ async function buildSitemap(fetch: typeof globalThis.fetch) {
 		page_size: MAX_PRODUCTS,
 		fields: 'code'
 	});
+	// For the same reason, do not rely on the cancelled request to end the wait.
+	const { data } = await Promise.race([search, timedOut]);
 	if (!data || !('hits' in data)) throw new Error('Search API unavailable');
 
 	// Skip malformed records, and never publish a sitemap with no products
