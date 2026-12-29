@@ -150,8 +150,10 @@ Then validate manually: run `pnpm dev` and check that navigation, the search UI,
   ```
 
 - Keep all the headings. Write `N/A` in a section that does not apply, and tick only the checkboxes that are true.
+- **Write for a tired reviewer:** plain words and complete sentences. Start from what the user sees, not from the code. Avoid jargon; if a technical term is needed, say what it means here. Leave out what the diff already shows. A short description that needs decoding is worse than a slightly longer clear one.
+- **Never invent testing:** "How I tested it" contains only what was actually run. If the human contributor has not tried the change, write that.
 - **Related issue:** if the PR addresses an issue, link it with a closing keyword (`Fixes: #N` or `Closes: #N`). Every feature PR must link its issue.
-- **LLM disclosure:** tick "I used an LLM / AI agent" and state your agent name, model version, how you were used (agentic / autocomplete / review) and the prompt you used, redacted as for issues.
+- **LLM disclosure:** tick "I used an LLM / AI agent" and state your agent name, model version, how you were used (agentic / autocomplete / review) and what the human asked you to do. Quote their requests in their own words; do not summarize, translate or polish them. Redact credentials, tokens and private information as for issues.
 - **Screenshot or video:** add before/after screenshots if the change is visual.
 - Outside contributors may have at most 3 open PRs; a workflow closes any extra one automatically.
 

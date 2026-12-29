@@ -5,7 +5,16 @@ Please provide a description of your changes below.
 
 ### Description
 
-<!-- Please include a summary of the change and which issue is fixed. Please also include relevant motivation and context.-->
+<!-- Explain it to a maintainer who has not seen this code recently, in plain words:
+     1. What goes wrong for the user (or what is missing), as something you can see in the app.
+     2. Why it happens.
+     3. What you changed.
+     Short, complete sentences. Usually under 200 words. Do not retell the diff. -->
+
+### How I tested it
+
+<!-- At most 3 lines: the steps YOU ran by hand and what you saw.
+     "Tests pass" is not enough, CI already tells us that. -->
 
 ### Screenshot or video
 
@@ -37,4 +46,5 @@ Please provide a description of your changes below.
 - [ ] I used an LLM / AI agent — details below:
   - **Agent / tool name and version:** <!-- e.g. GitHub Copilot (GPT-4o), Claude Sonnet 4.5, Cursor -->
   - **How it was used:** <!-- e.g. agentic (fully automated), autocomplete (suggestions accepted), review (checked my code) -->
+  - **What the human asked the AI to do:** <!-- Their own words, not a summary written by the AI. Remove any private information. -->
   - **I have reviewed and take full responsibility for all AI-generated code in this PR.**
