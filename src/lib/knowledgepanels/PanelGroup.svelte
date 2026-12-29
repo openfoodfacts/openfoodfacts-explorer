@@ -25,7 +25,7 @@
 
 <h3 class="my-3 text-lg font-bold sm:text-xl">{groupEl.title}</h3>
 <div class="flex flex-col gap-4 md:flex-row">
-	<div class="flex grow flex-col gap-2">
+	<div class="flex min-w-0 grow flex-col gap-2">
 		{#each groupEl.panel_ids as id, index (`${index}:${id}`)}
 			{const panel = $derived(panels[id])}
 			{#if panel != null}
@@ -36,7 +36,7 @@
 
 	{#if groupEl.image != null && previewImageUrl != null}
 		{const parsedImageId = $derived(Number(groupEl.image.id))}
-		<div class="md:max-w-64">
+		<div class="md:max-w-64 md:shrink-0">
 			<ImageButton
 				src={previewImageUrl}
 				alt={groupEl.image.alt}
