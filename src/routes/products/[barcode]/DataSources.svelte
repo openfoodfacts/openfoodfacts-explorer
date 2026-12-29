@@ -114,9 +114,16 @@
 			.filter((state: string) => state.includes('to-be-completed'))
 			.map((state: string) => ({ key: state, label: formatState(state) }))
 	);
+
+	// checkers_tags is ordered by first check, and keeps past checkers when a check is withdrawn
+	const otherCheckers = $derived(
+		product.last_checked_t
+			? (product.checkers_tags ?? []).filter((checker) => checker !== product.last_checker)
+			: []
+	);
 </script>
 
-{#snippet user(user: string | null)}
+{#snippet user(user: string | null | undefined)}
 	{#if user}
 		<a href={resolve('/users/[user]', { user })} class="break-all underline">
 			{user}
@@ -178,12 +185,9 @@
 				{/if}
 			</div>
 			<div class="stat-desc">
-				{#if product.checkers_tags && product.checkers_tags.length > 0}
-					{const last_checker = $derived(product.checkers_tags[0])}
+				{#if product.last_checked_t}
 					{$_('product.datasources.user')}
-					<a href={resolve('/users/[user]', { user: last_checker })} class="underline">
-						{last_checker ?? $_('product.datasources.unknown')}
-					</a>
+					{@render user(product.last_checker)}
 				{:else}
 					{$_('product.datasources.check_be_first')}
 				{/if}
@@ -232,12 +236,12 @@
 	{/if}
 
 	<!-- Checkers -->
-	{#if product.checkers_tags && product.checkers_tags.length > 1}
+	{#if otherCheckers.length > 0}
 		<p class="mt-2 text-sm">
 			<span class="text-gray-600 dark:text-gray-300">
 				{$_('product.datasources.also_checked_by')}
 			</span>
-			{#each product.checkers_tags.slice(1) as checker, i (i)}
+			{#each otherCheckers as checker, i (i)}
 				{#if i > 0},
 				{/if}
 				{@render user(checker)}
