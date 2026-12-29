@@ -380,7 +380,8 @@
 
 	let selectingImageModal: PhotoSelectDialog | undefined = $state();
 	let selectingImageSection: string | undefined = $state();
-	let isSelectingImage = $state(false);
+	// Sections whose selection is still being saved, whichever section the picker is open for
+	let savingSections = new SvelteSet<string>();
 
 	function openImageSelection(section: string) {
 		console.debug(`Opening image selection for section: ${section}`);
@@ -389,20 +390,17 @@
 	}
 
 	async function onImageSelection(image: ProductImage) {
-		if (!selectingImageSection) {
+		const section = selectingImageSection;
+		if (!section) {
 			console.error('No section selected for image selection');
 			return;
 		}
 
 		// Set loading state
-		isSelectingImage = true;
+		savingSections.add(section);
 
 		try {
-			const selectionData = createSimpleImageSelection(
-				selectingImageSection,
-				activeLanguageCode,
-				image.imgid
-			);
+			const selectionData = createSimpleImageSelection(section, activeLanguageCode, image.imgid);
 
 			await selectAndCropImagesV3(fetch, product.code, selectionData);
 			await refreshAll();
@@ -411,7 +409,7 @@
 			console.error('Error selecting image:', error);
 			toast.error($_('product.edit.images.toast.select_error'));
 		} finally {
-			isSelectingImage = false;
+			savingSections.delete(section);
 		}
 	}
 </script>
@@ -449,7 +447,7 @@
 						onImageEdit={openEditModal}
 						onImageUploaded={handleImageUploaded}
 						onSelectImage={() => openImageSelection(photoType.id)}
-						isSelectingImage={isSelectingImage && selectingImageSection === photoType.id}
+						isSelectingImage={savingSections.has(photoType.id)}
 					/>
 				{/each}
 
