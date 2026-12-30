@@ -6,8 +6,13 @@
 	import { personalizeSearchResults, type ProductWithAttributes } from '#lib/productScoring.js';
 	import { personalizedSearch, type UserPreference } from '#lib/stores/preferencesStore.js';
 	import { loadDefaultPreferences } from '#lib/defaultPreferences.js';
+	import { preferences } from '#lib/settings.js';
+	import { getPermissionsCtx } from '#lib/stores/user.js';
+	import { canUseBulkActions } from '#lib/bulkActions.js';
 
 	import WcProductCard from './WcProductCard.svelte';
+	import BulkActionsBar from './bulk/BulkActionsBar.svelte';
+	import BulkSelectCheckbox from './bulk/BulkSelectCheckbox.svelte';
 
 	type AnyProduct = Product | ProductReduced;
 
@@ -22,6 +27,9 @@
 		sortByScore?: boolean;
 	};
 	let { products, attributes, sortByScore }: Props = $props();
+
+	const permissions = getPermissionsCtx();
+	const bulkEnabled = $derived(canUseBulkActions(permissions, $preferences));
 
 	const UNKNOWN_SCORE_DATA: ScoreData = {
 		score: 0,
@@ -67,8 +75,29 @@
 	});
 </script>
 
-<div class="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-2 xl:grid-cols-3">
-	{#each sortedProducts as { product, scoreData } (product.code)}
-		<WcProductCard {product} personalScore={sortByScore ? scoreData : undefined} />
-	{/each}
+<!-- One element, so that the toolbar stays above the grid whatever the parent's layout is -->
+<div class={bulkEnabled ? 'w-full' : 'contents'}>
+	{#if bulkEnabled}
+		<div class="mb-4">
+			<BulkActionsBar
+				products={sortedProducts.map(({ product }) => ({
+					code: product.code,
+					name: product.product_name
+				}))}
+			/>
+		</div>
+	{/if}
+
+	<div class="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-2 xl:grid-cols-3">
+		{#each sortedProducts as { product, scoreData } (product.code)}
+			{#if bulkEnabled}
+				<div class="relative">
+					<WcProductCard {product} personalScore={sortByScore ? scoreData : undefined} />
+					<BulkSelectCheckbox code={product.code} name={product.product_name} />
+				</div>
+			{:else}
+				<WcProductCard {product} personalScore={sortByScore ? scoreData : undefined} />
+			{/if}
+		{/each}
+	</div>
 </div>

@@ -47,6 +47,11 @@
 	import ChartBuilder from './ChartBuilder.svelte';
 	import { sameExceptCharts } from '#lib/search/chart-fields.js';
 	import WcProductCard from '#lib/ui/WcProductCard.svelte';
+	import BulkActionsBar from '#lib/ui/bulk/BulkActionsBar.svelte';
+	import BulkSelectCheckbox from '#lib/ui/bulk/BulkSelectCheckbox.svelte';
+	import { canUseBulkActions } from '#lib/bulkActions.js';
+	import { bulkSelection } from '#lib/stores/bulkSelectionStore.js';
+	import { getPermissionsCtx } from '#lib/stores/user.js';
 	import type { SearchResult } from '#lib/api/search.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { exportSearchResultsCsv } from '#lib/utils/searchCsvExport.js';
@@ -88,6 +93,9 @@
 	});
 
 	let visibleProducts = $derived(sortedProducts.filter(({ product }) => product.code != null));
+
+	const permissions = getPermissionsCtx();
+	const bulkEnabled = $derived(canUseBulkActions(permissions, $preferences));
 
 	// State for showing/hiding graphs
 	let showGraphs = $state(false);
@@ -591,6 +599,22 @@
 
 		<div class="divider my-1 lg:hidden"></div>
 
+		{#snippet bulkToolbar(shown: typeof visibleProducts)}
+			<div class="mb-4 max-md:me-4">
+				<BulkActionsBar
+					products={shown.map(({ product }) => ({
+						code: product.code,
+						name: product.product_name
+					}))}
+				/>
+			</div>
+		{/snippet}
+
+		<!-- Without results on screen, keep an earlier selection visible so it can be copied or cleared -->
+		{#if bulkEnabled && $bulkSelection.length > 0 && (isNavigatingToSearch || searchResult.count === 0)}
+			{@render bulkToolbar([])}
+		{/if}
+
 		{#if isNavigatingToSearch}
 			<!-- Product Card Skeleton Loading State during API Call -->
 			<div class="my-6 max-md:me-4">
@@ -650,6 +674,10 @@
 				</div>
 			</div>
 
+			{#if bulkEnabled}
+				{@render bulkToolbar(visibleProducts)}
+			{/if}
+
 			<div class="max-md:me-4">
 				<div
 					class={[
@@ -670,6 +698,9 @@
 								product={data.productCardsByCode[product.code] ?? product}
 								personalScore={$personalizedSearch.classifyProductsEnabled ? scoreData : undefined}
 							/>
+							{#if bulkEnabled}
+								<BulkSelectCheckbox code={product.code} name={product.product_name} />
+							{/if}
 						</div>
 					{/each}
 				</div>

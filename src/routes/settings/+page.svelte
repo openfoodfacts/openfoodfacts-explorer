@@ -174,6 +174,25 @@
 									})}
 								</p>
 							</div>
+
+							<div class="form-control">
+								<label class="label cursor-pointer">
+									<span class="label-text font-semibold">
+										{$_('settings.bulk_actions', { default: 'Bulk actions' })}
+									</span>
+									<input
+										id="bulk-actions-toggle"
+										type="checkbox"
+										class="toggle toggle-primary"
+										bind:checked={$preferences.bulkActions}
+									/>
+								</label>
+								<p class="mt-1 text-xs text-base-content/70">
+									{$_('settings.bulk_actions_help', {
+										default: 'Select several products in product lists and copy their barcodes.'
+									})}
+								</p>
+							</div>
 						</div>
 					</div>
 				</div>

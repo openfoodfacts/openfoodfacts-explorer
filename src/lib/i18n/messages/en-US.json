@@ -252,6 +252,8 @@
 		"moderator_mode": "Moderator Mode",
 		"dev_access_denied": "Access Denied",
 		"dev_access_message": "Developer settings are only available to administrators. If you believe you should have access, please contact the administrator.",
+		"bulk_actions": "Bulk actions",
+		"bulk_actions_help": "Select several products in product lists and copy their barcodes.",
 		"search_options": "Search {label}",
 		"no_matching_options": "No matching options"
 	},
@@ -1288,5 +1290,17 @@
 	},
 	"static_iframe": {
 		"load_failed": "Failed to load content."
+	},
+	"bulk": {
+		"toolbar_label": "Bulk actions",
+		"select_product": "Select {productName} ({productCode}) for bulk actions",
+		"select_product_no_name": "Select product {productCode} for bulk actions",
+		"selected_count": "{count, plural, =0 {No product selected} one {# product selected} other {# products selected}}",
+		"select_page": "Select this page",
+		"unselect_page": "Unselect this page",
+		"clear": "Clear selection",
+		"copy_barcodes": "Copy barcodes",
+		"copied": "Copied",
+		"copy_failed": "Copy failed"
 	}
 }
