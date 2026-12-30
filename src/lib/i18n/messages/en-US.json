@@ -172,6 +172,9 @@
 			"open_products_facts": "Open Products Facts"
 		},
 		"tagline": "A collaborative, free and open database of food products",
+		"tagline_beauty": "A collaborative, free and open database of beauty products",
+		"tagline_petfood": "A collaborative, free and open database of pet food products",
+		"tagline_product": "A collaborative, free and open database of consumer products",
 		"tagline_break": "from around the world.",
 		"decorative_alt": "A decorative graphic",
 		"social": {
@@ -1175,10 +1178,19 @@
 			"nutri_score_2014": "Open Food Facts has been computing the Nutri-Score since 2014, long before it appeared on packs in shops."
 		},
 		"title": "Open Food Facts Explorer",
+		"title_beauty": "Open Beauty Facts Explorer",
+		"title_petfood": "Open Pet Food Facts Explorer",
+		"title_product": "Open Products Facts Explorer",
 		"subtitle": "A collaborative, free and open database of food products from around the world. Discover, search, and contribute to food transparency for everyone.",
+		"subtitle_beauty": "A collaborative, free and open database of beauty products from around the world. Discover, search, and contribute to beauty product transparency for everyone.",
+		"subtitle_petfood": "A collaborative, free and open database of pet food products from around the world. Discover, search, and contribute to pet food transparency for everyone.",
+		"subtitle_product": "A collaborative, free and open database of consumer products from around the world. Discover, search, and contribute to product transparency for everyone.",
 		"explore_products": "Explore Products",
 		"explore_products_title": "Explore Products",
 		"explore_products_desc": "Browse millions of food products, see nutrition facts, and make informed choices.",
+		"explore_products_desc_beauty": "Browse beauty products, discover ingredient information, and make informed choices.",
+		"explore_products_desc_petfood": "Browse pet food products, discover product information, and make informed choices.",
+		"explore_products_desc_product": "Browse consumer products, discover product information, and make informed choices.",
 		"explore_products_link": "Start exploring",
 		"discover_project": "Discover the Project",
 		"contribute": "Contribute",
@@ -1186,7 +1198,13 @@
 		"contributors_count": "Contributors",
 		"open_data": "Open Data",
 		"help_improve_title": "Help Improve Open Food Facts",
-		"help_improve_desc": "Help us improve Open Food Facts by editing or answering questions about these products."
+		"help_improve_title_beauty": "Help Improve Open Beauty Facts",
+		"help_improve_title_petfood": "Help Improve Open Pet Food Facts",
+		"help_improve_title_product": "Help Improve Open Products Facts",
+		"help_improve_desc": "Help us improve Open Food Facts by editing or answering questions about these products.",
+		"help_improve_desc_beauty": "Help us improve Open Beauty Facts by editing or answering questions about these products.",
+		"help_improve_desc_petfood": "Help us improve Open Pet Food Facts by editing or answering questions about these products.",
+		"help_improve_desc_product": "Help us improve Open Products Facts by editing or answering questions about these products."
 	},
 	"dashboard": {
 		"products_created": "Products created",
@@ -1219,7 +1237,13 @@
 	},
 	"explore": {
 		"title": "Explore Open Food Facts",
+		"title_beauty": "Explore Open Beauty Facts",
+		"title_petfood": "Explore Open Pet Food Facts",
+		"title_product": "Explore Open Products Facts",
 		"subtitle": "Discover trending products, popular categories, and contribute to food transparency!",
+		"subtitle_beauty": "Discover trending beauty products and contribute to beauty product transparency!",
+		"subtitle_petfood": "Discover trending pet food products and contribute to pet food transparency!",
+		"subtitle_product": "Discover trending consumer products and contribute to product transparency!",
 		"trending_products": "Trending Products",
 		"trending_products_desc": "See what products are being viewed and edited the most right now.",
 		"popular_categories": "Popular Categories",

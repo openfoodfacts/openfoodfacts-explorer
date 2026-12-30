@@ -6,6 +6,10 @@
 	import type { PageProps } from './$types';
 	import WcProductCard from '#lib/ui/WcProductCard.svelte';
 	import { goto } from '#lib/navigation.js';
+	import { getWebsiteCtx } from '#lib/stores/website.js';
+	let websiteCtx = getWebsiteCtx();
+
+	let flavorSuffix = $derived($websiteCtx.flavor === 'food' ? '' : '_' + $websiteCtx.flavor);
 
 	let { data }: PageProps = $props();
 	let searchQuery = $state('');
@@ -16,19 +20,17 @@
 </script>
 
 <Metadata
-	title={$_('explore.title', { default: 'Explore Open Food Facts' })}
-	description={$_('explore.subtitle', {
-		default: 'Discover trending products, popular categories, and contribute to food transparency!'
-	})}
+	title={$_('explore.title' + flavorSuffix)}
+	description={$_('explore.subtitle' + flavorSuffix)}
 />
 
 <section class="flex flex-col items-center justify-center bg-base-100 px-4 py-12">
 	<Logo fetchpriority="high" />
 	<h1 class="mb-2 text-center text-4xl font-bold text-primary drop-shadow-lg sm:text-5xl">
-		{$_('explore.title')}
+		{$_('explore.title' + flavorSuffix)}
 	</h1>
 	<p class="mb-6 max-w-2xl text-center text-lg text-primary">
-		{$_('explore.subtitle')}
+		{$_('explore.subtitle' + flavorSuffix)}
 	</p>
 	<div class="mb-8 flex w-full max-w-xl justify-center">
 		<SearchBar bind:searchQuery onSearch={handleSearch} />

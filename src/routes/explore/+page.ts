@@ -9,6 +9,10 @@ type ExploreSection = {
 };
 
 export const load: PageLoad = async ({ fetch, data }) => {
+	if (data.catalogExplore) {
+		return data.catalogExplore;
+	}
+
 	const api = createSearchApi(fetch);
 
 	// Fetch some popular categories for the Explore landing page.

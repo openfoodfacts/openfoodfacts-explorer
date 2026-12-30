@@ -1,6 +1,9 @@
 import { PUBLIC_QUERY_BASE_URL } from '$app/env/public';
 import { createQueryProductApi } from '#lib/server/query-product-api.js';
 import type { PageServerLoad } from './$types';
+import { getWebsiteFlavorFromParam, WEBSITE_FLAVOR_METADATA } from '#lib/flavor.js';
+
+import { REDUCED_FIELDS, type ProductReduced } from '#lib/api/product.js';
 
 const categories = [
 	'Snacks',
@@ -15,7 +18,72 @@ const categories = [
 	'Sauces'
 ];
 
-export const load: PageServerLoad = async ({ fetch }) => {
+export const load: PageServerLoad = async ({ fetch, url }) => {
+	const flavor = getWebsiteFlavorFromParam(url.searchParams.get('flavor')) ?? 'food';
+
+	if (flavor !== 'food') {
+		const baseUrl = WEBSITE_FLAVOR_METADATA[flavor].apiBaseUrl;
+
+		const apiUrl = new URL('/api/v2/search', baseUrl);
+
+		apiUrl.searchParams.set('page_size', '24');
+		apiUrl.searchParams.set('fields', [...REDUCED_FIELDS, 'scans_n'].join(','));
+		apiUrl.searchParams.set('sort_by', 'unique_scans_n');
+
+		const labels = {
+			beauty: 'Beauty products',
+			petfood: 'Pet food products',
+			product: 'Consumer products'
+		};
+
+		try {
+			const response = await fetch(apiUrl.toString(), {
+				credentials: 'omit',
+				signal: AbortSignal.timeout(10000)
+			});
+
+			if (!response.ok) {
+				throw new Error('Catalog API request failed');
+			}
+
+			const result = await response.json();
+
+			const products = (
+				(result.products ?? []) as (ProductReduced & {
+					scans_n?: number;
+				})[]
+			).filter((product) => typeof product.code === 'string');
+
+			const productCardsByCode = Object.fromEntries(
+				products.map((product) => [product.code, product])
+			);
+
+			return {
+				querySections: null,
+				catalogExplore: {
+					sections: products.length
+						? [
+								{
+									category: labels[flavor],
+									products
+								}
+							]
+						: [],
+					productCardsByCode
+				}
+			};
+		} catch (error) {
+			console.error('Catalog product request failed', error);
+
+			return {
+				querySections: null,
+				catalogExplore: {
+					sections: [],
+					productCardsByCode: {}
+				}
+			};
+		}
+	}
 	if (!PUBLIC_QUERY_BASE_URL) return { querySections: null };
 
 	const api = createQueryProductApi(fetch, PUBLIC_QUERY_BASE_URL);
