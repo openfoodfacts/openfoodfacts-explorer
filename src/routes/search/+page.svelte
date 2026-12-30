@@ -114,14 +114,14 @@
 		if (sortDropdown) sortDropdown.open = false; // Close the dropdown
 
 		const nextSort = SORT_OPTIONS.find((opt) => opt.value === value) || SORT_OPTIONS[0];
-		const newUrl = new URL(page.url.href);
+		const newUrl = getSearchUrl();
 		newUrl.searchParams.set('sort_by', nextSort.value);
 		window.scrollTo(0, 0);
 		goto(newUrl.toString(), { reset: false });
 	}
 
 	function getSearchPageUrl(nextPage: number) {
-		const params = new SvelteURLSearchParams(page.url.search);
+		const params = new SvelteURLSearchParams(getSearchUrl().search);
 		params.set('page', nextPage.toString());
 		return `${resolve('search')}?${params}`;
 	}
@@ -148,7 +148,7 @@
 		return count;
 	});
 
-	let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+	let debounceTimer = $state.raw<ReturnType<typeof setTimeout> | null>(null);
 
 	function clearPendingTimer() {
 		if (debounceTimer) {
@@ -169,6 +169,17 @@
 		clearPendingTimer();
 	});
 
+	function getFacetUrl(facets: FacetsSelection) {
+		const url = new URL(page.url.href);
+		url.searchParams.set('q', toLuceneString(extractQuery(data.query), facets));
+		url.searchParams.set('page', '1');
+		return url;
+	}
+
+	function getSearchUrl() {
+		return debounceTimer !== null ? getFacetUrl(localFacets) : new URL(page.url.href);
+	}
+
 	function updateFacets(nextFacets: FacetsSelection, immediate: boolean = false) {
 		// Update local state immediately so UI (chips, badges, buttons) changes in 0ms
 		localFacets = nextFacets;
@@ -176,11 +187,14 @@
 		clearPendingTimer();
 
 		const applyNavigation = () => {
-			const mainQuery = extractQuery(data.query);
-			const newQuery = toLuceneString(mainQuery, nextFacets);
-			const newUrl = new URL(page.url.href);
-			newUrl.searchParams.set('q', newQuery);
-			newUrl.searchParams.set('page', '1');
+			debounceTimer = null;
+			const newUrl = getFacetUrl(nextFacets);
+			// A sort started before this filter may still be loading.
+			const target = navigating.to?.url;
+			if (target?.pathname === page.url.pathname && target.searchParams.get('q') === data.query) {
+				const sort = target.searchParams.get('sort_by');
+				if (sort) newUrl.searchParams.set('sort_by', sort);
+			}
 
 			if (newUrl.toString() !== page.url.toString()) {
 				goto(newUrl.toString(), { reset: false, replace: true });
