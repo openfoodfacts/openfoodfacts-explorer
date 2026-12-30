@@ -24,9 +24,13 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install actions-lock extension
-        run: gh extension install github/gh-actions-lock
+        run: gh extension install github/gh-actions-lock --pin v0.5.1
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - name: Verify workflow dependencies
         run: gh actions-lock --verify

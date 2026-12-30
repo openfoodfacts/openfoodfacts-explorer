@@ -1,0 +1,3653 @@
+{
+	"code": "3017620422003",
+	"errors": [],
+	"product": {
+		"_id": "3017620422003",
+		"_keywords": [
+			"and",
+			"based",
+			"breakfast",
+			"chocolate",
+			"cocoa",
+			"confectionary",
+			"dessert",
+			"ferrero",
+			"fr-pate",
+			"gluten",
+			"hazelnut",
+			"no",
+			"nutella",
+			"spread",
+			"sweet",
+			"tartiner",
+			"triman",
+			"vegetarian"
+		],
+		"abbreviated_product_name": "Nutella t.400",
+		"abbreviated_product_name_fr": "Nutella t.400",
+		"abbreviated_product_name_fr_imported": "Nutella t.400",
+		"added_countries_tags": [],
+		"additives_n": 0,
+		"additives_original_tags": [],
+		"additives_tags": [],
+		"allergens": "milk, nuts, soybeans",
+		"allergens_from_user": "(fr) en:milk,en:nuts,en:soybeans",
+		"allergens_hierarchy": ["en:milk", "en:nuts", "en:soybeans"],
+		"allergens_lc": "en",
+		"allergens_tags": ["en:milk", "en:nuts", "en:soybeans"],
+		"amino_acids_prev_tags": [],
+		"amino_acids_tags": [],
+		"brands": "Ferrero, Nutella",
+		"brands_tags": ["ferrero", "nutella"],
+		"brands_tags_en": ["Ferrero", "Nutella"],
+		"carbon_footprint_percent_of_known_ingredients": 13,
+		"categories": "Desserts, Cocoa and hazelnuts spreads, Confectionary based spreads",
+		"categories_hierarchy": [
+			"en:breakfasts",
+			"en:desserts",
+			"en:spreads",
+			"en:sweet-spreads",
+			"fr:pates-a-tartiner",
+			"en:chocolate-spreads",
+			"en:hazelnut-spreads",
+			"en:cocoa-and-hazelnuts-spreads",
+			"en:confectionary-based-spreads"
+		],
+		"categories_lc": "en",
+		"categories_properties": {
+			"agribalyse_food_code:en": "31032",
+			"agribalyse_proxy_food_code:en": "31032",
+			"ciqual_food_code:en": "31032"
+		},
+		"categories_properties_tags": [
+			"all-products",
+			"categories-known",
+			"agribalyse-food-code-31032",
+			"agribalyse-food-code-known",
+			"agribalyse-proxy-food-code-31032",
+			"agribalyse-proxy-food-code-known",
+			"ciqual-food-code-31032",
+			"ciqual-food-code-known",
+			"agribalyse-known",
+			"agribalyse-31032"
+		],
+		"categories_tags": [
+			"en:breakfasts",
+			"en:desserts",
+			"en:spreads",
+			"en:sweet-spreads",
+			"fr:pates-a-tartiner",
+			"en:chocolate-spreads",
+			"en:hazelnut-spreads",
+			"en:cocoa-and-hazelnuts-spreads",
+			"en:confectionary-based-spreads"
+		],
+		"categories_tags_en": [
+			"Breakfasts",
+			"Desserts",
+			"Spreads",
+			"Sweet spreads",
+			"fr:Pâtes à tartiner",
+			"Chocolate spreads",
+			"Hazelnut spreads",
+			"Cocoa and hazelnuts spreads",
+			"Confectionary based spreads"
+		],
+		"category_properties": {
+			"ciqual_food_name:en": "Chocolate spread with hazelnuts"
+		},
+		"checked": "on",
+		"ciqual_food_name_tags": ["chocolate-spread-with-hazelnuts"],
+		"cities_tags": [],
+		"code": "3017620422003",
+		"codes_tags": [
+			"code-13",
+			"3017620422xxx",
+			"301762042xxxx",
+			"30176204xxxxx",
+			"3017620xxxxxx",
+			"301762xxxxxxx",
+			"30176xxxxxxxx",
+			"3017xxxxxxxxx",
+			"301xxxxxxxxxx",
+			"30xxxxxxxxxxx",
+			"3xxxxxxxxxxxx"
+		],
+		"compared_to_category": "en:confectionary-based-spreads",
+		"complete": 0,
+		"completeness": 0.9,
+		"conservation_conditions": "A conserver au sec et à l'abri de la chaleur. Ne pas mettre au réfrigérateur.",
+		"conservation_conditions_fr": "A conserver au sec et à l'abri de la chaleur. Ne pas mettre au réfrigérateur.",
+		"conservation_conditions_fr_imported": "A conserver au sec et à l'abri de la chaleur. Ne pas mettre au réfrigérateur.",
+		"countries": "Belgium, France, Germany, Luxembourg",
+		"countries_hierarchy": ["en:belgium", "en:france", "en:germany", "en:luxembourg"],
+		"countries_lc": "en",
+		"countries_tags": ["en:belgium", "en:france", "en:germany", "en:luxembourg"],
+		"countries_tags_en": ["Belgium", "France", "Germany", "Luxembourg"],
+		"customer_service": "FERRERO FRANCE COMMERCIALE - Service Consommateurs, CS 90058 - 76136 MONT SAINT AIGNAN Cedex",
+		"customer_service_fr": "FERRERO FRANCE COMMERCIALE - Service Consommateurs, CS 90058 - 76136 MONT SAINT AIGNAN Cedex",
+		"customer_service_fr_imported": "FERRERO FRANCE COMMERCIALE - Service Consommateurs, CS 90058 - 76136 MONT SAINT AIGNAN Cedex",
+		"data_quality_completeness_tags": [
+			"en:photo-and-data-checked-by-an-experienced-contributor",
+			"en:ingredients-ab-photo-to-be-selected",
+			"en:ingredients-ab-completed",
+			"en:ingredients-completed-at-least-for-one-language",
+			"en:ingredients-ar-photo-to-be-selected",
+			"en:ingredients-ar-completed",
+			"en:ingredients-ch-photo-to-be-selected",
+			"en:ingredients-ch-to-be-completed",
+			"en:ingredients-de-photo-selected",
+			"en:ingredients-de-completed",
+			"en:ingredients-en-photo-selected",
+			"en:ingredients-en-completed",
+			"en:ingredients-es-photo-selected",
+			"en:ingredients-es-completed",
+			"en:ingredients-fr-photo-to-be-selected",
+			"en:ingredients-fr-completed",
+			"en:ingredients-hi-photo-to-be-selected",
+			"en:ingredients-hi-completed",
+			"en:ingredients-it-photo-to-be-selected",
+			"en:ingredients-it-completed",
+			"en:ingredients-nl-photo-selected",
+			"en:ingredients-nl-completed",
+			"en:ingredients-or-photo-to-be-selected",
+			"en:ingredients-or-completed",
+			"en:ingredients-ro-photo-to-be-selected",
+			"en:ingredients-ro-to-be-completed",
+			"en:nutrition-photo-selected",
+			"en:categories-completed",
+			"en:nutrition-completed",
+			"en:packaging-photo-selected",
+			"en:packagings-completed",
+			"en:front-photo-selected",
+			"en:product-name-completed",
+			"en:quantity-completed",
+			"en:brands-completed",
+			"en:expiration-date-completed"
+		],
+		"data_quality_dimensions": {
+			"accuracy": {
+				"overall": "1.00"
+			},
+			"completeness": {
+				"general_information": "1.00",
+				"ingredients": "0.58",
+				"nutrition": "1.00",
+				"overall": "0.71",
+				"packaging": "1.00"
+			}
+		},
+		"data_sources": "Database - FoodRepo / openfood.ch, Databases, Producer - Ferrero, Producers, App - yuka, Apps, Producer - ferrero-france-commerciale, Database - Equadis, Database - GDSN, App - InFood, App - Open Food Facts, App - halal-healthy, App - smoothie-openfoodfacts, App - examplecodefromscanner, App - intolerapp, App - macrofactor, App - yato, App - caloriecounterapp, App - deal-hunter, App - wailsalutem, App - shopidoo, App - calorietracker, App - Speisekammer, App - lebensmittel-lupe",
+		"data_sources_imported": "Database - Equadis, Database - GDSN, Databases, Producers, Producer - ferrero-france-commerciale, Producers, Producer - ferrero-france-commerciale",
+		"data_sources_tags": [
+			"database-foodrepo-openfood-ch",
+			"databases",
+			"producer-ferrero",
+			"producers",
+			"app-yuka",
+			"apps",
+			"producer-ferrero-france-commerciale",
+			"database-equadis",
+			"database-gdsn",
+			"app-infood",
+			"app-open-food-facts",
+			"app-halal-healthy",
+			"app-smoothie-openfoodfacts",
+			"app-examplecodefromscanner",
+			"app-intolerapp",
+			"app-macrofactor",
+			"app-yato",
+			"app-caloriecounterapp",
+			"app-deal-hunter",
+			"app-wailsalutem",
+			"app-shopidoo",
+			"app-calorietracker",
+			"app-speisekammer",
+			"app-lebensmittel-lupe"
+		],
+		"debug_param_sorted_langs": [
+			"en",
+			"ab",
+			"ar",
+			"ch",
+			"de",
+			"es",
+			"fr",
+			"hi",
+			"it",
+			"nl",
+			"or",
+			"ro"
+		],
+		"debug_tags": ["43"],
+		"ecoscore_grade": "f",
+		"ecoscore_score": 12,
+		"ecoscore_tags": ["f"],
+		"emb_codes": "",
+		"emb_codes_20141016": "",
+		"emb_codes_hierarchy": [],
+		"emb_codes_lc": "en",
+		"emb_codes_orig": "",
+		"emb_codes_tags": [],
+		"entry_dates_tags": ["2016-03-11", "2016-03", "2016"],
+		"environment_impact_level": "",
+		"environment_impact_level_tags": [],
+		"environmental_impact": {
+			"ecobalyse_input": {
+				"distribution": "ambient",
+				"ingredients": [
+					{
+						"ecobalyse_name": "Sucre de betterave par défaut -2025-",
+						"id": "5fc8032f-ca1c-4497-844b-f9213075eab3",
+						"mass": 305.88,
+						"name": "sugar"
+					},
+					{
+						"ecobalyse_name": "Huile de palme -raffinée- par défaut -2025-",
+						"id": "45658c32-66d9-4305-a34b-21d6a4cef89c",
+						"mass": 94.12,
+						"name": "palm oil"
+					}
+				],
+				"ingredients_coverage_percent": 100,
+				"ingredients_total_mass": 400,
+				"packaging": [
+					{
+						"category": "en:spreads",
+						"id": "03596a38-4149-47d7-a89b-2dcb257cf58c",
+						"name": "Warm sauces chilled, 150g | Packaging System, N0, All, Plastic pot {FR} U",
+						"name_fr": "Pot en plastique (PP) pour tartinables, réfrigéré - 150g"
+					}
+				],
+				"reference_quantity": 400,
+				"reference_quantity_source": "product_quantity",
+				"reference_quantity_unit": "g"
+			},
+			"ecobalyse_request": {
+				"data": {
+					"components": [
+						{
+							"elements": [
+								{
+									"amount": 0.30588,
+									"material": {
+										"id": "5fc8032f-ca1c-4497-844b-f9213075eab3"
+									},
+									"transforms": []
+								}
+							],
+							"name": "sugar",
+							"quantity": 1
+						},
+						{
+							"elements": [
+								{
+									"amount": 0.09412,
+									"material": {
+										"id": "45658c32-66d9-4305-a34b-21d6a4cef89c"
+									},
+									"transforms": []
+								}
+							],
+							"name": "palm oil",
+							"quantity": 1
+						}
+					],
+					"consumptions": [],
+					"distribution": "29118025-efa0-47bb-94e2-f5ccba31a903",
+					"packagings": [
+						{
+							"amount": 1,
+							"processId": "03596a38-4149-47d7-a89b-2dcb257cf58c"
+						}
+					],
+					"transportOptions": {
+						"cooling": false
+					}
+				},
+				"url": "https://ecobalyse.beta.gouv.fr/api/food2/simulator"
+			},
+			"ecobalyse_response": {
+				"complements": {
+					"hedges": -0.08167,
+					"plotSize": -0.247151
+				},
+				"composition": [
+					{
+						"complements": {
+							"hedges": -0.08167,
+							"plotSize": -0.247151
+						},
+						"mass": 0.30588,
+						"name": "sugar",
+						"score": {
+							"complements": -0.328821,
+							"ecs": 45.1861
+						}
+					},
+					{
+						"complements": {},
+						"mass": 0.09412,
+						"name": "palm oil",
+						"score": {
+							"complements": 0,
+							"ecs": 40.8951
+						}
+					}
+				],
+				"productMass": 0.4,
+				"score": {
+					"complements": -0.328821,
+					"ecs": 157.581
+				},
+				"stages": {
+					"assembly": 0,
+					"distribution": 0.783901,
+					"endOfLife": 0,
+					"materials": 86.4101,
+					"packaging": 6.227,
+					"transform": 0,
+					"transports": 64.4888,
+					"usage": 0
+				}
+			},
+			"ecobalyse_results_t": 1795700599,
+			"ecs_per": "100g",
+			"ecs_per_100g_or_100ml": 39.39525,
+			"ecs_per_product": 157.581
+		},
+		"estimate_ingredients_percent_service": "recipe_estimator_cvxpy",
+		"expiration_date": "12-2024",
+		"food_groups": "en:sweets",
+		"food_groups_tags": ["en:sugary-snacks", "en:sweets"],
+		"forest_footprint_2026": {
+			"grade": "d",
+			"primary_ingredients": {
+				"en:cocoa": {},
+				"en:coffee": {},
+				"en:palm-oil": {
+					"footprint_per_kg": 0.0129415,
+					"grade": "d",
+					"ingredients": [
+						{
+							"equivalence_ingredient": 1,
+							"equivalence_ingredient_category": 1,
+							"footprint_per_kg": 0.0129415,
+							"ingredient_category_id": "en:palm-oil",
+							"ingredient_id": "en:palm-oil-and-fat",
+							"origin_footprint": 0.055,
+							"origin_id": "en:unknown",
+							"percent": 23.53,
+							"primary_ingredient_id": "en:palm-oil",
+							"risk_factor": 1,
+							"transformation_factor": 1
+						}
+					]
+				}
+			},
+			"summary": "with_primary_ingredients",
+			"total_footprint_per_kg": 0.0129415
+		},
+		"fruits-vegetables-nuts_100g_estimate": 0,
+		"generic_name": "Hazelnut And Cocoa Spread",
+		"generic_name_ab": "",
+		"generic_name_ar": "نوتلا",
+		"generic_name_ch": "Sburella",
+		"generic_name_de": "Nuss-Nougat-Creme",
+		"generic_name_en": "Hazelnut And Cocoa Spread",
+		"generic_name_es": "Crema de Avellanas con cacao",
+		"generic_name_fr": "Pâte à tartiner aux noisettes et au cacao",
+		"generic_name_fr_imported": "Pâte à tartiner aux noisettes",
+		"generic_name_hi": "",
+		"generic_name_id": "",
+		"generic_name_it": "Crema spalmabile alla nocciola",
+		"generic_name_nl": "Hazelnootpasta",
+		"generic_name_or": "",
+		"generic_name_pt": "",
+		"generic_name_ro": "",
+		"grades": {},
+		"id": "3017620422003",
+		"image_front_small_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_en.879.200.jpg",
+		"image_front_thumb_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_en.879.100.jpg",
+		"image_front_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_en.879.400.jpg",
+		"image_ingredients_small_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_en.1026.200.jpg",
+		"image_ingredients_thumb_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_en.1026.100.jpg",
+		"image_ingredients_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_en.1026.400.jpg",
+		"image_nutrition_small_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_en.822.200.jpg",
+		"image_nutrition_thumb_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_en.822.100.jpg",
+		"image_nutrition_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_en.822.400.jpg",
+		"image_packaging_small_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/packaging_en.823.200.jpg",
+		"image_packaging_thumb_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/packaging_en.823.100.jpg",
+		"image_packaging_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/packaging_en.823.400.jpg",
+		"image_small_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_en.879.200.jpg",
+		"image_thumb_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_en.879.100.jpg",
+		"image_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_en.879.400.jpg",
+		"ingredients": [
+			{
+				"ciqual_food_code": "31016",
+				"ciqual_proxy_food_code": "31016",
+				"ecobalyse_id": "5fc8032f-ca1c-4497-844b-f9213075eab3",
+				"ecobalyse_name": "Sucre de betterave par défaut -2025-",
+				"id": "en:sugar",
+				"is_in_taxonomy": 1,
+				"percent_estimate": 76.47,
+				"quantity_estimate": 76.47,
+				"text": "sugar",
+				"vegan": "maybe",
+				"vegetarian": "yes"
+			},
+			{
+				"ciqual_food_code": "16129",
+				"ecobalyse_proxy_id": "45658c32-66d9-4305-a34b-21d6a4cef89c",
+				"ecobalyse_proxy_name": "Huile de palme -raffinée- par défaut -2025-",
+				"from_palm_oil": "yes",
+				"id": "en:palm-oil",
+				"is_in_taxonomy": 1,
+				"percent_estimate": 23.53,
+				"quantity_estimate": 23.53,
+				"text": "palm oil",
+				"vegan": "yes",
+				"vegetarian": "yes"
+			}
+		],
+		"ingredients_analysis": {
+			"en:maybe-vegan": ["en:sugar"],
+			"en:palm-oil": ["en:palm-oil"]
+		},
+		"ingredients_analysis_tags": ["en:palm-oil", "en:maybe-vegan", "en:vegetarian"],
+		"ingredients_debug": [
+			"Sucre",
+			",",
+			null,
+			null,
+			null,
+			" huile de palme",
+			",",
+			null,
+			null,
+			null,
+			" noisettes 13%",
+			",",
+			null,
+			null,
+			null,
+			" cacao maigre 7",
+			",",
+			null,
+			null,
+			null,
+			"4%",
+			",",
+			null,
+			null,
+			null,
+			" lait écrémé en poudre 6",
+			",",
+			null,
+			null,
+			null,
+			"6%",
+			",",
+			null,
+			null,
+			null,
+			" lactoserum en poudre",
+			",",
+			null,
+			null,
+			null,
+			" émulsifiants ",
+			":",
+			":",
+			null,
+			null,
+			"  lécithines ",
+			"[",
+			"[",
+			null,
+			null,
+			"soja]",
+			",",
+			null,
+			null,
+			null,
+			" vanilline."
+		],
+		"ingredients_from_or_that_may_be_from_palm_oil_n": 1,
+		"ingredients_from_palm_oil_n": 1,
+		"ingredients_from_palm_oil_tags": ["huile-de-palme"],
+		"ingredients_hierarchy": [
+			"en:sugar",
+			"en:disaccharide",
+			"en:added-sugar",
+			"en:palm-oil",
+			"en:palm-oil-and-fat",
+			"en:vegetable-oil-and-fat",
+			"en:oil-and-fat"
+		],
+		"ingredients_ids_debug": [
+			"sucre",
+			"huile-de-palme",
+			"noisettes-13",
+			"cacao-maigre-7",
+			"4",
+			"lait-ecreme-en-poudre-6",
+			"6",
+			"lactoserum-en-poudre",
+			"emulsifiants",
+			"lecithines",
+			"soja",
+			"vanilline"
+		],
+		"ingredients_lc": "en",
+		"ingredients_n": 2,
+		"ingredients_n_tags": ["2", "1-10"],
+		"ingredients_non_nutritive_sweeteners_n": 0,
+		"ingredients_original_tags": ["en:sugar", "en:palm-oil"],
+		"ingredients_sweeteners_n": 0,
+		"ingredients_tags": [
+			"en:sugar",
+			"en:disaccharide",
+			"en:added-sugar",
+			"en:palm-oil",
+			"en:palm-oil-and-fat",
+			"en:vegetable-oil-and-fat",
+			"en:oil-and-fat"
+		],
+		"ingredients_text": "sugar, palm oil",
+		"ingredients_text_ab": "Sucre, huile de palme, NOISETTES 13%, cacao maigre 7,4%, LAIT écrémé en poudre 6,6%, LACTOSERUM en poudre, émulsifiants: lécithines [SOJA), vanilline. Sans gluten.",
+		"ingredients_text_ar": "سكر ، زيت نخيل ، بندق 13٪ ، كاكاو قليل الدهن 7.4٪ ، مسحوق حليب منزوع الدسم 6.6٪ ، مسحوق WHEY ، مستحلبات: ليسيثين (SOYA) ، فانيلين. بدون غلوتين.",
+		"ingredients_text_ch": "",
+		"ingredients_text_de": "Zucker, Palmöl, HASELNÜSSE 13 %, MAGERMILCHPULVER 8,7 %, fettarmer Kakao, Emulgator Lecithine (Soja), Vanillin",
+		"ingredients_text_debug": "Sucre, huile de palme, noisettes 13%, cacao maigre 7,4%, lait écrémé en poudre 6,6%, lactoserum en poudre, émulsifiants :  lécithines [soja], vanilline.",
+		"ingredients_text_en": "sugar, palm oil",
+		"ingredients_text_en_ocr_1642445989": "ingredients: sugar, palm oil, hazelnuts 13%, lean cocoa 7.4%, skim milk powder 6.6%, lactoserum powder, emulsifiers: soy lecithins], vanillin, gluten free,",
+		"ingredients_text_en_ocr_1642445989_result": "Sugar, palm oil, hazelnuts 13%, lean cocoa 7.4%, skim milk powder 6.6%, lactoserum powder, emulsifiers: soy lecithins], vanillin, gluten free,",
+		"ingredients_text_en_ocr_1643128902": "ingredients: sugar, palm oil, hazelnuts 13%, lean cocoa 7.4%, skim milk powder 6.6%, lactoserum powder, emulsifiers: lecithins [soy], vanillin, gluten-free,",
+		"ingredients_text_en_ocr_1643128902_result": "Sugar, palm oil, hazelnuts 13%, lean cocoa 7.4%, skim milk powder 6.6%, lactoserum powder, emulsifiers: lecithins [soy], vanillin, gluten-free,",
+		"ingredients_text_es": "AZÚCAR, ACEITE VEGETAL, AVELLANAS (13%), LECHE DESCREMADA EN POLVO (8,7%), CACAO MAGRO EN POLVO7,4%), EMULSIONANTE: LECITINA, SABORIZANTE IDENTICO AL NATURAL: VAINILLINA",
+		"ingredients_text_fr": "Sucre, huile de palme, NOISETTES 13%, cacao maigre 7,4%, LAIT écrémé en poudre 6,6%, LACTOSERUM en poudre, émulsifiants: lécithines [SOJA), vanilline. Sans gluten.",
+		"ingredients_text_fr_imported": "Sucre, huile de palme, NOISETTES 13%, LAIT écrémé en poudre 8,7%, cacao maigre 7,4%, émulsifiants : lécithines [ SOJA ] vanilline",
+		"ingredients_text_fr_ocr_1642445989": "Ingrédients : Sucre, Huile De Palme, Noisettes 13%, Cacao Maigre 7, 4%, Lait Écrémé En Poudre 6, 6%, Lactoserum En Poudre, Émulsifiants : Lécithines Soja], Vanilline, Sans Gluten,",
+		"ingredients_text_fr_ocr_1642445989_result": "Sucre, Huile De Palme, Noisettes 13%, Cacao Maigre 7, 4%, Lait Écrémé En Poudre 6, 6%, Lactoserum En Poudre, Émulsifiants : Lécithines Soja], Vanilline, Sans Gluten,",
+		"ingredients_text_fr_ocr_1643128902": "Ingrédients : sucre, huile de palme, NOISETTES 13%, cacao maigre 7,4%, LAIT écrémé en poudre 6,6%, LACTOSERUM en poudre, émulsifiants : lécithines [SOJA], vanilline, Sans gluten,",
+		"ingredients_text_fr_ocr_1643128902_result": "Sucre, huile de palme, NOISETTES 13%, cacao maigre 7,4%, LAIT écrémé en poudre 6,6%, LACTOSERUM en poudre, émulsifiants : lécithines [SOJA], vanilline, Sans gluten,",
+		"ingredients_text_hi": "Sucre, huile de palme, NOISETTES 13%, cacao maigre 7,4%, LAIT écrémé en poudre 6,6%, LACTOSERUM en poudre, émulsifiants: lécithines [SOJA), vanilline. Sans gluten.",
+		"ingredients_text_id": "",
+		"ingredients_text_it": "Zucchero, olio di palma, nocciole 13%, latte scremato in polvere 8,7%, cacao magro 7,4%, emulsionanti: lecitina di soia, vanillina",
+		"ingredients_text_nl": "Suiker, palmolie, HAZELNOTEN 13%, magere cacao 7,4%, magere MELKPOEDER 6,6%, WEI - moye POEDER, emulgatoren: lecithinen [SOJA], vanilline.",
+		"ingredients_text_or": "Sucre, huile de palme, NOISETTES 13%, cacao maigre 7,4%, LAIT écrémé en poudre 6,6%, LACTOSERUM en poudre, émulsifiants: lécithines [SOJA), vanilline. Sans gluten.",
+		"ingredients_text_pt": "",
+		"ingredients_text_ro": "",
+		"ingredients_text_with_allergens": "sugar, palm oil",
+		"ingredients_text_with_allergens_ab": "Sucre, huile de palme, NOISETTES 13%, cacao maigre 7,4%, LAIT écrémé en poudre 6,6%, LACTOSERUM en poudre, émulsifiants: lécithines [<span class=\"allergen\">SOJA</span>), vanilline. Sans gluten.",
+		"ingredients_text_with_allergens_ar": "سكر ، زيت نخيل ، بندق 13٪ ، كاكاو قليل الدهن 7.4٪ ، مسحوق حليب منزوع الدسم 6.6٪ ، مسحوق WHEY ، مستحلبات: ليسيثين (<span class=\"allergen\">SOYA</span>) ، فانيلين. بدون غلوتين.",
+		"ingredients_text_with_allergens_ch": "",
+		"ingredients_text_with_allergens_de": "Zucker, Palmöl, <span class=\"allergen\">HASELNÜSSE</span> 13 %, <span class=\"allergen\">MAGERMILCHPULVER</span> </span>8,7 %, fettarmer Kakao, Emulgator Lecithine (<span class=\"allergen\">Soja</span>), Vanillin",
+		"ingredients_text_with_allergens_en": "sugar, palm oil",
+		"ingredients_text_with_allergens_es": "AZÚCAR, ACEITE VEGETAL, <span class=\"allergen\">AVELLANAS</span> (13%), LECHE DESCREMADA EN POLVO (8,7%), CACAO MAGRO EN POLVO7,4%), EMULSIONANTE: LECITINA, SABORIZANTE IDENTICO AL NATURAL: VAINILLINA",
+		"ingredients_text_with_allergens_fr": "Sucre, huile de palme, <span class=\"allergen\">NOISETTES</span> </span>13%, cacao maigre 7,4%, <span class=\"allergen\">LAIT</span> </span>écrémé en poudre 6,6%, <span class=\"allergen\">LACTOSERUM</span> </span>en poudre, émulsifiants: lécithines [<span class=\"allergen\">SOJA</span>), vanilline. Sans gluten.",
+		"ingredients_text_with_allergens_hi": "Sucre, huile de palme, NOISETTES 13%, cacao maigre 7,4%, LAIT écrémé en poudre 6,6%, LACTOSERUM en poudre, émulsifiants: lécithines [<span class=\"allergen\">SOJA</span>), vanilline. Sans gluten.",
+		"ingredients_text_with_allergens_it": "Zucchero, olio di palma, <span class=\"allergen\">nocciole</span> 13%, latte scremato in polvere 8,7%, cacao magro 7,4%, emulsionanti: lecitina di soia, vanillina",
+		"ingredients_text_with_allergens_nl": "Suiker, palmolie, <span class=\"allergen\">HAZELNOTEN</span> </span>13%, magere cacao 7,4%, magere <span class=\"allergen\">MELKPOEDER</span> </span>6,6%, WEI - moye POEDER, emulgatoren: lecithinen [<span class=\"allergen\">SOJA</span>], vanilline.",
+		"ingredients_text_with_allergens_or": "Sucre, huile de palme, NOISETTES 13%, cacao maigre 7,4%, LAIT écrémé en poudre 6,6%, LACTOSERUM en poudre, émulsifiants: lécithines [<span class=\"allergen\">SOJA</span>), vanilline. Sans gluten.",
+		"ingredients_text_with_allergens_ro": "",
+		"ingredients_that_may_be_from_palm_oil_n": 0,
+		"ingredients_that_may_be_from_palm_oil_tags": [],
+		"ingredients_with_specified_percent_n": 0,
+		"ingredients_with_specified_percent_sum": 0,
+		"ingredients_with_unspecified_percent_n": 2,
+		"ingredients_with_unspecified_percent_sum": 100,
+		"ingredients_without_ciqual_codes": [],
+		"ingredients_without_ciqual_codes_n": 0,
+		"ingredients_without_ecobalyse_ids": [],
+		"ingredients_without_ecobalyse_ids_n": 0,
+		"interface_version_created": "20120622",
+		"interface_version_modified": "20150316.jqm2",
+		"knowledge_panels": {
+			"carbon_footprint": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                    <p>The carbon emission figure comes from ADEME's Agribalyse database, for the category: \n                    <a href=\"https://agribalyse.ademe.fr/app/aliments/31032\">Chocolate spread with hazelnuts</a>\n                    (Source: ADEME Agribalyse Database)\n                    </p>\n                    ",
+							"type": "summary"
+						}
+					},
+					{
+						"element_type": "table",
+						"table_element": {
+							"columns": [
+								{
+									"text": "Stage",
+									"type": "text"
+								},
+								{
+									"text": "Impact",
+									"type": "percent"
+								}
+							],
+							"id": "environmental_score_carbon_impact_by_stages_table",
+							"rows": [
+								{
+									"id": "agriculture",
+									"values": [
+										{
+											"icon_url": "https://static.openfoodfacts.org/images/icons/dist/agriculture.svg",
+											"text": "Agriculture"
+										},
+										{
+											"percent": 88.364434687157,
+											"text": "88.4 %"
+										}
+									]
+								},
+								{
+									"id": "processing",
+									"values": [
+										{
+											"icon_url": "https://static.openfoodfacts.org/images/icons/dist/processing.svg",
+											"text": "Processing"
+										},
+										{
+											"percent": 2.86498353457739,
+											"text": "2.9 %"
+										}
+									]
+								},
+								{
+									"id": "packaging",
+									"values": [
+										{
+											"icon_url": "https://static.openfoodfacts.org/images/icons/dist/packaging.svg",
+											"text": "Packaging"
+										},
+										{
+											"percent": 5.37870472008782,
+											"text": "5.4 %"
+										}
+									]
+								},
+								{
+									"id": "transportation",
+									"values": [
+										{
+											"icon_url": "https://static.openfoodfacts.org/images/icons/dist/transportation.svg",
+											"text": "Transportation"
+										},
+										{
+											"percent": 3.23819978046103,
+											"text": "3.2 %"
+										}
+									]
+								},
+								{
+									"id": "distribution",
+									"values": [
+										{
+											"icon_url": "https://static.openfoodfacts.org/images/icons/dist/distribution.svg",
+											"text": "Distribution"
+										},
+										{
+											"percent": 0.229418221734358,
+											"text": "0.2 %"
+										}
+									]
+								},
+								{
+									"id": "consumption",
+									"values": [
+										{
+											"icon_url": "https://static.openfoodfacts.org/images/icons/dist/consumption.svg",
+											"text": "Consumption"
+										},
+										{
+											"percent": 0,
+											"text": "0.0 %"
+										}
+									]
+								}
+							],
+							"table_type": "percents",
+							"title": "Details of the impacts by stages of the life cycle"
+						}
+					}
+				],
+				"evaluation": "bad",
+				"expanded": false,
+				"level": "info",
+				"title_element": {
+					"icon_color_from_evaluation": true,
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/car.svg",
+					"subtitle": "911 g CO₂e per 100g of product",
+					"title": "Equal to driving 4.7 km in a petrol car"
+				},
+				"topics": ["environment"]
+			},
+			"conservation_conditions": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "A conserver au sec et à l'abri de la chaleur. Ne pas mettre au réfrigérateur."
+						}
+					}
+				],
+				"evaluation": "neutral",
+				"expand_for": "large",
+				"level": "info",
+				"title_element": {
+					"title": "Conservation conditions"
+				},
+				"topics": ["product"]
+			},
+			"customer_service": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "FERRERO FRANCE COMMERCIALE - Service Consommateurs, CS 90058 - 76136 MONT SAINT AIGNAN Cedex"
+						}
+					}
+				],
+				"evaluation": "neutral",
+				"expand_for": "large",
+				"level": "info",
+				"title_element": {
+					"title": "Customer service"
+				},
+				"topics": ["product"]
+			},
+			"environment_card": {
+				"elements": [
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "environmental_score"
+						}
+					},
+					{
+						"element_type": "panel_group",
+						"panel_group_element": {
+							"panel_ids": ["carbon_footprint"],
+							"title": "Carbon footprint"
+						}
+					},
+					{
+						"element_type": "panel_group",
+						"panel_group_element": {
+							"image": {
+								"alt": "Nutella - Recycling instructions and/or packaging information",
+								"id": "packaging_en",
+								"lc": "en",
+								"sizes": {
+									"100": {
+										"h": 100,
+										"url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/packaging_en.823.100.jpg",
+										"w": 56
+									},
+									"200": {
+										"h": 200,
+										"url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/packaging_en.823.200.jpg",
+										"w": 113
+									},
+									"400": {
+										"h": 400,
+										"url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/packaging_en.823.400.jpg",
+										"w": 225
+									},
+									"full": {
+										"h": 2000,
+										"url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/packaging_en.823.full.jpg",
+										"w": 1125
+									}
+								},
+								"type": "packaging"
+							},
+							"panel_group_id": "packaging",
+							"panel_ids": ["packaging"],
+							"title": "Packaging"
+						}
+					},
+					{
+						"element_type": "panel_group",
+						"panel_group_element": {
+							"panel_ids": ["origins_of_ingredients"],
+							"title": "Transportation"
+						}
+					},
+					{
+						"element_type": "panel_group",
+						"panel_group_element": {
+							"panel_ids": ["threatened_species"],
+							"title": "Threatened species"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "forest_footprint"
+						}
+					}
+				],
+				"expanded": true,
+				"title_element": {
+					"title": "Environment"
+				},
+				"topics": ["environment"],
+				"type": "card"
+			},
+			"environmental_score": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "Select a country in order to include the full impact of transportation.",
+							"type": "warning"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "The <a href=\"https://world.openfoodfacts.org/green-score\">Green-Score</a> is an experimental score that summarizes the environmental impacts of food products."
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                    \n                        The Green-Score was initially developed for France and it is being extended to other European countries. The Green-Score formula is subject to change as it is regularly improved to make it more precise and better suited to each country.\n                                    \n                ",
+							"type": "note"
+						}
+					},
+					{
+						"element_type": "panel_group",
+						"panel_group_element": {
+							"panel_ids": ["environmental_score_agribalyse"],
+							"title": "Life cycle analysis"
+						}
+					},
+					{
+						"element_type": "panel_group",
+						"panel_group_element": {
+							"panel_ids": [
+								"environmental_score_origins_of_ingredients",
+								"environmental_score_threatened_species",
+								"environmental_score_packaging"
+							],
+							"title": "Bonuses and maluses"
+						}
+					},
+					{
+						"element_type": "panel_group",
+						"panel_group_element": {
+							"panel_ids": ["environmental_score_total"],
+							"title": "Green-Score for this product"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n<p>&rarr; <a href=\"https://world.openfoodfacts.org/green-score\">Learn more about the Green-Score</a></p>\n"
+						}
+					}
+				],
+				"level": "info",
+				"title_element": {
+					"grade": "f",
+					"icon_url": "https://static.openfoodfacts.org/images/attributes/dist/green-score-f.svg",
+					"name": "Green-Score",
+					"subtitle": "Very high environmental impact",
+					"title": "Green-Score F",
+					"type": "grade"
+				},
+				"topics": ["environment"]
+			},
+			"environmental_score_adjustments": {
+				"elements": [
+					{
+						"element_type": "panel_group",
+						"panel_group_element": {
+							"panel_ids": [
+								"environmental_score_origins_of_ingredients",
+								"environmental_score_packaging",
+								"environmental_score_production_system",
+								"environmental_score_threatened_species"
+							]
+						}
+					}
+				],
+				"expanded": true,
+				"level": "info",
+				"topics": ["environment"]
+			},
+			"environmental_score_agribalyse": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                    <p>Category: \n                    <a href=\"https://agribalyse.ademe.fr/app/aliments/31032\">Chocolate spread with hazelnuts</a>\n                    </p>\n                    <ul>\n                        <li>\n                            PEF environmental score: 0.70\n                            (the lower the score, the lower the impact)\n                        </li>\n                        <li>\n                            including impact on climate change: 9.11\n                            kg CO2 eq/kg of product\n                        </li>\n                    </ul>\n                    ",
+							"type": "summary"
+						}
+					},
+					{
+						"element_type": "table",
+						"table_element": {
+							"columns": [
+								{
+									"text": "Stage",
+									"type": "text"
+								},
+								{
+									"text": "Impact",
+									"type": "percent"
+								}
+							],
+							"id": "environmental_score_lca_impacts_by_stages_table",
+							"rows": [
+								{
+									"id": "agriculture",
+									"values": [
+										{
+											"icon_url": "https://static.openfoodfacts.org/images/icons/dist/agriculture.svg",
+											"text": "Agriculture"
+										},
+										{
+											"percent": 84.1428571428572,
+											"text": "84.1 %"
+										}
+									]
+								},
+								{
+									"id": "processing",
+									"values": [
+										{
+											"icon_url": "https://static.openfoodfacts.org/images/icons/dist/processing.svg",
+											"text": "Processing"
+										},
+										{
+											"percent": 6.05714285714286,
+											"text": "6.1 %"
+										}
+									]
+								},
+								{
+									"id": "packaging",
+									"values": [
+										{
+											"icon_url": "https://static.openfoodfacts.org/images/icons/dist/packaging.svg",
+											"text": "Packaging"
+										},
+										{
+											"percent": 5.55714285714286,
+											"text": "5.6 %"
+										}
+									]
+								},
+								{
+									"id": "transportation",
+									"values": [
+										{
+											"icon_url": "https://static.openfoodfacts.org/images/icons/dist/transportation.svg",
+											"text": "Transportation"
+										},
+										{
+											"percent": 3.5,
+											"text": "3.5 %"
+										}
+									]
+								},
+								{
+									"id": "distribution",
+									"values": [
+										{
+											"icon_url": "https://static.openfoodfacts.org/images/icons/dist/distribution.svg",
+											"text": "Distribution"
+										},
+										{
+											"percent": 0.7,
+											"text": "0.7 %"
+										}
+									]
+								},
+								{
+									"id": "consumption",
+									"values": [
+										{
+											"icon_url": "https://static.openfoodfacts.org/images/icons/dist/consumption.svg",
+											"text": "Consumption"
+										},
+										{
+											"percent": 0,
+											"text": "0.0 %"
+										}
+									]
+								}
+							],
+							"table_type": "percents",
+							"title": "Details of the impacts by stages of the life cycle"
+						}
+					}
+				],
+				"level": "info",
+				"title_element": {
+					"grade": "d",
+					"icon_color_from_evaluation": true,
+					"icon_size": "small",
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/lca.svg",
+					"subtitle": "Category: Chocolate spread with hazelnuts",
+					"title": "Average impact of products of the same category: D (Score: 42/100)",
+					"type": "grade"
+				},
+				"topics": ["environment"]
+			},
+			"environmental_score_origins_of_ingredients": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                The origins of the ingredients of this product are not indicated.<br><br>\n                If they are indicated on the packaging, you can modify the product sheet and add them.<br><br>\n                If you are the manufacturer of this product, you can send us the information with our <a href=\"https://world.pro.openfoodfacts.org\">free platform for producers</a>.\n                    ",
+							"type": "warning"
+						}
+					}
+				],
+				"evaluation": "unknown",
+				"level": "info",
+				"title_element": {
+					"icon_color_from_evaluation": true,
+					"icon_size": "small",
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/public.svg",
+					"subtitle": "Malus: -5",
+					"title": "Missing origins of ingredients information"
+				},
+				"topics": ["environment"]
+			},
+			"environmental_score_packaging": {
+				"elements": [
+					{
+						"element_type": "table",
+						"table_element": {
+							"columns": [
+								{
+									"text": "Shape",
+									"type": "text"
+								},
+								{
+									"text": "Material",
+									"type": "text"
+								},
+								{
+									"text": "Recycling",
+									"type": "text"
+								},
+								{
+									"text": "Impact",
+									"type": "text"
+								}
+							],
+							"id": "environmental_score_packaging_components",
+							"rows": [
+								{
+									"values": [
+										{
+											"text": "6 Bottle"
+										},
+										{
+											"text": "Plastic"
+										},
+										{
+											"evaluation": "good",
+											"text": "recycle"
+										},
+										{
+											"evaluation": "bad",
+											"text": "High"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"text": "Jar"
+										},
+										{
+											"text": "Unknown"
+										},
+										{
+											"text": ""
+										},
+										{
+											"evaluation": "bad",
+											"text": "High"
+										}
+									]
+								}
+							],
+							"title": "Packaging parts"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                    The information about the packaging of this product is not sufficiently precise (exact shapes and materials of all components of the packaging).\n                    ",
+							"type": "warning"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                For a more precise calculation of the Green-Score, you can edit the product page and add them.\n                <br><br>\n                If you are the manufacturer of this product, you can send us the information with our <a href=\"https://world.pro.openfoodfacts.org\">free platform for producers</a>.\n                    ",
+							"type": "warning"
+						}
+					}
+				],
+				"evaluation": "bad",
+				"level": "info",
+				"title_element": {
+					"icon_color_from_evaluation": true,
+					"icon_size": "small",
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/packaging.svg",
+					"subtitle": "Malus: -15",
+					"title": "Packaging with a high impact"
+				},
+				"topics": ["environment"]
+			},
+			"environmental_score_production_system": {
+				"evaluation": "neutral",
+				"level": "info",
+				"title_element": {
+					"icon_color_from_evaluation": true,
+					"icon_size": "small",
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/agriculture.svg",
+					"title": "No labels with environmental benefits"
+				},
+				"topics": ["environment"]
+			},
+			"environmental_score_threatened_species": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                        <p><strong>Contains palm oil</strong></p> \n                        <p>Tropical forests in Asia, Africa and Latin America are destroyed to create and expand oil palm tree plantations. The deforestation contributes to climate change, and it endangers species such as the orangutan, the pigmy elephant and the Sumatran rhino.</p> \n                        ",
+							"type": "summary"
+						}
+					}
+				],
+				"evaluation": "bad",
+				"level": "info",
+				"title_element": {
+					"icon_color_from_evaluation": true,
+					"icon_size": "small",
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/monkey_unhappy.svg",
+					"subtitle": "Malus: -10",
+					"title": "Ingredients that threatens species"
+				},
+				"topics": ["environment"]
+			},
+			"environmental_score_total": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                Life cycle analysis score: 42<br>\n                Sum of bonuses and maluses:\n                    \n                        -30\n                    <br><br>\n                Final score: 12/100\n                ",
+							"type": "summary"
+						}
+					}
+				],
+				"level": "info",
+				"title_element": {
+					"grade": "f",
+					"icon_url": "https://static.openfoodfacts.org/images/attributes/dist/green-score-f.svg",
+					"subtitle": "Product: Nutella – Ferrero – 400 g e",
+					"title": "Impact for this product: F (Score: 12/100)",
+					"type": "grade"
+				},
+				"topics": ["environment"]
+			},
+			"forest_footprint": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                <p><strong>Forest Footprint</strong></p>\n                <p>The Forest Footprint is a methodology developed by the association <a href=\"https://envol-vert.org/\">Envol Vert</a> to estimate the risk of deforestation related to our consumption.\n                &rarr; <a href=\"https://envol-vert.org/actu/2026/09/lempreinte-foret-sinvite-dans-les-telephones-des-francais/\">More information on the methodology</a></p>\n\n                \n                <p><strong>Forest Footprint grade:</strong> \n                    D\n                </p>\n                <p>Presence of one or more ingredients at risk of deforestation, with high risk given their quantity, origin and/or labels.</p>\n                <p><strong>Total Forest Footprint:</strong> \n                    0.013 \n                    m² per kg of food\n                </p>\n                \n                ",
+							"type": "summary"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                <h3>Palm oil</h3>\n                <p><strong>Primary ingredient grade:</strong> D</p>\n                <p><strong>Primary ingredient:</strong> 0.013 m² per kg of food</p>\n                \n                <p>Palm oil production, concentrated mainly in Indonesia and Malaysia, contributes significantly to deforestation. Borneo has lost more than half of its forests since the 1970s.</p>\n                \n                ",
+							"type": "summary"
+						}
+					},
+					{
+						"element_type": "table",
+						"table_element": {
+							"columns": [
+								{
+									"text": "Ingredient",
+									"type": "text"
+								},
+								{
+									"text": "% in product",
+									"type": "text"
+								},
+								{
+									"text": "Primary ingredient",
+									"type": "text"
+								},
+								{
+									"text": "Processing factor",
+									"type": "text"
+								},
+								{
+									"text": "Origin of the product and/or its ingredients",
+									"type": "text"
+								},
+								{
+									"text": "Forest Footprint for the origin",
+									"type": "text"
+								},
+								{
+									"text": "Label",
+									"type": "text"
+								},
+								{
+									"text": "Deforestation risk",
+									"type": "text"
+								},
+								{
+									"text": "Forest Footprint<br><span style=\"font-weight:normal\">(m² per kg of food)</span>",
+									"type": "text"
+								}
+							],
+							"id": "forest_footprint_2026_en:palm-oil_table",
+							"rows": [
+								{
+									"values": [
+										{
+											"text": "palm oil and fat"
+										},
+										{
+											"text": "23.53 %"
+										},
+										{
+											"text": "palm oil"
+										},
+										{
+											"text": "1.00"
+										},
+										{
+											"text": "Unknown"
+										},
+										{
+											"text": "0.055"
+										},
+										{
+											"text": "-"
+										},
+										{
+											"text": "100 %"
+										},
+										{
+											"text": "0.013"
+										}
+									]
+								}
+							],
+							"title": "palm oil"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                <h3>Labels</h3>\n                <p>The presence of certain labels can greatly help reduce the risk of deforestation, through the presence of environmental criteria and/or through better remuneration of producers.</p>\n                ",
+							"type": "summary"
+						}
+					}
+				],
+				"expanded": false,
+				"level": "info",
+				"title_element": {
+					"grade": "d",
+					"icon_url": "https://static.openfoodfacts.org/images/attributes/dist/forest-footprint-2026-white-bg-d.svg",
+					"name": "Forest Footprint",
+					"subtitle": "Presence of one or more ingredients at risk of deforestation, with high risk given their quantity, origin and/or labels.",
+					"title": "High risk of deforestation",
+					"type": "grade"
+				},
+				"topics": ["environment"]
+			},
+			"health_card": {
+				"elements": [
+					{
+						"element_type": "panel_group",
+						"panel_group_element": {
+							"image": {
+								"alt": "Nutella - Nutrition facts",
+								"id": "nutrition_en",
+								"lc": "en",
+								"sizes": {
+									"100": {
+										"h": 100,
+										"url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_en.822.100.jpg",
+										"w": 56
+									},
+									"200": {
+										"h": 200,
+										"url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_en.822.200.jpg",
+										"w": 113
+									},
+									"400": {
+										"h": 400,
+										"url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_en.822.400.jpg",
+										"w": 225
+									},
+									"full": {
+										"h": 2000,
+										"url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_en.822.full.jpg",
+										"w": 1125
+									}
+								},
+								"type": "nutrition"
+							},
+							"panel_group_id": "nutrition",
+							"panel_ids": ["nutriscore_2023", "nutrient_levels"],
+							"title": "Nutrition",
+							"type": "subcard"
+						}
+					},
+					{
+						"element_type": "panel_group",
+						"panel_group_element": {
+							"panel_ids": ["nutrition_facts_table"],
+							"title": ""
+						}
+					},
+					{
+						"element_type": "panel_group",
+						"panel_group_element": {
+							"image": {
+								"alt": "Nutella - Ingredients",
+								"id": "ingredients_en",
+								"lc": "en",
+								"sizes": {
+									"100": {
+										"h": 100,
+										"url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_en.1026.100.jpg",
+										"w": 56
+									},
+									"200": {
+										"h": 200,
+										"url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_en.1026.200.jpg",
+										"w": 113
+									},
+									"400": {
+										"h": 400,
+										"url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_en.1026.400.jpg",
+										"w": 225
+									},
+									"full": {
+										"h": 400,
+										"url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_en.1026.full.jpg",
+										"w": 225
+									}
+								},
+								"type": "ingredients"
+							},
+							"panel_group_id": "ingredients",
+							"panel_ids": ["ingredients", "ingredients_added_sugars"],
+							"title": "Ingredients",
+							"type": "subcard"
+						}
+					},
+					{
+						"element_type": "panel_group",
+						"panel_group_element": {
+							"panel_ids": ["nova"],
+							"title": "Food processing"
+						}
+					},
+					{
+						"element_type": "panel_group",
+						"panel_group_element": {
+							"panel_ids": ["ingredients_analysis", "ingredients_analysis_details"],
+							"title": "Ingredients analysis"
+						}
+					}
+				],
+				"expanded": true,
+				"title_element": {
+					"title": "Health"
+				},
+				"topics": ["health"],
+				"type": "card"
+			},
+			"incomplete_or_incorrect_data": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                If the information does not match the information on the packaging, you can complete or correct it. Thank you!\n                Open Food Facts is a collaborative database, and every contribution is useful for all.\n                "
+						}
+					},
+					{
+						"action_element": {
+							"actions": ["edit_product"],
+							"html": ""
+						},
+						"element_type": "action"
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                If you want to report vandalism, inappropriate content or erroneous data you can't fix yourself, report it to our moderators team.\n                "
+						}
+					},
+					{
+						"action_element": {
+							"actions": ["report_product_to_nutripatrol"],
+							"html": ""
+						},
+						"element_type": "action"
+					}
+				],
+				"evaluation": "neutral",
+				"expand_for": "large",
+				"level": "info",
+				"title_element": {
+					"icon_url": "https://static.openfoodfacts.org/images/logos/off-logo-icon-light.svg",
+					"subtitle": "Category, labels, ingredients, allergens, nutritional information, photos etc.",
+					"title": "Incomplete or incorrect information?"
+				},
+				"topics": ["problem"]
+			},
+			"ingredient_1": {
+				"elements": [],
+				"level": "info",
+				"size": "small",
+				"title_element": {
+					"title": "sugar: 76.5% (estimate)"
+				},
+				"topics": ["health"]
+			},
+			"ingredient_2": {
+				"elements": [],
+				"level": "info",
+				"size": "small",
+				"title_element": {
+					"title": "palm oil: 23.5% (estimate)"
+				},
+				"topics": ["health"]
+			},
+			"ingredients": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"edit_field_id": "ingredients_text_en",
+							"edit_field_type": "ingredients_text",
+							"edit_field_value": "sugar, palm oil",
+							"html": "sugar, palm oil",
+							"language": "English",
+							"lc": "en"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "<strong>Allergens:</strong> \n                    milk, nuts, soybeans\n                "
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "ingredients_list"
+						}
+					}
+				],
+				"evaluation": "unknown",
+				"expand_for": "large",
+				"expanded": false,
+				"level": "info",
+				"title_element": {
+					"icon_color_from_evaluation": true,
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/ingredients.svg",
+					"title": "2 ingredients"
+				},
+				"topics": ["health"]
+			},
+			"ingredients_added_sugars": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n\n<b>Quantity of added sugars:</b> 52%               \n\n                "
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n<b>Search for products in the same category without added sugars:</b>\n<a href=\"https://world.openfoodfacts.org/facets/categories/Confectionary%20based%20spreads/states/Ingredients%20completed/ingredients/-added%20sugar/ingredients/-Sweetener\">\nConfectionary based spreads\n</a>\n                "
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n<b>What you need to know</b>\n<ul>\n<li>A high consumption of sugar can cause weight gain and tooth decay. It also augments the risk of type 2 diabetes and cardio-vascular diseases.</li>\n</ul>\n<br>\n<b>Recommendation</b>:\n<b>Limit the consumption of sugar and sugary drinks</b>\n<ul>\n<li>Sugary drinks (such as sodas, fruit beverages, and fruit juices and nectars) should be limited as much as possible (no more than 1 glass a day).</li>\n<li>Choose products with lower sugar content and reduce the consumption of products with added sugars.</li>\n</ul>\n",
+							"type": "summary"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n",
+							"source_language": "en",
+							"source_text": "National Health Service UK (NHS) - Sugar: the facts",
+							"source_url": "https://www.nhs.uk/live-well/eat-well/food-types/how-does-sugar-in-our-diet-affect-our-health/",
+							"type": "summary"
+						}
+					}
+				],
+				"evaluation": "bad",
+				"expanded": false,
+				"level": "info",
+				"title_element": {
+					"icon_url": "https://static.openfoodfacts.org/images/attributes/dist/nutrient-level-sugars-high.svg",
+					"subtitle": "Added sugars: sugar",
+					"title": "Contains added sugars (52%)"
+				},
+				"topics": ["health"]
+			},
+			"ingredients_analysis": {
+				"elements": [
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "ingredients_analysis_en:palm-oil"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "ingredients_analysis_en:maybe-vegan"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "ingredients_analysis_en:vegetarian"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "The analysis is based solely on the ingredients listed and does not take into account processing methods."
+						}
+					}
+				],
+				"expanded": true,
+				"level": "info",
+				"topics": ["health"],
+				"type": "inline"
+			},
+			"ingredients_analysis_details": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "en: <span>sugar</span>, <span>palm oil</span>"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "<table id=\"ordered_ingredients_list\" style=\"border-collapse:collapse;width:100%;font-size:0.85rem\">\n<thead><tr><th style=\"text-align:left;border-bottom:2px solid #ccc;padding:2px 6px\">ingredient</th><th style=\"text-align:left;border-bottom:2px solid #ccc;padding:2px 6px\">taxonomy_id</th><th style=\"text-align:left;border-bottom:2px solid #ccc;padding:2px 6px\">vegan</th><th style=\"text-align:left;border-bottom:2px solid #ccc;padding:2px 6px\">vegetarian</th><th style=\"text-align:left;border-bottom:2px solid #ccc;padding:2px 6px\">palm_oil</th><th style=\"text-align:left;border-bottom:2px solid #ccc;padding:2px 6px\">ciqual</th><th style=\"text-align:left;border-bottom:2px solid #ccc;padding:2px 6px\">ciqual_proxy</th><th style=\"text-align:right;border-bottom:2px solid #ccc;padding:2px 6px\">percent</th><th style=\"text-align:right;border-bottom:2px solid #ccc;padding:2px 6px\">min</th><th style=\"text-align:right;border-bottom:2px solid #ccc;padding:2px 6px\">max</th><th style=\"text-align:left;border-bottom:2px solid #ccc;padding:2px 6px\">origin</th><th style=\"text-align:left;border-bottom:2px solid #ccc;padding:2px 6px\">labels</th></tr></thead>\n<tbody>\n<tr><td style=\"padding:2px 6px\"><span>sugar</span></td><td style=\"padding:2px 6px\">en:sugar</td><td style=\"padding:2px 6px\">maybe</td><td style=\"padding:2px 6px\">yes</td><td style=\"padding:2px 6px\"></td><td style=\"padding:2px 6px\">31016</td><td style=\"padding:2px 6px\">31016</td><td style=\"text-align:right;padding:2px 6px\">76.5</td><td style=\"text-align:right;padding:2px 6px\"></td><td style=\"text-align:right;padding:2px 6px\"></td><td style=\"padding:2px 6px\"></td><td style=\"padding:2px 6px\"></td></tr>\n<tr><td style=\"padding:2px 6px\"><span>palm oil</span></td><td style=\"padding:2px 6px\">en:palm-oil</td><td style=\"padding:2px 6px\">yes</td><td style=\"padding:2px 6px\">yes</td><td style=\"padding:2px 6px\">yes</td><td style=\"padding:2px 6px\">16129</td><td style=\"padding:2px 6px\"></td><td style=\"text-align:right;padding:2px 6px\">23.5</td><td style=\"text-align:right;padding:2px 6px\"></td><td style=\"text-align:right;padding:2px 6px\"></td><td style=\"padding:2px 6px\"></td><td style=\"padding:2px 6px\"></td></tr>\n</tbody></table>\n"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": ""
+						}
+					}
+				],
+				"evaluation": "unknown",
+				"level": "info",
+				"size": "small",
+				"title_element": {
+					"icon_color_from_evaluation": true,
+					"icon_size": "small",
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/off-magnifying-glass.svg",
+					"title": "Details of the analysis of the ingredients"
+				},
+				"topics": ["health"]
+			},
+			"ingredients_analysis_en:maybe-vegan": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                \n                    <strong>Ingredients that may not be vegan:</strong>\n                    sugar\n                \n                    ",
+							"type": "summary"
+						}
+					}
+				],
+				"evaluation": "average",
+				"level": "info",
+				"size": "small",
+				"title_element": {
+					"icon_color_from_evaluation": true,
+					"icon_size": "small",
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/leaf.svg",
+					"title": "Maybe vegan"
+				},
+				"topics": ["health"]
+			},
+			"ingredients_analysis_en:palm-oil": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                \n                    <strong>Ingredients that contain palm oil:</strong>\n                    palm oil\n                \n                    ",
+							"type": "summary"
+						}
+					}
+				],
+				"evaluation": "bad",
+				"level": "info",
+				"size": "small",
+				"title_element": {
+					"icon_color_from_evaluation": true,
+					"icon_size": "small",
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/palm-oil.svg",
+					"title": "Palm oil"
+				},
+				"topics": ["health"]
+			},
+			"ingredients_analysis_en:vegetarian": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                \n                    No non-vegetarian ingredients detected\n                    \n                \n                    ",
+							"type": "summary"
+						}
+					}
+				],
+				"evaluation": "good",
+				"level": "info",
+				"size": "small",
+				"title_element": {
+					"icon_color_from_evaluation": true,
+					"icon_size": "small",
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/vegetarian.svg",
+					"title": "Vegetarian"
+				},
+				"topics": ["health"]
+			},
+			"ingredients_list": {
+				"elements": [
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "ingredient_1"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "ingredient_2"
+						}
+					}
+				],
+				"expanded": false,
+				"level": "info",
+				"title_element": {
+					"title": "Ingredient information"
+				},
+				"topics": ["health"]
+			},
+			"nova": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n\n    \n        \n            <p>Elements that indicate the product is in the 3 - Processed foods group:</p>\n            <ul>\n            \n                <li>Ingredient: sugar</li>\n            \n            </ul>\n        \n    \n\n"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n<p>Food products are classified into 4 groups according to their degree of processing:</p>\n<ol>\n<li>Unprocessed or minimally processed foods</li>\n<li>Processed culinary ingredients</li>\n<li>Processed foods</li>\n<li>Ultra-processed foods</li>\n</ol>\n<br>\n<p>The determination of the group is based on the category of the product and on the ingredients it contains.</p>\n<p>&rarr; <a href=\"https://world.openfoodfacts.org/nova\">Learn more about the NOVA classification</a></p>\n"
+						}
+					}
+				],
+				"level": "info",
+				"title_element": {
+					"icon_url": "https://static.openfoodfacts.org/images/attributes/dist/nova-group-3.svg",
+					"title": "Processed foods"
+				},
+				"topics": ["health"]
+			},
+			"nutrient_level_fat": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n<b>What you need to know</b>\n<ul>\n<li>A high consumption of fat, especially saturated fats, can raise cholesterol, which increases the risk of heart diseases.</li>\n</ul>\n<br>\n<b>Recommendation</b>:\n<b>Limit the consumption of fat and saturated fat</b>\n<ul>\n<li>Choose products with lower fat and saturated fat content.</li>\n</ul>\n",
+							"type": "summary"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n",
+							"source_language": "en",
+							"source_text": "National Health Service UK (NHS) - Fat: the facts",
+							"source_url": "https://www.nhs.uk/live-well/eat-well/food-types/different-fats-nutrition/",
+							"type": "summary"
+						}
+					}
+				],
+				"evaluation": "bad",
+				"half_width_on_mobile": true,
+				"level": "info",
+				"size": "small",
+				"title_element": {
+					"icon_size": "small",
+					"icon_url": "https://static.openfoodfacts.org/images/misc/high.svg",
+					"name": "Fat",
+					"title": "Fat in high quantity (30.9%)"
+				},
+				"topics": ["health"]
+			},
+			"nutrient_level_salt": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n<b>What you need to know</b>\n<ul>\n<li>A high consumption of salt (or sodium) can cause raised blood pressure, which can increase the risk of heart disease and stroke.</li>\n<li>Many people who have high blood pressure do not know it, as there are often no symptoms.</li>\n<li>Most people consume too much salt (on average 9 to 12 grams per day), around twice the recommended maximum level of intake.</li>\n</ul>\n<br>\n<b>Recommendation</b>:\n<b>Limit the consumption of salt and salted food</b>\n<ul>\n<li>Reduce the quantity of salt used when cooking, and don't salt again at the table.</li>\n<li>Limit the consumption of salty snacks and choose products with lower salt content.</li>\n</ul>\n",
+							"type": "summary"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n",
+							"source_language": "en",
+							"source_text": "World Health Organization (WHO) - Fact sheet - Salt reduction",
+							"source_url": "https://www.who.int/news-room/fact-sheets/detail/salt-reduction",
+							"type": "summary"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n",
+							"source_language": "en",
+							"source_text": "National Health Service UK (NHS) - Salt: the facts",
+							"source_url": "https://www.nhs.uk/live-well/eat-well/food-types/salt-nutrition/",
+							"type": "summary"
+						}
+					}
+				],
+				"evaluation": "good",
+				"half_width_on_mobile": true,
+				"level": "info",
+				"size": "small",
+				"title_element": {
+					"icon_size": "small",
+					"icon_url": "https://static.openfoodfacts.org/images/misc/low.svg",
+					"name": "Salt",
+					"title": "Salt in low quantity (0.107%)"
+				},
+				"topics": ["health"]
+			},
+			"nutrient_level_saturated-fat": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n<b>What you need to know</b>\n<ul>\n<li>A high consumption of fat, especially saturated fats, can raise cholesterol, which increases the risk of heart diseases.</li>\n</ul>\n<br>\n<b>Recommendation</b>:\n<b>Limit the consumption of fat and saturated fat</b>\n<ul>\n<li>Choose products with lower fat and saturated fat content.</li>\n</ul>\n",
+							"type": "summary"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n",
+							"source_language": "en",
+							"source_text": "National Health Service UK (NHS) - Fat: the facts",
+							"source_url": "https://www.nhs.uk/live-well/eat-well/food-types/different-fats-nutrition/",
+							"type": "summary"
+						}
+					}
+				],
+				"evaluation": "bad",
+				"half_width_on_mobile": true,
+				"level": "info",
+				"size": "small",
+				"title_element": {
+					"icon_size": "small",
+					"icon_url": "https://static.openfoodfacts.org/images/misc/high.svg",
+					"name": "Saturated fat",
+					"title": "Saturated fat in high quantity (10.6%)"
+				},
+				"topics": ["health"]
+			},
+			"nutrient_level_sugars": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n<b>What you need to know</b>\n<ul>\n<li>A high consumption of sugar can cause weight gain and tooth decay. It also augments the risk of type 2 diabetes and cardio-vascular diseases.</li>\n</ul>\n<br>\n<b>Recommendation</b>:\n<b>Limit the consumption of sugar and sugary drinks</b>\n<ul>\n<li>Sugary drinks (such as sodas, fruit beverages, and fruit juices and nectars) should be limited as much as possible (no more than 1 glass a day).</li>\n<li>Choose products with lower sugar content and reduce the consumption of products with added sugars.</li>\n</ul>\n",
+							"type": "summary"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n",
+							"source_language": "en",
+							"source_text": "National Health Service UK (NHS) - Sugar: the facts",
+							"source_url": "https://www.nhs.uk/live-well/eat-well/food-types/how-does-sugar-in-our-diet-affect-our-health/",
+							"type": "summary"
+						}
+					}
+				],
+				"evaluation": "bad",
+				"half_width_on_mobile": true,
+				"level": "info",
+				"size": "small",
+				"title_element": {
+					"icon_size": "small",
+					"icon_url": "https://static.openfoodfacts.org/images/misc/high.svg",
+					"name": "Sugars",
+					"title": "Sugars in high quantity (56.3%)"
+				},
+				"topics": ["health"]
+			},
+			"nutrient_levels": {
+				"elements": [
+					{
+						"element_type": "panel_group",
+						"panel_group_element": {
+							"panel_group_id": "nutrient_levels_group",
+							"panel_ids": [
+								"nutrient_level_fat",
+								"nutrient_level_saturated-fat",
+								"nutrient_level_sugars",
+								"nutrient_level_salt"
+							]
+						}
+					}
+				],
+				"evaluation": "unknown",
+				"expand_for": "large",
+				"expanded": false,
+				"level": "info",
+				"title_element": {
+					"icon_color_from_evaluation": true,
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/nutrition.svg",
+					"title": "Nutrient levels"
+				},
+				"topics": ["health"]
+			},
+			"nutriscore_2023": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "Warning: the amount of fruits, vegetables and nuts is not specified on the label, it was estimated from the list of ingredients: 0\n                    ",
+							"type": "warning"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "nutriscore_new_computation"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "nutriscore_description"
+						}
+					},
+					{
+						"element_type": "panel_group",
+						"panel_group_element": {
+							"evaluation": "bad",
+							"icon_color_from_evaluation": true,
+							"icon_size": "small",
+							"icon_url": "https://static.openfoodfacts.org/images/icons/dist/circle-minus.svg",
+							"panel_ids": [
+								"nutriscore_component_energy",
+								"nutriscore_component_sugars",
+								"nutriscore_component_saturated_fat",
+								"nutriscore_component_salt"
+							],
+							"title": "Negative points: 31/55"
+						}
+					},
+					{
+						"element_type": "panel_group",
+						"panel_group_element": {
+							"evaluation": "good",
+							"icon_color_from_evaluation": true,
+							"icon_size": "small",
+							"icon_url": "https://static.openfoodfacts.org/images/icons/dist/circle-plus.svg",
+							"panel_ids": [
+								"nutriscore_component_fiber",
+								"nutriscore_component_fruits_vegetables_legumes"
+							],
+							"title": "Positive points: 0/10"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "nutriscore_details"
+						}
+					}
+				],
+				"level": "info",
+				"title_element": {
+					"grade": "e",
+					"icon_url": "https://static.openfoodfacts.org/images/attributes/dist/nutriscore-e-new-en.svg",
+					"subtitle": "Lower nutritional quality",
+					"title": "Nutri-Score E",
+					"type": "grade"
+				},
+				"topics": ["health"]
+			},
+			"nutriscore_component_energy": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n<p>\n    \n    Energy intakes above energy requirements are associated with increased risks of weight gain, overweight, obesity, and consequently risk of diet-related chronic diseases.\n</p>\n                "
+						}
+					}
+				],
+				"level": "info",
+				"size": "small",
+				"title_element": {
+					"icon_url": "https://static.openfoodfacts.org/images/attributes/dist/points-negative-6-10.svg",
+					"subtitle": "6/10 points (2252kJ)",
+					"title": "Energy"
+				},
+				"topics": ["health"]
+			},
+			"nutriscore_component_fiber": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n<p>\n    Consuming foods rich in fiber (especially whole grain foods) reduces the risks of aerodigestive cancers, cardiovascular diseases, obesity and diabetes.\n    \n</p>\n                "
+						}
+					}
+				],
+				"level": "info",
+				"size": "small",
+				"title_element": {
+					"icon_url": "https://static.openfoodfacts.org/images/attributes/dist/points-positive-0-5.svg",
+					"subtitle": "0/5 points (0g)",
+					"title": "Fiber"
+				},
+				"topics": ["health"]
+			},
+			"nutriscore_component_fruits_vegetables_legumes": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n<p>\n    Consuming foods rich in fruits, vegetables and legumes reduces the risks of aerodigestive cancers, cardiovascular diseases, obesity and diabetes.\n    \n</p>\n                "
+						}
+					}
+				],
+				"level": "info",
+				"size": "small",
+				"title_element": {
+					"icon_url": "https://static.openfoodfacts.org/images/attributes/dist/points-positive-0-5.svg",
+					"subtitle": "0/5 points (0%)",
+					"title": "Fruits, vegetables and legumes"
+				},
+				"topics": ["health"]
+			},
+			"nutriscore_component_salt": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n<p>\n    \n    A high consumption of salt (or sodium) can cause raised blood pressure, which can increase the risk of heart disease and stroke.\n</p>\n                "
+						}
+					}
+				],
+				"level": "info",
+				"size": "small",
+				"title_element": {
+					"icon_url": "https://static.openfoodfacts.org/images/attributes/dist/points-negative-0-20.svg",
+					"subtitle": "0/20 points (0.11g)",
+					"title": "Salt"
+				},
+				"topics": ["health"]
+			},
+			"nutriscore_component_saturated_fat": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n<p>\n    \n    A high consumption of fat, especially saturated fats, can raise cholesterol, which increases the risk of heart diseases.\n</p>\n                "
+						}
+					}
+				],
+				"level": "info",
+				"size": "small",
+				"title_element": {
+					"icon_url": "https://static.openfoodfacts.org/images/attributes/dist/points-negative-10-10.svg",
+					"subtitle": "10/10 points (10.6g)",
+					"title": "Saturated fat"
+				},
+				"topics": ["health"]
+			},
+			"nutriscore_component_sugars": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n<p>\n    \n    A high consumption of sugar can cause weight gain and tooth decay. It also augments the risk of type 2 diabetes and cardio-vascular diseases.\n</p>\n                "
+						}
+					}
+				],
+				"level": "info",
+				"size": "small",
+				"title_element": {
+					"icon_url": "https://static.openfoodfacts.org/images/attributes/dist/points-negative-15-15.svg",
+					"subtitle": "15/15 points (56.3g)",
+					"title": "Sugar"
+				},
+				"topics": ["health"]
+			},
+			"nutriscore_description": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "<p>The Nutri-Score is a logo on the overall nutritional quality of products.</p>\n<p>\nThe score from A to E is calculated based on nutrients and foods to favor (proteins, fiber, fruits, vegetables and legumes ...) and nutrients to limit (calories, saturated fat, sugars, salt).\nThe score is calculated from the data of the nutrition facts table and the composition data (fruits, vegetables and legumes).\n</p>\n\n                ",
+							"type": "info"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n<p>&rarr; <a href=\"https://world.openfoodfacts.org/nutriscore\">Learn more about the Nutri-Score</a></p>\n"
+						}
+					}
+				],
+				"level": "info",
+				"title_element": {
+					"icon_size": "small",
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/info.svg",
+					"title": "What is the Nutri-Score?",
+					"type": "info"
+				},
+				"topics": ["health"]
+			},
+			"nutriscore_details": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "Warning: the amount of fruits, vegetables and nuts is not specified on the label, it was estimated from the list of ingredients: 0\n                    ",
+							"type": "warning"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n\n    <p>This product is not considered a beverage for the calculation of the Nutri-Score.</p>\n\n\n\n\n\n<p>Points for proteins are not counted because the negative points greater than or equal to 11.</p>\n\n<p>\n  <strong>Nutritional score: 31</strong>\n  (31 - 0)\n</p>\n<p><strong>Nutri-Score: E</strong></p>                \n                "
+						}
+					}
+				],
+				"level": "info",
+				"title_element": {
+					"icon_size": "small",
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/info.svg",
+					"title": "Details of the calculation of the Nutri-Score",
+					"type": "info"
+				},
+				"topics": ["health"]
+			},
+			"nutriscore_new_computation": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "<p>The computation of the Nutri-Score is evolving to provide better recommendations based on the latest scientific evidence.</p><p>Main improvements:</p><ul><li>Better score for some fatty fish and oils rich in good fats</li><li>Better score for whole products rich in fiber</li><li>Worse score for products containing a lot of salt or sugar</li><li>Worse score for red meat (compared to poultry)</li></ul>\n                ",
+							"type": "info"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n<p>&rarr; <a href=\"https://world.openfoodfacts.org/new-nutriscore\">Discover all the improvements of the new Nutri-Score</a></p>\n"
+						}
+					}
+				],
+				"level": "info",
+				"title_element": {
+					"icon_size": "small",
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/info.svg",
+					"title": "Discover the new Nutri-Score!",
+					"type": "info"
+				},
+				"topics": ["health"]
+			},
+			"nutrition_facts_table": {
+				"elements": [
+					{
+						"element_type": "table",
+						"table_element": {
+							"columns": [
+								{
+									"style": "max-width:15rem",
+									"text": "Nutrition facts",
+									"type": "text"
+								},
+								{
+									"column_group_id": "product",
+									"shown_by_default": true,
+									"text": "As sold<br>for 100 g / 100 ml",
+									"text_for_small_screens": "100g",
+									"type": "text"
+								},
+								{
+									"column_group_id": "comparisons",
+									"shown_by_default": true,
+									"text": "Compared to: Confectionary based spreads",
+									"type": "text"
+								}
+							],
+							"id": "nutrition_facts_table",
+							"rows": [
+								{
+									"values": [
+										{
+											"level": 0,
+											"style": "max-width:15rem",
+											"text": "Energy"
+										},
+										{
+											"text": "2,252 kJ<br>(539 kcal)"
+										},
+										{
+											"text": "1,816.246 kj (433 kcal) (+24%)"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 0,
+											"style": "max-width:15rem",
+											"text": "Fat"
+										},
+										{
+											"text": "30.9 g"
+										},
+										{
+											"text": "18.948 g (+63%)"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 1,
+											"style": "max-width:15rem",
+											"text": "Saturated fat"
+										},
+										{
+											"text": "10.6 g"
+										},
+										{
+											"text": "4.688 g (+126%)"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 0,
+											"style": "max-width:15rem",
+											"text": "Carbohydrates"
+										},
+										{
+											"text": "57.5 g"
+										},
+										{
+											"text": "59.477 g (-3%)"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 1,
+											"style": "max-width:15rem",
+											"text": "Sugars"
+										},
+										{
+											"text": "56.3 g"
+										},
+										{
+											"text": "56.302 g (-0%)"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 2,
+											"style": "max-width:15rem",
+											"text": "Added sugars"
+										},
+										{
+											"text": "52.13 g"
+										},
+										{
+											"text": "46.327 g (+13%)"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 0,
+											"style": "max-width:15rem",
+											"text": "Fiber"
+										},
+										{
+											"text": "0 g"
+										},
+										{
+											"text": "1.821 g (-100%)"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 0,
+											"style": "max-width:15rem",
+											"text": "Proteins"
+										},
+										{
+											"text": "6.3 g"
+										},
+										{
+											"text": "3.436 g (+83%)"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 0,
+											"style": "max-width:15rem",
+											"text": "Salt"
+										},
+										{
+											"text": "0.107 g"
+										},
+										{
+											"text": "0.121 g (-12%)"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 0,
+											"style": "max-width:15rem",
+											"text": "Sodium"
+										},
+										{
+											"text": "~ 0.043 g"
+										},
+										{
+											"text": "0.046 g (-7%)"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 0,
+											"style": "max-width:15rem",
+											"text": "Fruits, vegetables, legumes"
+										},
+										{
+											"text": "~ 0 %"
+										},
+										{
+											"text": "9.955 % (-100%)"
+										}
+									]
+								}
+							],
+							"title": "Nutrition facts"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "nutrition_facts_table_with_input_sets"
+						}
+					}
+				],
+				"evaluation": "unknown",
+				"expand_for": "large",
+				"expanded": false,
+				"level": "info",
+				"title_element": {
+					"icon_color_from_evaluation": true,
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/scale-balance.svg",
+					"title": "Nutrition facts"
+				},
+				"topics": ["health"]
+			},
+			"nutrition_facts_table_with_input_sets": {
+				"elements": [
+					{
+						"element_type": "table",
+						"table_element": {
+							"columns": [
+								{
+									"style": "max-width:15rem",
+									"text": "Nutrition facts",
+									"type": "text"
+								},
+								{
+									"text": "As sold<br>for 100 g / 100 ml",
+									"text_for_small_screens": "100g",
+									"type": "text"
+								},
+								{
+									"text": "As sold for 100 g (manufacturer)",
+									"text_for_small_screens": "100g",
+									"type": "text"
+								},
+								{
+									"text": "As sold per serving (15 g) (manufacturer)",
+									"text_for_small_screens": "serving",
+									"type": "text"
+								},
+								{
+									"text": "As sold for 100 g (packaging)",
+									"text_for_small_screens": "100g",
+									"type": "text"
+								},
+								{
+									"text": "As sold for 100 g (estimate)",
+									"text_for_small_screens": "100g",
+									"type": "text"
+								}
+							],
+							"id": "nutrition_facts_table_with_input_sets",
+							"rows": [
+								{
+									"values": [
+										{
+											"level": 0,
+											"style": "max-width:15rem",
+											"text": "Energy"
+										},
+										{
+											"text": "2,252 kJ<br>(539 kcal)"
+										},
+										{
+											"text": "2,252 kJ<br>(539 kcal)"
+										},
+										{
+											"text": "336 kJ<br>(80 kcal)"
+										},
+										{
+											"text": "2,252 kJ<br>(539 kcal)"
+										},
+										{
+											"text": "~ 2,170.6 kJ<br>(517 kcal)"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 0,
+											"style": "max-width:15rem",
+											"text": "Fat"
+										},
+										{
+											"text": "30.9 g"
+										},
+										{
+											"text": "30.9 g"
+										},
+										{
+											"text": "4.6 g"
+										},
+										{
+											"text": "10 g"
+										},
+										{
+											"text": "~ 23.53 g"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 1,
+											"style": "max-width:15rem",
+											"text": "Saturated fat"
+										},
+										{
+											"text": "10.6 g"
+										},
+										{
+											"text": "10.6 g"
+										},
+										{
+											"text": "1.6 g"
+										},
+										{
+											"text": "45 g"
+										},
+										{
+											"text": "~ 11.6 g"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 0,
+											"style": "max-width:15rem",
+											"text": "Carbohydrates"
+										},
+										{
+											"text": "57.5 g"
+										},
+										{
+											"text": "57.5 g"
+										},
+										{
+											"text": "8.6 g"
+										},
+										{
+											"text": "15 g"
+										},
+										{
+											"text": "~ 76.317 g"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 1,
+											"style": "max-width:15rem",
+											"text": "Sugars"
+										},
+										{
+											"text": "56.3 g"
+										},
+										{
+											"text": "56.3 g"
+										},
+										{
+											"text": "8.4 g"
+										},
+										{
+											"text": "60 g"
+										},
+										{
+											"text": "~ 76.317 g"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 2,
+											"style": "max-width:15rem",
+											"text": "Added sugars"
+										},
+										{
+											"text": "52.13 g"
+										},
+										{
+											"text": "?"
+										},
+										{
+											"text": "?"
+										},
+										{
+											"text": "52.13 g"
+										},
+										{
+											"text": "~ 76.47 g"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 0,
+											"style": "max-width:15rem",
+											"text": "Fiber"
+										},
+										{
+											"text": "0 g"
+										},
+										{
+											"text": "?"
+										},
+										{
+											"text": "?"
+										},
+										{
+											"text": "0 g"
+										},
+										{
+											"text": "~ 0 g"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 0,
+											"style": "max-width:15rem",
+											"text": "Proteins"
+										},
+										{
+											"text": "6.3 g"
+										},
+										{
+											"text": "6.3 g"
+										},
+										{
+											"text": "0.9 g"
+										},
+										{
+											"text": "30 g"
+										},
+										{
+											"text": "~ 0 g"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 0,
+											"style": "max-width:15rem",
+											"text": "Salt"
+										},
+										{
+											"text": "0.107 g"
+										},
+										{
+											"text": "0.107 g"
+										},
+										{
+											"text": "0.016 g"
+										},
+										{
+											"text": "15 g"
+										},
+										{
+											"text": "~ 0.004 g"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 0,
+											"style": "max-width:15rem",
+											"text": "Sodium"
+										},
+										{
+											"text": "~ 0.043 g"
+										},
+										{
+											"text": "?"
+										},
+										{
+											"text": "?"
+										},
+										{
+											"text": "0.043 g"
+										},
+										{
+											"text": "~ 0.002 g"
+										}
+									]
+								},
+								{
+									"values": [
+										{
+											"level": 0,
+											"style": "max-width:15rem",
+											"text": "Fruits, vegetables, legumes"
+										},
+										{
+											"text": "~ 0 %"
+										},
+										{
+											"text": "?"
+										},
+										{
+											"text": "?"
+										},
+										{
+											"text": "?"
+										},
+										{
+											"text": "~ 0 %"
+										}
+									]
+								}
+							],
+							"title": "Nutrition facts"
+						}
+					}
+				],
+				"evaluation": "unknown",
+				"expanded": false,
+				"level": "info",
+				"title_element": {
+					"title": "Nutrition facts (Detailed data)"
+				},
+				"topics": ["health"]
+			},
+			"origins_of_ingredients": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                The origins of the ingredients of this product are not indicated.<br><br>\n                If they are indicated on the packaging, you can modify the product sheet and add them.<br><br>\n                If you are the manufacturer of this product, you can send us the information with our <a href=\"https://world.pro.openfoodfacts.org\">free platform for producers</a>.\n                    ",
+							"type": "warning"
+						}
+					},
+					{
+						"action_element": {
+							"actions": ["add_origins"],
+							"html": "Add the origins of ingredients for this product"
+						},
+						"element_type": "action"
+					}
+				],
+				"evaluation": "unknown",
+				"expanded": false,
+				"half_width_on_mobile": true,
+				"level": "info",
+				"title_element": {
+					"icon_color_from_evaluation": true,
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/public.svg",
+					"subtitle": "Missing origins of ingredients information",
+					"title": "Origins of ingredients"
+				},
+				"topics": ["environment"]
+			},
+			"packaging": {
+				"elements": [
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "packaging_components"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "packaging_materials"
+						}
+					}
+				],
+				"evaluation": "bad",
+				"expanded": true,
+				"level": "info",
+				"title_element": {
+					"icon_color_from_evaluation": true,
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/packaging.svg",
+					"title": "Packaging with a high impact"
+				},
+				"topics": ["environment"]
+			},
+			"packaging_components": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"evaluation": "good",
+							"html": "\n                        \n                            \n                                6 × \n                                <strong>\n                                    Bottle\n                                    25 cl \n                                </strong>\n                                    \n                                        (Plastic: 10 g)\n                                    \n                                    \n                                        \n                                            - In contact with food\n                                        \n                                    \n                                    <br>\n                            \n                        \n                            \n                        \n                        ",
+							"icon_alt": "recycle",
+							"icon_color_from_evaluation": true,
+							"icon_url": "https://static.openfoodfacts.org/images/icons/dist/recycle-variant.svg",
+							"type": "summary"
+						}
+					},
+					{
+						"element_type": "text",
+						"text_element": {
+							"evaluation": "neutral",
+							"html": "\n                        \n                            \n                        \n                            \n                                \n                                <strong>\n                                    Jar\n                                    \n                                </strong>\n                                    \n                                    \n                                        \n                                            - In contact with food\n                                        \n                                    \n                                    <br>\n                            \n                        \n                        ",
+							"icon_alt": "Packaging",
+							"icon_color_from_evaluation": true,
+							"icon_url": "https://static.openfoodfacts.org/images/icons/dist/packaging.svg",
+							"type": "summary"
+						}
+					}
+				],
+				"expanded": true,
+				"level": "info",
+				"title_element": {
+					"title": "Packaging parts"
+				},
+				"topics": ["environment"]
+			},
+			"packaging_materials": {
+				"elements": [
+					{
+						"element_type": "table",
+						"table_element": {
+							"columns": [
+								{
+									"text": "Material",
+									"type": "text"
+								},
+								{
+									"text": "%",
+									"type": "text"
+								},
+								{
+									"text": "Packaging weight",
+									"type": "text"
+								},
+								{
+									"text": "Packaging weight per 100 g of product",
+									"type": "text"
+								}
+							],
+							"id": "packaging_materials",
+							"rows": [
+								{
+									"values": [
+										{
+											"text": "Plastic"
+										},
+										{
+											"text": "100%"
+										},
+										{
+											"text": "60 g"
+										},
+										{
+											"text": "15 g"
+										}
+									]
+								}
+							],
+							"title": "Packaging materials"
+						}
+					}
+				],
+				"expanded": true,
+				"level": "info",
+				"title_element": {
+					"title": "Packaging materials"
+				},
+				"topics": ["environment"]
+			},
+			"product_card": {
+				"elements": [
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "raw_brands"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "raw_countries"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "raw_stores"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "raw_labels"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "conservation_conditions"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "customer_service"
+						}
+					}
+				],
+				"expanded": true,
+				"title_element": {
+					"title": "Product information"
+				},
+				"topics": ["product"],
+				"type": "card"
+			},
+			"raw_brands": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n        <ul>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/brands/Ferrero\">Ferrero</a></li>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/brands/Nutella\">Nutella</a></li>\n            \n        </ul>\n        "
+						}
+					}
+				],
+				"evaluation": "neutral",
+				"expand_for": "large",
+				"level": "info",
+				"title_element": {
+					"title": "Brands"
+				},
+				"topics": ["product"]
+			},
+			"raw_countries": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n        <ul>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/countries/Belgium\">Belgium</a></li>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/countries/France\">France</a></li>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/countries/Germany\">Germany</a></li>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/countries/Luxembourg\">Luxembourg</a></li>\n            \n        </ul>\n        "
+						}
+					}
+				],
+				"evaluation": "neutral",
+				"expand_for": "large",
+				"level": "info",
+				"title_element": {
+					"title": "Countries where sold"
+				},
+				"topics": ["product"]
+			},
+			"raw_labels": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n        <ul>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/labels/Vegetarian\">Vegetarian</a></li>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/labels/No%20gluten\">No gluten</a></li>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/labels/Triman\">Triman</a></li>\n            \n        </ul>\n        "
+						}
+					}
+				],
+				"evaluation": "neutral",
+				"expand_for": "large",
+				"level": "info",
+				"title_element": {
+					"title": "Labels, certifications, awards"
+				},
+				"topics": ["product"]
+			},
+			"raw_stores": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n        <ul>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/stores/Aldi\">Aldi</a></li>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/stores/Auchan\">Auchan</a></li>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/stores/Carrefour\">Carrefour</a></li>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/stores/Casino\">Casino</a></li>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/stores/Intermarch%C3%A9\">Intermarché</a></li>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/stores/Leclerc\">Leclerc</a></li>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/stores/Lidl\">Lidl</a></li>\n            \n                <li><a href=\"https://world.openfoodfacts.org/facets/stores/Super%20U\">Super U</a></li>\n            \n        </ul>\n        "
+						}
+					}
+				],
+				"evaluation": "neutral",
+				"expand_for": "large",
+				"level": "info",
+				"title_element": {
+					"title": "Stores"
+				},
+				"topics": ["product"]
+			},
+			"report_problem_card": {
+				"elements": [
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "incomplete_or_incorrect_data"
+						}
+					}
+				],
+				"expanded": true,
+				"title_element": {
+					"title": "Report a problem"
+				},
+				"topics": ["problems"],
+				"type": "card"
+			},
+			"root": {
+				"elements": [
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "health_card"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "environment_card"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "report_problem_card"
+						}
+					},
+					{
+						"element_type": "panel",
+						"panel_element": {
+							"panel_id": "product_card"
+						}
+					}
+				],
+				"expanded": true,
+				"type": "root"
+			},
+			"sources_manufacturer": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "Some of the data for this product has been provided directly by the manufacturer <a href=\"https://world.openfoodfacts.org/facets/editors/org-ferrero-france-commerciale\">FERRERO FRANCE COMMERCIALE</a>."
+						}
+					}
+				],
+				"level": "info",
+				"title_element": {
+					"title": "Data source"
+				},
+				"topics": ["product"]
+			},
+			"threatened_species": {
+				"elements": [
+					{
+						"element_type": "text",
+						"text_element": {
+							"html": "\n                        <p>Tropical forests in Asia, Africa and Latin America are destroyed to create and expand oil palm tree plantations. The deforestation contributes to climate change, and it endangers species such as the orangutan, the pigmy elephant and the Sumatran rhino.</p> \n                        ",
+							"type": "summary"
+						}
+					}
+				],
+				"evaluation": "bad",
+				"level": "info",
+				"title_element": {
+					"icon_color_from_evaluation": true,
+					"icon_url": "https://static.openfoodfacts.org/images/icons/dist/palm-oil.svg",
+					"subtitle": "Drives deforestation and threatens species such as the orangutan",
+					"title": "Contains palm oil"
+				},
+				"topics": ["environment"]
+			}
+		},
+		"known_ingredients_n": 2,
+		"labels": "Vegetarian, No gluten, Triman",
+		"labels_hierarchy": ["en:vegetarian", "en:no-gluten", "fr:triman"],
+		"labels_lc": "en",
+		"labels_tags": ["en:vegetarian", "en:no-gluten", "fr:triman"],
+		"labels_tags_en": ["Vegetarian", "No gluten", "Triman"],
+		"lang": "en",
+		"lang_imported": "fr",
+		"languages": {
+			"en:abkhaz": 3,
+			"en:arabic": 3,
+			"en:chamorro": 2,
+			"en:dutch": 6,
+			"en:english": 8,
+			"en:french": 10,
+			"en:german": 6,
+			"en:hindi": 2,
+			"en:italian": 5,
+			"en:odia": 2,
+			"en:romanian": 1,
+			"en:spanish": 7
+		},
+		"languages_codes": {
+			"ab": 3,
+			"ar": 3,
+			"ch": 2,
+			"de": 6,
+			"en": 8,
+			"es": 7,
+			"fr": 10,
+			"hi": 2,
+			"it": 5,
+			"nl": 6,
+			"or": 2,
+			"ro": 1
+		},
+		"languages_hierarchy": [
+			"en:abkhaz",
+			"en:arabic",
+			"en:chamorro",
+			"en:dutch",
+			"en:english",
+			"en:french",
+			"en:german",
+			"en:hindi",
+			"en:italian",
+			"en:odia",
+			"en:romanian",
+			"en:spanish"
+		],
+		"languages_tags": [
+			"en:abkhaz",
+			"en:arabic",
+			"en:chamorro",
+			"en:dutch",
+			"en:english",
+			"en:french",
+			"en:german",
+			"en:hindi",
+			"en:italian",
+			"en:odia",
+			"en:romanian",
+			"en:spanish",
+			"en:12",
+			"en:multilingual"
+		],
+		"last_check_dates_tags": ["2021-07-21", "2021-07", "2021"],
+		"last_checked_t": 1626872806,
+		"last_checker": "moon-rabbit",
+		"last_edit_dates_tags": ["2026-11-23", "2026-11", "2026"],
+		"last_image_t": 1793573243,
+		"last_modified_by_client": "explorer",
+		"last_modified_t": 1795447208,
+		"last_updated_t": 1795703194,
+		"lc": "en",
+		"lc_imported": "fr",
+		"link": "https://www.nutella.com/fr/fr/produits/nutella",
+		"main_countries_tags": [],
+		"manufacturing_places": "",
+		"manufacturing_places_hierarchy": [],
+		"manufacturing_places_lc": "en",
+		"manufacturing_places_tags": [],
+		"max_imgid": 186,
+		"minerals_prev_tags": [],
+		"minerals_tags": [],
+		"no_nutrition_data_imported": "false",
+		"nova_group": 3,
+		"nova_group_debug": "",
+		"nova_groups": "3",
+		"nova_groups_markers": {
+			"3": [["ingredients", "en:sugar"]]
+		},
+		"nova_groups_tags": ["en:3-processed-foods"],
+		"nucleotides_prev_tags": [],
+		"nucleotides_tags": [],
+		"nutrient_levels": {
+			"fat": "high",
+			"salt": "low",
+			"saturated-fat": "high",
+			"sugars": "high"
+		},
+		"nutrient_levels_tags": [
+			"en:fat-in-high-quantity",
+			"en:saturated-fat-in-high-quantity",
+			"en:sugars-in-high-quantity",
+			"en:salt-in-low-quantity"
+		],
+		"nutriments": {
+			"added-sugars": 52.13,
+			"added-sugars_100g": 52.13,
+			"added-sugars_unit": "g",
+			"added-sugars_value": 52.13,
+			"carbohydrates": 57.5,
+			"carbohydrates_100g": 57.5,
+			"carbohydrates_unit": "g",
+			"carbohydrates_value": 57.5,
+			"energy": 2252,
+			"energy-kcal": 539,
+			"energy-kcal_100g": 539,
+			"energy-kcal_unit": "kcal",
+			"energy-kcal_value": 539,
+			"energy-kj": 2252,
+			"energy-kj_100g": 2252,
+			"energy-kj_unit": "kJ",
+			"energy-kj_value": 2252,
+			"energy_100g": 2252,
+			"energy_unit": "kJ",
+			"energy_value": 2252,
+			"fat": 30.9,
+			"fat_100g": 30.9,
+			"fat_unit": "g",
+			"fat_value": 30.9,
+			"fiber": 0,
+			"fiber_100g": 0,
+			"fiber_unit": "g",
+			"fiber_value": 0,
+			"fruits-vegetables-legumes-estimate-from-ingredients_100g": 0,
+			"fruits-vegetables-nuts-estimate-from-ingredients_100g": 0,
+			"nova-group": 4,
+			"nova-group_100g": 4,
+			"nova-group_serving": 4,
+			"nova-group_unit": "",
+			"nova-group_value": 4,
+			"proteins": 6.3,
+			"proteins_100g": 6.3,
+			"proteins_unit": "g",
+			"proteins_value": 6.3,
+			"salt": 0.107,
+			"salt_100g": 0.107,
+			"salt_unit": "g",
+			"salt_value": 0.107,
+			"saturated-fat": 10.6,
+			"saturated-fat_100g": 10.6,
+			"saturated-fat_unit": "g",
+			"saturated-fat_value": 10.6,
+			"sodium": 0.0428,
+			"sodium_100g": 0.0428,
+			"sodium_modifier": "~",
+			"sodium_unit": "g",
+			"sodium_value": 0.0428,
+			"sugars": 56.3,
+			"sugars_100g": 56.3,
+			"sugars_unit": "g",
+			"sugars_value": 56.3
+		},
+		"nutriments_estimated": {
+			"alcohol_100g": 0,
+			"beta-carotene_100g": 0,
+			"butyric-acid_100g": 0,
+			"calcium_100g": 0.002821743,
+			"capric-acid_100g": 0,
+			"caproic-acid_100g": 0,
+			"caprylic-acid_100g": 0,
+			"cholesterol_100g": 0,
+			"copper_100g": 0.00000420585,
+			"crude-ash_100g": 0.018355153,
+			"docosahexaenoic-acid_100g": 0,
+			"eicosapentaenoic-acid_100g": 0,
+			"fructose_100g": 0,
+			"galactose_100g": 0,
+			"glucose_100g": 0,
+			"iodine_100g": 1.5,
+			"iron_100g": 0.0000612349,
+			"lactose_100g": 0,
+			"lauric-acid_100g": 0.02353,
+			"magnesium_100g": 0.001261755,
+			"maltose_100g": 0,
+			"manganese_100g": 0.000004994085,
+			"monounsaturated-fat_100g": 8.7061,
+			"myristic-acid_100g": 0.2353,
+			"palmitic-acid_100g": 10.23555,
+			"pantothenic-acid_100g": 0,
+			"phosphorus_100g": 0,
+			"phylloquinone_100g": 0.0000018824,
+			"polyols_100g": 0,
+			"polyunsaturated-fat_100g": 2.18829,
+			"potassium_100g": 0.01032345,
+			"selenium_100g": 0.00000558825,
+			"starch_100g": 0,
+			"stearic-acid_100g": 1.01179,
+			"sucrose_100g": 76.31706,
+			"vitamin-a_100g": 0,
+			"vitamin-b12_100g": 0,
+			"vitamin-b1_100g": 0,
+			"vitamin-b2_100g": 0.0000145293,
+			"vitamin-b6_100g": 0,
+			"vitamin-b9_100g": 0,
+			"vitamin-c_100g": 0,
+			"vitamin-d_100g": 0,
+			"vitamin-e_100g": 0.00374127,
+			"vitamin-pp_100g": 0,
+			"water_100g": 0.13,
+			"zinc_100g": 0.000015294
+		},
+		"nutriscore_2021_tags": ["e"],
+		"nutriscore_2023_tags": ["e"],
+		"nutriscore_data": {
+			"components": {
+				"negative": [
+					{
+						"id": "energy",
+						"points": 6,
+						"points_max": 10,
+						"unit": "kJ",
+						"value": 2252
+					},
+					{
+						"id": "sugars",
+						"points": 15,
+						"points_max": 15,
+						"unit": "g",
+						"value": 56.3
+					},
+					{
+						"id": "saturated_fat",
+						"points": 10,
+						"points_max": 10,
+						"unit": "g",
+						"value": 10.6
+					},
+					{
+						"id": "salt",
+						"points": 0,
+						"points_max": 20,
+						"unit": "g",
+						"value": 0.11
+					}
+				],
+				"positive": [
+					{
+						"id": "fiber",
+						"points": 0,
+						"points_max": 5,
+						"unit": "g",
+						"value": 0
+					},
+					{
+						"id": "fruits_vegetables_legumes",
+						"points": 0,
+						"points_max": 5,
+						"unit": "%",
+						"value": 0
+					}
+				]
+			},
+			"count_proteins": 0,
+			"count_proteins_reason": "negative_points_greater_than_or_equal_to_11",
+			"grade": "e",
+			"is_beverage": 0,
+			"is_cheese": 0,
+			"is_fat_oil_nuts_seeds": 0,
+			"is_red_meat_product": 0,
+			"is_water": 0,
+			"negative_points": 31,
+			"negative_points_max": 55,
+			"positive_nutrients": ["fiber", "fruits_vegetables_legumes"],
+			"positive_points": 0,
+			"positive_points_max": 10,
+			"score": 31
+		},
+		"nutriscore_grade": "e",
+		"nutriscore_score": 31,
+		"nutriscore_score_opposite": -31,
+		"nutriscore_tags": ["e"],
+		"nutriscore_version": "2023",
+		"nutrition_data": "on",
+		"nutrition_data_per": "100g",
+		"nutrition_data_per_imported": "100g",
+		"nutrition_data_prepared_per": "100g",
+		"nutrition_grade_fr": "e",
+		"nutrition_grades": "e",
+		"nutrition_grades_tags": ["e"],
+		"nutrition_score_beverage": 0,
+		"nutrition_score_debug": "",
+		"nutrition_score_warning_fruits_vegetables_legumes_estimate_from_ingredients": 1,
+		"nutrition_score_warning_fruits_vegetables_legumes_estimate_from_ingredients_value": 0,
+		"nutrition_score_warning_fruits_vegetables_nuts_estimate_from_ingredients": 1,
+		"nutrition_score_warning_fruits_vegetables_nuts_estimate_from_ingredients_value": 0,
+		"obsolete": "",
+		"obsolete_imported": "0",
+		"obsolete_since_date": "",
+		"origin": "",
+		"origin_ab": "",
+		"origin_ar": "",
+		"origin_ch": "Africa",
+		"origin_de": "",
+		"origin_en": "",
+		"origin_es": "",
+		"origin_fr": "",
+		"origin_hi": "",
+		"origin_it": "",
+		"origin_nl": "",
+		"origin_or": "",
+		"origin_pt": "",
+		"origin_ro": "",
+		"origins": "",
+		"origins_hierarchy": [],
+		"origins_lc": "en",
+		"origins_tags": [],
+		"origins_tags_en": [],
+		"other_nutritional_substances_tags": [],
+		"owner": "org-ferrero-france-commerciale",
+		"owner_fields": {
+			"abbreviated_product_name_fr": 1793531331,
+			"allergens": 1774432407,
+			"brands": 1774432407,
+			"carbohydrates": 1763006403,
+			"categories": 1774432407,
+			"conservation_conditions_fr": 1793531331,
+			"countries": 1774432407,
+			"customer_service_fr": 1793531331,
+			"data_sources": 1793531331,
+			"energy": 1611293436,
+			"energy-kcal": 1763006403,
+			"energy-kj": 1763006403,
+			"fat": 1763006403,
+			"generic_name_fr": 1793531331,
+			"ingredients_text_fr": 1793531331,
+			"labels": 1774432407,
+			"lang": 1793531331,
+			"lc": 1793531331,
+			"no_nutrition_data": 1763006403,
+			"nutrition_data_per": 1763006403,
+			"obsolete": 1793531331,
+			"owner": 1793531331,
+			"packaging": 1793531331,
+			"producer_version_id": 1793531331,
+			"product_name_fr": 1793531331,
+			"proteins": 1763006403,
+			"quantity": 1793531331,
+			"salt": 1763006403,
+			"saturated-fat": 1763006403,
+			"serving_size": 1793531331,
+			"sodium": 1763006403,
+			"sugars": 1763006403
+		},
+		"owner_imported": "org-ferrero-france-commerciale",
+		"owners_tags": "org-ferrero-france-commerciale",
+		"packaging": "pot: clear glass (recycle in glass bin),lid: plastic (recycle in sorting bin),seal: aluminium (recycle in sorting bin),jar: clear glass (recycle)",
+		"packaging_hierarchy": [
+			"en:jar: clear glass (recycle)",
+			"en:lid: plastic (recycle in sorting bin)",
+			"en:pot: clear glass (recycle in glass bin)",
+			"en:seal: aluminium (recycle in sorting bin)"
+		],
+		"packaging_imported": "bocal",
+		"packaging_lc": "en",
+		"packaging_materials_tags": ["en:plastic"],
+		"packaging_old": "Vetro",
+		"packaging_old_before_taxonomization": "verre",
+		"packaging_recycling_tags": ["en:recycle"],
+		"packaging_shapes_tags": ["en:bottle", "en:jar"],
+		"packaging_tags": [
+			"en:jar: clear glass (recycle)",
+			"en:lid: plastic (recycle in sorting bin)",
+			"en:pot: clear glass (recycle in glass bin)",
+			"en:seal: aluminium (recycle in sorting bin)"
+		],
+		"packaging_text": "pot: clear glass (recycle in glass bin), lid: plastic (recycle in sorting bin), seal: aluminium (recycle in sorting bin), jar: clear glass (recycle)",
+		"packaging_text_ab": "1 couvercle en plastique blanc opaque PP à recycler\r\n1 plaque en carton PAP 21 à recycler\r\n1 opercule en carton C/PAP 82 à recycler\r\n1 pot en verre à recycler",
+		"packaging_text_ar": "",
+		"packaging_text_ch": "",
+		"packaging_text_de": "Hier Metall zum Recycling.",
+		"packaging_text_en": "pot: clear glass (recycle in glass bin), lid: plastic (recycle in sorting bin), seal: aluminium (recycle in sorting bin), jar: clear glass (recycle)",
+		"packaging_text_es": "Pot en verre, couvercle en plastique.",
+		"packaging_text_fr": "A conserver au sec et à l'abri de la chaleur. Ne pas mettre au froid. A consommer de préférence COUVERCLE POT VENNE OPERCULE",
+		"packaging_text_hi": "",
+		"packaging_text_id": "",
+		"packaging_text_it": "Barattolo da conferire con il vetro. Tappo da conferire con la plastica",
+		"packaging_text_nl": "",
+		"packaging_text_or": "",
+		"packaging_text_pt": "",
+		"packaging_text_ro": "",
+		"packagings": [
+			{
+				"food_contact": 1,
+				"material": {
+					"id": "en:plastic"
+				},
+				"number_of_units": 6,
+				"quantity_per_unit": "25 cl",
+				"quantity_per_unit_unit": "cl",
+				"quantity_per_unit_value": 25,
+				"recycling": {
+					"id": "en:recycle"
+				},
+				"shape": {
+					"id": "en:bottle"
+				},
+				"weight_measured": 10
+			},
+			{
+				"food_contact": 1,
+				"shape": {
+					"id": "en:jar"
+				}
+			}
+		],
+		"packagings_complete": 1,
+		"packagings_materials": {
+			"all": {
+				"weight": 60,
+				"weight_100g": 15,
+				"weight_percent": 100
+			},
+			"en:plastic": {
+				"weight": 60,
+				"weight_100g": 15,
+				"weight_percent": 100
+			},
+			"en:unknown": {}
+		},
+		"packagings_materials_main": "en:plastic",
+		"packagings_n": 2,
+		"pnns_groups_1": "Sugary snacks",
+		"pnns_groups_1_tags": ["sugary-snacks", "known"],
+		"pnns_groups_2": "Sweets",
+		"pnns_groups_2_tags": ["sweets", "known"],
+		"producer_version_id": "2014",
+		"producer_version_id_imported": "2014",
+		"product": {},
+		"product_name": "Nutella",
+		"product_name_ab": "Nutella",
+		"product_name_ar": "نوتيلا",
+		"product_name_ch": "",
+		"product_name_de": "Nutella",
+		"product_name_en": "Nutella",
+		"product_name_es": "Nutella",
+		"product_name_fr": "Nutella",
+		"product_name_fr_imported": "Pâte à tartiner Nutella noisettes et cacao - 400g",
+		"product_name_hi": "Nutella",
+		"product_name_id": "",
+		"product_name_it": "Nutella",
+		"product_name_nl": "Nutella",
+		"product_name_or": "Nutella",
+		"product_name_pt": "",
+		"product_name_ro": "Nutella",
+		"product_quantity": 400,
+		"product_quantity_unit": "g",
+		"product_type": "food",
+		"purchase_places": "",
+		"purchase_places_hierarchy": [],
+		"purchase_places_lc": "en",
+		"purchase_places_tags": [],
+		"quantity": "400 g e",
+		"quantity_imported": "400 g",
+		"removed_countries_tags": [],
+		"rev": 1034,
+		"scans_n": 866,
+		"schema_version": 999,
+		"scores": {},
+		"selected_images": {
+			"front": {
+				"display": {
+					"de": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_de.439.400.jpg",
+					"en": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_en.879.400.jpg",
+					"es": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_es.621.400.jpg",
+					"fr": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_fr.1024.400.jpg",
+					"it": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_it.467.400.jpg",
+					"nl": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_nl.626.400.jpg"
+				},
+				"small": {
+					"de": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_de.439.200.jpg",
+					"en": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_en.879.200.jpg",
+					"es": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_es.621.200.jpg",
+					"fr": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_fr.1024.200.jpg",
+					"it": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_it.467.200.jpg",
+					"nl": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_nl.626.200.jpg"
+				},
+				"thumb": {
+					"de": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_de.439.100.jpg",
+					"en": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_en.879.100.jpg",
+					"es": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_es.621.100.jpg",
+					"fr": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_fr.1024.100.jpg",
+					"it": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_it.467.100.jpg",
+					"nl": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_nl.626.100.jpg"
+				}
+			},
+			"ingredients": {
+				"display": {
+					"de": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_de.443.400.jpg",
+					"en": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_en.1026.400.jpg",
+					"es": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_es.229.400.jpg",
+					"nl": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_nl.627.400.jpg"
+				},
+				"small": {
+					"de": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_de.443.200.jpg",
+					"en": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_en.1026.200.jpg",
+					"es": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_es.229.200.jpg",
+					"nl": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_nl.627.200.jpg"
+				},
+				"thumb": {
+					"de": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_de.443.100.jpg",
+					"en": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_en.1026.100.jpg",
+					"es": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_es.229.100.jpg",
+					"nl": "https://images.openfoodfacts.org/images/products/301/762/042/2003/ingredients_nl.627.100.jpg"
+				}
+			},
+			"nutrition": {
+				"display": {
+					"en": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_en.822.400.jpg",
+					"es": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_es.231.400.jpg",
+					"fr": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_fr.829.400.jpg",
+					"nl": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_nl.628.400.jpg"
+				},
+				"small": {
+					"en": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_en.822.200.jpg",
+					"es": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_es.231.200.jpg",
+					"fr": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_fr.829.200.jpg",
+					"nl": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_nl.628.200.jpg"
+				},
+				"thumb": {
+					"en": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_en.822.100.jpg",
+					"es": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_es.231.100.jpg",
+					"fr": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_fr.829.100.jpg",
+					"nl": "https://images.openfoodfacts.org/images/products/301/762/042/2003/nutrition_nl.628.100.jpg"
+				}
+			},
+			"packaging": {
+				"display": {
+					"en": "https://images.openfoodfacts.org/images/products/301/762/042/2003/packaging_en.823.400.jpg",
+					"fr": "https://images.openfoodfacts.org/images/products/301/762/042/2003/packaging_fr.965.400.jpg"
+				},
+				"small": {
+					"en": "https://images.openfoodfacts.org/images/products/301/762/042/2003/packaging_en.823.200.jpg",
+					"fr": "https://images.openfoodfacts.org/images/products/301/762/042/2003/packaging_fr.965.200.jpg"
+				},
+				"thumb": {
+					"en": "https://images.openfoodfacts.org/images/products/301/762/042/2003/packaging_en.823.100.jpg",
+					"fr": "https://images.openfoodfacts.org/images/products/301/762/042/2003/packaging_fr.965.100.jpg"
+				}
+			}
+		},
+		"serving_quantity_unit": "g",
+		"serving_size_imported": "15 g (15)",
+		"sortkey": 1610877517,
+		"stores": "Aldi, Auchan, Carrefour, Casino, Intermarché, Leclerc, Lidl, Super U",
+		"stores_hierarchy": [
+			"Aldi",
+			"Auchan",
+			"Carrefour",
+			"Casino",
+			"Intermarché",
+			"Leclerc",
+			"Lidl",
+			"Super U"
+		],
+		"stores_lc": "en",
+		"stores_tags": [
+			"Aldi",
+			"Auchan",
+			"Carrefour",
+			"Casino",
+			"Intermarché",
+			"Leclerc",
+			"Lidl",
+			"Super U"
+		],
+		"stores_tags_en": [
+			"Aldi",
+			"Auchan",
+			"Carrefour",
+			"Casino",
+			"Intermarché",
+			"Leclerc",
+			"Lidl",
+			"Super U"
+		],
+		"taxonomies_enhancer_tags": ["possible-stop-word-after-ar-بندق-13٪"],
+		"teams": "pain-au-chocolat,shark-attack,stakano,chocolatine,la-robe-est-bleue,vegan,m,b,c,vegancheck,nutrixe-app,beauty-queens,open-beauticians,unwraptruth,foodture-2026",
+		"teams_tags": [
+			"pain-au-chocolat",
+			"shark-attack",
+			"stakano",
+			"chocolatine",
+			"la-robe-est-bleue",
+			"vegan",
+			"m",
+			"b",
+			"c",
+			"vegancheck",
+			"nutrixe-app",
+			"beauty-queens",
+			"open-beauticians",
+			"unwraptruth",
+			"foodture-2026"
+		],
+		"traces": "",
+		"traces_from_user": "(fr) ",
+		"traces_hierarchy": [],
+		"traces_lc": "en",
+		"traces_tags": [],
+		"unique_scans_n": 838,
+		"unknown_ingredients_n": 0,
+		"unknown_nutrients_tags": [],
+		"update_key": "foodture",
+		"vitamins_prev_tags": [],
+		"vitamins_tags": [],
+		"weighers_tags": [
+			"mairoluin",
+			"org-ferrero-france-commerciale",
+			"mariacastiel",
+			"stephane",
+			"fgouget",
+			"arianna00",
+			"charlesnepote",
+			"openfoodfacts-contributors",
+			"morrison",
+			"nicolas22g",
+			"yaron",
+			"v-pro14"
+		],
+		"weighters_tags": []
+	},
+	"result": {
+		"id": "product_found",
+		"lc_name": "Product found",
+		"name": "Product found"
+	},
+	"status": "success",
+	"warnings": []
+}

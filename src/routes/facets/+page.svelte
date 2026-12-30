@@ -13,10 +13,10 @@
 <div class="mt-8">
 	<ul class="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 		{#each data.facets as { taxo, icon: IconComponent, name } (taxo)}
-			{@const label = $_(`facets.names.${taxo}`, { default: name })}
+			{const label = $derived($_(`facets.names.${taxo}`, { default: name }))}
 			<li class="flex">
 				<a
-					href={resolve('/facets/[facet]', { facet: taxo })}
+					href={resolve('/facets/[...path=facetList]', { path: taxo })}
 					class="flex min-h-20 w-full items-center rounded-lg border p-4 text-xl font-semibold transition hover:bg-base-200"
 				>
 					<IconComponent class="me-4 h-5 w-5 shrink-0"></IconComponent>

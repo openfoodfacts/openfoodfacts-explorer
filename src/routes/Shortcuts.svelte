@@ -77,7 +77,9 @@
 <!-- Open the modal using ID.showModal() method -->
 <dialog id="my_modal_1" class="modal" bind:this={helpModal}>
 	<div class="modal-box">
-		<h3 class="mb-4 text-lg font-bold">Keyboard Shortcuts</h3>
+		<h3 class="mb-4 text-lg font-bold">
+			{$_('help.shortcuts_title', { default: 'Keyboard Shortcuts' })}
+		</h3>
 
 		<div class="grid grid-cols-2 gap-2">
 			{#each shortcuts as [combo, shortcut] (combo)}
@@ -93,7 +95,7 @@
 
 		<div class="modal-action">
 			<form method="dialog">
-				<button class="btn">Close</button>
+				<button class="btn">{$_('help.close', { default: 'Close' })}</button>
 			</form>
 		</div>
 	</div>

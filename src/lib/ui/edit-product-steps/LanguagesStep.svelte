@@ -150,7 +150,7 @@
 		{/if}
 
 		{#each Object.keys(product.languages_codes ?? {}) as code (code)}
-			{@const langName = getLocaleLabel(code)}
+			{const langName = $derived(getLocaleLabel(code))}
 			<div class="flex items-center gap-2">
 				<div
 					class={[

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import InfoTooltip from '../InfoTooltip.svelte';
+	import InputAutocomplete from '../InputAutocomplete.svelte';
 	import { _, locale } from '#lib/i18n/index.js';
 	import { getLanguageName } from '#lib/languages.js';
 	import {
@@ -99,6 +100,7 @@
 	let nutrientCatalog = $state<NutrientOption[]>(FALLBACK_NUTRIENTS);
 	let additionalNutrients = $state<string[]>([]);
 	let nutrientLoadFailed = $state(false);
+	let nutrientPickerOpen = $state(false);
 
 	function addPersistedNutrientsToFallbackCatalog() {
 		nutrientCatalog = [
@@ -148,8 +150,23 @@
 		getSelectableNutrients(nutrientCatalog, DEFAULT_NUTRIENT_IDS, additionalNutrients)
 	);
 
+	// Shape the nutrient catalog for the shared searchable picker:
+	// `label` is the translated name; `name` and `id` keep raw matching working.
+	let nutrientPickerItems = $derived(
+		canAddNutrients.map((nutrient) => ({
+			id: nutrient.id,
+			label: nutrientName(nutrient),
+			name: nutrient.name
+		}))
+	);
+
 	function nutrientName(nutrient: NutrientOption) {
 		return $_(`product.edit.nutrient.${nutrient.id}`, { default: nutrient.name });
+	}
+
+	function hasNutrientValue(id: string): boolean {
+		const value = product.nutriments?.[id] as string | number | undefined;
+		return value !== undefined && value !== '';
 	}
 
 	function addNutrient(id: string) {
@@ -319,22 +336,22 @@
 	});
 </script>
 
-{#snippet issueTooltip(issue: Issue)}
-	{@const isError = issue.severity === 'error'}
-	{@const Icon = isError ? IconMdiAlertCircle : IconMdiAlert}
-	{@const iconColorClass = isError ? 'text-error' : 'text-warning'}
+{#snippet issueTooltip(issue: Issue, extraClass: string = '')}
+	{const isError = $derived(issue.severity === 'error')}
+	{const Icon = $derived(isError ? IconMdiAlertCircle : IconMdiAlert)}
+	{const iconColorClass = $derived(isError ? 'text-error' : 'text-warning')}
 	<div
-		class={['tooltip cursor-default', isError ? 'tooltip-error' : 'tooltip-warning']}
+		class={['tooltip cursor-default', isError ? 'tooltip-error' : 'tooltip-warning', extraClass]}
 		data-tip={issue.title}
 	>
-		<Icon class={[iconColorClass, 'ml-2 h-5 w-5 text-lg']} />
+		<Icon class={[iconColorClass, 'ml-1 h-4 w-4 text-lg sm:ml-2 sm:h-5 sm:w-5']} />
 	</div>
 {/snippet}
 
 {#snippet issueAlert(issue: Issue)}
-	{@const isError = issue.severity === 'error'}
-	{@const Icon = isError ? IconMdiAlertCircle : IconMdiAlert}
-	{@const alertColorClass = isError ? 'alert-error' : 'alert-warning'}
+	{const isError = $derived(issue.severity === 'error')}
+	{const Icon = $derived(isError ? IconMdiAlertCircle : IconMdiAlert)}
+	{const alertColorClass = $derived(isError ? 'alert-error' : 'alert-warning')}
 	<div class={[alertColorClass, 'mt-4 alert']}>
 		<Icon class="h-5 w-5" />
 		<div>
@@ -371,9 +388,9 @@
 				<IconMdiClose class="h-5 w-5 text-primary" />
 			</button>
 			<IconMdiInformation class="mt-0.5 h-6 w-6 flex-shrink-0 text-primary" />
-			<span class="p-6 text-sm text-base-content/80 sm:text-base"
-				>{$_('product.edit.info.nutrition')}</span
-			>
+			<span class="p-6 text-sm text-base-content/80 sm:text-base">
+				{$_('product.edit.info.nutrition')}
+			</span>
 		</div>
 	{/if}
 {/if}
@@ -441,11 +458,10 @@
 
 			<!-- Energy -->
 			<fieldset class="fieldset">
-				<div class="flex gap-2">
-					<label class={['input grow', fieldInputClasses('energy')]}>
-						<span class="label">
-							{$_('product.edit.energy')}
-						</span>
+				<!-- Mobile: fields stack beside the swap button. md and up: one row -->
+				<legend class="fieldset-legend">{$_('product.edit.energy')}</legend>
+				<div class="grid grid-cols-[1fr_auto] items-center gap-2 md:flex">
+					<label class={['input grow max-md:w-full', fieldInputClasses('energy')]}>
 						<input
 							id="energy-kj-input"
 							type="number"
@@ -467,17 +483,16 @@
 
 					<button
 						type="button"
-						class="btn btn-square btn-ghost btn-sm"
-						aria-label="Swap units"
+						class="btn row-span-2 btn-square btn-ghost btn-sm"
+						aria-label={$_('product.edit.swap_energy_units', { default: 'Swap units' })}
 						onclick={switchKjAndKcal}
 					>
-						<IconMdiSwapHorizontal class="h-5 w-5" />
+						<IconMdiSwapHorizontal class="h-5 w-5 max-md:rotate-90" aria-hidden="true" />
 					</button>
 
-					<label class={['input grow', fieldInputClasses('energy')]}>
-						<span class="label">
-							{$_('product.edit.energy')}
-						</span>
+					<label
+						class={['input grow max-md:col-start-1 max-md:w-full', fieldInputClasses('energy')]}
+					>
 						<input
 							id="energy-kcal-input"
 							type="number"
@@ -497,20 +512,30 @@
 				</div>
 			</fieldset>
 			<fieldset class="fieldset">
+				<legend class="fieldset-legend">
+					{$_('product.edit.macronutrients', { default: 'Macro-nutrients' })}
+				</legend>
 				{#each DEFAULT_SHOWN as nutrient (nutrient)}
-					{@const issueKeys = [nutrient, 'all']}
-					{@const issue = issuesByField(issueKeys)[0]}
-					<label class={['input w-full', fieldInputClasses(issueKeys)]}>
-						<span class="label w-60">
-							<span class="flex grow items-center gap-2">
-								{$_(`product.edit.nutrient.${nutrient}`)}
+					{const issue = $derived(issuesByField(nutrient)[0])}
+					{const label = $derived($_(`product.edit.nutrient.${nutrient}`))}
+					<label class={['input h-auto min-h-10 w-full', fieldInputClasses(nutrient)]}>
+						<span
+							class="label h-auto w-24 shrink-0 justify-start pr-1 min-[390px]:w-37 sm:w-40 sm:pr-3 md:w-60"
+						>
+							<span class="flex min-w-0 grow items-center gap-1 sm:gap-2">
+								<span
+									class="min-w-0 leading-tight break-words hyphens-auto whitespace-normal sm:truncate"
+									title={label}
+								>
+									{label}
+								</span>
 
 								{#if EMPTY_NUTRIENT_TOOLTIPS[nutrient] && (product.nutriments?.[nutrient] === undefined || product.nutriments?.[nutrient] === null || (product.nutriments?.[nutrient] as unknown) === '')}
 									<InfoTooltip text={$_(EMPTY_NUTRIENT_TOOLTIPS[nutrient])} />
 								{/if}
 							</span>
 							{#if issue}
-								{@render issueTooltip(issue)}
+								{@render issueTooltip(issue, 'ml-auto shrink-0')}
 							{/if}
 						</span>
 
@@ -541,19 +566,28 @@
 				{/each}
 			</fieldset>
 
-			<fieldset class="fieldset">
+			<fieldset class="fieldset grid-cols-1">
 				<legend class="fieldset-legend">
-					{$_('product.edit.additional_nutrients')}
+					{$_('product.edit.other_nutrients', { default: 'Others' })}
 				</legend>
 				{#each additionalNutrients as nutrient (nutrient)}
-					{@const nutrientDetails = nutrientById.get(nutrient)}
+					{const nutrientDetails = $derived(nutrientById.get(nutrient))}
+					{const label = $derived(nutrientDetails ? nutrientName(nutrientDetails) : nutrient)}
 					<div class="join">
-						<label class="input join-item w-full">
-							<span class="label w-60">
-								{nutrientDetails ? nutrientName(nutrientDetails) : nutrient}
+						<label class="input join-item h-auto min-h-10 w-full">
+							<span
+								class="label h-auto w-24 shrink-0 pr-1 min-[390px]:w-37 sm:w-40 sm:pr-3 md:w-60"
+							>
+								<span
+									class="min-w-0 leading-tight break-words hyphens-auto whitespace-normal sm:truncate"
+									title={label}
+								>
+									{label}
+								</span>
 							</span>
 							<input
 								id={`${nutrient}-input`}
+								class="min-w-0 flex-1"
 								type="number"
 								value={product.nutriments?.[nutrient] ?? ''}
 								oninput={(e) => handleNutrimentInput(e, nutrient)}
@@ -561,7 +595,7 @@
 								step="0.1"
 								min="0"
 							/>
-							<span class="label">
+							<span class="label shrink-0">
 								{product.nutriments?.[`${nutrient}_unit`] ?? nutrientDetails?.unit ?? 'g'}
 							</span>
 						</label>
@@ -570,8 +604,7 @@
 							class="btn join-item btn-square shrink-0 btn-error disabled:border-base-300 disabled:bg-base-300 disabled:text-base-content/60"
 							aria-label={$_('product.edit.remove_nutrient', { default: 'Remove nutrient' })}
 							title={$_('product.edit.remove_nutrient', { default: 'Remove nutrient' })}
-							disabled={product.nutriments?.[nutrient] !== undefined &&
-								(product.nutriments?.[nutrient] as string | number) !== ''}
+							disabled={hasNutrientValue(nutrient)}
 							onclick={() => removeNutrient(nutrient)}
 						>
 							<IconMdiClose class="h-5 w-5" aria-hidden="true" />
@@ -580,28 +613,33 @@
 				{/each}
 
 				{#if canAddNutrients.length > 0}
-					<span class="label">
-						{$_('product.edit.add_nutrient')}
-					</span>
-
-					<select
-						class="select w-full"
-						onchange={(e) => {
-							addNutrient(e.currentTarget.value);
-							e.currentTarget.value = '';
-						}}
+					<div
+						class="collapse-arrow collapse rounded-lg border-2 border-base-300 bg-base-300 dark:bg-base-200"
 					>
-						<option disabled value="" selected>
-							{$_('product.edit.additional_nutrients', {
-								default: 'Additional nutrients'
-							})}
-						</option>
-						{#each canAddNutrients as nutrient (nutrient)}
-							<option value={nutrient.id}>
-								{nutrientName(nutrient)}
-							</option>
-						{/each}
-					</select>
+						<input
+							type="checkbox"
+							bind:checked={nutrientPickerOpen}
+							aria-label={$_('product.edit.add_nutrient', { default: 'Add nutrient' })}
+						/>
+						<div class="collapse-title text-sm font-semibold sm:text-base">
+							{$_('product.edit.add_nutrient', { default: 'Add nutrient' })}
+						</div>
+						<div class="collapse-content">
+							<InputAutocomplete
+								items={nutrientPickerItems}
+								searchKeys={['label', 'name', 'id']}
+								placeholder={$_('product.edit.search_nutrients', {
+									default: 'Search nutrients'
+								})}
+								emptyText={$_('product.edit.no_nutrients_found', {
+									default: 'No nutrients found'
+								})}
+								inline
+								onselect={(item) => addNutrient(item.id)}
+								onEscape={() => (nutrientPickerOpen = false)}
+							/>
+						</div>
+					</div>
 				{/if}
 				{#if nutrientLoadFailed}
 					<p class="text-sm text-base-content/70">
@@ -631,7 +669,7 @@
 	</div>
 	<div class="tabs tabs-box mb-4 bg-base-100">
 		{#each Object.keys(product.languages_codes ?? {}) as code (code)}
-			{@const nutritionImage = getNutritionImage(code)}
+			{const nutritionImage = $derived(getNutritionImage(code))}
 			<input
 				type="radio"
 				name="nutrition_image_tabs"
