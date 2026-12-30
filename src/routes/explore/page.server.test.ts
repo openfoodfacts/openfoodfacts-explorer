@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { load } from './+page.server';
 
-vi.mock('$app/env/public', () => ({ PUBLIC_QUERY_BASE_URL: 'https://query.example.org' }));
+vi.mock('$app/env/public', async (importOriginal) => ({
+	...(await importOriginal<typeof import('$app/env/public')>()),
+	PUBLIC_QUERY_BASE_URL: 'https://query.example.org'
+}));
 
 describe('Explore Query loader', () => {
 	it('requests popular barcodes by category and isolates failures', async () => {
@@ -16,7 +19,10 @@ describe('Explore Query loader', () => {
 			return Response.json([]);
 		});
 		const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
-		const result = await load({ fetch } as unknown as Parameters<typeof load>[0]);
+		const result = await load({
+			fetch,
+			url: new URL('https://example.org/world-en')
+		} as unknown as Parameters<typeof load>[0]);
 
 		expect(fetch).toHaveBeenCalledTimes(10);
 		expect(fetch.mock.calls[0][0].signal).toBeInstanceOf(AbortSignal);
@@ -43,7 +49,10 @@ describe('Explore Query loader', () => {
 			if (body.filter.categories_tags === 'en:snacks') throw request.signal.reason;
 			return Response.json([{ code: '123' }]);
 		});
-		const result = await load({ fetch } as unknown as Parameters<typeof load>[0]);
+		const result = await load({
+			fetch,
+			url: new URL('https://example.org/world-en')
+		} as unknown as Parameters<typeof load>[0]);
 		expect(result?.querySections?.[0]).toBeNull();
 		expect(result?.querySections?.[1]?.products).toEqual([{ code: '123' }]);
 		expect(timeout).toHaveBeenCalledWith(5000);

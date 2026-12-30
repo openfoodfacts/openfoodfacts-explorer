@@ -26,6 +26,12 @@
 	import IconMdiDatabase from '@iconify-svelte/mdi/database';
 	import IconMdiAccountGroup from '@iconify-svelte/mdi/account-group';
 	import IconMdiLicense from '@iconify-svelte/mdi/license';
+	import { getWebsiteCtx } from '#lib/stores/website.js';
+	import { WEBSITE_FLAVOR_METADATA } from '#lib/flavor.js';
+	import { REDUCED_FIELDS, type ProductReduced } from '#lib/api/product.js';
+
+	let websiteCtx = getWebsiteCtx();
+	let flavorSuffix = $derived($websiteCtx.flavor === 'food' ? '' : '_' + $websiteCtx.flavor);
 
 	import type { PageProps } from './$types';
 	let { data }: PageProps = $props();
@@ -49,31 +55,113 @@
 
 	const INSIGHT_COUNT = 12;
 	const SKELETON_COUNT = 6;
-
 	async function getProducts() {
-		const roffApi = createRobotoffApi(fetch);
-		const { data: robotoffData } = await roffApi.insights({ count: INSIGHT_COUNT });
+		const flavor = $websiteCtx.flavor;
+		const catalog = WEBSITE_FLAVOR_METADATA[flavor];
 
-		const insights = robotoffData?.insights ?? [];
-		const insightBarcodes = insights.map((insight) => insight.barcode.toString());
-		console.debug(`Fetched ${insightBarcodes.length} insights`);
+		const publicFetch: typeof window.fetch = (input, init) =>
+			fetch(input, { ...init, credentials: 'omit' });
 
-		const { data: productsData, error } = await getBulkProductCards(fetch, insightBarcodes);
-		if (error) {
-			console.error('Error fetching products for insights:', error);
-			return [];
+		async function getFallbackProducts(): Promise<ProductReduced[]> {
+			if (flavor === 'food') {
+				return [];
+			}
+
+			try {
+				const apiUrl = new URL('/api/v2/search', catalog.apiBaseUrl);
+
+				apiUrl.searchParams.set('states_tags', 'en:to-be-completed');
+				apiUrl.searchParams.set('page_size', String(INSIGHT_COUNT));
+				apiUrl.searchParams.set('fields', REDUCED_FIELDS.join(','));
+
+				const response = await publicFetch(apiUrl.toString());
+
+				if (!response.ok) {
+					throw new Error('Fallback API request failed');
+				}
+
+				const result = await response.json();
+
+				const products = ((result.products ?? []) as ProductReduced[]).filter(
+					(product) => typeof product.code === 'string'
+				);
+
+				return deduplicate(products, (it) => it.code);
+			} catch (error) {
+				console.error('Fallback product request failed:', error);
+				return [];
+			}
 		}
 
-		const products = productsData?.products ?? [];
-		return deduplicate(products, (it) => it.code);
+		try {
+			const roffApi = createRobotoffApi(fetch);
+
+			const { data: robotoffData } = await roffApi.insights({
+				count: INSIGHT_COUNT,
+				server_type: catalog.reportFlavor
+			});
+
+			const insights = robotoffData?.insights ?? [];
+
+			const insightBarcodes = [...new Set(insights.map((insight) => insight.barcode.toString()))];
+
+			if (insightBarcodes.length === 0) {
+				return getFallbackProducts();
+			}
+
+			if (flavor === 'food') {
+				const result = await getBulkProductCards(fetch, insightBarcodes);
+
+				if (result.error) {
+					return getFallbackProducts();
+				}
+
+				const products = result.data?.products ?? [];
+
+				if (products.length === 0) {
+					return getFallbackProducts();
+				}
+
+				return deduplicate(products, (it) => it.code);
+			}
+
+			const apiUrl = new URL('/api/v2/search', catalog.apiBaseUrl);
+
+			apiUrl.searchParams.set('code', insightBarcodes.join(','));
+			apiUrl.searchParams.set('page_size', String(insightBarcodes.length));
+			apiUrl.searchParams.set('fields', REDUCED_FIELDS.join(','));
+
+			const response = await publicFetch(apiUrl.toString());
+
+			if (!response.ok) {
+				return getFallbackProducts();
+			}
+
+			const result = await response.json();
+
+			const products: ProductReduced[] = Array.isArray(result.products)
+				? result.products.filter((product: ProductReduced) => typeof product.code === 'string')
+				: [];
+
+			if (products.length === 0) {
+				return getFallbackProducts();
+			}
+
+			return deduplicate(products, (it) => it.code);
+		} catch (error) {
+			console.error('Robotoff request failed:', error);
+			return getFallbackProducts();
+		}
 	}
 
 	async function getAttributes(products: ReducedState[]) {
-		const productCodes = products.map((p) => p.code);
-		const attrs = await getBulkProductAttributes(fetch, productCodes);
-		return attrs;
-	}
+		if ($websiteCtx.flavor !== 'food') {
+			return {};
+		}
 
+		const productCodes = products.map((p) => p.code);
+		return await getBulkProductAttributes(fetch, productCodes);
+	}
 	function pickRandomHeroIcons() {
 		const first = Math.floor(Math.random() * heroIcons.length);
 		const second =
@@ -129,11 +217,8 @@
 />
 
 <Metadata
-	title="Open Food Facts"
-	description={$_('landing.subtitle', {
-		default:
-			'A collaborative, free and open database of food products from around the world. Discover, search, and contribute to food transparency for everyone.'
-	})}
+	title={$_('landing.title' + flavorSuffix)}
+	description={$_('landing.subtitle' + flavorSuffix)}
 />
 
 <section
@@ -167,11 +252,12 @@
 		</div>
 
 		<p class="mb-6 max-w-xl text-center text-lg font-medium text-base-content/80 md:text-xl">
-			{$_('landing.subtitle')}
+			{$_('landing.subtitle' + flavorSuffix)}
 		</p>
 		<div class="flex w-full flex-wrap justify-center gap-4">
 			<a
-				href={resolve('explore')}
+				href={resolve('explore') +
+					($websiteCtx.forcedFlavor ? '?flavor=' + $websiteCtx.forcedFlavor : '')}
 				class="btn flex w-full items-center gap-2 px-4 shadow-md transition-transform btn-md btn-primary hover:scale-105 sm:w-auto lg:px-6 lg:btn-lg"
 			>
 				<IconMdiCompassOutline class="h-5 w-5" />
@@ -197,7 +283,8 @@
 
 <div class="mx-auto mt-16 grid max-w-7xl grid-cols-1 gap-6 px-4 md:grid-cols-3">
 	<a
-		href={resolve('explore')}
+		href={resolve('explore') +
+			($websiteCtx.forcedFlavor ? '?flavor=' + $websiteCtx.forcedFlavor : '')}
 		class="flex flex-col items-center rounded-lg border border-secondary p-6 text-center transition outline-none hover:bg-base-200 focus:bg-base-200 focus:ring-2 focus:ring-primary"
 	>
 		<IconMdiDatabase class="mb-4 h-12 w-12 text-primary" />
@@ -250,10 +337,10 @@
 <section class="container mx-auto mt-16 w-full max-w-7xl px-4">
 	<div class="mb-6 text-center">
 		<h2 class="mb-2 text-2xl font-bold text-primary">
-			{$_('landing.help_improve_title')}
+			{$_('landing.help_improve_title' + flavorSuffix)}
 		</h2>
 		<p class="mx-auto max-w-3xl text-base text-base-content/70">
-			{$_('landing.help_improve_desc')}
+			{$_('landing.help_improve_desc' + flavorSuffix)}
 		</p>
 		<div class="mx-auto mt-4 mb-2 h-1 w-16 rounded bg-primary/30"></div>
 	</div>

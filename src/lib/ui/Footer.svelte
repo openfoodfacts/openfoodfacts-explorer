@@ -14,6 +14,10 @@
 	import IconMdiGithub from '@iconify-svelte/mdi/github';
 	import IconMdiFacebook from '@iconify-svelte/mdi/facebook';
 	import IconMdiSlack from '@iconify-svelte/mdi/slack';
+	import { getWebsiteCtx } from '#lib/stores/website.js';
+	let websiteCtx = getWebsiteCtx();
+
+	let flavorSuffix = $derived($websiteCtx.flavor === 'food' ? '' : '_' + $websiteCtx.flavor);
 
 	const LINKS_STAY_UPDATED = [
 		{
@@ -263,7 +267,7 @@
 		<Logo mono />
 
 		<div class="text-center text-primary md:bg-transparent md:text-inherit">
-			{$_('footer.tagline')}<br />{$_('footer.tagline_break')}
+			{$_('footer.tagline' + flavorSuffix)}<br />{$_('footer.tagline_break')}
 		</div>
 	</div>
 
