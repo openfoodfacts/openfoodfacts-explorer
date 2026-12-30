@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+	FacetHttpError,
+	getFacet,
 	getFacetForPairs,
 	getFacetList,
 	getFacetPairs,
 	getFacetPairsPath,
+	getFacetValue,
 	getProductsForFacetFilter,
 	getTagKnowledgePanels
 } from './facets';
@@ -160,5 +163,31 @@ describe('getTagKnowledgePanels', () => {
 	it('returns no panels when the tag has none', async () => {
 		const fetch = vi.fn(async () => Response.json({ tag: { tagid: 'en:4' } }));
 		expect(await getTagKnowledgePanels(fetch, 'nova-groups', '4', 'en')).toEqual({});
+	});
+});
+
+describe('FacetHttpError', () => {
+	it('throws FacetHttpError with status from getFacet on non-OK response', async () => {
+		const fetch = vi.fn(async () => new Response('', { status: 404 }));
+		await expect(getFacet(fetch, 'notafacet')).rejects.toMatchObject({
+			name: 'FacetHttpError',
+			status: 404
+		});
+	});
+
+	it('throws FacetHttpError with status from getFacetValue on non-OK response', async () => {
+		const fetch = vi.fn(async () => new Response('', { status: 404 }));
+		await expect(getFacetValue(fetch, 'brands', 'missing-brand', {})).rejects.toBeInstanceOf(
+			FacetHttpError
+		);
+	});
+
+	it('throws FacetHttpError with status from getFacetForPairs on non-OK response', async () => {
+		const fetch = vi.fn(async () => new Response('', { status: 404 }));
+		const list = { pairs: [{ facet: 'brands', value: 'ferrero' }], listFacet: 'unknown' };
+		await expect(getFacetForPairs(fetch, list, { page: 1, pageSize: 50 })).rejects.toMatchObject({
+			name: 'FacetHttpError',
+			status: 404
+		});
 	});
 });

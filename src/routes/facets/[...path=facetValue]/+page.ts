@@ -1,6 +1,8 @@
+import { error as svelteError, isHttpError } from '@sveltejs/kit';
 import type { FacetValueResponse } from '@openfoodfacts/openfoodfacts-nodejs';
 import type { PageLoad } from './$types';
 import {
+	FacetHttpError,
 	getFacetKnowledgePanels,
 	getFacetValue,
 	getProductsForFacetFilter,
@@ -27,13 +29,6 @@ export const load: PageLoad = async ({ fetch, data, url }) => {
 
 	// Use Query products when configured, or fall back to Product Opener.
 	const results = (async (): Promise<FacetValueResponse> => {
-		const empty = {
-			products: [],
-			count: 0,
-			page: 1,
-			page_count: 0,
-			page_size: searchOptions.pageSize
-		};
 		try {
 			let response: FacetValueResponse;
 			if (queryProducts) {
@@ -50,10 +45,17 @@ export const load: PageLoad = async ({ fetch, data, url }) => {
 			}
 			// Product Opener answers some values it doesn't know (e.g. /facets/nova-groups/4)
 			// with the facet's tag list, `{ count, tags }`, instead of a product list.
-			return Array.isArray(response.products) ? response : empty;
-		} catch (error) {
-			console.error('Product fetch failed:', error);
-			return empty;
+			if (!Array.isArray(response.products) || response.count === 0) {
+				throw svelteError(404, 'Facet value not found');
+			}
+			return response;
+		} catch (e) {
+			if (isHttpError(e)) throw e;
+			if (e instanceof FacetHttpError && e.status === 404) {
+				throw svelteError(404, 'Facet value not found');
+			}
+			console.error('Product fetch failed:', e);
+			throw svelteError(500, 'An error occurred while fetching facet value data');
 		}
 	})();
 
