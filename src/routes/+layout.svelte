@@ -163,14 +163,15 @@
 
 	// == Global User Permissions Context ==
 
-	import { setPermissionsCtx, type UserPermissionsContext } from '#lib/stores/user.js';
+	import {
+		setPermissionsCtx,
+		toPermissions,
+		type UserPermissionsContext
+	} from '#lib/stores/user.js';
 	import { fetchCurrentUserPermissions } from '#lib/api/permissions.js';
 	import { wrapFetchWithAuth } from '#lib/stores/auth.js';
 
-	let permissionsCtx = $state<UserPermissionsContext>({
-		isAdmin: false,
-		isModerator: false
-	});
+	let permissionsCtx = $state<UserPermissionsContext>(toPermissions());
 
 	setPermissionsCtx(() => permissionsCtx);
 
@@ -182,21 +183,15 @@
 			const authFetch = wrapFetchWithAuth(globalThis.fetch);
 			fetchCurrentUserPermissions(authFetch).then(({ data }) => {
 				if (cancelled) return;
-				if (data && data.status === 'success' && data.user) {
-					permissionsCtx.isAdmin = data.user.admin === 1;
-					permissionsCtx.isModerator = data.user.moderator === 1;
-				} else {
-					permissionsCtx.isAdmin = false;
-					permissionsCtx.isModerator = false;
-				}
+				const user = data?.status === 'success' ? data.user : undefined;
+				Object.assign(permissionsCtx, toPermissions(user));
 			});
 			return () => {
 				cancelled = true;
 			};
 		} else {
 			// Clear roles when logged out
-			permissionsCtx.isAdmin = false;
-			permissionsCtx.isModerator = false;
+			Object.assign(permissionsCtx, toPermissions());
 		}
 	});
 

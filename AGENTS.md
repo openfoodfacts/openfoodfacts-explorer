@@ -165,4 +165,5 @@ Then validate manually: run `pnpm dev` and check that navigation, the search UI,
 | App won't start                         | Missing `.env`                      | `cp .env.example .env`                                                      |
 | CI fails on lint/format                 | Unformatted code                    | `pnpm format`, then `pnpm lint`                                             |
 | Build fails after a dependency change   | Stale `node_modules`                | `rm -rf node_modules`, then `pnpm install`; commit `pnpm-lock.yaml` changes |
+| Moderator features are hidden           | Account has no moderator role       | Add `FORCE_ROLE=moderator` to `.env` (dev server only)                      |
 | `binding_property_non_reactive` warning | `bind:` on a `$bindable()` sub-prop | See [Svelte 5](#svelte-5-binding_property_non_reactive) above               |

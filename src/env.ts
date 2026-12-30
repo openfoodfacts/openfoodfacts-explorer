@@ -17,6 +17,14 @@ export const variables = defineEnvVars({
 			if (url && [url.origin, url.origin + '/'].includes(input)) return url.origin;
 		}
 	},
+	FORCE_ROLE: {
+		public: true,
+		schema: (input) => {
+			if (!input) return undefined;
+			if (input === 'moderator') return 'moderator' as const;
+			throw new Error('Expected moderator');
+		}
+	},
 	PUBLIC_QUERY_BASE_URL: { public: true, schema: (input) => input ?? '' },
 	CLIENT_IP_ALLOWED_ORIGINS: {
 		public: false,
