@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
-import { getFacet, getFacetForPairs, getFacetKnowledgePanels } from '#lib/api/facets.js';
+import { getFacet, getFacetForPairs, getFacetKnowledgePanelsOrEmpty } from '#lib/api/facets.js';
 import { getLocale } from '#lib/i18n/index.js';
 import type { FacetResponse, QueryFacetValue } from '@openfoodfacts/openfoodfacts-nodejs';
 import { facetSeo } from '#lib/canonical/facet.js';
@@ -43,12 +43,11 @@ export const load: PageLoad = async ({ fetch, url, data }) => {
 		}
 
 		// Knowledge panels and the canonical URL describe a whole facet, so nested lists have none
-		let knowledgePanels = {};
+		const knowledgePanels = await getFacetKnowledgePanelsOrEmpty(fetch, list.listFacet, isNested);
 		let canonicalUrl: string | undefined = undefined;
 		let alternates: Alternate[] | undefined = undefined;
+
 		if (!isNested) {
-			const panelsResponse = await getFacetKnowledgePanels(fetch, list.listFacet);
-			knowledgePanels = panelsResponse.knowledge_panels;
 			const seo = facetSeo({ facet: list.listFacet }, url, page);
 			canonicalUrl = seo.canonicalUrl;
 			alternates = seo.alternates;
