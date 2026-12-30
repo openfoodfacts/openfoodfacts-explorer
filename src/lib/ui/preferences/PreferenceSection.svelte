@@ -107,7 +107,7 @@
 							{/each}
 						{/if}
 						{#if attribute.values}
-							{@const selectedValue = attributePreferenceValue(attribute.id)}
+							{const selectedValue = $derived(attributePreferenceValue(attribute.id))}
 							{#each attribute.values as value (value)}
 								<label class="flex cursor-pointer items-center gap-2">
 									<input
