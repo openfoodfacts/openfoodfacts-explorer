@@ -32,26 +32,19 @@ const XML_ESCAPES: Record<string, string> = {
 // URL#href leaves `&` and `'` as they are, and they are not valid raw in XML text.
 const escapeXml = (text: string) => text.replace(/[&<>"']/g, (char) => XML_ESCAPES[char]);
 
-async function buildSitemap(fetch: typeof globalThis.fetch) {
+async function buildSitemap() {
 	const signal = AbortSignal.timeout(SEARCH_TIMEOUT_MS);
-	const fetchWithTimeout: typeof globalThis.fetch = async (input, init) => {
-		const response = await fetch(new Request(input, { ...init, signal }));
-		// Garbage collection can detach the request from the signal, so tie the body to it as well.
-		const body = response.body?.pipeThrough(new TransformStream(), { signal });
-		return new Response(body, response);
-	};
+	// SvelteKit's fetch ignores the signal when the SDK passes it a Request.
+	const fetchWithTimeout: typeof globalThis.fetch = (input, init) =>
+		globalThis.fetch(input, { ...init, signal });
 	const searchApi = createSearchApi(fetchWithTimeout);
-	const search = searchApi.searchGet({
+	const response = await searchApi.searchGet({
 		q: '',
 		sort_by: '-unique_scans_n',
 		page_size: MAX_PRODUCTS,
 		fields: 'code'
 	});
-	// For the same reason, do not rely on the cancelled request to end the wait.
-	const timedOut = new Promise<never>((_, reject) => {
-		signal.addEventListener('abort', () => reject(signal.reason));
-	});
-	const { data } = await Promise.race([search, timedOut]);
+	const { data } = response;
 	if (!data || !('hits' in data)) throw new Error('Search API unavailable');
 
 	// Skip malformed records, and never publish a sitemap with no products
@@ -71,7 +64,7 @@ ${urls.map((url) => `<url><loc>${escapeXml(url)}</loc></url>`).join('\n')}
 `;
 }
 
-export const GET: RequestHandler = async ({ fetch }) => {
+export const GET: RequestHandler = async () => {
 	if (SEO_CANONICAL_TARGET !== 'explorer') error(404);
 
 	let xml: string;
@@ -82,7 +75,7 @@ export const GET: RequestHandler = async ({ fetch }) => {
 			if (failedAt !== undefined && Date.now() - failedAt < RETRY_COOLDOWN_SECONDS * 1000) {
 				throw new Error('Search API unavailable, retrying later');
 			}
-			const body = buildSitemap(fetch);
+			const body = buildSitemap();
 			cached = { at: Date.now(), body };
 			body.then(
 				(built) => {
