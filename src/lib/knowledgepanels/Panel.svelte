@@ -82,7 +82,8 @@
 					loading="lazy"
 				/>
 			{/if}
-			<div class="grow">
+			<!-- The title padding above replaces the one daisyUI keeps free for the arrow -->
+			<div class={['grow', elements.length !== 0 && 'pe-10']}>
 				<div class="kp-title">{title.title}</div>
 				{#if title.subtitle != null}
 					<h3 class="kp-subtitle text-sm text-secondary italic">{title.subtitle}</h3>
