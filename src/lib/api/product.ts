@@ -638,6 +638,7 @@ export type ProductDataSection = {
 	last_editor: string;
 	editors_tags?: string[];
 	last_checked_t?: number;
+	last_checker?: string;
 	checkers_tags?: string[];
 	states_hierarchy?: string[];
 };
