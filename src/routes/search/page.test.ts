@@ -52,6 +52,7 @@ describe('search page loader', () => {
 		['decimal page', 'q=chocolate&page=1.5'],
 		['zero page', 'q=chocolate&page=0'],
 		['negative page', 'q=chocolate&page=-1'],
+		['unsafe integer page', 'q=chocolate&page=9007199254740993'],
 		['non-integer page_size', 'q=chocolate&page_size=abc'],
 		['zero page_size', 'q=chocolate&page_size=0'],
 		['negative page_size', 'q=chocolate&page_size=-1']
