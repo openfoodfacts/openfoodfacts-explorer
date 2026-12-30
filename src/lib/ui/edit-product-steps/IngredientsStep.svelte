@@ -12,6 +12,8 @@
 	import IconMdiInformation from '@iconify-svelte/mdi/information';
 	import IconMdiTextRecognition from '@iconify-svelte/mdi/text-recognition';
 	import IconMdiLanguage from '@iconify-svelte/mdi/language';
+	import IconMdiAutoFix from '@iconify-svelte/mdi/auto-fix';
+	import IconMdiSpellcheck from '@iconify-svelte/mdi/spellcheck';
 	import IconMdiCodeTags from '@iconify-svelte/mdi/code-tags';
 
 	import { preferences } from '#lib/settings.js';
@@ -46,6 +48,39 @@
 
 	let showInfo = $state(false);
 	let ocrLoading = $state(false);
+	let activeDetectionCode = $state<string | null>(null);
+	let activeSpellcheckCode = $state<string | null>(null);
+	let preModalIngredientsText: Record<string, string | undefined> = {};
+	let preModalLocalIngredientsText: Record<string, string | undefined> = {};
+
+	async function snapshotIngredientsBeforeModal(code: string) {
+		preModalLocalIngredientsText[code] = product[`ingredients_text_${code}`];
+		preModalIngredientsText[code] = undefined;
+		try {
+			const api = createProductsApi(fetch);
+			const { data: response } = await api.getProductV3(product.code);
+			if (response && 'product' in response && response.product) {
+				const serverText = (response.product as Record<string, unknown>)[
+					`ingredients_text_${code}`
+				];
+				if (typeof serverText === 'string') {
+					preModalIngredientsText[code] = serverText;
+				}
+			}
+		} catch (err) {
+			console.error('Failed to snapshot ingredients text:', err);
+		}
+	}
+
+	function openDetectionModal(code: string) {
+		activeDetectionCode = code;
+		void snapshotIngredientsBeforeModal(code);
+	}
+
+	function openSpellcheckModal(code: string) {
+		activeSpellcheckCode = code;
+		void snapshotIngredientsBeforeModal(code);
+	}
 
 	function toggleInfo() {
 		showInfo = !showInfo;
@@ -94,6 +129,31 @@
 			trackOffEvent('contribution', 'ocr_failed', 'ingredients');
 		} finally {
 			ocrLoading = false;
+		}
+	}
+
+	async function refreshIngredientsText(code: string) {
+		const baselineServer = preModalIngredientsText[code];
+		const baselineLocal = preModalLocalIngredientsText[code];
+		try {
+			const api = createProductsApi(fetch);
+			const { data: response } = await api.getProductV3(product.code);
+			if (response && 'product' in response && response.product) {
+				const newText = (response.product as Record<string, unknown>)[`ingredients_text_${code}`];
+				if (typeof newText !== 'string' || !newText.trim()) return;
+				// Do not overwrite the local draft with an unverified/stale pre-annotation snapshot
+				// or clobber edits the user made while the modal was open.
+				const currentLocal = product[`ingredients_text_${code}`];
+				if (baselineServer !== undefined && newText === baselineServer) return;
+				if (baselineLocal !== undefined && currentLocal !== baselineLocal) return;
+				if (newText !== currentLocal) {
+					product = { ...product, [`ingredients_text_${code}`]: newText };
+					preModalIngredientsText[code] = newText;
+					preModalLocalIngredientsText[code] = newText;
+				}
+			}
+		} catch (err) {
+			console.error('Failed to refresh ingredients text:', err);
 		}
 	}
 
@@ -166,21 +226,41 @@
 					<div class="flex flex-col gap-3">
 						<ImageButton src={getIngredientsImage(code) ?? undefined} productCode={product.code} />
 
-						<!-- OCR Button -->
-						<button
-							type="button"
-							class={['btn self-start btn-outline btn-sm', { loading: ocrLoading }]}
-							disabled={ocrLoading}
-							onclick={() => performOCR(code)}
-						>
-							{#if ocrLoading}
-								<span class="loading h-4 w-4 loading-spinner"></span>
-								<span>Extracting ingredients...</span>
-							{:else}
-								<IconMdiTextRecognition class="h-4 w-4" />
-								<span>Extract ingredients from image</span>
-							{/if}
-						</button>
+						<div class="flex flex-wrap gap-2 self-start">
+							<!-- OCR Button -->
+							<button
+								type="button"
+								class={['btn btn-outline btn-sm', { loading: ocrLoading }]}
+								disabled={ocrLoading}
+								onclick={() => performOCR(code)}
+							>
+								{#if ocrLoading}
+									<span class="loading h-4 w-4 loading-spinner"></span>
+									<span>
+										{$_('product.edit.extracting_ingredients', {
+											default: 'Extracting ingredients...'
+										})}
+									</span>
+								{:else}
+									<IconMdiTextRecognition class="h-4 w-4" />
+									<span>
+										{$_('product.edit.extract_ingredients_from_image', {
+											default: 'Extract ingredients from image'
+										})}
+									</span>
+								{/if}
+							</button>
+
+							<!-- Scan with AI Button (Robotoff Detection) -->
+							<button
+								type="button"
+								class="btn btn-outline btn-primary btn-sm"
+								onclick={() => openDetectionModal(code)}
+							>
+								<IconMdiAutoFix class="h-4 w-4" />
+								<span>{$_('product.edit.scan_with_ai', { default: 'Scan with AI' })}</span>
+							</button>
+						</div>
 					</div>
 				{:else}
 					<p class="mb-4 alert text-sm alert-warning sm:text-base">
@@ -228,6 +308,22 @@
 					};
 				}}
 				disabled={ocrLoading}></textarea>
+
+			<!-- Spellcheck Button -->
+			<div class="mt-2 flex justify-end">
+				<button
+					type="button"
+					class="btn gap-1.5 btn-ghost text-primary btn-xs"
+					onclick={() => openSpellcheckModal(code)}
+				>
+					<IconMdiSpellcheck class="h-4 w-4" />
+					<span>
+						{$_('product.edit.spellcheck_ingredients', {
+							default: 'Spellcheck ingredients'
+						})}
+					</span>
+				</button>
+			</div>
 		</div>
 	{/each}
 	{#if Object.keys(product.languages_codes ?? {}).length === 0}
@@ -278,3 +374,65 @@
 		/>
 	</div>
 </div>
+
+<!-- Robotoff Ingredient Detection Modal -->
+{#if activeDetectionCode != null}
+	<dialog class="modal modal-open">
+		<div class="relative modal-box max-w-4xl">
+			<button
+				type="button"
+				class="btn absolute top-2 right-2 z-10 btn-circle btn-ghost btn-sm"
+				aria-label={$_('product.edit.close', { default: 'Close' })}
+				onclick={() => (activeDetectionCode = null)}
+			>
+				✕
+			</button>
+			<h3 class="mb-4 text-lg font-bold">
+				{$_('product.edit.scan_with_ai', { default: 'Scan with AI' })}
+			</h3>
+			<robotoff-ingredient-detection
+				product-code={product.code}
+				oningredient-detection-state={(e: CustomEvent) => {
+					if (e.detail?.state === 'annotated' || e.detail?.state === 'FINISHED') {
+						if (activeDetectionCode) refreshIngredientsText(activeDetectionCode);
+					}
+				}}
+			></robotoff-ingredient-detection>
+		</div>
+		<form method="dialog" class="modal-backdrop">
+			<button type="button" onclick={() => (activeDetectionCode = null)}>
+				{$_('product.edit.close', { default: 'Close' })}
+			</button>
+		</form>
+	</dialog>
+{/if}
+
+<!-- Robotoff Ingredient Spellcheck Modal -->
+{#if activeSpellcheckCode != null}
+	<dialog class="modal modal-open">
+		<div class="relative modal-box max-w-4xl">
+			<button
+				type="button"
+				class="btn absolute top-2 right-2 z-10 btn-circle btn-ghost btn-sm"
+				aria-label={$_('product.edit.close', { default: 'Close' })}
+				onclick={() => (activeSpellcheckCode = null)}
+			>
+				✕
+			</button>
+			<robotoff-ingredient-spellcheck
+				product-code={product.code}
+				title-level="h3"
+				oningredient-spellcheck-state={(e: CustomEvent) => {
+					if (e.detail?.state === 'annotated' || e.detail?.state === 'FINISHED') {
+						if (activeSpellcheckCode) refreshIngredientsText(activeSpellcheckCode);
+					}
+				}}
+			></robotoff-ingredient-spellcheck>
+		</div>
+		<form method="dialog" class="modal-backdrop">
+			<button type="button" onclick={() => (activeSpellcheckCode = null)}>
+				{$_('product.edit.close', { default: 'Close' })}
+			</button>
+		</form>
+	</dialog>
+{/if}

@@ -26,6 +26,7 @@
 	import IconMdiAlertCircle from '@iconify-svelte/mdi/alert-circle';
 	import IconMdiSwapHorizontal from '@iconify-svelte/mdi/swap-horizontal';
 	import IconMdiDeleteSweep from '@iconify-svelte/mdi/delete-sweep';
+	import IconMdiAutoFix from '@iconify-svelte/mdi/auto-fix';
 
 	import ImageButton from '../ImageButton.svelte';
 	import {
@@ -35,6 +36,7 @@
 		type IssueSeverity
 	} from './nutrition';
 
+	import { createProductsApi } from '#lib/api.js';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
 	import { onMount } from 'svelte';
 	import { focusEditField } from '#lib/utils/fieldFocus.js';
@@ -54,6 +56,69 @@
 		handleNutrimentInput,
 		editMode = false
 	}: Props = $props();
+
+	let showNutrientExtractionModal = $state(false);
+	let preModalNutriments: Record<string, unknown> | null = null;
+
+	async function openNutrientExtractionModal() {
+		showNutrientExtractionModal = true;
+		preModalNutriments = null;
+		try {
+			const api = createProductsApi(fetch);
+			const { data: response } = await api.getProductV3(product.code);
+			if (
+				response &&
+				'product' in response &&
+				response.product?.nutriments &&
+				typeof response.product.nutriments === 'object'
+			) {
+				preModalNutriments = {
+					...(response.product.nutriments as unknown as Record<string, unknown>)
+				};
+			}
+		} catch (err) {
+			console.error('Failed to snapshot nutriments:', err);
+		}
+	}
+
+	async function refreshNutriments() {
+		try {
+			const api = createProductsApi(fetch);
+			const { data: response } = await api.getProductV3(product.code);
+			if (
+				response &&
+				'product' in response &&
+				response.product?.nutriments &&
+				typeof response.product.nutriments === 'object'
+			) {
+				const fetched = response.product.nutriments as unknown as Record<string, unknown>;
+				const current = { ...((product.nutriments ?? {}) as Record<string, unknown>) };
+				let updated = false;
+				for (const [key, value] of Object.entries(fetched)) {
+					if (preModalNutriments) {
+						// Only merge fields that actually changed on the server during the workflow.
+						if (preModalNutriments[key] !== value) {
+							current[key] = value;
+							preModalNutriments[key] = value;
+							updated = true;
+						}
+					} else if (current[key] === undefined || current[key] === null || current[key] === '') {
+						// Without a pre-modal snapshot, only fill missing fields to preserve unsaved edits.
+						current[key] = value;
+						updated = true;
+					}
+				}
+				if (updated) {
+					product = {
+						...product,
+						nutriments: current as unknown as Nutriments
+					};
+				}
+			}
+		} catch (err) {
+			console.error('Failed to refresh nutriments:', err);
+		}
+	}
 
 	const IGNORE_NUTRIENTS: NutrientKey[] = ['energy-kj', 'energy-kcal', 'energy'];
 	const DEFAULT_SHOWN: NutrientKey[] = [
@@ -685,12 +750,23 @@
 						})}
 					</p>
 				{:else}
-					<div class="sticky top-4">
+					<div class="sticky top-4 flex flex-col gap-3">
 						<ImageButton
 							src={nutritionImage ?? undefined}
 							alt={`Nutrition facts for ${getLanguageName(code)}`}
 							productCode={product.code}
 						/>
+
+						<button
+							type="button"
+							class="btn self-start btn-outline btn-primary btn-sm"
+							onclick={openNutrientExtractionModal}
+						>
+							<IconMdiAutoFix class="h-4 w-4" />
+							<span>
+								{$_('product.edit.prefill_nutrition', { default: 'Pre-fill from photo' })}
+							</span>
+						</button>
 					</div>
 				{/if}
 			</div>
@@ -702,3 +778,35 @@
 		{/if}
 	</div>
 </div>
+
+<!-- Robotoff Nutrient Extraction Modal -->
+{#if showNutrientExtractionModal}
+	<dialog class="modal modal-open">
+		<div class="relative modal-box max-w-5xl">
+			<button
+				type="button"
+				class="btn absolute top-2 right-2 z-10 btn-circle btn-ghost btn-sm"
+				aria-label={$_('product.edit.close', { default: 'Close' })}
+				onclick={() => (showNutrientExtractionModal = false)}
+			>
+				✕
+			</button>
+			<h3 class="mb-4 text-lg font-bold">
+				{$_('product.edit.prefill_nutrition', { default: 'Pre-fill from photo' })}
+			</h3>
+			<robotoff-nutrient-extraction
+				product-code={product.code}
+				onnutrient-state={(e: CustomEvent) => {
+					if (e.detail?.state === 'FINISHED' || e.detail?.state === 'annotated') {
+						refreshNutriments();
+					}
+				}}
+			></robotoff-nutrient-extraction>
+		</div>
+		<form method="dialog" class="modal-backdrop">
+			<button type="button" onclick={() => (showNutrientExtractionModal = false)}>
+				{$_('product.edit.close', { default: 'Close' })}
+			</button>
+		</form>
+	</dialog>
+{/if}
