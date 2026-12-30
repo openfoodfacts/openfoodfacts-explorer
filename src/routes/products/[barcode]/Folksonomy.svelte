@@ -60,9 +60,10 @@
 
 		const folksonomyApi = createFolksonomyApi(fetch);
 
-		const ok = await folksonomyApi.putTag(newTag);
-		if (!ok) {
-			console.error('Failed to update tag', oldTag, 'to', newTag);
+		// The SDK returns the error, or nothing when it worked
+		const error = await folksonomyApi.putTag(newTag);
+		if (error) {
+			console.error('Failed to update tag', oldTag, 'to', newTag, error);
 			isLoading = false;
 			return;
 		}
@@ -150,11 +151,11 @@
 
 		const folksonomyApi = createFolksonomyApi(fetch);
 
-		const created = await folksonomyApi.addTag(newTag);
-		if (created) {
-			tags = [...tags, newTag];
-			newKey = '';
-			newValue = '';
+		const error = await folksonomyApi.addTag(newTag);
+		if (error) {
+			console.error('Failed to create tag', newTag, error);
+			isLoading = false;
+			return;
 		}
 
 		await refreshTags();
