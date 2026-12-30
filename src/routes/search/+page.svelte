@@ -385,7 +385,7 @@
 				<IconMdiChevronDown class="h-4 w-4 shrink-0" />
 			</summary>
 			<ul
-				class="menu dropdown-content absolute top-full right-0 z-50 mt-1 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl max-sm:right-auto max-sm:left-0 sm:w-64"
+				class="dropdown-content menu absolute top-full right-0 z-50 mt-1 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl max-sm:right-auto max-sm:left-0 sm:w-64"
 			>
 				{#each SORT_OPTIONS as { label, value } (value)}
 					<li>

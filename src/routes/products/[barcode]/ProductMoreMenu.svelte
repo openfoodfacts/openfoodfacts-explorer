@@ -86,7 +86,7 @@
 		<IconMdiDotsHorizontal class="h-5 w-5" aria-hidden="true" />
 	</div>
 	<ul
-		class="menu dropdown-content z-50 mt-1 w-56 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
+		class="dropdown-content menu z-50 mt-1 w-56 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl"
 	>
 		<li>
 			<a href={productWebsiteUrl} target="_blank" rel="noopener noreferrer" onclick={closeMenu}>

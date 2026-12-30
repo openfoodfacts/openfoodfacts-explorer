@@ -70,7 +70,7 @@
 	<ul
 		class={mobile
 			? 'menu mt-2 w-full rounded-box border border-base-300 bg-base-100 p-2 shadow-xl'
-			: 'menu dropdown-content z-50 mt-2 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl'}
+			: 'dropdown-content menu z-50 mt-2 w-60 rounded-box border border-base-300 bg-base-100 p-2 shadow-xl'}
 	>
 		{#each links as link (link.href)}
 			<li>

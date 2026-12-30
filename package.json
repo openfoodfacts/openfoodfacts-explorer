@@ -66,7 +66,7 @@
 		"@typescript-eslint/parser": "^8.76.0",
 		"cropperjs": "^2.3.1",
 		"cytoscape": "^3.35.1",
-		"daisyui": "5.7.50",
+		"daisyui": "5.8.3",
 		"eslint": "^10.17.0",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-svelte": "^3.24.1",

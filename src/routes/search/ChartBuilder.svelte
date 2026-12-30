@@ -123,7 +123,7 @@
 				<IconMdiChevronDown class="h-4 w-4" />
 			</summary>
 			<ul
-				class="menu dropdown-content z-50 mt-1 max-h-72 w-full flex-nowrap overflow-y-auto rounded-box border border-base-300 bg-base-100 p-2 shadow-xl sm:w-60"
+				class="dropdown-content menu z-50 mt-1 max-h-72 w-full flex-nowrap overflow-y-auto rounded-box border border-base-300 bg-base-100 p-2 shadow-xl sm:w-60"
 			>
 				{#each addableFields as field (field)}
 					<li>
