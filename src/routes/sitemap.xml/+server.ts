@@ -34,11 +34,14 @@ const escapeXml = (text: string) => text.replace(/[&<>"']/g, (char) => XML_ESCAP
 
 async function buildSitemap(fetch: typeof globalThis.fetch) {
 	const signal = AbortSignal.timeout(SEARCH_TIMEOUT_MS);
-	const search = createSearchApi(async (input, init) => {
+	const fetchWithTimeout: typeof globalThis.fetch = async (input, init) => {
 		const response = await fetch(new Request(input, { ...init, signal }));
 		// Garbage collection can detach the request from the signal, so tie the body to it as well.
-		return new Response(response.body?.pipeThrough(new TransformStream(), { signal }), response);
-	}).searchGet({
+		const body = response.body?.pipeThrough(new TransformStream(), { signal });
+		return new Response(body, response);
+	};
+	const searchApi = createSearchApi(fetchWithTimeout);
+	const search = searchApi.searchGet({
 		q: '',
 		sort_by: '-unique_scans_n',
 		page_size: MAX_PRODUCTS,
