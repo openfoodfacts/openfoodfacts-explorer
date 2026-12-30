@@ -80,5 +80,9 @@ export function isNutritionMissing(
 		return false;
 	}
 
-	return Boolean(product.states_tags?.includes('en:nutrition-facts-to-be-completed'));
+	if (product.states_tags?.includes('en:nutrition-facts-to-be-completed')) {
+		return true;
+	}
+
+	return !hasNutritionFacts(product);
 }
