@@ -1,5 +1,35 @@
 import { defineEnvVars } from '@sveltejs/kit/env';
 
+/** Parse a space-separated list of HTTPS origins */
+function httpsOrigins(name: string) {
+	return (input: string | undefined) => {
+		const origins = new Set<string>();
+
+		const envVarVal = (input ?? '').split(/\s+/);
+
+		const validateUrl = (url: URL) =>
+			url.protocol === 'https:' &&
+			!url.username &&
+			!url.password &&
+			url.pathname === '/' &&
+			!url.search &&
+			!url.hash;
+
+		for (const value of envVarVal) {
+			if (!value) continue;
+			const url = new URL(value);
+			if (!validateUrl(url)) {
+				throw new Error(
+					`Invalid ${name} value: ${value}.` +
+						` Must be a valid HTTPS URL with no path, query, or fragment.`
+				);
+			}
+			origins.add(url.origin);
+		}
+		return origins;
+	};
+}
+
 export const variables = defineEnvVars({
 	SEO_CANONICAL_TARGET: {
 		public: true,
@@ -20,32 +50,21 @@ export const variables = defineEnvVars({
 	PUBLIC_QUERY_BASE_URL: { public: true, schema: (input) => input ?? '' },
 	CLIENT_IP_ALLOWED_ORIGINS: {
 		public: false,
+		schema: httpsOrigins('CLIENT_IP_ALLOWED_ORIGINS')
+	},
+	/** GitHub repository (owner/name) of the content pages and their images */
+	CONTENTS_REPO: {
+		public: false,
 		schema: (input) => {
-			const origins = new Set<string>();
-
-			const envVarVal = (input ?? '').split(/\s+/);
-
-			const validateUrl = (url: URL) =>
-				url.protocol === 'https:' &&
-				!url.username &&
-				!url.password &&
-				url.pathname === '/' &&
-				!url.search &&
-				!url.hash;
-
-			for (const value of envVarVal) {
-				if (!value) continue;
-				const url = new URL(value);
-				if (!validateUrl(url)) {
-					throw new Error(
-						`Invalid CLIENT_IP_ALLOWED_ORIGINS value: ${value}.` +
-							` Must be a valid HTTPS URL with no path, query, or fragment.`
-					);
-				}
-				origins.add(url.origin);
-			}
-			return origins;
+			if (!input) return 'openfoodfacts/openfoodfacts-contents';
+			if (/^[\w-]+\/[\w.-]+$/.test(input)) return input;
+			throw new Error('Expected owner/name');
 		}
+	},
+	/** Sites allowed to call /contents/preview: the content editor */
+	CONTENTS_PREVIEW_ORIGINS: {
+		public: false,
+		schema: httpsOrigins('CONTENTS_PREVIEW_ORIGINS')
 	},
 	PUBLIC_OFF_BASE_URL: { public: true, schema: (input) => input ?? '' },
 	PUBLIC_ENVIRONMENT: { public: true, schema: (input) => input ?? '' },
