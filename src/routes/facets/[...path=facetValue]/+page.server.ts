@@ -45,17 +45,25 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
 
 	const hasMap = Object.hasOwn(MAP_FACETS, facet);
 
-	const queryProductsPromise = queryFacetProducts(
-		fetch,
-		PUBLIC_QUERY_BASE_URL,
-		facetFilter,
-		searchOptions
-	);
+	// Without a Query URL, or when Query fails, these stay null and the page falls back to Product Opener.
+	const queryProductsPromise = (async () => {
+		try {
+			return await queryFacetProducts(fetch, PUBLIC_QUERY_BASE_URL, facetFilter, searchOptions);
+		} catch (e) {
+			console.error('Query failed for the facet value products, using Product Opener:', e);
+			return null;
+		}
+	})();
 
-	const mapValuesPromise =
-		hasMap && facetFilter
-			? queryAllFacetValues(fetch, PUBLIC_QUERY_BASE_URL, facet, facetFilter)
-			: Promise.resolve(null);
+	const mapValuesPromise = (async () => {
+		if (!hasMap || !facetFilter) return null;
+		try {
+			return await queryAllFacetValues(fetch, PUBLIC_QUERY_BASE_URL, facet, facetFilter);
+		} catch (e) {
+			console.error('Query failed for the map values:', e);
+			return null;
+		}
+	})();
 
 	const [queryProducts, mapValues] = await Promise.all([queryProductsPromise, mapValuesPromise]);
 	return { queryProducts, mapValues, searchOptions, facetPairs, facetFilter };
