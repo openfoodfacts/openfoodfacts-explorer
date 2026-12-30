@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { queryFacetProducts } from '#lib/server/query-facet-products.js';
 import { queryAllFacetValues } from '#lib/server/query-facets.js';
 import { load } from './+page.server';
@@ -25,6 +25,11 @@ function callCountryLoad() {
 }
 
 describe('facet value page server load', () => {
+	afterEach(() => {
+		vi.restoreAllMocks();
+		vi.clearAllMocks();
+	});
+
 	it('redirects once to the tag ids of every unprefixed value, keeping the location', async () => {
 		const fetch = vi.fn(async (input: RequestInfo | URL) => {
 			const url = new URL(input instanceof Request ? input.url : String(input));
@@ -59,27 +64,37 @@ describe('facet value page server load', () => {
 		const mapValues = [{ _id: 'en:united-states', count: 12 }];
 		vi.mocked(queryFacetProducts).mockRejectedValue(new Error('Query returned 503'));
 		vi.mocked(queryAllFacetValues).mockResolvedValue(mapValues);
-		const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+		vi.spyOn(console, 'error').mockImplementation(() => {});
 
 		const data = await callCountryLoad();
 
 		expect(data?.queryProducts).toBeNull();
 		expect(data?.mapValues).toEqual(mapValues);
-		expect(consoleError).toHaveBeenCalled();
-		consoleError.mockRestore();
+		expect(console.error).toHaveBeenCalledTimes(1);
 	});
 
 	it('returns null mapValues when Query map fetch fails, preserving queryProducts', async () => {
 		const products = { products: [], count: 12, page: 1, page_size: 50, page_count: 0 };
 		vi.mocked(queryFacetProducts).mockResolvedValue(products);
 		vi.mocked(queryAllFacetValues).mockRejectedValue(new Error('Query returned 503'));
-		const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+		vi.spyOn(console, 'error').mockImplementation(() => {});
 
 		const data = await callCountryLoad();
 
 		expect(data?.queryProducts).toEqual(products);
 		expect(data?.mapValues).toBeNull();
-		expect(consoleError).toHaveBeenCalled();
-		consoleError.mockRestore();
+		expect(console.error).toHaveBeenCalledTimes(1);
+	});
+
+	it('returns null for both when both Query fetches fail', async () => {
+		vi.mocked(queryFacetProducts).mockRejectedValue(new Error('Query products returned 503'));
+		vi.mocked(queryAllFacetValues).mockRejectedValue(new Error('Query map returned 503'));
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+
+		const data = await callCountryLoad();
+
+		expect(data?.queryProducts).toBeNull();
+		expect(data?.mapValues).toBeNull();
+		expect(console.error).toHaveBeenCalledTimes(2);
 	});
 });
