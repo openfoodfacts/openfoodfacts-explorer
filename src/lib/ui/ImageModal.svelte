@@ -129,8 +129,8 @@
 			<button
 				class="btn btn-circle bg-base-100/80 btn-md hover:bg-base-100"
 				onclick={zoomIn}
-				title="Zoom In"
-				aria-label="Zoom In"
+				title={$_('product.edit.images.zoom_in', { default: 'Zoom In' })}
+				aria-label={$_('product.edit.images.zoom_in', { default: 'Zoom In' })}
 				disabled={zoomLevel >= MAX_ZOOM}
 			>
 				<IconMdiMagnifyPlusOutline class="h-6 w-6" />
@@ -148,8 +148,8 @@
 			<button
 				class="btn btn-circle bg-base-100/80 btn-md hover:bg-base-100"
 				onclick={zoomOut}
-				title="Zoom Out"
-				aria-label="Zoom Out"
+				title={$_('product.edit.images.zoom_out', { default: 'Zoom Out' })}
+				aria-label={$_('product.edit.images.zoom_out', { default: 'Zoom Out' })}
 				disabled={zoomLevel <= 1}
 			>
 				<IconMdiMagnifyMinusOutline class="h-6 w-6" />
@@ -163,8 +163,8 @@
 					e.stopPropagation();
 					close();
 				}}
-				title="Close"
-				aria-label="Close image"
+				title={$_('product.close_image', { default: 'Close image' })}
+				aria-label={$_('product.close_image', { default: 'Close image' })}
 			>
 				<IconMdiClose class="h-6 w-6" />
 			</button>
@@ -174,16 +174,16 @@
 			<button
 				class="btn btn-circle bg-base-100/80 btn-md hover:bg-base-100"
 				onclick={rotateLeft}
-				title="Rotate Left"
-				aria-label="Rotate Left"
+				title={$_('product.edit.images.rotate_left', { default: 'Rotate Left' })}
+				aria-label={$_('product.edit.images.rotate_left', { default: 'Rotate Left' })}
 			>
 				<IconMdiRotateLeft class="h-6 w-6" />
 			</button>
 			<button
 				class="btn btn-circle bg-base-100/80 btn-md hover:bg-base-100"
 				onclick={rotateRight}
-				title="Rotate Right"
-				aria-label="Rotate Right"
+				title={$_('product.edit.images.rotate_right', { default: 'Rotate Right' })}
+				aria-label={$_('product.edit.images.rotate_right', { default: 'Rotate Right' })}
 			>
 				<IconMdiRotateRight class="h-6 w-6" />
 			</button>
