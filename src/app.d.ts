@@ -12,6 +12,8 @@ declare global {
 		}
 		interface Locals {
 			timing: ServerTiming;
+			/** Language of the page, set by the server hook. */
+			lang: string;
 		}
 		interface PageData {
 			/** Where to go after logout, without the location prefix. Set it on pages that need an account. */

@@ -5,5 +5,5 @@
 		"strict": true
 	},
 	"exclude": ["src/**/*/.test.ts", "src/service-worker"],
-	"include": ["src", "vite.config.ts"]
+	"include": ["src", "vite.config.ts", ".svelte-kit/generated/lit-svelte/**/*.d.ts"]
 }

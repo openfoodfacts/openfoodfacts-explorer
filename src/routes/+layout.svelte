@@ -54,6 +54,7 @@
 	import { shouldBeContainer } from '#lib/layout.js';
 	import { resolve, resolveForUrl } from '#lib/paths.js';
 	import { formatUrlLocation, parseUrlLocation, stripUrlLocation } from '#lib/url-location.js';
+	import { loadLitComponents } from '@openfoodfacts/lit-sveltekit/sveltekit/client';
 
 	// == Global website context setup ==
 	const websiteCtx = createWebsiteCtx();
@@ -158,7 +159,7 @@
 	// Load OpenFoodFacts Web Components
 
 	onMount(async () => {
-		await import('@openfoodfacts/openfoodfacts-webcomponents');
+		await loadLitComponents(() => import('@openfoodfacts/openfoodfacts-webcomponents/modules'));
 	});
 
 	// == Global User Permissions Context ==
@@ -282,7 +283,6 @@
 	<off-webcomponents-configuration
 		bind:this={config}
 		language-code={getLanguageCode($locale ?? getLocale())}
-		assets-images-path="/assets/webcomponents"
 		robotoff-configuration={JSON.stringify({
 			dryRun: dev,
 			apiUrl: new URL('/api/v1', ROBOTOFF_URL).toString(),
