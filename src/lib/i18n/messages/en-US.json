@@ -1286,6 +1286,25 @@
 		},
 		"floating_label": "Compare ({count})"
 	},
+	"calculator": {
+		"title": "Calculator",
+		"heading": "Nutrition Calculator",
+		"close": "Close calculator",
+		"empty": "Add products to calculate total nutrition",
+		"quantity": "{value} g",
+		"decrease_quantity": "Decrease quantity",
+		"increase_quantity": "Increase quantity",
+		"remove_item": "Remove item",
+		"total": "Total Nutrition:",
+		"calories": "Calories: {value} kcal",
+		"proteins": "Protein: {value} g",
+		"carbohydrates": "Carbs: {value} g",
+		"fat": "Fat: {value} g",
+		"sugars": "Sugars: {value} g",
+		"salt": "Salt: {value} g",
+		"clear_all": "Clear All",
+		"clear_all_aria": "Clear all items from calculator"
+	},
 	"static_iframe": {
 		"load_failed": "Failed to load content."
 	}
