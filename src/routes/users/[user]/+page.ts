@@ -1,18 +1,17 @@
-import { getFacetValue } from '#lib/api/facets.js';
+import { getFacetValueCards } from '#lib/api/facets.js';
 import { error } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ fetch, params }) => {
 	const { user } = params;
-	const encodedUser = encodeURIComponent(user);
 
-	const contributorResponse = getFacetValue(fetch, 'contributors', encodedUser, {}).catch(() => {
+	const contributorResponse = getFacetValueCards(fetch, 'contributors', user).catch(() => {
 		error(500, `Unable to load "contributors" facet for user "${user}"`);
 	});
-	const editorResponse = getFacetValue(fetch, 'editors', encodedUser, {}).catch(() => {
+	const editorResponse = getFacetValueCards(fetch, 'editors', user).catch(() => {
 		error(500, `Unable to load "editors" facet for user "${user}"`);
 	});
-	const photographerResponse = getFacetValue(fetch, 'photographers', encodedUser, {}).catch(() => {
+	const photographerResponse = getFacetValueCards(fetch, 'photographers', user).catch(() => {
 		error(500, `Unable to load "photographers" facet for user "${user}"`);
 	});
 

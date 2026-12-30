@@ -1,9 +1,11 @@
 import type { KnowledgePanels } from './knowledgepanels';
 import type {
 	FacetResponse,
-	FacetSortOption as ProductFacetsSortOption
+	FacetSortOption as ProductFacetsSortOption,
+	FacetValueResponse
 } from '@openfoodfacts/openfoodfacts-nodejs';
 import { API_HOST } from '#lib/const.js';
+import { wrapFetchWithAuth } from '#lib/stores/auth.js';
 import { createProductsApi } from './product';
 
 export type FacetSortOption = ProductFacetsSortOption;
@@ -169,6 +171,48 @@ export async function getFacetValue(
 ) {
 	const client = createProductsApi(fetch);
 	return client.getFacetValue(facet, value, opts);
+}
+
+// The product fields that WcProductCard and <product-card> read
+const PRODUCT_CARD_FIELDS = [
+	'code',
+	'product_name',
+	'brands',
+	'quantity',
+	'image_front_small_url',
+	'image_front_url',
+	'product_type',
+	'nutriscore_grade',
+	'nova_group',
+	// The card accepts any of these names for the green score
+	'greenscore_grade',
+	'ecoscore_grade',
+	'environmental_score_grade'
+];
+
+/**
+ * Load the first products of a facet value with only the fields a product card shows.
+ * The SDK's `getFacetValue` has no `fields` option, so it always loads the full products.
+ */
+export async function getFacetValueCards(
+	fetch: typeof window.fetch,
+	facet: string,
+	value: string
+): Promise<FacetValueResponse> {
+	const params = new URLSearchParams({ fields: PRODUCT_CARD_FIELDS.join(',') });
+	const path = getFacetPairsPath([{ facet, value }]);
+
+	const response = await wrapFetchWithAuth(fetch)(`${API_HOST}${path}.json?${params}`);
+	if (!response.ok && response.status !== 404) {
+		throw new Error(`Facet request failed: HTTP ${response.status}`);
+	}
+	const data = (await response.json()) as FacetValueResponse;
+	if (!Array.isArray(data.products)) throw new Error('Facet response has no product list');
+	// Product Opener answers an empty list with HTTP 404 and a normal JSON body
+	if (response.status === 404 && (data.count !== 0 || data.products.length > 0)) {
+		throw new Error('Facet request failed: HTTP 404');
+	}
+	return data;
 }
 
 export type DataQualityErrorTag = { id: string; name: string; products: number };
