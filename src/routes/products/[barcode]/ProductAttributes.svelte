@@ -89,9 +89,9 @@
 						<p class="text-xs text-base-content/70">{attribute.description_short}</p>
 					{/if}
 				</div>
-				{#if isMandatory(attribute)}<span class="badge badge-ghost badge-sm"
-						>{$_('preferences.options.mandatory', { default: 'Mandatory' })}</span
-					>{/if}
+				{#if isMandatory(attribute)}<span class="badge badge-ghost badge-sm">
+						{$_('preferences.options.mandatory', { default: 'Mandatory' })}
+					</span>{/if}
 			</li>
 		{/each}
 	</ul>
