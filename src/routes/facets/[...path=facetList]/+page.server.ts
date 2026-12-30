@@ -16,6 +16,27 @@ import type { PageServerLoad } from './$types';
 import { MAP_FACETS } from '../map-facets';
 
 export const load: PageServerLoad = async ({ fetch, params, url }) => {
+	// For example "brands" or "brands/ferrero/categories"
+	const list = getFacetList(params.path);
+	if (list == null) {
+		error(404, 'Invalid facet path');
+	}
+
+	// Redirect page numbers in the path (e.g. /facets/brands/nutella/2) to ?page=N before validating query params
+	if (
+		list.pairs.length > 0 &&
+		/^[1-9]\d*$/.test(list.listFacet) &&
+		Number.isSafeInteger(Number(list.listFacet))
+	) {
+		const search = new URLSearchParams(url.search);
+		if (list.listFacet === '1') search.delete('page');
+		else search.set('page', list.listFacet);
+		redirect(
+			308,
+			facetPairsHref(list.pairs, url.pathname, { query: search.size ? `?${search}` : '' })
+		);
+	}
+
 	const page = requireInt(url.searchParams.get('page') || '1', () =>
 		error(400, 'Invalid page number')
 	);
@@ -23,12 +44,6 @@ export const load: PageServerLoad = async ({ fetch, params, url }) => {
 		error(400, 'Invalid page size')
 	);
 	if (page < 1 || pageSize < 1) error(400, 'Page and page size must be positive');
-
-	// For example "brands" or "brands/ferrero/categories"
-	const list = getFacetList(params.path);
-	if (list == null) {
-		error(404, 'Invalid facet path');
-	}
 
 	// Unprefixed values in a nested list like categories/breakfast-cereals/brands redirect once to their tag ids
 	if (list.pairs.length > 0) {

@@ -53,4 +53,55 @@ describe('facet list page server load', () => {
 			location: '/facets/categories/en%3Abreakfast-cereals/brands?page_size=20'
 		});
 	});
+
+	it.each([
+		[
+			'/world-en/facets/brands/nutella/2',
+			'/world-en/facets/brands/nutella?page=2',
+			'brands/nutella/2'
+		],
+		['/world-en/facets/brands/nutella/1', '/world-en/facets/brands/nutella', 'brands/nutella/1'],
+		[
+			'/world-en/facets/brands/nutella/2?page=3&page_size=20',
+			'/world-en/facets/brands/nutella?page=2&page_size=20',
+			'brands/nutella/2'
+		],
+		[
+			'/world-en/facets/brands/nutella/1?page=3&page_size=20',
+			'/world-en/facets/brands/nutella?page_size=20',
+			'brands/nutella/1'
+		],
+		[
+			'/world-en/facets/brands/nutella/2?page=abc',
+			'/world-en/facets/brands/nutella?page=2',
+			'brands/nutella/2'
+		],
+		[
+			'/world-en/facets/brands/ferrero/categories/en:spreads/2',
+			'/world-en/facets/brands/ferrero/categories/en%3Aspreads?page=2',
+			'brands/ferrero/categories/en:spreads/2'
+		]
+	])('redirects page segment in %s to %s', async (rawUrl, location, path) => {
+		const url = new URL(rawUrl, 'http://localhost');
+		const params = { path };
+
+		await expect(
+			load({ fetch: vi.fn(), params, url } as unknown as Parameters<typeof load>[0])
+		).rejects.toMatchObject({ status: 308, location });
+	});
+
+	it.each([
+		[
+			'/world-en/facets/brands/nutella/999999999999999999999999',
+			'brands/nutella/999999999999999999999999'
+		],
+		['/world-en/facets/brands/nutella/0', 'brands/nutella/0']
+	])('returns 404 without redirecting for invalid page segment %s', async (rawUrl, path) => {
+		const url = new URL(rawUrl, 'http://localhost');
+		const params = { path };
+
+		await expect(
+			load({ fetch: vi.fn(), params, url } as unknown as Parameters<typeof load>[0])
+		).rejects.toMatchObject({ status: 404 });
+	});
 });
