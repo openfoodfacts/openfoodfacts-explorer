@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getPreferenceRows, getScoringDefaults } from './visibleAttributes.js';
+import { byVerdict, getPreferenceRows } from './visibleAttributes.js';
 import type { UserPreference } from '#lib/stores/preferencesStore.js';
 
 const pref = (attributeId: string, value = 'important', groupId = 'labels'): UserPreference => ({
@@ -10,7 +10,7 @@ const pref = (attributeId: string, value = 'important', groupId = 'labels'): Use
 });
 
 describe('getPreferenceRows', () => {
-	it('splits mandatory from other preferences and orders failing, uncertain, unknown, then matching rows', () => {
+	it('keeps each preference value and orders failing, uncertain, unknown, then matching rows', () => {
 		const groups = [
 			{
 				id: 'labels',
@@ -39,38 +39,27 @@ describe('getPreferenceRows', () => {
 			pref('mandatory-10', 'mandatory'),
 			pref('ignored', 'not_important')
 		];
-		const rows = getPreferenceRows(groups, preferences);
-		const summary = (list: typeof rows.other) => list.map((r) => [r.attribute.id, r.verdict]);
-		expect(summary(rows.mandatory)).toEqual([
-			['mandatory-10', 'no_match'],
-			['mandatory-50', 'may_not_match'],
-			['mandatory-11', 'may_not_match'],
-			['mandatory-51', 'match']
-		]);
-		expect(summary(rows.other)).toEqual([
-			['bad', 'no_match'],
-			['no-value', 'no_match'],
-			['unknown', 'unknown'],
-			['good', 'match']
+		const rows = getPreferenceRows(groups, preferences).toSorted(byVerdict);
+		expect(rows.map((row) => [row.attribute.id, row.value, row.verdict])).toEqual([
+			['bad', 'important', 'no_match'],
+			['no-value', 'important', 'no_match'],
+			['mandatory-10', 'mandatory', 'no_match'],
+			['mandatory-50', 'mandatory', 'may_not_match'],
+			['mandatory-11', 'mandatory', 'may_not_match'],
+			['unknown', 'very_important', 'unknown'],
+			['good', 'important', 'match'],
+			['mandatory-51', 'mandatory', 'match']
 		]);
 	});
 
 	it('matches preferences by group as well as attribute id', () => {
 		const groups = [{ id: 'labels', attributes: [{ id: 'vegan', status: 'known', match: 0 }] }];
-		expect(getPreferenceRows(groups, [pref('vegan', 'important', 'other')])).toEqual({
-			mandatory: [],
-			other: []
-		});
+		expect(getPreferenceRows(groups, [pref('vegan', 'important', 'other')])).toEqual([]);
 	});
-});
 
-describe('getScoringDefaults', () => {
-	it('lists defaults that count, in server order, named after the product attributes', () => {
+	it('lists only the attributes that count, in product order', () => {
 		const groups = [
-			{
-				id: 'nutritional_quality',
-				attributes: [{ id: 'nutriscore', name: 'Nutri-Score', icon_url: 'nutriscore-e.svg' }]
-			},
+			{ id: 'nutritional_quality', attributes: [{ id: 'nutriscore', name: 'Nutri-Score' }] },
 			{
 				id: 'processing',
 				attributes: [
@@ -80,14 +69,15 @@ describe('getScoringDefaults', () => {
 			}
 		];
 		const defaults = [
-			pref('nutriscore', 'very_important', 'nutritional_quality'),
 			pref('nova', 'important', 'processing'),
+			pref('nutriscore', 'very_important', 'nutritional_quality'),
 			pref('additives', 'not_important', 'processing'),
 			pref('ecoscore', 'important', 'environment')
 		];
-		expect(getScoringDefaults(groups, defaults)).toEqual([
-			{ name: 'Nutri-Score', value: 'very_important', icon: 'nutriscore-e.svg' },
-			{ name: 'NOVA group', value: 'important' }
+		const rows = getPreferenceRows(groups, defaults);
+		expect(rows.map((row) => [row.attribute.name, row.value])).toEqual([
+			['Nutri-Score', 'very_important'],
+			['NOVA group', 'important']
 		]);
 	});
 });

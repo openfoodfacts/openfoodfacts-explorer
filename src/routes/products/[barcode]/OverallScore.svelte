@@ -7,14 +7,11 @@
 		title: string;
 		eyebrow?: string;
 		subtitle?: string;
-		linkLabel?: string;
-		href?: string;
 		action?: Snippet;
 		children?: Snippet;
 	};
 
-	let { score, matches, title, eyebrow, subtitle, linkLabel, href, action, children }: Props =
-		$props();
+	let { score, matches, title, eyebrow, subtitle, action, children }: Props = $props();
 
 	let tone = $derived<'error' | 'info' | 'success' | 'warning'>(
 		score == null ? 'info' : !matches || score < 25 ? 'error' : score >= 50 ? 'success' : 'warning'
@@ -75,11 +72,6 @@
 				</span>
 			{/if}
 		</div>
-		{#if linkLabel && href}
-			<a {href} class="text-sm font-semibold whitespace-nowrap text-secondary">
-				{linkLabel}&nbsp;›
-			</a>
-		{/if}
 		{@render action?.()}
 	</div>
 	{@render children?.()}

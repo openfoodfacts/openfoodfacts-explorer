@@ -3,13 +3,8 @@
 	import { _ } from '#lib/i18n/index.js';
 	import type { ProductAttributeForScoringGroup } from '#lib/api/product.js';
 	import type { KnowledgePanels } from '#lib/api/knowledgepanels.js';
-	import { calculateScore } from '#lib/scoring.js';
-	import {
-		getPreferenceRows,
-		getScoringDefaults,
-		type PreferenceRow,
-		type PreferenceVerdict
-	} from './visibleAttributes.js';
+	import { calculateScore, type PreferenceVerdict } from '#lib/scoring.js';
+	import { byVerdict, getPreferenceRows, type PreferenceRow } from './visibleAttributes.js';
 	import { personalizedSearch, type AttributePreference } from '#lib/stores/preferencesStore.js';
 	import AttributeIcon from '#lib/ui/AttributeIcon.svelte';
 	import { getAddAction } from './addAction.js';
@@ -53,11 +48,11 @@
 	let scoreUnavailable = $derived(scoreData.matchStatus === 'unknown_match');
 
 	let rows = $derived(getPreferenceRows(groups, preferences));
-	let matchingCount = $derived(
-		[...rows.mandatory, ...rows.other].filter((row) => row.verdict === 'match').length
-	);
-	let scoringDefaults = $derived(getScoringDefaults(groups, defaultPreferences));
+	let matchingCount = $derived(rows.filter((row) => row.verdict === 'match').length);
 	let showMatching = $state(false);
+	let shownRows = $derived(
+		rows.filter((row) => showMatching || row.verdict !== 'match').toSorted(byVerdict)
+	);
 
 	type Row = PreferenceRow<ProductGroupedAttributes['attributes'][number]>;
 	const VERDICT_STYLES: Record<PreferenceVerdict, string> = {
@@ -69,14 +64,11 @@
 </script>
 
 {#snippet preferenceGroup(title: string, groupRows: Row[])}
-	{const shown = $derived(
-		showMatching ? groupRows : groupRows.filter((row) => row.verdict !== 'match')
-	)}
-	{#if shown.length > 0}
+	{#if groupRows.length > 0}
 		<section class="mt-3 rounded-box bg-base-100 px-3 pt-2 pb-1">
 			<h3 class="text-sm font-semibold">{title}</h3>
 			<ul class="divide-y divide-base-content/10">
-				{#each shown as { attribute, verdict } (attribute.id)}
+				{#each groupRows as { attribute, verdict } (attribute.id)}
 					{const addAction = $derived(canEdit ? getAddAction(attribute, panels, code) : undefined)}
 					<li class="flex items-center gap-3 py-2">
 						<AttributeIcon
@@ -137,13 +129,13 @@
 		: scoreUnavailable
 			? $_('product.score.information_incomplete', { default: 'Information incomplete' })
 			: $_('product.score.default_preferences', { default: 'Default preferences' })}
-	linkLabel={hasPreferences
-		? $_('product.score.edit_preferences', { default: 'Edit your preferences' })
-		: undefined}
-	href={resolve('/settings')}
 >
 	{#snippet action()}
-		{#if !hasPreferences}
+		{#if hasPreferences}
+			<a href={resolve('/settings')} class="text-sm font-semibold whitespace-nowrap text-secondary">
+				{$_('product.score.edit_preferences', { default: 'Edit your preferences' })}&nbsp;›
+			</a>
+		{:else}
 			<a
 				href={resolve('/settings')}
 				class="flex basis-full items-center gap-3 rounded-box bg-secondary/15 p-2 sm:basis-auto"
@@ -164,33 +156,29 @@
 		{/if}
 	{/snippet}
 	{#if hasPreferences}
-		{#if rows.mandatory.length + rows.other.length > 0}
-			<div>
-				{@render preferenceGroup(
-					$_('preferences.options.mandatory', { default: 'Mandatory' }),
-					rows.mandatory
-				)}
-				{@render preferenceGroup(
-					$_('product.score.other_preferences', { default: 'Other preferences' }),
-					rows.other
-				)}
-				{#if matchingCount > 0}
-					<button
-						type="button"
-						class="btn mt-1 w-full btn-ghost btn-sm"
-						aria-expanded={showMatching}
-						onclick={() => (showMatching = !showMatching)}
-					>
-						{showMatching
-							? $_('product.score.show_less', { default: 'Show less' })
-							: $_('product.score.show_more_matching', {
-									default:
-										'{count, plural, one {Show # more that matches} other {Show # more that match}}',
-									values: { count: matchingCount }
-								})}
-					</button>
-				{/if}
-			</div>
+		{@render preferenceGroup(
+			$_('preferences.options.mandatory', { default: 'Mandatory' }),
+			shownRows.filter((row) => row.value === 'mandatory')
+		)}
+		{@render preferenceGroup(
+			$_('product.score.other_preferences', { default: 'Other preferences' }),
+			shownRows.filter((row) => row.value !== 'mandatory')
+		)}
+		{#if matchingCount > 0}
+			<button
+				type="button"
+				class="btn mt-1 w-full btn-ghost btn-sm"
+				aria-expanded={showMatching}
+				onclick={() => (showMatching = !showMatching)}
+			>
+				{showMatching
+					? $_('product.score.show_less', { default: 'Show less' })
+					: $_('product.score.show_more_matching', {
+							default:
+								'{count, plural, one {Show # more that matches} other {Show # more that match}}',
+							values: { count: matchingCount }
+						})}
+			</button>
 		{/if}
 	{:else}
 		<details class="group mt-3 border-t border-base-content/15 pt-3">
@@ -211,19 +199,19 @@
 				})}
 			</p>
 			<ul class="mt-2 grid gap-1">
-				{#each scoringDefaults as preference (preference.name)}
+				{#each rows.filter((row) => row.attribute.name) as { attribute, value } (attribute.id)}
 					<li class="flex items-center gap-3 rounded-field bg-base-100 px-3 py-1.5 text-sm">
-						{#if preference.icon}
-							<img src={preference.icon} alt="" class="h-6 w-6 shrink-0 object-contain" />
+						{#if attribute.icon_url}
+							<img src={attribute.icon_url} alt="" class="h-6 w-6 shrink-0 object-contain" />
 						{/if}
-						<span class="flex-1">{preference.name}</span>
+						<span class="flex-1">{attribute.name}</span>
 						<span
 							class={[
 								'badge badge-sm badge-secondary',
-								preference.value !== 'very_important' && 'badge-outline'
+								value !== 'very_important' && 'badge-outline'
 							]}
 						>
-							{$_(`preferences.options.${preference.value}`, { default: preference.value })}
+							{$_(`preferences.options.${value}`, { default: value })}
 						</span>
 					</li>
 				{/each}

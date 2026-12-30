@@ -27,7 +27,20 @@ const PREF_WEIGHTS = {
 	not_important: 0
 } as const;
 
-export const MISMATCH_MAX_MATCH = 10;
+const MISMATCH_MAX_MATCH = 10;
+
+export type PreferenceVerdict = 'no_match' | 'may_not_match' | 'unknown' | 'match';
+
+export function verdictOf(
+	attribute: { status?: string; match?: number },
+	mandatory: boolean
+): PreferenceVerdict {
+	if (attribute.status === 'unknown') return 'unknown';
+	const match = attribute.match ?? 0;
+	if (!mandatory) return match < 50 ? 'no_match' : 'match';
+	if (match <= MISMATCH_MAX_MATCH) return 'no_match';
+	return match <= 50 ? 'may_not_match' : 'match';
+}
 
 // Get weight for preference importance
 const getWeight = (importance: string): number =>
@@ -60,20 +73,22 @@ export function calculateScore(
 
 			totalWeights += weight;
 
+			const mandatory = prefValue === 'mandatory';
+			const verdict = verdictOf(attr, mandatory);
+
 			// An unknown attribute adds its weight but no match, so it can't count as a mismatch.
-			if (attr.status === 'unknown') {
+			if (verdict === 'unknown') {
 				unknownWeightSum += weight;
-				if (prefValue === 'mandatory') hasMandatoryUnknown = true;
+				if (mandatory) hasMandatoryUnknown = true;
 				continue;
 			}
 
-			const match = attr.match ?? 0;
-			totalWeightedScore += match * weight;
+			totalWeightedScore += (attr.match ?? 0) * weight;
 
-			if (prefValue === 'mandatory') {
-				if (match <= MISMATCH_MAX_MATCH) {
+			if (mandatory) {
+				if (verdict === 'no_match') {
 					hasMandatoryMismatch = true;
-				} else if (match <= 50) {
+				} else if (verdict === 'may_not_match') {
 					hasMandatoryUncertain = true;
 				}
 			}
