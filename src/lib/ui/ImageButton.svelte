@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { IMAGE_REPORT_URL } from '#lib/const.js';
+	import { _ } from '#lib/i18n/index.js';
 	import { trackOffEvent } from '#lib/analytics.js';
 	import ImageModal from './ImageModal.svelte';
 	import IconMdiFlagOutline from '@iconify-svelte/mdi/flag-outline';
@@ -72,8 +73,8 @@
 				href={IMAGE_REPORT_URL(productCode, imageId)}
 				target="_blank"
 				rel="noopener noreferrer"
-				aria-label="Report to NutriPatrol"
-				title="Report to NutriPatrol"
+				aria-label={$_('product.report_to_nutripatrol', { default: 'Report to NutriPatrol' })}
+				title={$_('product.report_to_nutripatrol', { default: 'Report to NutriPatrol' })}
 				onclick={(e) => {
 					e.stopPropagation();
 					trackOffEvent('feature', 'report_problem_opened', 'image_report');
