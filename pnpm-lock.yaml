@@ -362,8 +362,8 @@ importers:
         specifier: ^1.9.4
         version: 1.9.4
       leaflet.markercluster:
-        specifier: ^1.5.3
-        version: 1.5.3(leaflet@1.9.4)
+        specifier: ^2.0.0
+        version: 2.0.0(leaflet@1.9.4)
       openapi-fetch:
         specifier: ^0.17.0
         version: 0.17.0
@@ -416,11 +416,11 @@ importers:
         specifier: ^8.77.0
         version: 8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       vega:
-        specifier: ^6.4.0
-        version: 6.4.0
+        specifier: ^6.4.4
+        version: 6.4.4
       vega-lite:
         specifier: ^6.5.0
-        version: 6.5.0(vega@6.4.0)
+        version: 6.5.0(vega@6.4.4)
       vite:
         specifier: ^8.4.5
         version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
@@ -2272,10 +2272,10 @@ packages:
   known-css-properties@0.37.0:
     resolution: {integrity: sha512-JCDrsP4Z1Sb9JwG0aJ8Eo2r7k4Ou5MwmThS/6lcIe1ICyb7UBJKGRIUUdqc2ASdE/42lgz6zFUnzAIhtXnBVrQ==}
 
-  leaflet.markercluster@1.5.3:
-    resolution: {integrity: sha512-vPTw/Bndq7eQHjLBVlWpnGeLa3t+3zGiuM7fJwCkiMFq+nmRuG3RI3f7f4N4TDX7T4NpbAXpR2+NTRSEGfCSeA==}
+  leaflet.markercluster@2.0.0:
+    resolution: {integrity: sha512-wHc5qUVEkJI0LcR8PnVBYJDkgu2LZgV/+7eaNgU4KNvfXastsVQigz2eSAfoLJAQ6fJt3rrMb5nwQfimHfJ/zg==}
     peerDependencies:
-      leaflet: ^1.3.1
+      leaflet: ^1.9.0 || ^2.0.0-beta.1
 
   leaflet@1.9.4:
     resolution: {integrity: sha512-nxS1ynzJOmOlHp+iL3FyWqK89GtNL8U8rvlMOsQdTTssxZwCXh8N2NB3GDQOL+YR3XnWyZAxwQixURb+FA74PA==}
@@ -2947,14 +2947,14 @@ packages:
   vega-canvas@2.0.0:
     resolution: {integrity: sha512-9x+4TTw/USYST5nx4yN272sy9WcqSRjAR0tkQYZJ4cQIeon7uVsnohvoPQK1JZu7K1QXGUqzj08z0u/UegBVMA==}
 
-  vega-crossfilter@5.1.3:
-    resolution: {integrity: sha512-goGulwrrbmv9mY4Za8HQiiFk7WV1OTyrSVZzrMR0Keeiyzh9cnkxRGF1W2fAhMNA3HSaRaBoxWHGr7H9fvovuQ==}
+  vega-crossfilter@5.1.6:
+    resolution: {integrity: sha512-wSKUfPsODPcS3ayg7n/D2n4d1e4w2R/K9wpZDaNJBoEF9gaLX8rvZekaNXWfuMg/kLXuy3ckg1J4P+2ATzG4XA==}
 
-  vega-dataflow@6.1.3:
-    resolution: {integrity: sha512-ac51FLdYT8XAcDaHt3bQtVAR3UFdKfPMQBhjvBMXp69mdeq2ERfM1u9CUyDQAVZJylkIbWEwDnsp72tIwenPUA==}
+  vega-dataflow@6.1.6:
+    resolution: {integrity: sha512-6lolXSxvICATgP0YE6xb49M0jl9cdqIaljLMPN7P1s+RSZK3K+7+F9oNnVO3iIgTmTcGmPv7MFJhN2+qum9eZg==}
 
-  vega-encode@5.2.2:
-    resolution: {integrity: sha512-YmriG349VjJsIxXE1gkxHj6fPF87T2t/fYmAUUlGzTGarSy3KF93t8Fqc6EPupsgnCDEhe3+0NsSWTVxiOJ1Ow==}
+  vega-encode@5.2.4:
+    resolution: {integrity: sha512-qpial1vyNjVVPNLdsnDoZnpsVykBl6BPiWNUZ4y/bDy1DXiPn457iMeaokKAhn/nkYA0n2pcAaDnQxsxO5egQg==}
 
   vega-event-selector@4.0.0:
     resolution: {integrity: sha512-CcWF4m4KL/al1Oa5qSzZ5R776q8lRxCj3IafCHs5xipoEHrkgu1BWa7F/IH5HrDNXeIDnqOpSV1pFsAWRak4gQ==}
@@ -2962,23 +2962,26 @@ packages:
   vega-expression@6.2.2:
     resolution: {integrity: sha512-9yTpQBYDnl4yC27iGbUxDUnRAeO+la/lfzA5WSALB0INvA2A2NVxIorBakfqIkO7nwKM9bT3rmNRfj8Z3hjb7g==}
 
-  vega-force@5.1.3:
-    resolution: {integrity: sha512-njBlnPeeMY0uz1Fbdqa5jnOsSUrUo2s3z/Eb4qo486hhrwNtNpmeCsN+4PBasoblf/4pOpbvKULzolZmG+R7QA==}
+  vega-expression@6.2.4:
+    resolution: {integrity: sha512-7bEZnDhCureDOgv8lZ5AJhpslmaqaBdIpmSlN/ISlZVNlZGbf6ARsYlQYiAWYy9EBBmayAxRO99bMBY2bXlebg==}
 
-  vega-format@2.1.3:
-    resolution: {integrity: sha512-VK0yh3BtK5MUoG7aAXuwb678r2wDdykAUFIKHd9MWvXNo857UqNzZfYixfyXi8xXBK2AV38R4IiQmNKUrXBMUA==}
+  vega-force@5.1.5:
+    resolution: {integrity: sha512-RL8Z4L/NHclpqRmJSClaznW5+T0wb6FzXrmrKIkuTmLrBiD+QvGaUioyxyt+HdBN5zopRaf9lzULcS1c3t5edg==}
 
-  vega-functions@6.2.1:
-    resolution: {integrity: sha512-iANga1f7WQjAPfl87c1e9eXJ7BC2M6iYUb7n+ZwXQr8qjyM+MpvZVhnTcXacfsm0+7SscbXLDbU10Iye/v8XdQ==}
+  vega-format@2.1.5:
+    resolution: {integrity: sha512-elKHSsnyFe9qmqBAltGST5GOOT1w2MOS+1Nfh/bloUpCIz2QDHeroEZLFc300TzJKcvYfTvTdGZ0E29/R4bg4Q==}
 
-  vega-geo@5.1.3:
-    resolution: {integrity: sha512-UfTVPV+O+7elFyUsw8FLjiDOJkF0VZanC5tHLaSSue5h+xLzG6SDKQ7xEBIQSaTBE8nLSBtHm45Qve0SFjILVQ==}
+  vega-functions@6.2.4:
+    resolution: {integrity: sha512-Bo4V+rfEzpnD/ClTdXoTXHxbLnSgErgImAHZ1K61ureKXEHY8ha+AY3kh0Nhjtlz5Mh4AME2E31qNuhWeHgJxg==}
 
-  vega-hierarchy@5.1.3:
-    resolution: {integrity: sha512-bDWDNGuUA4WcOD5CMh9Mahs3CwKxSU3W1XAnDGCpAwfJVoWp7vlVMt1paoTczPFTXtXGxIa3vJu94xWGmI3/og==}
+  vega-geo@5.1.5:
+    resolution: {integrity: sha512-6rykIFBjZwuVqOONOgDVAWmPd9cGGl66TOXLzAM8XCc9dJ6n7ifOjxVpZmn+hFkMvgGecWp9kzy4H67o/q3VWg==}
 
-  vega-label@2.1.3:
-    resolution: {integrity: sha512-UcaGgrVr2Gb0sUj4j3L5tZuL6GOn7tyauYsfXsS0hURoIbHCfQI4SnRq89vl5ub5DL1SEWaJTKag4GdAm1hcGw==}
+  vega-hierarchy@5.1.5:
+    resolution: {integrity: sha512-4FkHXr66x6MLJUNb66wcUVltpKBhWXHIzaKvnrBHBl6lhDAVY5nfF8q6sbpdLyHJQTdDPphwFnWWjPzlxL2vKg==}
+
+  vega-label@2.1.6:
+    resolution: {integrity: sha512-vospJ4e2OT9qUA85SaFKFNRtDanimsCtB4nOUyoJ7TdC6p3HyMCx5dH/cu3RTpsHW4LxKLk92aM9+2RKB5VFDQ==}
 
   vega-lite@6.5.0:
     resolution: {integrity: sha512-fMXF6s0MrIg0UTWnLIfeFtgSLzVhyzSKobzGrh5rhS+mL6FOYFG3m7ouJ4U23gj65EK+gl9FIIT5w7wLNaAzkA==}
@@ -2987,59 +2990,62 @@ packages:
     peerDependencies:
       vega: ^6.4.0
 
-  vega-loader@5.1.3:
-    resolution: {integrity: sha512-gJGoI262B5EEUGRFRY2mH+SJbVc+b4MTQfASNYpyIBqGxHqmjvNQqTyB+7bjReRYJjExjXL/MnKJmJHL6dAOwA==}
+  vega-loader@5.1.5:
+    resolution: {integrity: sha512-KUVbP2444CzyZBtduBUOndyCxhMAg6L8PEsrwiQpLOXUyoHmwfw1HPeU2ZtDZltnfjUu5pLx5msxxUId4d6n/w==}
 
-  vega-parser@7.1.3:
-    resolution: {integrity: sha512-bT0pmzPF79ECFilKotgo92OUi25MGGgrEj9M0piiIpJZXQwcF2xsCf+5YRND1R0zd4zodNpqpJtIw0sl6TaqMg==}
+  vega-parser@7.1.5:
+    resolution: {integrity: sha512-qqM56HJr9Qs8V1bJYY+u6+0geHeXvitfBZqU9fRN0uqqS86ulPb16Jiy2UNFXuZwcQDu/AukYAirUK+3Mi1VUw==}
 
-  vega-projection@2.1.3:
-    resolution: {integrity: sha512-IYGBnT+8a3ZH2bOM48c2qSZAnuPyyYTua/kMeXjwxFKI1/BjzlchQ9QCKxGeBqJGdG2pp9YMW2oS/F1dw/IQXw==}
+  vega-projection@2.1.5:
+    resolution: {integrity: sha512-eAljyQEwk78iAkh7ElXpVAvFUVwVbTX5wjb6nVQ9NOUFYdvTmWclZx2MBI281aATV8D9kmFXZaiOBfwInQUrSA==}
 
-  vega-regression@2.1.3:
-    resolution: {integrity: sha512-qssCjc6KEV8pUQEEliZSTRv4cuhl5D2MgyfbKnIYbJM7B/lW/vubCPBr8oGzxVEGJd3D5kxEtXJORPipawdVEA==}
+  vega-regression@2.1.6:
+    resolution: {integrity: sha512-Eiac/ooeCbWk/ULp+fVhhFjomhbA+onVrVNQVjA8Hj/kKOS0gwX3tJ5X+EiP4KPvwyOo4M8xn1Jw6ZprPsF7fg==}
 
-  vega-runtime@7.1.3:
-    resolution: {integrity: sha512-27id9NGfnGh0u/NpQMagAmS5wDa7ELKDv1SYysiJp05HOYPuLD9XT3NSblPjZhDhyk1eApzWJAoegUoosJJtkA==}
+  vega-runtime@7.1.5:
+    resolution: {integrity: sha512-YF8DYizOIEC0Xd1wU5sD5IqdyCe8+A3MDvbhR43mKhi4YfS4hMxuVg8eE8s12/B9niSloa8Ll9OJ6JvJR+pGcQ==}
 
-  vega-scale@8.1.3:
-    resolution: {integrity: sha512-6Tx/1XMz2EtjOZm2zEONqJfYGfUWwSauhEyMCH5XWpnqoGjHQfDzDCFtBUFDs/6N+nNi3ldxCshraMiC4XCXLg==}
+  vega-scale@8.1.5:
+    resolution: {integrity: sha512-/ir6zX4rwk+uw+OBdwbCFNeLnxBPxZhxlIwR4Zy7fotUzYh+42VJFVPSa9cvq+7reS4cptwCRgjGWfRsGal+Jw==}
 
-  vega-scenegraph@5.3.0:
-    resolution: {integrity: sha512-sJbrDxGhyw8KFgC8NIEPBsZBZaOHAO4YtFcjw71bqIwVy6kIHlzc5I+buvJkEcBKkSTbsIdKRT1jUOHPDbBEKw==}
+  vega-scenegraph@5.3.3:
+    resolution: {integrity: sha512-4HyBDYvVwJC82cq5oNjCEv0ZS3wZol9DX6uDwp0FRzCDsQfjamn8LImepv8Ht7RU1aObE/SeAR0+ALOgypHkxg==}
 
-  vega-selections@6.1.5:
-    resolution: {integrity: sha512-evYoCV1wuE0kuiDrKH2dVVweMUuz0pNN7rYTYKBSNDqa7TBjDU4+tbWFm/CgowoaAqjC6Omd+jEZz9lwpgeE3w==}
+  vega-selections@6.1.7:
+    resolution: {integrity: sha512-v5kCqYg1nnLGVjAejaJwNAXvYrzwuAMi23EBMYZB2sKs7cSw3kq0PL9P/FoQloDnlYpYzn2Rigz8NKeNVkQ5BQ==}
 
-  vega-statistics@2.0.0:
-    resolution: {integrity: sha512-dGPfDXnBlgXbZF3oxtkb8JfeRXd5TYHx25Z/tIoaa9jWua4Vf/AoW2wwh8J1qmMy8J03/29aowkp1yk4DOPazQ==}
+  vega-statistics@2.0.1:
+    resolution: {integrity: sha512-IMekdTziGYHVwSMb8YAp0bjtBAxe5LhVvOPh0ph+sdLLLrriMXhQHXk8lHg1jsTInmgRZnHFInjdm7XpdYag/Q==}
 
-  vega-time@3.3.0:
-    resolution: {integrity: sha512-bm9uMPrGIPQ52jD3Ltr6gUspogDtO0G8pEzLKvLySX84reeShHTH6jOd9YXwISNfuS4LT+cmPr9Ct6TMgvPMOA==}
+  vega-time@3.3.3:
+    resolution: {integrity: sha512-JM/Vw3wwo0fhkyz6obXYBJ9TiiA2WDQhQ9NtsjovVnTimubiy3cmRQpW7v/GrX/SZL1Qzwd4x0bw/ygzoE7PyA==}
 
-  vega-transforms@5.2.2:
-    resolution: {integrity: sha512-0vlu/36sBbHKw4dN/7BKCUPOzXc2oYObRxGMcROFLk+BwfjE/cqtfuXbLHzOinXtfLOhblmT0Agx+BSYXN8k/Q==}
+  vega-transforms@5.2.5:
+    resolution: {integrity: sha512-iN3ujZPGZ8RaSdstEzLQPLhznhTHaIMzJZMm2y+eU4si0dBEWsb0D56U1+ITkYfDh8P33OW8drtIFMFZzCJ8hw==}
 
-  vega-typings@2.3.0:
-    resolution: {integrity: sha512-CLS2Rd9MUlw1GLzXfNIrs6ubD0gMq/7AtaBUfhlmpAXjxnb15fZ3pJ9cOMmqu5lxdxHYr8eqSNoiIGgpJsiFMQ==}
+  vega-typings@2.3.3:
+    resolution: {integrity: sha512-XnhMe2WSWcbBt6aiqu4Dgb1G9MIOwznMp9DpEOuUgbiqjm7bwbQoiru2lG4rAFnjIdYuw8w6sXFJfud7Tuni0g==}
 
   vega-util@2.1.3:
     resolution: {integrity: sha512-Znj01Gj5XVUw/U7QvwjMhl+XCGs09UF5KDyMXZz9NtjhoKP04anWjcbA7hqoVH+eEigO92KlTi+Yai6Roo1n0A==}
 
-  vega-view-transforms@5.2.2:
-    resolution: {integrity: sha512-Zsfqy0AzCStVSEoS2lf416heWQp0lQpg9LxJhqLJVZLpTh9UzcTdxP5hMwN1StrB2gWCk7TEfBgJC9FBBzxiZA==}
+  vega-util@2.1.5:
+    resolution: {integrity: sha512-TrH32VUcNIXaUvGQxVGxqgCt9uQ1Al/KODYSjlaKoWEEmmZyzDghtz/qEIC7M6r630LbFI1ciAPYrSHpwzC0fw==}
 
-  vega-view@6.2.0:
-    resolution: {integrity: sha512-e07jIm9BbLAnmSPCusxCNYstflMXE8qpQUKqfCmCcoRoE6TFnfGbjLLDsxeVpQtOnCj7PglxQw3Fx9/J4IEVaQ==}
+  vega-view-transforms@5.2.4:
+    resolution: {integrity: sha512-BxhVbxBsOyzaSeYO7kd6ytBjhw7aZ1HuQ0ClnSWWnQEW4hKHt6z+P1Rc1gq2/uQL+cZ5gPCX73OE1ohv9Qe/WQ==}
 
-  vega-voronoi@5.1.3:
-    resolution: {integrity: sha512-1EYf2KFE/otZmjyQSw2xisnT6QDXouyofHBI9o9C1zOfNM284+wmJ0qbvL46wX9jEauH+RKG5qnx0eDWQHVjYw==}
+  vega-view@6.2.3:
+    resolution: {integrity: sha512-PwPdwJZUSG7a5uhHmShRhiY1eC1e+z46XVL9A0KgnWk7ITaIbnK+SpG/KRFOSNu3ZP9fhEfOespCLGhYkhpKQw==}
 
-  vega-wordcloud@5.1.3:
-    resolution: {integrity: sha512-DxghqU1U9VPSKWmvatyQiDNShz1XfKv/XnIGlRWYdfTMnZvD3Y46mdrxPBhqFMF6TQKjZKyeqz5GtukA/RaH5Q==}
+  vega-voronoi@5.1.5:
+    resolution: {integrity: sha512-5VnDnNGIi4tXNGkJKc2l22x45GmQOIWImlTG5q9P1mhS60SCuD/14Rv+pd7ak0KozuZzQfExFd69E2HMua6Zqw==}
 
-  vega@6.4.0:
-    resolution: {integrity: sha512-rHXCq2LpEWCLMjXBEj7hocY9G0/i5TGYRayGGSj06VTF4+l2IG2Z7oeZKCjWbUh/7hTE/mVhbaOPB72wCElh6g==}
+  vega-wordcloud@5.1.5:
+    resolution: {integrity: sha512-Q/EgFr7xmbLH+M6jurobG+LjReZo4Tl+NFM+kqdYNUUD2i7OGV2G9nB9NZGN/2Mb7/YMmkA2sbLHPceqpKi7lw==}
+
+  vega@6.4.4:
+    resolution: {integrity: sha512-VEEUTsliThJIXZiLHEYUprcLYtkj9lU3+Mt5Dg+ObKU6tWJBOkBqLQ0MwMRTIVxuvMfcp6DcOm5f8yNU2G/i5Q==}
 
   vite-plugin-static-copy@4.1.1:
     resolution: {integrity: sha512-GrlA8YklrAfSyxJ4M3fdQLOo9oNkp56IM9FYgX/WtEgeIFkPwhu4wzpufBCIuNKCa6Fn77FkRdYxkHqV0FwjAw==}
@@ -5077,7 +5083,7 @@ snapshots:
 
   known-css-properties@0.37.0: {}
 
-  leaflet.markercluster@1.5.3(leaflet@1.9.4):
+  leaflet.markercluster@2.0.0(leaflet@1.9.4):
     dependencies:
       leaflet: 1.9.4
 
@@ -5648,25 +5654,25 @@ snapshots:
 
   vega-canvas@2.0.0: {}
 
-  vega-crossfilter@5.1.3:
+  vega-crossfilter@5.1.6:
     dependencies:
       d3-array: 3.2.5
-      vega-dataflow: 6.1.3
-      vega-util: 2.1.3
+      vega-dataflow: 6.1.6
+      vega-util: 2.1.5
 
-  vega-dataflow@6.1.3:
+  vega-dataflow@6.1.6:
     dependencies:
-      vega-format: 2.1.3
-      vega-loader: 5.1.3
-      vega-util: 2.1.3
+      vega-format: 2.1.5
+      vega-loader: 5.1.5
+      vega-util: 2.1.5
 
-  vega-encode@5.2.2:
+  vega-encode@5.2.4:
     dependencies:
       d3-array: 3.2.5
       d3-interpolate: 3.0.2
-      vega-dataflow: 6.1.3
-      vega-scale: 8.1.3
-      vega-util: 2.1.3
+      vega-dataflow: 6.1.6
+      vega-scale: 8.1.5
+      vega-util: 2.1.5
 
   vega-event-selector@4.0.0: {}
 
@@ -5675,213 +5681,220 @@ snapshots:
       '@types/estree': 1.0.11
       vega-util: 2.1.3
 
-  vega-force@5.1.3:
+  vega-expression@6.2.4:
+    dependencies:
+      '@types/estree': 1.0.11
+      vega-util: 2.1.5
+
+  vega-force@5.1.5:
     dependencies:
       d3-force: 3.0.1
-      vega-dataflow: 6.1.3
-      vega-util: 2.1.3
+      vega-dataflow: 6.1.6
+      vega-util: 2.1.5
 
-  vega-format@2.1.3:
+  vega-format@2.1.5:
     dependencies:
       d3-array: 3.2.5
       d3-format: 3.1.3
       d3-time-format: 4.1.1
-      vega-time: 3.3.0
-      vega-util: 2.1.3
+      vega-time: 3.3.3
+      vega-util: 2.1.5
 
-  vega-functions@6.2.1:
+  vega-functions@6.2.4:
     dependencies:
       d3-array: 3.2.5
       d3-color: 3.1.1
       d3-ease: 3.0.2
       d3-geo: 3.1.2
-      vega-dataflow: 6.1.3
-      vega-expression: 6.2.2
-      vega-scale: 8.1.3
-      vega-scenegraph: 5.3.0
-      vega-selections: 6.1.5
-      vega-statistics: 2.0.0
-      vega-time: 3.3.0
-      vega-util: 2.1.3
+      vega-dataflow: 6.1.6
+      vega-expression: 6.2.4
+      vega-scale: 8.1.5
+      vega-scenegraph: 5.3.3
+      vega-selections: 6.1.7
+      vega-statistics: 2.0.1
+      vega-time: 3.3.3
+      vega-util: 2.1.5
 
-  vega-geo@5.1.3:
+  vega-geo@5.1.5:
     dependencies:
       d3-array: 3.2.5
       d3-color: 3.1.1
       d3-geo: 3.1.2
       vega-canvas: 2.0.0
-      vega-dataflow: 6.1.3
-      vega-projection: 2.1.3
-      vega-statistics: 2.0.0
-      vega-util: 2.1.3
+      vega-dataflow: 6.1.6
+      vega-projection: 2.1.5
+      vega-statistics: 2.0.1
+      vega-util: 2.1.5
 
-  vega-hierarchy@5.1.3:
+  vega-hierarchy@5.1.5:
     dependencies:
       d3-hierarchy: 3.1.3
-      vega-dataflow: 6.1.3
-      vega-util: 2.1.3
+      vega-dataflow: 6.1.6
+      vega-util: 2.1.5
 
-  vega-label@2.1.3:
+  vega-label@2.1.6:
     dependencies:
       vega-canvas: 2.0.0
-      vega-dataflow: 6.1.3
-      vega-scenegraph: 5.3.0
-      vega-util: 2.1.3
+      vega-dataflow: 6.1.6
+      vega-scenegraph: 5.3.3
+      vega-util: 2.1.5
 
-  vega-lite@6.5.0(vega@6.4.0):
+  vega-lite@6.5.0(vega@6.4.4):
     dependencies:
       json-stringify-pretty-compact: 4.0.0
       tslib: 2.8.1
-      vega: 6.4.0
+      vega: 6.4.4
       vega-event-selector: 4.0.0
       vega-expression: 6.2.2
       vega-util: 2.1.3
       yargs: 18.2.0
 
-  vega-loader@5.1.3:
+  vega-loader@5.1.5:
     dependencies:
       d3-dsv: 3.0.2
       topojson-client: 3.1.0
-      vega-format: 2.1.3
-      vega-util: 2.1.3
+      vega-format: 2.1.5
+      vega-util: 2.1.5
 
-  vega-parser@7.1.3:
+  vega-parser@7.1.5:
     dependencies:
-      vega-dataflow: 6.1.3
+      vega-dataflow: 6.1.6
       vega-event-selector: 4.0.0
-      vega-functions: 6.2.1
-      vega-scale: 8.1.3
-      vega-util: 2.1.3
+      vega-functions: 6.2.4
+      vega-scale: 8.1.5
+      vega-util: 2.1.5
 
-  vega-projection@2.1.3:
+  vega-projection@2.1.5:
     dependencies:
       d3-geo: 3.1.2
       d3-geo-projection: 4.0.1
-      vega-scale: 8.1.3
+      vega-scale: 8.1.5
 
-  vega-regression@2.1.3:
+  vega-regression@2.1.6:
     dependencies:
       d3-array: 3.2.5
-      vega-dataflow: 6.1.3
-      vega-statistics: 2.0.0
-      vega-util: 2.1.3
+      vega-dataflow: 6.1.6
+      vega-statistics: 2.0.1
+      vega-util: 2.1.5
 
-  vega-runtime@7.1.3:
+  vega-runtime@7.1.5:
     dependencies:
-      vega-dataflow: 6.1.3
-      vega-util: 2.1.3
+      vega-dataflow: 6.1.6
+      vega-util: 2.1.5
 
-  vega-scale@8.1.3:
+  vega-scale@8.1.5:
     dependencies:
       d3-array: 3.2.5
       d3-interpolate: 3.0.2
       d3-scale: 4.0.3
       d3-scale-chromatic: 3.1.1
-      vega-time: 3.3.0
-      vega-util: 2.1.3
+      vega-time: 3.3.3
+      vega-util: 2.1.5
 
-  vega-scenegraph@5.3.0:
+  vega-scenegraph@5.3.3:
     dependencies:
       d3-path: 3.1.1
       d3-shape: 3.2.1
       vega-canvas: 2.0.0
-      vega-loader: 5.1.3
-      vega-scale: 8.1.3
-      vega-util: 2.1.3
+      vega-loader: 5.1.5
+      vega-scale: 8.1.5
+      vega-util: 2.1.5
 
-  vega-selections@6.1.5:
+  vega-selections@6.1.7:
     dependencies:
       d3-array: 3.2.4
-      vega-expression: 6.2.2
-      vega-util: 2.1.3
+      vega-expression: 6.2.4
+      vega-util: 2.1.5
 
-  vega-statistics@2.0.0:
+  vega-statistics@2.0.1:
     dependencies:
       d3-array: 3.2.5
 
-  vega-time@3.3.0:
+  vega-time@3.3.3:
     dependencies:
       d3-array: 3.2.5
       d3-time: 3.1.1
-      vega-util: 2.1.3
+      vega-util: 2.1.5
 
-  vega-transforms@5.2.2:
+  vega-transforms@5.2.5:
     dependencies:
       d3-array: 3.2.5
-      vega-dataflow: 6.1.3
-      vega-statistics: 2.0.0
-      vega-time: 3.3.0
-      vega-util: 2.1.3
+      vega-dataflow: 6.1.6
+      vega-statistics: 2.0.1
+      vega-time: 3.3.3
+      vega-util: 2.1.5
 
-  vega-typings@2.3.0:
+  vega-typings@2.3.3:
     dependencies:
       '@types/geojson': 7946.0.16
       vega-event-selector: 4.0.0
-      vega-expression: 6.2.2
-      vega-util: 2.1.3
+      vega-expression: 6.2.4
+      vega-util: 2.1.5
 
   vega-util@2.1.3: {}
 
-  vega-view-transforms@5.2.2:
-    dependencies:
-      vega-dataflow: 6.1.3
-      vega-scenegraph: 5.3.0
-      vega-util: 2.1.3
+  vega-util@2.1.5: {}
 
-  vega-view@6.2.0:
+  vega-view-transforms@5.2.4:
+    dependencies:
+      vega-dataflow: 6.1.6
+      vega-scenegraph: 5.3.3
+      vega-util: 2.1.5
+
+  vega-view@6.2.3:
     dependencies:
       d3-array: 3.2.5
       d3-timer: 3.0.2
-      vega-dataflow: 6.1.3
-      vega-format: 2.1.3
-      vega-functions: 6.2.1
-      vega-runtime: 7.1.3
-      vega-scenegraph: 5.3.0
-      vega-util: 2.1.3
+      vega-dataflow: 6.1.6
+      vega-format: 2.1.5
+      vega-functions: 6.2.4
+      vega-runtime: 7.1.5
+      vega-scenegraph: 5.3.3
+      vega-util: 2.1.5
 
-  vega-voronoi@5.1.3:
+  vega-voronoi@5.1.5:
     dependencies:
       d3-delaunay: 6.0.6
-      vega-dataflow: 6.1.3
-      vega-util: 2.1.3
+      vega-dataflow: 6.1.6
+      vega-util: 2.1.5
 
-  vega-wordcloud@5.1.3:
+  vega-wordcloud@5.1.5:
     dependencies:
       vega-canvas: 2.0.0
-      vega-dataflow: 6.1.3
-      vega-scale: 8.1.3
-      vega-statistics: 2.0.0
-      vega-util: 2.1.3
+      vega-dataflow: 6.1.6
+      vega-scale: 8.1.5
+      vega-statistics: 2.0.1
+      vega-util: 2.1.5
 
-  vega@6.4.0:
+  vega@6.4.4:
     dependencies:
-      vega-crossfilter: 5.1.3
-      vega-dataflow: 6.1.3
-      vega-encode: 5.2.2
+      vega-crossfilter: 5.1.6
+      vega-dataflow: 6.1.6
+      vega-encode: 5.2.4
       vega-event-selector: 4.0.0
-      vega-expression: 6.2.2
-      vega-force: 5.1.3
-      vega-format: 2.1.3
-      vega-functions: 6.2.1
-      vega-geo: 5.1.3
-      vega-hierarchy: 5.1.3
-      vega-label: 2.1.3
-      vega-loader: 5.1.3
-      vega-parser: 7.1.3
-      vega-projection: 2.1.3
-      vega-regression: 2.1.3
-      vega-runtime: 7.1.3
-      vega-scale: 8.1.3
-      vega-scenegraph: 5.3.0
-      vega-statistics: 2.0.0
-      vega-time: 3.3.0
-      vega-transforms: 5.2.2
-      vega-typings: 2.3.0
-      vega-util: 2.1.3
-      vega-view: 6.2.0
-      vega-view-transforms: 5.2.2
-      vega-voronoi: 5.1.3
-      vega-wordcloud: 5.1.3
+      vega-expression: 6.2.4
+      vega-force: 5.1.5
+      vega-format: 2.1.5
+      vega-functions: 6.2.4
+      vega-geo: 5.1.5
+      vega-hierarchy: 5.1.5
+      vega-label: 2.1.6
+      vega-loader: 5.1.5
+      vega-parser: 7.1.5
+      vega-projection: 2.1.5
+      vega-regression: 2.1.6
+      vega-runtime: 7.1.5
+      vega-scale: 8.1.5
+      vega-scenegraph: 5.3.3
+      vega-statistics: 2.0.1
+      vega-time: 3.3.3
+      vega-transforms: 5.2.5
+      vega-typings: 2.3.3
+      vega-util: 2.1.5
+      vega-view: 6.2.3
+      vega-view-transforms: 5.2.4
+      vega-voronoi: 5.1.5
+      vega-wordcloud: 5.1.5
 
   vite-plugin-static-copy@4.1.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
