@@ -437,7 +437,21 @@
 			"warning": "Be aware the data model might be modified. Use at your own risk.",
 			"footer_before": "This is brought by the ",
 			"footer_link": "Folksonomy Engine project",
-			"footer_after": ". Don't hesitate to participate or give feedback."
+			"footer_after": ". Don't hesitate to participate or give feedback.",
+			"tags": {
+				"key": "Key",
+				"value": "Value",
+				"no_tags": "No tags found",
+				"create_hint": "You can create a new tag below",
+				"delete": "Delete",
+				"new_key": "New key",
+				"new_value": "New value",
+				"no_results": "No results found",
+				"login_required": "You must be logged in to create a new tag",
+				"creating": "Creating...",
+				"create": "Create",
+				"login": "Login"
+			}
 		},
 		"revision": {
 			"title": "You are viewing an old version of this product",
