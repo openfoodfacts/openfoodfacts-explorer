@@ -117,8 +117,13 @@
 		}
 	}
 
+	/** Whether another tag has the same text. Tags split from "a, b" keep their leading space. */
+	function hasOtherTag(value: string, index = -1): boolean {
+		return tags.some((tag, i) => i !== index && tag.trim() === value.trim());
+	}
+
 	function addTag(tag: string) {
-		if (tags.includes(tag)) {
+		if (hasOtherTag(tag)) {
 			console.warn(`Tag "${tag}" already exists.`);
 			return;
 		}
@@ -140,7 +145,10 @@
 	function saveEdit(index: number) {
 		const trimmedValue = editingValue.trim();
 		if (trimmedValue !== '' && trimmedValue !== tags[index]) {
-			tags = tags.map((tag, i) => (i === index ? trimmedValue : tag));
+			// Renaming a tag to another existing one merges them
+			tags = hasOtherTag(trimmedValue, index)
+				? tags.filter((_, i) => i !== index)
+				: tags.map((tag, i) => (i === index ? trimmedValue : tag));
 			onChange?.(tags);
 		}
 		editingIndex = -1;
