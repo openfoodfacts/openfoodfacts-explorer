@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatUrlLocation, parseUrlLocation, stripUrlLocation } from './url-location';
+import {
+	formatUrlLocation,
+	parseUrlLocation,
+	resolveProPlatformUrl,
+	stripUrlLocation
+} from './url-location';
 import { availableLocales } from './i18n/locales';
 
 describe('parseUrlLocation', () => {
@@ -57,5 +62,24 @@ describe('stripUrlLocation', () => {
 
 	it('preserves an unrecognized prefix', () => {
 		expect(stripUrlLocation('/zz-zz/products/123')).toBe('/zz-zz/products/123');
+	});
+});
+
+describe('resolveProPlatformUrl', () => {
+	it('prefers the URL location prefix over saved preferences', () => {
+		expect(resolveProPlatformUrl('/be-fr/products/123', 'world', 'en')).toBe(
+			'https://be-fr.pro.openfoodfacts.org/'
+		);
+		expect(resolveProPlatformUrl('/fr-fr/search', 'world', 'en')).toBe(
+			'https://fr.pro.openfoodfacts.org/'
+		);
+	});
+
+	it('falls back to saved country and locale when URL has no location prefix', () => {
+		expect(resolveProPlatformUrl('/', 'BE', 'fr-FR')).toBe('https://be-fr.pro.openfoodfacts.org/');
+		expect(resolveProPlatformUrl('/', 'world', 'fr')).toBe(
+			'https://world-fr.pro.openfoodfacts.org/'
+		);
+		expect(resolveProPlatformUrl('/')).toBe('https://world.pro.openfoodfacts.org/');
 	});
 });

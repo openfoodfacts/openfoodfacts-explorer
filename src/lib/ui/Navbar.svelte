@@ -1,15 +1,25 @@
 <script>
 	import { resolve } from '#lib/paths.js';
-	import { _ } from '#lib/i18n/index.js';
+	import { _, getLocale, locale } from '#lib/i18n/index.js';
 	import { page } from '$app/state';
 	import { shouldBeContainer } from '#lib/layout.js';
 	import { OPEN_PRICES_BASE_URL } from '#lib/const.js';
+	import { preferences } from '#lib/settings.js';
+	import { resolveProPlatformUrl } from '#lib/url-location.js';
 	import ExploreByMenu from '#lib/ui/ExploreByMenu.svelte';
+
+	const proPlatformUrl = $derived(
+		resolveProPlatformUrl(
+			page.url.pathname,
+			$preferences.country,
+			$preferences.locale ?? $locale ?? getLocale()
+		)
+	);
 
 	const navItems = $derived([
 		{ name: 'discover_link', href: resolve('/static/[id]', { id: 'discover' }) },
 		{ name: 'contribute_link', href: resolve('/static/[id]', { id: 'contribute' }) },
-		{ name: 'producers_link', href: resolve('/static/[id]', { id: 'producers' }) },
+		{ name: 'producers_link', href: proPlatformUrl, external: true },
 		{ name: 'prices_link', href: OPEN_PRICES_BASE_URL, external: true }
 	]);
 </script>
