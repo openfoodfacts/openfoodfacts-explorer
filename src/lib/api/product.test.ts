@@ -3,7 +3,8 @@ import {
 	addHistoryPanel,
 	getBulkProductAttributes,
 	getBulkProductCards,
-	getProductHistoryPanels
+	getProductHistoryPanels,
+	updateObsoleteStatusV3
 } from './product';
 import type { KnowledgePanels } from './knowledgepanels';
 
@@ -108,5 +109,228 @@ describe('addHistoryPanel', () => {
 
 	it('leaves the page panels unchanged without history', () => {
 		expect(addHistoryPanel(page, {})).toBe(page);
+	});
+});
+
+describe('updateObsoleteStatusV3', () => {
+	const jsonResponse = (body: unknown, status = 200) =>
+		vi.fn(
+			async () =>
+				new Response(JSON.stringify(body), {
+					status,
+					headers: { 'content-type': 'application/json' }
+				})
+		);
+
+	it('sends a PATCH request and returns data on success', async () => {
+		const payload = { status: 'success', product: { obsolete: 'on' } };
+		const fetch = jsonResponse(payload);
+
+		const result = await updateObsoleteStatusV3(
+			fetch as unknown as typeof window.fetch,
+			'3017620422003',
+			'on'
+		);
+
+		expect(result).toEqual({ data: payload });
+		const input = (fetch.mock.calls[0] as unknown[])[0];
+		expect(input).toBeInstanceOf(Request);
+		const req = input as Request;
+		expect(req.method).toBe('PATCH');
+		expect(new URL(req.url).pathname).toBe('/api/v3/product/3017620422003');
+		const body = await req.json();
+		expect(body).toMatchObject({
+			fields: 'obsolete',
+			product: { obsolete: 'on' }
+		});
+		expect(typeof body.lc).toBe('string');
+	});
+
+	it('succeeds when success_with_warnings only contains unrelated warnings', async () => {
+		const payload = {
+			status: 'success_with_warnings',
+			errors: [],
+			product: { obsolete: 'on' },
+			warnings: [
+				{
+					field: { id: 'ingredients_text', value: '' },
+					impact: { id: 'warning', lc_name: 'Warning', name: 'Warning' },
+					message: { id: 'some_other_warning', lc_name: 'Other warning', name: 'Other warning' }
+				}
+			]
+		};
+		const fetch = jsonResponse(payload);
+
+		const result = await updateObsoleteStatusV3(
+			fetch as unknown as typeof window.fetch,
+			'3017620422003',
+			'on'
+		);
+
+		expect(result).toEqual({ data: payload });
+	});
+
+	it('returns an error when HTTP 200 reports obsolete as unrecognized_field', async () => {
+		// Shape matches openfoodfacts-server tests/integration/expected_test_results/api_v3_product_write/patch-unrecognized-field.json
+		const payload = {
+			errors: [],
+			product: {},
+			status: 'success_with_warnings',
+			warnings: [
+				{
+					field: { id: 'obsolete', value: 'on' },
+					impact: { id: 'warning', lc_name: 'Warning', name: 'Warning' },
+					message: {
+						id: 'unrecognized_field',
+						lc_name: 'Unrecognized field',
+						name: 'Unrecognized field'
+					}
+				}
+			]
+		};
+		const fetch = jsonResponse(payload);
+
+		const result = await updateObsoleteStatusV3(
+			fetch as unknown as typeof window.fetch,
+			'3017620422003',
+			'on'
+		);
+
+		expect(result.data).toBeUndefined();
+		expect(result.error).toContain('obsolete field is not supported by the API');
+	});
+
+	it('detects unrecognized_field for obsolete even when preceded by another warning', async () => {
+		const payload = {
+			errors: [],
+			product: {},
+			status: 'success_with_warnings',
+			warnings: [
+				{
+					field: { id: 'other_field', value: 'x' },
+					impact: { id: 'warning', name: 'Warning' },
+					message: { id: 'some_other_warning', name: 'Other' }
+				},
+				{
+					field: { id: 'obsolete', value: '' },
+					impact: { id: 'warning', name: 'Warning' },
+					message: { id: 'unrecognized_field', name: 'Unrecognized field' }
+				}
+			]
+		};
+		const fetch = jsonResponse(payload);
+
+		const result = await updateObsoleteStatusV3(
+			fetch as unknown as typeof window.fetch,
+			'3017620422003',
+			''
+		);
+
+		expect(result.data).toBeUndefined();
+		expect(result.error).toContain('obsolete field is not supported by the API');
+	});
+
+	it('returns an error on HTTP 200 with failure status', async () => {
+		const payload = {
+			status: 'failure',
+			errors: [
+				{
+					field: { id: 'product' },
+					impact: { id: 'failure', name: 'Failure' },
+					message: { id: 'edit_against_edit_rules', name: 'Edit against edit rules' }
+				}
+			]
+		};
+		const fetch = jsonResponse(payload);
+
+		const result = await updateObsoleteStatusV3(
+			fetch as unknown as typeof window.fetch,
+			'3017620422003',
+			'on'
+		);
+
+		expect(result.data).toBeUndefined();
+		expect(result.error).toContain('Failed to update obsolete status');
+	});
+
+	it('returns an error on HTTP 200 success_with_errors targeting obsolete', async () => {
+		const payload = {
+			status: 'success_with_errors',
+			errors: [
+				{
+					field: { id: 'obsolete', value: 'on' },
+					impact: { id: 'field_ignored', name: 'Field ignored' },
+					message: { id: 'invalid_field', name: 'Invalid field' }
+				}
+			]
+		};
+		const fetch = jsonResponse(payload);
+
+		const result = await updateObsoleteStatusV3(
+			fetch as unknown as typeof window.fetch,
+			'3017620422003',
+			'on'
+		);
+
+		expect(result.data).toBeUndefined();
+		expect(result.error).toContain('invalid_field');
+	});
+
+	it('succeeds on HTTP 200 success_with_errors when errors are unrelated to obsolete', async () => {
+		const payload = {
+			status: 'success_with_errors',
+			product: { obsolete: 'on' },
+			errors: [
+				{
+					field: { id: 'nutriment.sugars', value: '40' },
+					impact: { id: 'nutrients_not_updated', name: 'Nutrients not updated' },
+					message: { id: 'sugars_higher_than_carbohydrates', name: 'Sugars higher than carbs' }
+				}
+			]
+		};
+		const fetch = jsonResponse(payload);
+
+		const result = await updateObsoleteStatusV3(
+			fetch as unknown as typeof window.fetch,
+			'3017620422003',
+			'on'
+		);
+
+		expect(result).toEqual({ data: payload });
+	});
+
+	it('returns an error on HTTP error responses', async () => {
+		const fetch = jsonResponse(
+			{ status: 'failure', errors: [{ message: { id: 'forbidden' } }] },
+			403
+		);
+
+		const result = await updateObsoleteStatusV3(
+			fetch as unknown as typeof window.fetch,
+			'3017620422003',
+			'on'
+		);
+
+		expect(result.data).toBeUndefined();
+		expect(result.error).toContain('Failed to update obsolete status');
+	});
+
+	it.each([
+		['null body', null],
+		['empty object', {}],
+		['unexpected status', { status: 'unknown_status' }],
+		['malformed warnings', { status: 'success_with_warnings', warnings: 'not-an-array' }],
+		['malformed errors', { status: 'success_with_errors', errors: { id: 'bad' } }]
+	])('returns an error on unexpected response: %s', async (_label, body) => {
+		const fetch = jsonResponse(body);
+
+		const result = await updateObsoleteStatusV3(
+			fetch as unknown as typeof window.fetch,
+			'3017620422003',
+			'on'
+		);
+
+		expect(result.data).toBeUndefined();
+		expect(result.error).toContain('Failed to update obsolete status');
 	});
 });
