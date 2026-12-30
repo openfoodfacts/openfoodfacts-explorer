@@ -16,7 +16,7 @@
 
 	import { preferences } from '#lib/settings.js';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { focusEditField } from '#lib/utils/fieldFocus.js';
 	import { trackOffEvent } from '#lib/analytics.js';
 	import TagsString from '#lib/ui/inputs/TagsString.svelte';
@@ -98,6 +98,26 @@
 	}
 
 	let activeLang = $state(product.lang);
+
+	export async function focusLanguage(code: string): Promise<boolean> {
+		if (!(code in (product.languages_codes ?? {}))) return false;
+		activeLang = code;
+		await tick();
+		const field = document.getElementById(`ingredients-list-${code}`);
+		const section = field?.closest('.collapse');
+		if (section) {
+			await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+			await Promise.allSettled(
+				section
+					.getAnimations({ subtree: true })
+					.filter((animation) => animation instanceof CSSTransition)
+					.map((animation) => animation.finished)
+			);
+		}
+		await focusEditField(`#ingredients-list-${CSS.escape(code)}`);
+		return true;
+	}
+
 	const shortcutCtx = getShortcutCtx();
 
 	function toggleMonospace() {
