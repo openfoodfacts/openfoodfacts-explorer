@@ -322,7 +322,9 @@
 		"share_text": "Check out this product on Open Food Facts: {productName}",
 		"toast": {
 			"copied_link": "Link copied to clipboard!",
-			"failed_copy": "Failed to copy link"
+			"failed_copy": "Failed to copy link",
+			"calculator_no_nutrition": "Added to the calculator, but this product has no nutrition facts",
+			"calculator_partial_nutrition": "Added to the calculator, but some nutrition facts are missing"
 		},
 		"barcode": {
 			"title": "Barcode information",
@@ -1076,7 +1078,13 @@
 	"calculator": {
 		"clear_all": "Clear All",
 		"clear_all_aria": "Clear all items from calculator",
-		"title": "Calculator"
+		"title": "Calculator",
+		"total_nutrition": "Total Nutrition:",
+		"no_data": "N/A",
+		"total_hint": "{known} of {total} products have {nutrient} data",
+		"item_no_nutrition": "No nutrition facts",
+		"item_missing_nutrition": "Missing",
+		"partial_total_note": "* Partial total: some products are missing these values, so the total is too low."
 	},
 	"navigation": {
 		"return_to_home": "Return to Home"

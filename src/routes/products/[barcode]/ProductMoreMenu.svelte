@@ -3,7 +3,12 @@
 	import { _ } from '#lib/i18n/index.js';
 	import { resolve } from '#lib/paths.js';
 	import { PRODUCT_REPORT_URL } from '#lib/const.js';
-	import { addItemToCalculator, extractNutriments } from '#lib/stores/calculatorStore.js';
+	import {
+		addItemToCalculator,
+		extractNutriments,
+		missingNutrientKeys,
+		NUTRIENT_KEYS
+	} from '#lib/stores/calculatorStore.js';
 	import { compareStore } from '#lib/stores/compareStore.js';
 	import { userInfo } from '#lib/stores/user.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
@@ -44,15 +49,30 @@
 		closeMenu();
 		// FIXME: product.code cannot be null
 		const code = product.code!;
+		const nutriments = extractNutriments(product.nutriments);
 
 		addItemToCalculator({
 			id: code,
 			name: product.product_name || code,
 			quantity: 100,
 			imageUrl: product.image_front_small_url,
-			// @ts-expect-error - FIXME: maybe deprecated but the JSON response has this field
-			nutriments: extractNutriments(product.nutriments)
+			nutriments
 		});
+
+		const missingCount = missingNutrientKeys(nutriments).length;
+		if (missingCount === NUTRIENT_KEYS.length) {
+			toastCtx.warning(
+				$_('product.toast.calculator_no_nutrition', {
+					default: 'Added to the calculator, but this product has no nutrition facts'
+				})
+			);
+		} else if (missingCount > 0) {
+			toastCtx.warning(
+				$_('product.toast.calculator_partial_nutrition', {
+					default: 'Added to the calculator, but some nutrition facts are missing'
+				})
+			);
+		}
 	}
 
 	function addToComparison() {
