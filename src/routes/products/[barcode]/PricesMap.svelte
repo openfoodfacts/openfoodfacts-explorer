@@ -11,6 +11,7 @@
 	import markerIcon2xUrl from 'leaflet/dist/images/marker-icon-2x.png?url';
 	import markerIconUrl from 'leaflet/dist/images/marker-icon.png?url';
 	import markerShadowUrl from 'leaflet/dist/images/marker-shadow.png?url';
+	import { _ } from '#lib/i18n/index.js';
 
 	import 'leaflet/dist/leaflet.css';
 	import 'leaflet.markercluster';
@@ -92,22 +93,8 @@
 			try {
 				const lat = price.location.osm_lat as number;
 				const lon = price.location.osm_lon as number;
-				const priceDisplay = price.currency
-					? `${price.price ?? 'N/A'} ${price.currency}`
-					: (price.price ?? 'N/A');
-				const popupContent = `
-					<div>
-						<p style="font-size: 1.5em;">
-							Price: <strong>${priceDisplay}</strong>
-						</p>
-						<p>
-							${price.location.osm_display_name} - ${price.location.osm_address_city ?? ''}
-							${price.location.osm_address_country ?? ''}
-						</p>
-					</div>
-				`;
 				const marker = L.marker([lat, lon], { icon: markerIcon ?? undefined });
-				marker.bindPopup(popupContent);
+				marker.bindPopup(createPopupContent(price));
 				markerClusterGroup.addLayer(marker);
 				markers.push(marker);
 			} catch (error) {
@@ -123,6 +110,26 @@
 		]) as LatLngBoundsExpression;
 		mapInstance.fitBounds(bounds);
 		mapInstance.setZoom(Math.min(mapInstance.getZoom(), MAX_INITIAL_ZOOM));
+	}
+
+	// Built as DOM nodes: Leaflet parses a string as HTML, and the location comes from outside
+	function createPopupContent(price: PriceFull): HTMLElement {
+		const amount = document.createElement('strong');
+		amount.textContent = price.currency
+			? `${price.price ?? 'N/A'} ${price.currency}`
+			: String(price.price ?? 'N/A');
+
+		const heading = document.createElement('p');
+		heading.style.fontSize = '1.5em';
+		heading.append(`${$_('product.prices.map_price', { default: 'Price:' })} `, amount);
+
+		const { osm_display_name, osm_address_city, osm_address_country } = price.location ?? {};
+		const place = document.createElement('p');
+		place.textContent = `${osm_display_name ?? ''} - ${osm_address_city ?? ''} ${osm_address_country ?? ''}`;
+
+		const content = document.createElement('div');
+		content.append(heading, place);
+		return content;
 	}
 
 	function cleanupMarkers() {
