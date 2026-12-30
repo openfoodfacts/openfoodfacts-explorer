@@ -15,7 +15,8 @@ describe('getPreferenceRows', () => {
 			{
 				id: 'labels',
 				attributes: [
-					{ id: 'good', status: 'known', match: 50 },
+					{ id: 'good', status: 'known', match: 51 },
+					{ id: 'maybe', status: 'known', match: 50 },
 					{ id: 'unknown', status: 'unknown' },
 					{ id: 'bad', status: 'known', match: 49 },
 					{ id: 'no-value', status: 'known' },
@@ -30,6 +31,7 @@ describe('getPreferenceRows', () => {
 		];
 		const preferences = [
 			pref('good'),
+			pref('maybe'),
 			pref('unknown', 'very_important'),
 			pref('bad'),
 			pref('no-value'),
@@ -44,6 +46,7 @@ describe('getPreferenceRows', () => {
 			['bad', 'important', 'no_match'],
 			['no-value', 'important', 'no_match'],
 			['mandatory-10', 'mandatory', 'no_match'],
+			['maybe', 'important', 'may_not_match'],
 			['mandatory-50', 'mandatory', 'may_not_match'],
 			['mandatory-11', 'mandatory', 'may_not_match'],
 			['unknown', 'very_important', 'unknown'],

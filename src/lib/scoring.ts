@@ -37,9 +37,11 @@ export function verdictOf(
 ): PreferenceVerdict {
 	if (attribute.status === 'unknown') return 'unknown';
 	const match = attribute.match ?? 0;
+	// The server sends exactly 50 for "maybe", e.g. maybe vegan.
+	if (match === 50) return 'may_not_match';
 	if (!mandatory) return match < 50 ? 'no_match' : 'match';
 	if (match <= MISMATCH_MAX_MATCH) return 'no_match';
-	return match <= 50 ? 'may_not_match' : 'match';
+	return match < 50 ? 'may_not_match' : 'match';
 }
 
 // Get weight for preference importance
