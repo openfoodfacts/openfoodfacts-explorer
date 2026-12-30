@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.5.0](https://github.com/openfoodfacts/openfoodfacts-explorer/compare/v0.4.0...v0.5.0) (2026-12-30)
+
+
+### Features
+
+* **compare:** combine name, brand, quantity and barcode in compact header ([#2327](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2327)) ([27230f7](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/27230f774b53bcda73cc333b58be2dda068fb8af))
+* **compare:** explain the scores in the comparison table ([#2076](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2076)) ([f85e1df](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/f85e1df216d576a97ae48dd6fc08b66a9eafa9dc))
+* **compare:** skip best badges when all NOVA groups are equal ([e0ef8fb](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/e0ef8fbb309a5946d43948ac063325b1df7ef512))
+* **edit:** add autocomplete for traceability codes ([#2091](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2091)) ([4cb191f](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/4cb191f799c8e9d3a94d5bbf6a5811138f5208bf))
+* show licence notice on product edit and add forms ([#2431](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2431)) ([f529b9b](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/f529b9ba72c0bcb027d8d291ca8ee83867e3c4bb))
+
+
+### Bug Fixes
+
+* **auth:** return to the same page after logout ([#2439](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2439)) ([507774b](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/507774bec2d05be7fdd1671b03be92421d6a5e2a))
+* **compare:** show the score tooltips above the table header ([ffa92b0](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/ffa92b06b4031a6f6d305d988e5e3c6b22a88ee4))
+* **dashboard:** shorten and sharpen the greetings ([253bccc](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/253bccc952e5ffa5ee417b13f755c1a3a45fddb8))
+* **facets:** stop copying whole taxonomies into the page HTML ([#2486](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2486)) ([33d12eb](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/33d12eba8e1092352eec25fd1bf352c8483ee517))
+* **product-page:** show products returned with API warnings ([#2471](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2471)) ([022ae38](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/022ae38c06649b014e403e5a0428a1b4062d87ed))
+* **scan:** show "input barcode manually" form on camera or scan error ([#2201](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2201)) ([3d7bc65](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/3d7bc6549a1ed4ea875d4fff5fc9d655617985cc))
+* **scoring:** score product lists with the default preferences ([#2402](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2402)) ([996ac98](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/996ac98fbae70dfc1ce9c53764eca5fa34ff3b5e))
+* **search:** add a byte order mark to CSV downloads ([#2455](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2455)) ([2d73bcd](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/2d73bcd0c4b6fd59f94f11de7ea4c3e746db8ba5))
+* **seo:** time out a hanging sitemap search request ([#2500](https://github.com/openfoodfacts/openfoodfacts-explorer/issues/2500)) ([79b3532](https://github.com/openfoodfacts/openfoodfacts-explorer/commit/79b353201b33a7f80feb144aa8c64c1bc5d3c78d))
+
 ## [0.4.0](https://github.com/openfoodfacts/openfoodfacts-explorer/compare/v0.3.0...v0.4.0) (2026-12-23)
 
 
