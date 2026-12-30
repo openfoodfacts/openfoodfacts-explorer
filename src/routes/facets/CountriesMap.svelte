@@ -16,8 +16,11 @@
 	import type { Feature, Geometry, Position } from 'geojson';
 	import type * as Leaflet from 'leaflet';
 
-	type Props = { facet: FacetResponse };
-	let { facet }: Props = $props();
+	type Props = {
+		facet: FacetResponse;
+		getValueHref?: (id: string) => string;
+	};
+	let { facet, getValueHref }: Props = $props();
 
 	const numberFormat = new Intl.NumberFormat();
 
@@ -298,10 +301,22 @@
 
 				// Click popup with full detail (only for countries with data)
 				if (data) {
-					const safeName = DOMPurify.sanitize(data.name);
-					pathLayer.bindPopup(
-						`<strong>${safeName}</strong>: ${numberFormat.format(data.products)} products`
-					);
+					const popupContent = document.createElement('div');
+					const nameEl = document.createElement('strong');
+					nameEl.textContent = data.name;
+					popupContent.append(nameEl, `: ${numberFormat.format(data.products)} products`);
+
+					if (getValueHref) {
+						const link = document.createElement('a');
+						link.href = getValueHref(data.id);
+						link.className = 'link';
+						link.textContent = $_('facets.map_view_products', {
+							default: 'View products'
+						});
+						popupContent.append(document.createElement('br'), link);
+					}
+
+					pathLayer.bindPopup(popupContent);
 
 					// Unbind sticky tooltip to avoid stacking
 					pathLayer.on({

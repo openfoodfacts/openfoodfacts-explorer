@@ -38,6 +38,7 @@ describe('buildCountryData', () => {
 
 		expect(countryData.size).toBe(1);
 		expect(countryData.has('840')).toBe(true);
+		expect(countryData.get('840')?.id).toBe('en:united-states');
 		expect(countryData.get('840')?.products).toBe(100);
 		expect(countryData.has('250')).toBe(false);
 		expect(countryData.has('276')).toBe(false);
