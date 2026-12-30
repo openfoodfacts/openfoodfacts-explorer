@@ -4,6 +4,10 @@
 	import { createFolksonomyApi, getFolksonomyValues } from '#lib/api/folksonomy.js';
 	import { slide } from 'svelte/transition';
 	import { userInfo } from '#lib/stores/user.js';
+	import { getToastCtx } from '#lib/stores/toasts.js';
+	import { removeFolksonomyTag } from './folksonomyActions.js';
+
+	const toastCtx = getToastCtx();
 
 	interface Props {
 		tags: FolksonomyTag[];
@@ -73,26 +77,26 @@
 	}
 
 	async function removeTag(tag: FolksonomyTag) {
+		if (tag.version == null) {
+			toastCtx.error('Failed to remove tag: missing tag version');
+			throw new Error('Tag version is null');
+		}
 		isLoading = true;
-		console.debug('Removing tag', tag);
+		try {
+			console.debug('Removing tag', tag);
+			const result = await removeFolksonomyTag(tag, createFolksonomyApi(fetch));
+			if (!result.removed) {
+				console.error('Failed to remove tag', { tag, ok: result.error });
+				toastCtx.error('Failed to remove tag');
+				return;
+			}
 
-		tags = tags.filter((t) => t.k !== tag.k);
-		const version = tag.version;
-		if (version == null) {
-			throw new Error('Tag value is null');
-		}
-		// otherwise ts complains about version possibly being null
-		const folksonomyApi = createFolksonomyApi(fetch);
-		const ok = await folksonomyApi.removeTag({ ...tag, version });
-		if (ok != null) {
-			console.error('Failed to remove tag', { tag, ok });
+			tags = tags.filter((t) => t.k !== tag.k);
+			console.debug('Removed tag', tag);
+			await refreshTags();
+		} finally {
 			isLoading = false;
-			return;
 		}
-
-		console.debug('Removed tag', tag);
-		await refreshTags();
-		isLoading = false;
 	}
 
 	let newKey = $state('');
