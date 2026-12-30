@@ -647,14 +647,18 @@
 					</span>
 				</div>
 			{:else if !isNutrientFinished && isNutritionMissingForProduct && product.code}
-				<div id="nutrient-extraction" class:hidden={noInsightAvailable}>
-					{#if !noInsightAvailable}
-						<Card>
-							<robotoff-nutrient-extraction product-code={product.code} use:nutrientExtractionAction
-							></robotoff-nutrient-extraction>
-						</Card>
-					{/if}
-				</div>
+				{#key product.code}
+					<div id="nutrient-extraction" class:hidden={noInsightAvailable}>
+						{#if !noInsightAvailable}
+							<Card>
+								<robotoff-nutrient-extraction
+									product-code={product.code}
+									use:nutrientExtractionAction
+								></robotoff-nutrient-extraction>
+							</Card>
+						{/if}
+					</div>
+				{/key}
 			{/if}
 
 			{#if hasExternalKnowledgePanelsSection}
