@@ -91,4 +91,39 @@ test.describe('edit product', () => {
 		await expect(page).toHaveURL(new RegExp(`${EDIT_URL}$`));
 		await expect(quantity).toHaveValue('500 g');
 	});
+
+	for (const { renamed, removed, expected } of [
+		{ renamed: 'Spar', removed: 'Aldi', expected: ['Spar', 'Carrefour'] },
+		{ renamed: 'Spar', removed: 'Auchan', expected: ['Aldi', 'Carrefour'] },
+		{ renamed: 'Aldi', removed: 'Aldi', expected: ['Aldi', 'Carrefour'] }
+	]) {
+		test(`keeps the other tags when ${removed} is removed while renaming Auchan to ${renamed}`, async ({
+			page
+		}) => {
+			await loginAs(page);
+			await blockExternalHosts(page);
+			const saved = interceptSave(page, (route) =>
+				route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } })
+			);
+
+			await page.goto(EDIT_URL);
+			await quantityField(page);
+			await page.getByRole('button', { name: 'Auchan', exact: true }).dblclick();
+			await page.keyboard.type(renamed);
+			await page.getByRole('button', { name: new RegExp(`Remove tag " ?${removed}"`) }).click();
+
+			// The first stores are Aldi, Auchan and Carrefour, the others must stay as they are
+			const stores = [...expected, ...product.stores.split(', ').slice(3)];
+			const tags = page
+				.locator('.form-control')
+				.filter({ has: page.getByRole('button', { name: 'Super U', exact: true }) })
+				.getByTitle('Double-click to edit');
+			await expect(tags).toHaveText(stores);
+
+			await page.getByRole('button', { name: /save/i }).click();
+			const { body, headers } = await saved;
+			const form = parseMultipart(body, headers['content-type']);
+			expect(form.stores.split(',').map((store) => store.trim())).toEqual(stores);
+		});
+	}
 });
