@@ -13,6 +13,8 @@ const STALE_MAX_AGE_SECONDS = 300;
 // After a failed build, do not query the Search API again for this long, so crawler
 // traffic does not add load to a service that is already struggling.
 const RETRY_COOLDOWN_SECONDS = 60;
+// The full query normally takes 5 to 8 seconds.
+const SEARCH_TIMEOUT_MS = 30_000;
 
 // The latest build (shared by concurrent requests) and the last one that succeeded.
 let cached: { at: number; body: Promise<string> } | undefined;
@@ -30,13 +32,19 @@ const XML_ESCAPES: Record<string, string> = {
 // URL#href leaves `&` and `'` as they are, and they are not valid raw in XML text.
 const escapeXml = (text: string) => text.replace(/[&<>"']/g, (char) => XML_ESCAPES[char]);
 
-async function buildSitemap(fetch: typeof globalThis.fetch) {
-	const { data } = await createSearchApi(fetch).searchGet({
+async function buildSitemap() {
+	const signal = AbortSignal.timeout(SEARCH_TIMEOUT_MS);
+	// SvelteKit's fetch ignores the signal when the SDK passes it a Request.
+	const fetchWithTimeout: typeof globalThis.fetch = (input, init) =>
+		globalThis.fetch(input, { ...init, signal });
+	const searchApi = createSearchApi(fetchWithTimeout);
+	const response = await searchApi.searchGet({
 		q: '',
 		sort_by: '-unique_scans_n',
 		page_size: MAX_PRODUCTS,
 		fields: 'code'
 	});
+	const { data } = response;
 	if (!data || !('hits' in data)) throw new Error('Search API unavailable');
 
 	// Skip malformed records, and never publish a sitemap with no products
@@ -56,7 +64,7 @@ ${urls.map((url) => `<url><loc>${escapeXml(url)}</loc></url>`).join('\n')}
 `;
 }
 
-export const GET: RequestHandler = async ({ fetch }) => {
+export const GET: RequestHandler = async () => {
 	if (SEO_CANONICAL_TARGET !== 'explorer') error(404);
 
 	let xml: string;
@@ -67,7 +75,7 @@ export const GET: RequestHandler = async ({ fetch }) => {
 			if (failedAt !== undefined && Date.now() - failedAt < RETRY_COOLDOWN_SECONDS * 1000) {
 				throw new Error('Search API unavailable, retrying later');
 			}
-			const body = buildSitemap(fetch);
+			const body = buildSitemap();
 			cached = { at: Date.now(), body };
 			body.then(
 				(built) => {
