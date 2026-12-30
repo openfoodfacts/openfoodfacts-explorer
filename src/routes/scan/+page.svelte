@@ -107,7 +107,7 @@
 		const parsedBarcode = Gs1Barcode.parse(code);
 		// Store internal product codes are shorter than a GTIN and do not have a
 		// GS1 check digit. GTINs themselves must pass the checksum validation.
-		const fallbackCode = /^\d{5,7}$/.test(code) ? code : null;
+		const fallbackCode = /^\d{5,7}$/.test(code) && !/^0+$/.test(code) ? code : null;
 		const productCode = parsedBarcode?.code ?? fallbackCode;
 
 		if (isDestroyed || productCode == null || isSubmittingBarcode) {

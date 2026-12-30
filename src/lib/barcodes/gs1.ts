@@ -11,6 +11,10 @@ export class Gs1Barcode {
 		if (!GTIN_REGEX.test(gtin)) {
 			throw new Error('GTIN must be 8, 12, 13, or 14 digits long');
 		}
+		// All-zero digit strings satisfy the GS1 modulo-10 checksum but are never valid GTINs.
+		if (/^0+$/.test(gtin)) {
+			throw new Error('GTIN cannot be all zeros');
+		}
 		if (!validateGS1Checksum(gtin)) {
 			throw new Error('Invalid GTIN checksum');
 		}
