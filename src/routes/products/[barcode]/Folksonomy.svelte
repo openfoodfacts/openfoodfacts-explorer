@@ -103,30 +103,27 @@
 	$effect(() => {
 		// when newKey changes, fetch possible values
 		const key = newKey;
-
-		debounce(100, () => {
-			if (key == '') {
-				possibleValues = null;
-				return;
-			}
+		if (key === '') {
+			possibleValues = null;
+			return;
+		}
+		possibleValues = null;
+		let cancelled = false;
+		const timeoutId = window.setTimeout(() => {
 			console.debug('Fetching possible values for key:', key);
 
 			getFolksonomyValues(fetch, key).then((values) => {
+				if (cancelled) return;
 				console.debug('Possible values for key', key, ':', values);
 				possibleValues = values;
 			});
-		});
-	});
+		}, 100);
 
-	function debounce(delay: number, fn: () => void) {
-		let timeoutId: number | undefined;
-		(() => {
-			if (timeoutId) {
-				clearTimeout(timeoutId);
-			}
-			timeoutId = window.setTimeout(fn, delay);
-		})();
-	}
+		return () => {
+			cancelled = true;
+			window.clearTimeout(timeoutId);
+		};
+	});
 
 	let isLoading: boolean = $state(false);
 
