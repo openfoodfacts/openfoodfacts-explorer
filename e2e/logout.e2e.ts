@@ -27,6 +27,10 @@ test.describe('logout', () => {
 			});
 
 			await page.goto(from);
+			// The user menu is rendered only once the client has read the token, so the page is hydrated
+			await expect(
+				page.getByRole('button', { name: 'Logout', includeHidden: true }).first()
+			).toBeAttached();
 			if (isMobile) {
 				await page.locator('button[aria-controls]').filter({ visible: true }).first().click();
 			} else {
