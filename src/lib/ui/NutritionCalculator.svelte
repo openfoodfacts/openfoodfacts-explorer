@@ -8,17 +8,12 @@
 		toggleCalculator,
 		totalNutrition
 	} from '#lib/stores/calculatorStore.js';
-	import { onMount } from 'svelte';
 	import { _ } from '#lib/i18n/index.js';
 
 	import IconMdiClose from '@iconify-svelte/mdi/close';
 	import IconMdiMinus from '@iconify-svelte/mdi/minus';
 	import IconMdiPlus from '@iconify-svelte/mdi/plus';
 	import IconMdiDelete from '@iconify-svelte/mdi/delete';
-
-	onMount(() => {
-		calculatorItems.update((items) => [...items]);
-	});
 </script>
 
 {#if $isCalculatorOpen}

@@ -21,7 +21,23 @@ export type CalculatorItem = {
 
 const DEFAULT_QUANTITY_INCREMENT = 100;
 
-export const calculatorItems = persisted<CalculatorItem[]>('nutritionCalculatorItems', []);
+// Unreadable saved items must not throw: they are read while the page loads
+function parseSavedItems(text: string): CalculatorItem[] {
+	try {
+		const items = JSON.parse(text);
+		return Array.isArray(items) ? items : [];
+	} catch {
+		return [];
+	}
+}
+
+export const calculatorItems = persisted<CalculatorItem[]>('nutritionCalculatorItems', [], {
+	serializer: { parse: parseSavedItems, stringify: JSON.stringify }
+});
+
+// The saved items are only read from localStorage on subscribe, while an update without any
+// subscriber starts from [] and overwrites them. Stay subscribed, as the panel is usually closed.
+calculatorItems.subscribe(() => {});
 
 export const isCalculatorOpen = writable<boolean>(false);
 
