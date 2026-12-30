@@ -33,6 +33,9 @@ describe('isHttpUrl', () => {
 		expect(isHttpUrl('javascript:alert(1)')).toBe(false);
 		expect(isHttpUrl('data:text/html,hi')).toBe(false);
 		expect(isHttpUrl('/product/123')).toBe(false);
+		expect(isHttpUrl('http:example.org')).toBe(false);
+		expect(isHttpUrl('https://')).toBe(false);
+		expect(isHttpUrl('http:// foo')).toBe(false);
 		expect(isHttpUrl('')).toBe(false);
 		expect(isHttpUrl(undefined)).toBe(false);
 	});

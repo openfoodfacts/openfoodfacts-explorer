@@ -329,12 +329,6 @@
 								href={product.link}
 								target="_blank"
 								rel="noopener noreferrer"
-								title={$_('product.buttons.view_on_off', {
-									default: 'View product on Open Food Facts'
-								})}
-								aria-label={$_('product.buttons.view_on_off', {
-									default: 'View product on Open Food Facts'
-								})}
 							>
 								{product.link}
 							</a>
