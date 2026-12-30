@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import { MAP_FACETS } from '../map-facets';
 	import { resolve } from '#lib/paths.js';
 	import { goto } from '#lib/navigation.js';
@@ -43,16 +44,38 @@
 
 	let countrySearchInput = $state(untrack(() => data.countrySearch ?? ''));
 	let searchDebounce: ReturnType<typeof setTimeout> | undefined;
+	// Tracks the latest trimmed query from local edits so stale search navigations don't overwrite newer typing.
+	let pendingSearch: string | null = null;
+	let searchNavInFlight = 0;
+
+	afterNavigate(({ type }) => {
+		// External navigations (Back/Forward, links, direct entry) always win over local input.
+		if (type === 'popstate' || type === 'link' || type === 'enter') {
+			clearTimeout(searchDebounce);
+			searchDebounce = undefined;
+			pendingSearch = null;
+			countrySearchInput = data.countrySearch ?? '';
+		}
+	});
 
 	$effect(() => {
 		const fromUrl = data.countrySearch ?? '';
+		if (pendingSearch !== null) {
+			if (fromUrl === pendingSearch) {
+				pendingSearch = null;
+			}
+			return;
+		}
 		if (fromUrl !== untrack(() => countrySearchInput.trim())) {
 			countrySearchInput = fromUrl;
 		}
 	});
 
 	$effect(() => {
-		return () => clearTimeout(searchDebounce);
+		return () => {
+			clearTimeout(searchDebounce);
+			searchDebounce = undefined;
+		};
 	});
 
 	function updateCountrySearch(value: string) {
@@ -65,17 +88,37 @@
 		}
 		params.delete('page');
 		const target = params.size > 0 ? `?${params}` : page.url.pathname;
-		goto(target, { reset: false, replace: true });
+		searchNavInFlight += 1;
+		goto(target, { reset: false, replace: true }).finally(() => {
+			searchNavInFlight = Math.max(0, searchNavInFlight - 1);
+			if (
+				searchNavInFlight === 0 &&
+				!searchDebounce &&
+				pendingSearch === (data.countrySearch ?? '')
+			) {
+				pendingSearch = null;
+			}
+		});
 	}
 
 	function handleCountrySearchInput(value: string) {
 		countrySearchInput = value;
+		const trimmed = value.trim();
 		clearTimeout(searchDebounce);
-		if (!value.trim()) {
+		searchDebounce = undefined;
+		if (trimmed === (data.countrySearch ?? '') && searchNavInFlight === 0) {
+			pendingSearch = null;
+			return;
+		}
+		pendingSearch = trimmed;
+		if (!trimmed) {
 			updateCountrySearch('');
 			return;
 		}
-		searchDebounce = setTimeout(() => updateCountrySearch(value), 180);
+		searchDebounce = setTimeout(() => {
+			searchDebounce = undefined;
+			updateCountrySearch(value);
+		}, 180);
 	}
 
 	// "Brands: ferrero › Labels: Organic"
