@@ -619,7 +619,6 @@
 									if (isExcluded) {
 										onRemoveExclude(freeFacet.key, val);
 									} else {
-										if (isIncluded) onRemoveInclude(freeFacet.key, val);
 										onAddExclude(freeFacet.key, val);
 									}
 								}}
@@ -658,7 +657,6 @@
 									if (isIncluded) {
 										onRemoveInclude(freeFacet.key, val);
 									} else {
-										if (isExcluded) onRemoveExclude(freeFacet.key, val);
 										onAddInclude(freeFacet.key, val);
 									}
 								}}

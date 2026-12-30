@@ -325,7 +325,6 @@
 									if (isExcluded) {
 										onRemoveExclude(val);
 									} else {
-										if (isIncluded) onRemoveInclude(val);
 										onAddExclude(val);
 									}
 								}}
@@ -362,7 +361,6 @@
 									if (isIncluded) {
 										onRemoveInclude(val);
 									} else {
-										if (isExcluded) onRemoveExclude(val);
 										onAddInclude(val);
 									}
 								}}

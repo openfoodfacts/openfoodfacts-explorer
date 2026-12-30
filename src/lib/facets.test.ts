@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseLuceneFacets, toLuceneString, extractQuery } from './search/lucene';
+import { parseLuceneFacets, toLuceneString, extractQuery, hasSearchText } from './search/lucene';
 import {
 	addIncludeFacet,
 	addExcludeFacet,
@@ -277,5 +277,27 @@ describe('Facet serialization with special characters', () => {
 		expect(luceneStr).toBe('pizza AND origins:("France \\"Bio\\"" OR "Region\\\\Area")');
 		const parsed = parseLuceneFacets(luceneStr);
 		expect(parsed.origins.include).toEqual(['France "Bio"', 'Region\\Area']);
+	});
+});
+
+describe('hasSearchText', () => {
+	it.each([
+		'code:301*',
+		'brands:("A AND B")',
+		'-brands:("A AND B" OR "C")',
+		'brands:("A \\"X AND Y\\" B")',
+		'brands:("A") AND labels:("B AND C")'
+	])('finds no text in %s', (query) => {
+		expect(hasSearchText(query)).toBe(false);
+	});
+
+	it.each([
+		'mac and cheese',
+		'"salt AND pepper"',
+		'candy AND brands:("A AND B")',
+		'brands:("A AND B") AND candy',
+		'5" pizza AND brands:("A AND B")'
+	])('finds the text in %s', (query) => {
+		expect(hasSearchText(query)).toBe(true);
 	});
 });

@@ -95,6 +95,7 @@
 		"close_filters": "Close filters",
 		"clear_search": "Clear search",
 		"clear_all": "Clear All",
+		"last_filter_required": "A search without text needs at least one filter.",
 		"active_filters": "Active Filters",
 		"not_prefix": "NOT",
 		"filters_title": "Filters",

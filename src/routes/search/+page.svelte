@@ -20,7 +20,12 @@
 		toggleIncludeFacet,
 		type FacetsSelection
 	} from '#lib/search/facet-selection.js';
-	import { extractQuery, parseLuceneFacets, toLuceneString } from '#lib/search/lucene.js';
+	import {
+		extractQuery,
+		hasSearchText,
+		parseLuceneFacets,
+		toLuceneString
+	} from '#lib/search/lucene.js';
 	import {
 		attributesToDefaultPreferences,
 		personalizedSearch,
@@ -170,6 +175,16 @@
 	});
 
 	function updateFacets(nextFacets: FacetsSelection, immediate: boolean = false) {
+		// Without search text, removing the last filter would leave an empty query, which is an error page
+		if (!hasSearchText(data.query) && toLuceneString('', nextFacets) === '') {
+			toastCtx.info(
+				$_('search.last_filter_required', {
+					default: 'A search without text needs at least one filter.'
+				})
+			);
+			return;
+		}
+
 		// Update local state immediately so UI (chips, badges, buttons) changes in 0ms
 		localFacets = nextFacets;
 
