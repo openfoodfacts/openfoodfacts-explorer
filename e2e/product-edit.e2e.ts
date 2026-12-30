@@ -42,6 +42,27 @@ test.describe('edit product', () => {
 		await expect(page).toHaveURL(/loginrequired/);
 	});
 
+	test('can retry the same photo after an upload fails', async ({ page }) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+		let uploads = 0;
+		await page.route(`**/api/v3/product/${BARCODE}/images`, (route) => {
+			uploads++;
+			return route.fulfill({ status: 500, json: { status: 'failure' } });
+		});
+
+		await page.goto(EDIT_URL);
+		const input = page.locator('#images input[type="file"]').first();
+		// Use the same file on disk so the browser can recognize an unchanged selection.
+		const photo = 'src/routes/site.webmanifest/android-chrome-192x192.png';
+		await input.setInputFiles(photo);
+		await expect(
+			page.getByRole('alert').filter({ hasText: 'Upload failed. Please try again.' })
+		).toBeVisible();
+		await input.setInputFiles(photo);
+		await expect.poll(() => uploads).toBe(2);
+	});
+
 	test('sends the edited fields when saving', async ({ page }) => {
 		await loginAs(page);
 		await blockExternalHosts(page);

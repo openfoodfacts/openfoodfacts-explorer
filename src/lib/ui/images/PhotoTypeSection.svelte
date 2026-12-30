@@ -64,6 +64,8 @@
 		if (!input.files || input.files.length === 0) return;
 
 		const file = input.files[0];
+		// Let the user choose the same file again even if the upload fails.
+		input.value = '';
 
 		// Map type to OpenFoodFacts imagefield value using utility function
 		const imagefield = getImageFieldName(imageType, activeLanguageCode, photoTypes);
@@ -140,8 +142,6 @@
 			// Clear loading state
 			isUploading = false;
 		}
-
-		input.value = '';
 	}
 
 	async function handleImageUnselect() {
