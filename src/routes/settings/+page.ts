@@ -8,9 +8,22 @@ import type { PageLoad } from './$types';
 export const ssr = false;
 
 export const load: PageLoad = async ({ fetch }) => {
-	const [languages, countriesRaw] = await Promise.all([
+	const off = createProductsApi(fetch);
+	const pricesApi = createPricesApi(fetch);
+
+	// Start loading currencies, but do not wait for them: the page can render without
+	// the list, and the Open Prices schema it comes from is large.
+	const currencies = pricesApi.getCurrenciesList().catch((error) => {
+		console.error('Failed to load currencies', error);
+		return [];
+	});
+
+	// These requests are independent, so run them in parallel.
+	const [languages, countriesRaw, attributeGroupsResponse] = await Promise.all([
 		getTaxo<Language>('languages', fetch),
-		getTaxo<Country>('countries', fetch)
+		getTaxo<Country>('countries', fetch),
+		// TODO: Replace with SDK call when available (API v3.4)
+		off.apiv3.client.GET('/api/v3.4/attribute_groups')
 	]);
 
 	// Not every country has a language_code_2, so we need to filter them out
@@ -20,20 +33,12 @@ export const load: PageLoad = async ({ fetch }) => {
 		Object.entries(countriesRaw).filter(([, country]) => country.country_code_2 != null)
 	);
 
-	const off = createProductsApi(fetch);
-	const pricesApi = createPricesApi(fetch);
-
-	// TODO: Replace with SDK call when available (API v3.4)
-	const { data: attributeGroupsRaw } = await off.apiv3.client.GET('/api/v3.4/attribute_groups');
-	const attributeGroups = attributeGroupsRaw?.attribute_groups ?? [];
-
-	const currencies = pricesApi.getCurrenciesList();
+	const attributeGroups = attributeGroupsResponse.data?.attribute_groups ?? [];
 
 	return {
 		languages,
 		countries,
-
-		currencies: await currencies,
-		attributeGroups: attributeGroups
+		currencies,
+		attributeGroups
 	};
 };
