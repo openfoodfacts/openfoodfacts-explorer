@@ -7,6 +7,7 @@
 		type AttributeParameters,
 		type UserPreference
 	} from '#lib/stores/preferencesStore.js';
+	import AttributeIcon from '#lib/ui/AttributeIcon.svelte';
 	import Tags from '#lib/ui/inputs/Tags.svelte';
 
 	type Props = {
@@ -85,13 +86,11 @@
 			<div class="flex items-start gap-3 p-2">
 				<!-- Icon -->
 				<div class="mt-1 shrink-0">
-					{#if attribute.icon_url}
-						<img
-							src={attribute.icon_url}
-							alt={attribute.setting_name || attribute.name}
-							class="h-8 w-8 object-contain md:h-10 md:w-10"
-						/>
-					{/if}
+					<AttributeIcon
+						id={attribute.id}
+						fallback={attribute.icon_url}
+						class="h-8 w-8 text-[color-mix(in_oklab,var(--color-success)_55%,var(--color-base-content))] md:h-10 md:w-10"
+					/>
 				</div>
 
 				<!-- Label and Options -->

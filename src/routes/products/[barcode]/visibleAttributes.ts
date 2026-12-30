@@ -1,51 +1,27 @@
+import { verdictOf, type PreferenceVerdict } from '#lib/scoring.js';
 import { getPreference, type UserPreference } from '#lib/stores/preferencesStore.js';
 
 type Attribute = { id?: string; status?: string; match?: number };
 
-/** Select preferred non-tile attributes, putting mandatory and mismatching attributes first.
- * Unknown attributes follow known attributes of the same preference priority.
- * Mismatching tile attributes are listed too when `listMismatchingTiles` is set.
- */
-export function getVisibleAttributes<T extends Attribute>(
-	groups: { id: string; attributes: T[] }[],
-	preferences: UserPreference[],
-	excludedIds: readonly string[],
-	listMismatchingTiles = false
-): T[] {
-	function preferenceFor(attribute: T) {
-		const group = groups.find((item) => item.attributes.includes(attribute));
-		return group && attribute.id ? getPreference(preferences, group.id, attribute.id) : undefined;
-	}
+export type PreferenceRow<T> = { attribute: T; value: string; verdict: PreferenceVerdict };
 
-	const attributes = groups.flatMap((group) =>
-		group.attributes.filter((attribute) => {
-			if (!attribute.id) return false;
-			if (
-				excludedIds.includes(attribute.id) &&
-				!(
-					listMismatchingTiles &&
-					attribute.status === 'known' &&
-					attribute.match != null &&
-					attribute.match <= 10
-				)
-			)
-				return false;
+const VERDICT_ORDER: PreferenceVerdict[] = ['no_match', 'may_not_match', 'unknown', 'match'];
+
+export const byVerdict = (a: PreferenceRow<unknown>, b: PreferenceRow<unknown>) =>
+	VERDICT_ORDER.indexOf(a.verdict) - VERDICT_ORDER.indexOf(b.verdict);
+
+/** The product's attributes that count towards the score, in product order. */
+export function getPreferenceRows<T extends Attribute>(
+	groups: { id: string; attributes: T[] }[],
+	preferences: UserPreference[]
+): PreferenceRow<T>[] {
+	return groups.flatMap((group) =>
+		group.attributes.flatMap((attribute) => {
+			if (!attribute.id) return [];
 			const preference = getPreference(preferences, group.id, attribute.id);
-			return preference?.type === 'attribute' && preference.value !== 'not_important';
+			if (preference?.type !== 'attribute' || preference.value === 'not_important') return [];
+			const { value } = preference;
+			return [{ attribute, value, verdict: verdictOf(attribute, value === 'mandatory') }];
 		})
 	);
-
-	function priority(attribute: T): number {
-		if (attribute.status === 'unknown') return 2;
-		if (attribute.status === 'known' && attribute.match != null && attribute.match <= 10) return 0;
-		return 1;
-	}
-
-	return attributes.toSorted((a, b) => {
-		const aPref = preferenceFor(a);
-		const bPref = preferenceFor(b);
-		const aMandatory = aPref?.type === 'attribute' && aPref.value === 'mandatory';
-		const bMandatory = bPref?.type === 'attribute' && bPref.value === 'mandatory';
-		return Number(bMandatory) - Number(aMandatory) || priority(a) - priority(b);
-	});
 }

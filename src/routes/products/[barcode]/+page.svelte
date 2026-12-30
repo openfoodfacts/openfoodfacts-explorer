@@ -87,6 +87,7 @@
 	// TODO: Remove the casts once the external types are fixed
 	let product = $derived(productState.product as UiProduct);
 	let isOldRev = $derived(data.rev != null && product.rev !== data.latestRev);
+	let canEdit = $derived(!isOldRev && (!product.product_type || product.product_type === 'food'));
 
 	const productDescription = $derived(
 		$_('product.description', {
@@ -363,10 +364,8 @@
 
 		const { data: prodData, error } = await offApi.apiv3.getProductV3(code, { ...searchParams });
 
-		if (error) {
-			console.error('Error fetching product attributes:', error);
-			return [];
-		} else if (prodData == null || prodData.status === 'failure') {
+		if (error) throw new Error('Failed to load product attributes');
+		if (prodData == null || prodData.status === 'failure') {
 			console.warn('Product not found for code:', code);
 			return [];
 		} else if (prodData.product == null) {
@@ -531,12 +530,7 @@
 			{/if}
 
 			<div id="data-sources">
-				<DataSources
-					{product}
-					{panels}
-					barcode={product.code}
-					canEdit={!isOldRev && (!product.product_type || product.product_type === 'food')}
-				/>
+				<DataSources {product} {panels} barcode={product.code} {canEdit} />
 			</div>
 
 			{#if isFolksonomyConfigured()}
@@ -614,7 +608,13 @@
 		</div>
 	{:then [attributes, defaults]}
 		{#if attributes != null}
-			<ProductAttributes groups={attributes} defaultPreferences={defaults} />
+			<ProductAttributes
+				groups={attributes}
+				defaultPreferences={defaults}
+				{panels}
+				code={product.code}
+				{canEdit}
+			/>
 		{:else}
 			<div class="alert alert-warning">
 				<IconMdiWarning class="h-6 w-6 shrink-0" />
@@ -645,9 +645,9 @@
 {/snippet}
 
 {#snippet tiles()}
-	{#await productAttributes then attributes}
+	{#await productAttributes.catch(() => null) then attributes}
 		{#if attributes != null}
-			<ScoreTiles groups={attributes} {panels} code={product.code} />
+			<ScoreTiles groups={attributes} {panels} code={product.code} {canEdit} />
 		{/if}
 	{/await}
 {/snippet}
