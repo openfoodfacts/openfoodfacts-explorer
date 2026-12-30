@@ -9,4 +9,4 @@ export const availableLocales = Object.keys(messageLoaders)
 			.replaceAll('_', '-')
 	)
 	.filter((locale): locale is string => locale != null)
-	.toSorted();
+	.sort();
