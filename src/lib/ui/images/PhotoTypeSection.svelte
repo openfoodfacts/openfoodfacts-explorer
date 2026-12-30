@@ -375,10 +375,7 @@
 				</p>
 				<button
 					type="button"
-					class={[
-						'btn w-full btn-outline btn-xs sm:w-auto sm:btn-sm',
-						{ loading: isSelectingImage }
-					]}
+					class="btn w-full btn-outline btn-xs sm:w-auto sm:btn-sm"
 					disabled={isSelectingImage}
 					onclick={() => onSelectImage?.()}
 				>
