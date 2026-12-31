@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { SvelteSet } from 'svelte/reactivity';
 	import { page } from '$app/state';
 	import IconMdiCrop from '@iconify-svelte/mdi/crop';
 	import IconMdiImagePlus from '@iconify-svelte/mdi/image-plus';
@@ -14,7 +13,12 @@
 	import ImageButton from '../ImageButton.svelte';
 	import PhotoEditDialog from './PhotoEditDialog.svelte';
 	import PhotoSelectDialog from './PhotoSelectDialog.svelte';
-	import { cropProductImage, selectProductImage, unselectProductImage } from './imageActions.js';
+	import {
+		cropProductImage,
+		getUploadedImages,
+		selectProductImage,
+		unselectProductImage
+	} from './imageActions.js';
 
 	type Props = {
 		product: Product;
@@ -51,34 +55,7 @@
 		return null;
 	});
 
-	const selectableImages = $derived.by((): ProductImage[] => {
-		const images = product.images ?? {};
-		const result: ProductImage[] = [];
-		const seen = new SvelteSet<number>();
-
-		for (const [key, value] of Object.entries(images)) {
-			if (!/^\d+$/.test(key) || value == null || typeof value !== 'object') continue;
-			const imgid = Number(key);
-			if (seen.has(imgid)) continue;
-			seen.add(imgid);
-			const sizes = 'sizes' in value && value.sizes ? value.sizes : undefined;
-			const url =
-				sizes && '400' in sizes && sizes['400']
-					? getProductImageUrl(product.code, key, images)
-					: null;
-			if (!url) continue;
-			result.push({
-				typeId: 'other',
-				type: 'other',
-				imgid,
-				url,
-				alt: `#${key}`,
-				uploaded_t: 'uploaded_t' in value ? Number(value.uploaded_t ?? 0) : 0,
-				uploader: 'uploader' in value ? String(value.uploader ?? '') : ''
-			});
-		}
-		return result;
-	});
+	const selectableImages = $derived.by(() => getUploadedImages(product));
 
 	function syncRefreshedImages() {
 		const refreshedImages = page.data?.state?.product?.images;

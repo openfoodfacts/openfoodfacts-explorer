@@ -2,10 +2,41 @@ import { refreshAll } from '$app/navigation';
 import {
 	createImageSelectionWithCrop,
 	createSimpleImageSelection,
+	getProductImageUrl,
 	selectAndCropImagesV3,
-	unselectImageV3
-} from '#lib/api.js';
+	unselectImageV3,
+	type Product,
+	type ProductImage
+} from '#lib/api/product.js';
 import type { ImageEditData } from '#lib/utils/imageEdit.js';
+
+/**
+ * Builds the list of uploaded raw product images for selection dialogs.
+ */
+export function getUploadedImages(product: Product): ProductImage[] {
+	const images = product.images ?? {};
+	const result: ProductImage[] = [];
+
+	for (const [key, value] of Object.entries(images)) {
+		if (!/^\d+$/.test(key) || value == null || typeof value !== 'object') continue;
+		const sizes = 'sizes' in value && value.sizes ? value.sizes : undefined;
+		const url =
+			sizes && '400' in sizes && sizes['400']
+				? getProductImageUrl(product.code, key, images)
+				: null;
+		if (!url) continue;
+		result.push({
+			typeId: 'other',
+			type: 'other',
+			imgid: Number(key),
+			url,
+			alt: `#${key}`,
+			uploaded_t: 'uploaded_t' in value ? Number(value.uploaded_t ?? 0) : 0,
+			uploader: 'uploader' in value ? String(value.uploader ?? '') : ''
+		});
+	}
+	return result;
+}
 
 type ToastNotifier = {
 	success: (message: string) => void;
