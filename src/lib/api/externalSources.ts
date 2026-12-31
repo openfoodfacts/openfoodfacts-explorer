@@ -23,7 +23,13 @@ export type ExternalKnowledgePanelResult = {
 export type ExternalKnowledgePanelRequest = {
 	source: ExternalSource;
 	matchReasons: ExternalSourceMatchReason[];
-	promise: Promise<ExternalKnowledgePanelResult | null>;
+	/**
+	 * Ask the provider for its panels. Nothing is sent to the provider until
+	 * this is called, so callers can wait for the user to enable the source.
+	 * Repeated calls share the same request, unless it failed: the next call
+	 * then tries again. Resolves to null if the provider has no data.
+	 */
+	load: () => Promise<ExternalKnowledgePanelResult | null>;
 };
 
 export type ExternalKnowledgePanelBatch = {
@@ -80,6 +86,14 @@ export function expandExternalSourceUrl(
 	});
 }
 
+/**
+ * Whether this user may see a source: public sources, plus restricted ones
+ * (moderators, signed-in users) that the authenticated API response grants.
+ */
+export function isExternalSourceInScope(source: ExternalSource): boolean {
+	return source.scope == null || source.scope === 'public' || source.user_in_scope === true;
+}
+
 export function isExternalSourceEligible(
 	source: ExternalSource,
 	context: Omit<ExternalSourceProductContext, 'code'>
@@ -95,7 +109,7 @@ export function getExternalSourceEligibilityIssues(
 
 	// The API may return all configured sources. Non-public sources must only
 	// be displayed when the authenticated API response explicitly grants access.
-	if (source.scope != null && source.scope !== 'public' && source.user_in_scope !== true) {
+	if (!isExternalSourceInScope(source)) {
 		issues.push(`scope:${source.scope}`);
 	}
 
@@ -191,7 +205,11 @@ export async function getExternalKnowledgePanelRequests(
 	fetch: typeof window.fetch,
 	context: ExternalSourceProductContext
 ): Promise<ExternalKnowledgePanelBatch> {
-	const sources = await getExternalSources(fetch, context.lc);
+	// Product pages work without external sources, so a failed list only hides the section.
+	const sources = await getExternalSources(fetch, context.lc).catch((error) => {
+		console.warn('Failed to fetch external knowledge panel sources', error);
+		return [];
+	});
 	const sourceDiagnostics = sources.map((source) => ({
 		id: source.id,
 		issues: getExternalSourceEligibilityIssues(source, context)
@@ -207,55 +225,33 @@ export async function getExternalKnowledgePanelRequests(
 	}
 	const requests = eligibleSources.map((source) => {
 		const matchReasons = getExternalSourceMatchReasons(source, context);
+		let promise: Promise<ExternalKnowledgePanelResult | null> | undefined;
 		return {
 			source,
 			matchReasons,
-			promise: fetchExternalSourcePanels(fetch, source, context)
+			load: () =>
+				(promise ??= fetchExternalSourcePanels(fetch, source, context).catch((error) => {
+					promise = undefined;
+					throw error;
+				}))
 		};
 	});
 
 	return { requests };
 }
 
-export async function getExternalKnowledgePanels(
-	fetch: typeof window.fetch,
-	context: ExternalSourceProductContext
-): Promise<ExternalKnowledgePanelResult[]> {
-	const { requests } = await getExternalKnowledgePanelRequests(fetch, context);
-	const results = await Promise.allSettled(requests.map(({ promise }) => promise));
-
-	return results.flatMap((result, index) => {
-		if (result.status === 'fulfilled' && result.value != null) {
-			if (dev)
-				console.debug('[external sources] Provider panels loaded', requests[index].source.id);
-			return [result.value];
-		}
-		if (result.status === 'fulfilled' && dev) {
-			console.debug('[external sources] Provider returned no panels', requests[index].source.id);
-		}
-		if (result.status === 'rejected') {
-			console.warn(`Failed to fetch external source ${requests[index].source.id}`, result.reason);
-		}
-		return [];
-	});
-}
-
-/** Fetch the ordered external source metadata from Product Opener v3. */
+/**
+ * Fetch the ordered external source metadata from Product Opener v3.
+ * Throws if the request fails, so that callers can tell a failure from an empty list.
+ */
 export async function getExternalSources(
 	fetch: typeof window.fetch,
 	lc: string
 ): Promise<ExternalSource[]> {
-	try {
-		const { data, error } = await getExternalSourcesResponse(fetch, lc);
-		if (error != null || data == null) {
-			console.warn('Failed to fetch external knowledge panel sources', error);
-			return [];
-		}
-
-		const sources = data?.external_sources ?? [];
-		return sources;
-	} catch (error) {
-		console.warn('Failed to fetch external knowledge panel sources', error);
-		return [];
+	const { data, response } = await getExternalSourcesResponse(fetch, lc);
+	if (!response.ok) {
+		throw new Error(`External sources request failed: ${response.status} ${response.statusText}`);
 	}
+
+	return data?.external_sources ?? [];
 }
