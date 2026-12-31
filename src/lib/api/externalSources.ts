@@ -205,7 +205,11 @@ export async function getExternalKnowledgePanelRequests(
 	fetch: typeof window.fetch,
 	context: ExternalSourceProductContext
 ): Promise<ExternalKnowledgePanelBatch> {
-	const sources = await getExternalSources(fetch, context.lc);
+	// Product pages work without external sources, so a failed list only hides the section.
+	const sources = await getExternalSources(fetch, context.lc).catch((error) => {
+		console.warn('Failed to fetch external knowledge panel sources', error);
+		return [];
+	});
 	const sourceDiagnostics = sources.map((source) => ({
 		id: source.id,
 		issues: getExternalSourceEligibilityIssues(source, context)
@@ -236,22 +240,18 @@ export async function getExternalKnowledgePanelRequests(
 	return { requests };
 }
 
-/** Fetch the ordered external source metadata from Product Opener v3. */
+/**
+ * Fetch the ordered external source metadata from Product Opener v3.
+ * Throws if the request fails, so that callers can tell a failure from an empty list.
+ */
 export async function getExternalSources(
 	fetch: typeof window.fetch,
 	lc: string
 ): Promise<ExternalSource[]> {
-	try {
-		const { data, error } = await getExternalSourcesResponse(fetch, lc);
-		if (error != null || data == null) {
-			console.warn('Failed to fetch external knowledge panel sources', error);
-			return [];
-		}
-
-		const sources = data?.external_sources ?? [];
-		return sources;
-	} catch (error) {
-		console.warn('Failed to fetch external knowledge panel sources', error);
-		return [];
+	const { data, response } = await getExternalSourcesResponse(fetch, lc);
+	if (!response.ok) {
+		throw new Error(`External sources request failed: ${response.status} ${response.statusText}`);
 	}
+
+	return data?.external_sources ?? [];
 }

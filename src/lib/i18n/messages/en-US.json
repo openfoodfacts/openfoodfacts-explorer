@@ -228,6 +228,7 @@
 			"description": "Organizations outside Open Food Facts can add their own information to product pages. Choose which ones you want to see.",
 			"privacy_note": "A source is only contacted while it is turned on. When you open a product it covers, your browser contacts the provider directly. The provider receives the barcode, your language and your country, and can see your IP address.",
 			"empty": "There are no external sources available to you yet.",
+			"retry": "Try again",
 			"moderators_only": "Moderators only"
 		},
 		"section_user": "User",

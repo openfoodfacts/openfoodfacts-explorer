@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
 	expandExternalSourceUrl,
 	getExternalKnowledgePanelRequests,
+	getExternalSources,
 	isExternalSourceEligible,
 	isExternalSourceInScope,
 	type ExternalSource
@@ -170,5 +171,26 @@ describe('external knowledge panel sources', () => {
 
 		await expect(requests[0].load()).rejects.toThrow('500');
 		await expect(requests[0].load()).resolves.toHaveProperty('knowledgePanels');
+	});
+
+	it('tells a failed source list from an empty one', async () => {
+		await expect(getExternalSources(fakeFetch([]), 'en')).resolves.toEqual([]);
+
+		const serverError = vi.fn(async () => new Response(null, { status: 500 }));
+		await expect(getExternalSources(serverError, 'en')).rejects.toThrow('500');
+
+		const offline = vi.fn(async () => Promise.reject(new TypeError('Failed to fetch')));
+		await expect(getExternalSources(offline, 'en')).rejects.toThrow('Failed to fetch');
+	});
+
+	it('leaves the product page without sources when the list fails', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const serverError = vi.fn(async () => new Response(null, { status: 500 }));
+
+		await expect(getExternalKnowledgePanelRequests(serverError, productContext)).resolves.toEqual({
+			requests: []
+		});
+		expect(warn).toHaveBeenCalledOnce();
+		warn.mockRestore();
 	});
 });

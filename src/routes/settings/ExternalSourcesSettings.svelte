@@ -14,6 +14,7 @@
 	} from '#lib/settings.js';
 	import ExternalSourceLinks from '#lib/ui/ExternalSourceLinks.svelte';
 
+	import IconMdiAlert from '@iconify-svelte/mdi/alert';
 	import IconMdiPuzzleOutline from '@iconify-svelte/mdi/puzzle-outline';
 	import IconMdiShieldAccount from '@iconify-svelte/mdi/shield-account';
 	import IconMdiShieldLockOutline from '@iconify-svelte/mdi/shield-lock-outline';
@@ -21,11 +22,16 @@
 	// Only list the sources this user may use: public ones, plus restricted
 	// ones (moderators, signed-in users) the API says they are in scope for.
 	// Names and descriptions come back in the interface language.
-	const sourcesPromise: Promise<ExternalSource[]> = $derived(
-		getExternalSources(fetch, getLanguageCode($locale ?? undefined)).then((sources) =>
-			sources.filter(isExternalSourceInScope)
-		)
-	);
+	let sourcesPromise = $derived(loadSources($locale ?? undefined));
+
+	async function loadSources(currentLocale: string | undefined): Promise<ExternalSource[]> {
+		const sources = await getExternalSources(fetch, getLanguageCode(currentLocale));
+		return sources.filter(isExternalSourceInScope);
+	}
+
+	function retry() {
+		sourcesPromise = loadSources($locale ?? undefined);
+	}
 
 	// The API returns a translated `section_title`, which the SDK types do not declare yet.
 	function getSectionTitle(source: ExternalSource): string | undefined {
@@ -138,6 +144,18 @@
 					{/each}
 				</ul>
 			{/if}
+		{:catch}
+			<div class="mt-6 alert alert-warning" role="alert">
+				<IconMdiAlert class="h-6 w-6 shrink-0" aria-hidden="true" />
+				<span>
+					{$_('product.external_sources.error', {
+						default: 'External sources could not be loaded.'
+					})}
+				</span>
+				<button type="button" class="btn btn-sm" onclick={retry}>
+					{$_('settings.external_sources.retry', { default: 'Try again' })}
+				</button>
+			</div>
 		{/await}
 	</div>
 </div>
