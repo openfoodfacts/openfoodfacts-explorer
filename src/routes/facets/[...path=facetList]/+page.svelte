@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { MAP_FACETS } from '../map-facets';
 	import { resolve } from '#lib/paths.js';
 	import { goto } from '#lib/navigation.js';
@@ -55,6 +55,15 @@
 			searchDebounce = undefined;
 			pendingSearch = null;
 			countrySearchInput = data.countrySearch ?? '';
+		}
+	});
+
+	beforeNavigate(({ type }) => {
+		// Cancel the pending search when a link or Back/Forward navigation starts, so it cannot supersede it.
+		if (type === 'popstate' || type === 'link') {
+			clearTimeout(searchDebounce);
+			searchDebounce = undefined;
+			pendingSearch = null;
 		}
 	});
 
@@ -260,8 +269,31 @@
 					id="page_size"
 					value={`${data.pageSize}`}
 					oninput={(e) => {
+						clearTimeout(searchDebounce);
+						searchDebounce = undefined;
 						const params = new SvelteURLSearchParams(page.url.search);
 						params.set('page_size', e.currentTarget.value);
+						if (showCountrySearch) {
+							const term = countrySearchInput.trim();
+							if (term !== (data.countrySearch ?? '')) {
+								params.delete('page');
+							}
+							if (term) params.set('country_search', term);
+							else params.delete('country_search');
+							pendingSearch = term;
+							searchNavInFlight += 1;
+							goto(`?${params}`).finally(() => {
+								searchNavInFlight = Math.max(0, searchNavInFlight - 1);
+								if (
+									searchNavInFlight === 0 &&
+									!searchDebounce &&
+									pendingSearch === (data.countrySearch ?? '')
+								) {
+									pendingSearch = null;
+								}
+							});
+							return;
+						}
 						goto(`?${params}`);
 					}}
 				>
