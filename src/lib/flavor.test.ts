@@ -27,4 +27,11 @@ describe('toWebsiteFlavor', () => {
 		expect(getWebsiteFlavorFromParam('unknown')).toBeUndefined();
 		expect(getWebsiteFlavorFromParam(' OBF ')).toBe('beauty');
 	});
+
+	it('ignores Object.prototype keys such as constructor and toString', () => {
+		for (const key of ['constructor', 'toString', '__proto__']) {
+			expect(toWebsiteFlavor(key)).toBe('food');
+			expect(getWebsiteFlavorFromParam(key)).toBeUndefined();
+		}
+	});
 });
