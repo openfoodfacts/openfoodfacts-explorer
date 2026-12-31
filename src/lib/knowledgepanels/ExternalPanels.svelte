@@ -9,7 +9,6 @@
 	import IconMdiAccountCheck from '@iconify-svelte/mdi/account-check';
 	import IconMdiChevronDown from '@iconify-svelte/mdi/chevron-down';
 	import IconMdiEarth from '@iconify-svelte/mdi/earth';
-	import IconMdiOpenInNew from '@iconify-svelte/mdi/open-in-new';
 	import IconMdiPackageVariantClosed from '@iconify-svelte/mdi/package-variant-closed';
 	import IconMdiPuzzleOutline from '@iconify-svelte/mdi/puzzle-outline';
 	import IconMdiShieldAccount from '@iconify-svelte/mdi/shield-account';
@@ -23,6 +22,7 @@
 		preferences,
 		setExternalSourceEnabled
 	} from '#lib/settings.js';
+	import ExternalSourceLinks from '#lib/ui/ExternalSourceLinks.svelte';
 	import Panels from './Panels.svelte';
 
 	type Props = {
@@ -197,32 +197,10 @@
 					<Panels panels={panels.knowledgePanels} roots={['root']} summary={false} />
 				{/if}
 				<div class="mt-6 flex flex-wrap items-center gap-2 border-t border-base-300 pt-4">
-					{#if source.provider_website}
-						<a
-							href={source.provider_website}
-							target="_blank"
-							rel="noopener"
-							class="badge gap-1 border-base-300 bg-base-100 text-base-content/70 hover:bg-base-200"
-						>
-							{$_('product.external_sources.provider_website', {
-								default: 'Provider website'
-							})}
-							<IconMdiOpenInNew class="h-3.5 w-3.5" aria-hidden="true" />
-						</a>
-					{/if}
-					{#if source.privacy_policy_url}
-						<a
-							href={source.privacy_policy_url}
-							target="_blank"
-							rel="noopener"
-							class="badge gap-1 border-base-300 bg-base-100 text-base-content/70 hover:bg-base-200"
-						>
-							{$_('product.external_sources.privacy_policy', {
-								default: 'Privacy policy'
-							})}
-							<IconMdiOpenInNew class="h-3.5 w-3.5" aria-hidden="true" />
-						</a>
-					{/if}
+					<ExternalSourceLinks
+						{source}
+						class="badge gap-1 border-base-300 bg-base-100 text-base-content/70 hover:bg-base-200"
+					/>
 					<button
 						type="button"
 						class="btn ml-auto btn-ghost btn-sm"
@@ -296,32 +274,7 @@
 									{#if source.provider_name && source.provider_name !== source.name}
 										<span>{source.provider_name}</span>
 									{/if}
-									{#if source.provider_website}
-										<a
-											class="inline-flex link items-center gap-1"
-											href={source.provider_website}
-											target="_blank"
-											rel="noopener"
-										>
-											{$_('product.external_sources.provider_website', {
-												default: 'Provider website'
-											})}
-											<IconMdiOpenInNew class="h-3.5 w-3.5" aria-hidden="true" />
-										</a>
-									{/if}
-									{#if source.privacy_policy_url}
-										<a
-											class="inline-flex link items-center gap-1"
-											href={source.privacy_policy_url}
-											target="_blank"
-											rel="noopener"
-										>
-											{$_('product.external_sources.privacy_policy', {
-												default: 'Privacy policy'
-											})}
-											<IconMdiOpenInNew class="h-3.5 w-3.5" aria-hidden="true" />
-										</a>
-									{/if}
+									<ExternalSourceLinks {source} class="inline-flex link items-center gap-1" />
 								</p>
 								{#if source.description}
 									<p class="mt-1 text-sm">{source.description}</p>

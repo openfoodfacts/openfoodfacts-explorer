@@ -12,8 +12,8 @@
 		preferences,
 		setExternalSourceEnabled
 	} from '#lib/settings.js';
+	import ExternalSourceLinks from '#lib/ui/ExternalSourceLinks.svelte';
 
-	import IconMdiOpenInNew from '@iconify-svelte/mdi/open-in-new';
 	import IconMdiPuzzleOutline from '@iconify-svelte/mdi/puzzle-outline';
 	import IconMdiShieldAccount from '@iconify-svelte/mdi/shield-account';
 	import IconMdiShieldLockOutline from '@iconify-svelte/mdi/shield-lock-outline';
@@ -128,32 +128,10 @@
 											})}
 										</span>
 									{/if}
-									{#if source.provider_website}
-										<a
-											href={source.provider_website}
-											target="_blank"
-											rel="noopener"
-											class="badge gap-1 border-base-300 bg-base-100 badge-sm text-base-content/70 hover:bg-base-200"
-										>
-											{$_('product.external_sources.provider_website', {
-												default: 'Provider website'
-											})}
-											<IconMdiOpenInNew class="h-3.5 w-3.5" aria-hidden="true" />
-										</a>
-									{/if}
-									{#if source.privacy_policy_url}
-										<a
-											href={source.privacy_policy_url}
-											target="_blank"
-											rel="noopener"
-											class="badge gap-1 border-base-300 bg-base-100 badge-sm text-base-content/70 hover:bg-base-200"
-										>
-											{$_('product.external_sources.privacy_policy', {
-												default: 'Privacy policy'
-											})}
-											<IconMdiOpenInNew class="h-3.5 w-3.5" aria-hidden="true" />
-										</a>
-									{/if}
+									<ExternalSourceLinks
+										{source}
+										class="badge gap-1 border-base-300 bg-base-100 badge-sm text-base-content/70 hover:bg-base-200"
+									/>
 								</div>
 							</div>
 						</li>
