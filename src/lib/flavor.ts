@@ -41,13 +41,20 @@ const WEBSITE_FLAVOR_ALIASES: Record<string, WebsiteFlavor> = {
 	opf: 'product'
 };
 
+function lookupWebsiteFlavorAlias(normalizedValue: string): WebsiteFlavor | undefined {
+	// Only own properties are valid aliases: inherited names such as
+	// "constructor" or "__proto__" must not resolve via Object.prototype.
+	return Object.hasOwn(WEBSITE_FLAVOR_ALIASES, normalizedValue)
+		? WEBSITE_FLAVOR_ALIASES[normalizedValue]
+		: undefined;
+}
+
 export function toWebsiteFlavor(value: string): WebsiteFlavor {
-	return WEBSITE_FLAVOR_ALIASES[value.trim().toLowerCase()] ?? 'food';
+	return lookupWebsiteFlavorAlias(value.trim().toLowerCase()) ?? 'food';
 }
 
 export function getWebsiteFlavorFromParam(flavorParam: string | null): WebsiteFlavor | undefined {
 	if (flavorParam == null || flavorParam.trim() === '') return undefined;
 
-	const flavor = WEBSITE_FLAVOR_ALIASES[flavorParam.trim().toLowerCase()];
-	return flavor;
+	return lookupWebsiteFlavorAlias(flavorParam.trim().toLowerCase());
 }
