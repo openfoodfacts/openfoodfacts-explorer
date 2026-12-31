@@ -170,19 +170,23 @@
 
 		const folksonomyApi = createFolksonomyApi(fetch);
 
-		const created = await folksonomyApi.addTag(newTag);
-		if (created) {
+		try {
+			const error = await folksonomyApi.addTag(newTag);
+			if (error) {
+				console.error('Failed to add tag', { newTag, error });
+				toastCtx.error($_('product.folksonomy.add_tag_error', { default: 'Failed to add tag' }));
+				return;
+			}
 			tags = [...tags, newTag];
 			newKey = '';
 			newValue = '';
+			await refreshTags();
+		} catch (error) {
+			console.error('Failed to add tag', { newTag, error });
+			toastCtx.error($_('product.folksonomy.add_tag_error', { default: 'Failed to add tag' }));
+		} finally {
+			isLoading = false;
 		}
-
-		await refreshTags();
-
-		newKey = '';
-		newValue = '';
-
-		isLoading = false;
 	}
 
 	let filteredKeys = $derived(

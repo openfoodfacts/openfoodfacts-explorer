@@ -428,6 +428,7 @@
 			"error": "Properties could not be loaded.",
 			"remove_tag_error": "Failed to remove tag",
 			"remove_tag_missing_version": "Failed to remove tag: missing tag version",
+			"add_tag_error": "Failed to add tag",
 			"use_wc_editor": "Use the Web Component Editor",
 			"title_beta": "Personalized properties (beta)",
 			"intro_before": "These properties are created and filled by users for any kind of usages. Feel free to add your own. The properties and values you create ",
