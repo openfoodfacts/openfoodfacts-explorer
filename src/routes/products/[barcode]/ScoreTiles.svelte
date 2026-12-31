@@ -1,9 +1,16 @@
 <script lang="ts">
 	import { _ } from '#lib/i18n/index.js';
+	import { goto } from '#lib/navigation.js';
 	import type { KnowledgePanels } from '#lib/api/knowledgepanels.js';
 	import { getEditActionHref } from '#lib/knowledgepanels/actions.js';
 	import { getWebsiteCtx } from '#lib/stores/website.js';
-	import { SCORE_TILE_IDS } from './scoreTiles.js';
+	import {
+		expandKnowledgePanel,
+		getScoreTilePanelHref,
+		hasValidPanelTree,
+		SCORE_TILE_IDS,
+		waitForCollapseTransitions
+	} from './scoreTiles.js';
 	import type { ProductGroupedAttributes } from './types';
 	let {
 		groups,
@@ -16,6 +23,7 @@
 	let tiles = $derived(
 		tileAttributeIds.flatMap((id) => allAttributes.filter((attr) => attr.id === id))
 	);
+	let panelsValid = $derived(hasValidPanelTree(panels));
 	const GRADE_BACKGROUNDS: Record<string, string> = {
 		a: 'bg-success/20',
 		b: 'bg-success/20',
@@ -40,7 +48,57 @@
 		}
 		return undefined;
 	}
+
+	async function handlePanelClick(event: MouseEvent, panelHref: string) {
+		if (
+			event.button !== 0 ||
+			event.metaKey ||
+			event.ctrlKey ||
+			event.shiftKey ||
+			event.altKey ||
+			!panelHref.startsWith('#')
+		) {
+			return;
+		}
+		const target = document.getElementById(panelHref.slice(1));
+		if (!target) return;
+
+		event.preventDefault();
+		const opened = expandKnowledgePanel(target);
+		// Let DaisyUI start and finish its collapse/content-visibility transitions before scrolling.
+		await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+		await waitForCollapseTransitions(opened);
+		// Move focus before scrolling so focus does not compete with the scroll animation.
+		const panelToggle = target.querySelector<HTMLInputElement>(
+			':scope > .collapse > input[type="checkbox"]'
+		);
+		panelToggle?.focus({ preventScroll: true });
+		await goto(panelHref, { reset: false });
+		target.scrollIntoView({ behavior: 'instant', block: 'start' });
+	}
 </script>
+
+{#snippet tileContent(
+	tile: ProductGroupedAttributes['attributes'][number],
+	addAction: ReturnType<typeof getAddAction>
+)}
+	<img
+		loading="lazy"
+		src={tile.icon_url}
+		alt=""
+		class="h-8 w-12 shrink-0 object-contain sm:w-auto"
+	/>
+	<div class="min-w-0">
+		<p class="text-sm leading-tight font-bold sm:mt-1.5">{tile.title}</p>
+		{#if addAction}
+			<a href={addAction.href} class="mt-0.5 block text-xs font-semibold text-secondary">
+				{addAction.label}
+			</a>
+		{:else if tile.description_short}
+			<p class="mt-0.5 text-xs text-base-content/75">{tile.description_short}</p>
+		{/if}
+	</div>
+{/snippet}
 
 {#if tiles.length > 0}
 	<div
@@ -51,29 +109,29 @@
 	>
 		{#each tiles as tile (tile.id)}
 			{const addAction = $derived(getAddAction(tile))}
-			<div
-				class={[
-					'flex items-center gap-3 rounded-box p-3 sm:block',
-					GRADE_BACKGROUNDS[tile.grade ?? ''] ?? 'bg-base-content/5'
-				]}
-			>
-				<img
-					loading="lazy"
-					src={tile.icon_url}
-					alt=""
-					class="h-8 w-12 shrink-0 object-contain sm:w-auto"
-				/>
-				<div class="min-w-0">
-					<p class="text-sm leading-tight font-bold sm:mt-1.5">{tile.title}</p>
-					{#if addAction}
-						<a href={addAction.href} class="mt-0.5 block text-xs font-semibold text-secondary">
-							{addAction.label}
-						</a>
-					{:else if tile.description_short}
-						<p class="mt-0.5 text-xs text-base-content/75">{tile.description_short}</p>
-					{/if}
+			{const panelHref = $derived(
+				addAction || !panelsValid ? undefined : getScoreTilePanelHref(tile.panel_id, panels)
+			)}
+			{const tileClasses = $derived([
+				'flex items-center gap-3 rounded-box p-3 sm:block',
+				GRADE_BACKGROUNDS[tile.grade ?? ''] ?? 'bg-base-content/5'
+			])}
+			{#if panelHref}
+				<a
+					href={panelHref}
+					onclick={(event) => handlePanelClick(event, panelHref)}
+					class={[
+						...tileClasses,
+						'transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+					]}
+				>
+					{@render tileContent(tile, addAction)}
+				</a>
+			{:else}
+				<div class={tileClasses}>
+					{@render tileContent(tile, addAction)}
 				</div>
-			</div>
+			{/if}
 		{/each}
 	</div>
 {/if}
