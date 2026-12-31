@@ -52,6 +52,27 @@ export async function getPairNames(
 	return names;
 }
 
+/** Filter facet tags by a case-insensitive partial match against their localized name. */
+export function filterFacetTags(results: FacetResponse, search: string): FacetResponse {
+	const query = search.trim().toLocaleLowerCase();
+	if (!query) return results;
+	const tags = results.tags.filter((tag) => tag.name.toLocaleLowerCase().includes(query));
+	return { count: tags.length, tags };
+}
+
+/** Slice a full facet response into a single page. */
+export function paginateFacetResults(
+	results: FacetResponse,
+	page: number,
+	pageSize: number
+): FacetResponse {
+	const start = (page - 1) * pageSize;
+	return {
+		count: results.count,
+		tags: results.tags.slice(start, start + pageSize)
+	};
+}
+
 /** Turn Query facet counts into the tag list Product Opener returns, with taxonomy names. */
 export async function toFacetResults(
 	fetch: typeof globalThis.fetch,
