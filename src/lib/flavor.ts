@@ -30,24 +30,23 @@ export const WEBSITE_FLAVOR_METADATA: Record<WebsiteFlavor, WebsiteFlavorMetadat
 	}
 };
 
-const WEBSITE_FLAVOR_ALIASES: Record<string, WebsiteFlavor> = {
-	food: 'food',
-	off: 'food',
-	beauty: 'beauty',
-	obf: 'beauty',
-	petfood: 'petfood',
-	opff: 'petfood',
-	product: 'product',
-	opf: 'product'
-};
+const WEBSITE_FLAVOR_ALIASES = new Map<string, WebsiteFlavor>([
+	['food', 'food'],
+	['off', 'food'],
+	['beauty', 'beauty'],
+	['obf', 'beauty'],
+	['petfood', 'petfood'],
+	['opff', 'petfood'],
+	['product', 'product'],
+	['opf', 'product']
+]);
 
 export function toWebsiteFlavor(value: string): WebsiteFlavor {
-	return WEBSITE_FLAVOR_ALIASES[value.trim().toLowerCase()] ?? 'food';
+	return WEBSITE_FLAVOR_ALIASES.get(value.trim().toLowerCase()) ?? 'food';
 }
 
 export function getWebsiteFlavorFromParam(flavorParam: string | null): WebsiteFlavor | undefined {
 	if (flavorParam == null || flavorParam.trim() === '') return undefined;
 
-	const flavor = WEBSITE_FLAVOR_ALIASES[flavorParam.trim().toLowerCase()];
-	return flavor;
+	return WEBSITE_FLAVOR_ALIASES.get(flavorParam.trim().toLowerCase());
 }
