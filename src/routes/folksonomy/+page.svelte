@@ -12,6 +12,7 @@
 	import { _ } from '#lib/i18n/index.js';
 
 	import type { PageProps } from './$types';
+	import { matchesSearch } from './search.js';
 
 	let { data }: PageProps = $props();
 
@@ -24,7 +25,7 @@
 	let searchQuery = $state('');
 	let filteredTags = $derived.by(() => {
 		return searchQuery != null && searchQuery !== ''
-			? sortedTags.filter((key) => key.k.toLowerCase().includes(searchQuery.toLowerCase()))
+			? sortedTags.filter((key) => matchesSearch(key.k, searchQuery))
 			: sortedTags;
 	});
 
