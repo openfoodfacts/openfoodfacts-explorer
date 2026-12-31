@@ -1,19 +1,21 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 afterEach(() => {
 	vi.useRealTimers();
+	vi.unstubAllGlobals();
 	vi.doUnmock('$app/env/public');
 	vi.resetModules();
 });
 
 async function get(target: string, fetch = vi.fn()) {
+	vi.stubGlobal('fetch', fetch);
 	vi.doMock('$app/env/public', () => ({
 		ORIGIN: 'https://explorer.example.org',
 		PUBLIC_SEARCH_BASE_URL: 'https://search.example.org',
 		SEO_CANONICAL_TARGET: target
 	}));
 	const { GET } = await import('./+server.js');
-	return GET({ fetch } as unknown as Parameters<typeof GET>[0]);
+	return GET({} as Parameters<typeof GET>[0]);
 }
 
 describe('sitemap.xml', () => {
@@ -36,8 +38,7 @@ describe('sitemap.xml', () => {
 	it('reuses the built sitemap for later requests', async () => {
 		const fetch = vi.fn(async () => Response.json({ hits: [{ code: '3017620422003' }] }));
 		await get('explorer', fetch);
-		const { GET } = await import('./+server.js');
-		await GET({ fetch } as unknown as Parameters<typeof GET>[0]);
+		await get('explorer', fetch);
 		expect(fetch).toHaveBeenCalledTimes(1);
 	});
 
@@ -46,8 +47,7 @@ describe('sitemap.xml', () => {
 		await get('explorer', fetch);
 		vi.useFakeTimers();
 		vi.setSystemTime(Date.now() + 86_400_001);
-		const { GET } = await import('./+server.js');
-		await GET({ fetch } as unknown as Parameters<typeof GET>[0]);
+		await get('explorer', fetch);
 		expect(fetch).toHaveBeenCalledTimes(2);
 	});
 
@@ -62,11 +62,50 @@ describe('sitemap.xml', () => {
 		await expect(get('explorer', fetch)).rejects.toMatchObject({ status: 502 });
 		vi.useFakeTimers();
 		vi.setSystemTime(Date.now() + 61_000);
-		const { GET } = await import('./+server.js');
-		await expect(GET({ fetch } as unknown as Parameters<typeof GET>[0])).rejects.toMatchObject({
+		await expect(get('explorer', fetch)).rejects.toMatchObject({
 			status: 502
 		});
 		expect(fetch).toHaveBeenCalledTimes(2);
+	});
+
+	it.each([
+		[
+			'before the headers',
+			(_: Request, init?: RequestInit) =>
+				new Promise((_, reject) => {
+					init?.signal?.addEventListener('abort', () => reject(init.signal?.reason));
+				})
+		],
+		[
+			'during the body',
+			async (_: Request, init?: RequestInit) =>
+				new Response(
+					new ReadableStream({
+						start(controller) {
+							init?.signal?.addEventListener('abort', () => controller.error(init.signal?.reason));
+						}
+					})
+				)
+		]
+	])('cancels a request that hangs %s and retries later', async (_, hang) => {
+		const timeout = new AbortController();
+		const timeoutSpy = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(timeout.signal);
+		onTestFinished(() => timeoutSpy.mockRestore());
+		const fetch = vi
+			.fn()
+			.mockImplementationOnce(hang)
+			.mockImplementation(async () => Response.json({ hits: [{ code: '3017620422003' }] }));
+		const hanging = expect(get('explorer', fetch)).rejects.toMatchObject({ status: 502 });
+		await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+		timeout.abort(new DOMException('timed out', 'TimeoutError'));
+		await hanging;
+		expect(timeoutSpy).toHaveBeenCalledWith(30_000);
+
+		vi.useFakeTimers();
+		vi.setSystemTime(Date.now() + 61_000);
+		const response = await get('explorer', fetch);
+		expect(fetch).toHaveBeenCalledTimes(2);
+		expect(await response.text()).toContain('/world-en/products/3017620422003');
 	});
 
 	it('does not publish a sitemap without products', async () => {
@@ -75,8 +114,7 @@ describe('sitemap.xml', () => {
 		// Nothing was cached, so a request after the cooldown tries again
 		vi.useFakeTimers();
 		vi.setSystemTime(Date.now() + 61_000);
-		const { GET } = await import('./+server.js');
-		await expect(GET({ fetch } as unknown as Parameters<typeof GET>[0])).rejects.toMatchObject({
+		await expect(get('explorer', fetch)).rejects.toMatchObject({
 			status: 502
 		});
 		expect(fetch).toHaveBeenCalledTimes(2);
@@ -110,8 +148,7 @@ describe('sitemap.xml', () => {
 		await get('explorer', fetch);
 		vi.useFakeTimers();
 		vi.setSystemTime(Date.now() + 86_400_001);
-		const { GET } = await import('./+server.js');
-		const response = await GET({ fetch } as unknown as Parameters<typeof GET>[0]);
+		const response = await get('explorer', fetch);
 		expect(fetch).toHaveBeenCalledTimes(2);
 		expect(await response.text()).toContain('/world-en/products/3017620422003');
 		expect(response.headers.get('cache-control')).toBe('public, max-age=300');
@@ -120,8 +157,7 @@ describe('sitemap.xml', () => {
 	it('does not query the Search API again during the cooldown after a failure', async () => {
 		const fetch = vi.fn(async () => new Response(null, { status: 500 }));
 		await expect(get('explorer', fetch)).rejects.toMatchObject({ status: 502 });
-		const { GET } = await import('./+server.js');
-		await expect(GET({ fetch } as unknown as Parameters<typeof GET>[0])).rejects.toMatchObject({
+		await expect(get('explorer', fetch)).rejects.toMatchObject({
 			status: 502
 		});
 		expect(fetch).toHaveBeenCalledTimes(1);
@@ -135,9 +171,8 @@ describe('sitemap.xml', () => {
 		await get('explorer', fetch);
 		vi.useFakeTimers();
 		vi.setSystemTime(Date.now() + 86_400_001);
-		const { GET } = await import('./+server.js');
-		await GET({ fetch } as unknown as Parameters<typeof GET>[0]);
-		const response = await GET({ fetch } as unknown as Parameters<typeof GET>[0]);
+		await get('explorer', fetch);
+		const response = await get('explorer', fetch);
 		expect(fetch).toHaveBeenCalledTimes(2);
 		expect(await response.text()).toContain('/world-en/products/3017620422003');
 	});
