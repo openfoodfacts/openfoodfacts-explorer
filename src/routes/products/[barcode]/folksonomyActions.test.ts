@@ -8,7 +8,8 @@ const baseTag: FolksonomyTag = {
 	v: 'plastic',
 	version: 2,
 	owner: 'user',
-	last_edit: '2026-01-01T00:00:00Z'
+	last_edit: '2026-01-01T00:00:00Z',
+	comment: null
 };
 
 describe('removeFolksonomyTag', () => {
@@ -33,5 +34,12 @@ describe('removeFolksonomyTag', () => {
 			'Tag version is null'
 		);
 		expect(removeTag).not.toHaveBeenCalled();
+	});
+
+	it('propagates rejection when API removeTag rejects', async () => {
+		const removeTag = vi.fn().mockRejectedValue(new Error('Auth token is required'));
+		await expect(removeFolksonomyTag(baseTag, { removeTag })).rejects.toThrow(
+			'Auth token is required'
+		);
 	});
 });

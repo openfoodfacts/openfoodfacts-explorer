@@ -81,4 +81,61 @@ describe('folksonomy API service', () => {
 			consoleSpy.mockRestore();
 		});
 	});
+
+	describe('createFolksonomyApi auth token handling', () => {
+		it('passes authToken from auth store so authenticated tag mutations succeed', async () => {
+			mockEnv.PUBLIC_FOLKSONOMY_API_URL = 'https://api.folksonomy.openfoodfacts.org';
+			vi.doMock('#lib/stores/auth.js', () => ({
+				getAuthTokens: () => ({
+					access_token: 'test-access-token',
+					refresh_token: 'test-refresh-token',
+					id_token: 'test-id-token'
+				}),
+				wrapFetchWithAuth: (fn: typeof fetch) => fn
+			}));
+
+			const mockFetch = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+			const { createFolksonomyApi } = await import('./folksonomy');
+			const api = createFolksonomyApi(asFetch(mockFetch));
+
+			const err = await api.removeTag({
+				k: 'packaging',
+				v: 'glass',
+				product: '1234567890123',
+				version: 1,
+				owner: '',
+				comment: null
+			});
+
+			expect(err).toBeUndefined();
+			expect(mockFetch).toHaveBeenCalledTimes(1);
+			const request = mockFetch.mock.calls[0]?.[0];
+			expect(request).toBeInstanceOf(Request);
+			expect((request as Request).headers.get('Authorization')).toBe('Bearer test-access-token');
+		});
+
+		it('rejects authenticated mutations when no auth token is available', async () => {
+			mockEnv.PUBLIC_FOLKSONOMY_API_URL = 'https://api.folksonomy.openfoodfacts.org';
+			vi.doMock('#lib/stores/auth.js', () => ({
+				getAuthTokens: () => null,
+				wrapFetchWithAuth: (fn: typeof fetch) => fn
+			}));
+
+			const mockFetch = vi.fn();
+			const { createFolksonomyApi } = await import('./folksonomy');
+			const api = createFolksonomyApi(asFetch(mockFetch));
+
+			await expect(
+				api.removeTag({
+					k: 'packaging',
+					v: 'glass',
+					product: '1234567890123',
+					version: 1,
+					owner: '',
+					comment: null
+				})
+			).rejects.toThrow('Auth token is required');
+			expect(mockFetch).not.toHaveBeenCalled();
+		});
+	});
 });

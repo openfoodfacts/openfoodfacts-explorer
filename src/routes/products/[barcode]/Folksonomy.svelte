@@ -5,6 +5,7 @@
 	import { slide } from 'svelte/transition';
 	import { userInfo } from '#lib/stores/user.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
+	import { _ } from '#lib/i18n/index.js';
 	import { removeFolksonomyTag } from './folksonomyActions.js';
 
 	const toastCtx = getToastCtx();
@@ -78,16 +79,31 @@
 
 	async function removeTag(tag: FolksonomyTag) {
 		if (tag.version == null) {
-			toastCtx.error('Failed to remove tag: missing tag version');
+			toastCtx.error(
+				$_('product.folksonomy.remove_tag_missing_version', {
+					default: 'Failed to remove tag: missing tag version'
+				})
+			);
 			throw new Error('Tag version is null');
 		}
 		isLoading = true;
 		try {
 			console.debug('Removing tag', tag);
-			const result = await removeFolksonomyTag(tag, createFolksonomyApi(fetch));
+			let result;
+			try {
+				result = await removeFolksonomyTag(tag, createFolksonomyApi(fetch));
+			} catch (error) {
+				console.error('Failed to remove tag', { tag, error });
+				toastCtx.error(
+					$_('product.folksonomy.remove_tag_error', { default: 'Failed to remove tag' })
+				);
+				return;
+			}
 			if (!result.removed) {
 				console.error('Failed to remove tag', { tag, ok: result.error });
-				toastCtx.error('Failed to remove tag');
+				toastCtx.error(
+					$_('product.folksonomy.remove_tag_error', { default: 'Failed to remove tag' })
+				);
 				return;
 			}
 
