@@ -5,6 +5,7 @@
 	import type { TopLevelSpec } from 'vega-lite';
 
 	import * as compat from '#lib/compat.js';
+	import { _ } from '#lib/i18n/index.js';
 	import { patchMarksForDarkMode, withReadableBandLabels } from './vega-spec.js';
 	import { findBandAxis, keepLabelsReadable } from './label-fitting.js';
 
@@ -157,12 +158,12 @@
 		{#if isLoading}
 			<div class="flex h-32 items-center justify-center">
 				<div class="loading loading-md loading-spinner"></div>
-				<span class="ml-2">Loading chart...</span>
+				<span class="ml-2">{$_('search.chart_loading', { default: 'Loading chart...' })}</span>
 			</div>
 		{/if}
 		{#if error}
 			<div class="rounded border border-error/20 bg-error/10 p-4 text-error">
-				<p class="font-semibold">Chart Error:</p>
+				<p class="font-semibold">{$_('search.chart_error', { default: 'Chart Error:' })}</p>
 				<p class="text-sm">{error}</p>
 			</div>
 		{/if}

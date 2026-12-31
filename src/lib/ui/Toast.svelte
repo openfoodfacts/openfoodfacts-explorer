@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { getToastCtx, type Toast } from '#lib/stores/toasts.js';
 	import { fly } from 'svelte/transition';
+	import { _ } from '#lib/i18n/index.js';
 
 	import IconMdiCheckCircle from '@iconify-svelte/mdi/check-circle';
 	import IconMdiCloseCircle from '@iconify-svelte/mdi/close-circle';
@@ -45,7 +46,7 @@
 					type="button"
 					class="btn ml-2 btn-circle btn-ghost btn-xs"
 					onclick={() => handleClose(toastItem.id)}
-					aria-label="Close notification"
+					aria-label={$_('common.close_notification', { default: 'Close notification' })}
 				>
 					<IconMdiClose class="h-4 w-4" aria-hidden="true" />
 				</button>
