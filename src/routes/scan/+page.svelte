@@ -22,6 +22,7 @@
 	let canRetryScan = $state(false);
 	let isDestroyed = false;
 	let isScanning = false;
+	let scanGeneration = 0;
 	type ScannerStartupStage = 'decoder' | 'camera' | 'video';
 
 	class ScannerStartupError extends Error {
@@ -112,6 +113,7 @@
 
 		if (isDestroyed || productCode == null || isSubmittingBarcode) {
 			if (productCode == null && !isDestroyed) {
+				stopScanner();
 				canRetryScan = true;
 				invalidBarcodePayload = barcode;
 				error = $_('qr.invalid_barcode', {
@@ -121,6 +123,7 @@
 			return;
 		}
 
+		stopScanner();
 		isSubmittingBarcode = true;
 
 		try {
@@ -153,6 +156,7 @@
 	}
 
 	function stopScanner() {
+		scanGeneration += 1;
 		isScanning = false;
 		clearScannerTimeout();
 		if (scanLoopTimeout != null) {
@@ -169,9 +173,11 @@
 
 	async function scanNextFrame() {
 		if (!isScanning || isDestroyed || detector == null || videoElement == null) return;
+		const generation = scanGeneration;
 
 		try {
 			const detections = await detector.detect(videoElement);
+			if (generation !== scanGeneration || !isScanning || isDestroyed) return;
 			const detectedCode = detections[0];
 			if (detectedCode != null && detectedCode.rawValue !== '') {
 				console.info('[Scanner] code detected', {
@@ -183,6 +189,7 @@
 				return;
 			}
 		} catch (err) {
+			if (generation !== scanGeneration || !isScanning || isDestroyed) return;
 			console.error('[Scanner] detection failed', err);
 			stopScanner();
 			canRetryScan = true;
@@ -192,7 +199,7 @@
 			return;
 		}
 
-		if (isScanning && !isDestroyed) {
+		if (generation === scanGeneration && isScanning && !isDestroyed) {
 			scanLoopTimeout = setTimeout(scanNextFrame, 150);
 		}
 	}
