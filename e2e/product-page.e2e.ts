@@ -42,6 +42,34 @@ test.describe('product page', () => {
 		expect(errors).toEqual([]);
 	});
 
+	test('resets the image view when reopening the modal', async ({ page }) => {
+		await page.goto(`/products/${RICH}`);
+		const photo = page.getByRole('button', { name: rich.product_name, exact: true }).first();
+		const dialog = page.getByRole('dialog');
+		// The server renders the button before Svelte attaches its click handler.
+		await expect(async () => {
+			await photo.click();
+			await expect(dialog).toBeVisible({ timeout: 1000 });
+		}).toPass({ timeout: 5000 });
+		const image = dialog.getByRole('img', { name: rich.product_name });
+		await dialog.getByRole('button', { name: 'Zoom In' }).click();
+		await dialog.getByRole('button', { name: 'Rotate Right' }).click();
+		const box = await image.boundingBox();
+		if (!box) throw new Error('Image is missing');
+		const x = box.x + box.width / 2;
+		const y = box.y + box.height / 2;
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		await page.mouse.move(x + 20, y + 10);
+		await page.mouse.up();
+		await expect(image).toHaveCSS('transform', 'matrix(0, 1.5, -1.5, 0, 20, 10)');
+
+		await dialog.getByRole('button', { name: 'Close image' }).click();
+		await expect(dialog).toBeHidden();
+		await photo.click();
+		await expect(image).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
+	});
+
 	test('renders a product with almost no data', async ({ page }) => {
 		const errors: string[] = [];
 		page.on('pageerror', (err) => errors.push(err.message));
