@@ -108,5 +108,16 @@ describe('Gs1Barcode.parse()', () => {
 		it('rejects non-URL text containing a GS1-looking path', () => {
 			expect(Gs1Barcode.parse('not-a-url /01/00012345678905')).toBeNull();
 		});
+
+		it.each(['00000000', '000000000000', '0000000000000', '00000000000000'])(
+			'rejects all-zero GTIN %s even though its checksum is 0',
+			(zeros) => {
+				expect(Gs1Barcode.parse(zeros)).toBeNull();
+			}
+		);
+
+		it('rejects a GS1 Digital Link carrying an all-zero GTIN', () => {
+			expect(Gs1Barcode.parse('https://example.com/01/0000000000000')).toBeNull();
+		});
 	});
 });
