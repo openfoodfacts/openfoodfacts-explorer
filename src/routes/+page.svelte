@@ -300,9 +300,9 @@
 		opacity: 0.7;
 		filter: brightness(1.15) grayscale(0.15);
 		animation: gentleFloat 7s ease-in-out infinite;
+	}
 
-		@media (prefers-color-scheme: dark) {
-			opacity: 0.2;
-		}
+	:global([data-theme='dark']) .decorative-svg {
+		opacity: 0.2;
 	}
 </style>
