@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
 	addHistoryPanel,
+	createSimpleImageSelection,
 	getBulkProductAttributes,
 	getBulkProductCards,
-	getProductHistoryPanels
+	getProductHistoryPanels,
+	selectAndCropImagesV3
 } from './product';
 import type { KnowledgePanels } from './knowledgepanels';
 
@@ -71,6 +73,49 @@ describe('bulk product requests', () => {
 			expect(url.searchParams.get('page_size')).toBe('46');
 		}
 		expect(fetch).toHaveBeenCalledTimes(2);
+	});
+});
+
+describe('photo selection', () => {
+	const images = createSimpleImageSelection('front', 'en', 999);
+	const reply = (body: object, status = 200) =>
+		vi.fn(async () => Response.json(body, { status })) as unknown as typeof window.fetch;
+
+	it('returns the data when the photo is selected', async () => {
+		const body = { status: 'success', errors: [], warnings: [] };
+		expect(await selectAndCropImagesV3(reply(body), '123', images)).toEqual({ data: body });
+	});
+
+	// Product Opener answers 200 when the image does not exist
+	it('returns an error when the server ignores the selection', async () => {
+		const fetch = reply({
+			status: 'success_with_errors',
+			errors: [
+				{
+					message: { id: 'image_not_found', lc_name: '' },
+					field: { id: 'images.selected.front.en.imgid' },
+					impact: { id: 'field_ignored', lc_name: 'Field ignored' }
+				}
+			]
+		});
+		expect(await selectAndCropImagesV3(fetch, '123', images)).toEqual({ error: 'image_not_found' });
+	});
+
+	it('gives a readable reason when the request is refused', async () => {
+		const refused = {
+			status: 'failure',
+			errors: [{ message: { id: 'no_permission', lc_name: 'No permission' } }]
+		};
+		expect(await selectAndCropImagesV3(reply(refused, 403), '123', images)).toEqual({
+			error: 'No permission'
+		});
+	});
+
+	it('returns an error when a failed request has no body', async () => {
+		const fetch = vi.fn(async () => new Response(null, { status: 502 }));
+		expect(
+			await selectAndCropImagesV3(fetch as unknown as typeof window.fetch, '123', images)
+		).toEqual({ error: 'Unknown error' });
 	});
 });
 

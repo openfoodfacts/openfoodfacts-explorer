@@ -405,12 +405,16 @@ export async function selectAndCropImagesV3(
 ): Promise<{ data?: ImageOperationResponse; error?: string }> {
 	const off = createProductsApi(fetch);
 	const { data, error } = await off.apiv3.selectAndCropImagesV3(code, images);
+	const response = (error ?? data) as ImageOperationResponse | undefined;
 
-	if (error) {
-		return { error: `Failed to select/crop images: ${error}` };
+	// `error` alone is not enough: a missing image is reported with HTTP 200 and the status
+	// "success_with_errors", and `error` is empty when a failed request has no body.
+	if (!data || response?.errors?.length) {
+		const reasons = response?.errors?.map(({ message }) => message?.lc_name || message?.id);
+		return { error: reasons?.filter(Boolean).join(', ') || 'Unknown error' };
 	}
 
-	return { data: data as ImageOperationResponse };
+	return { data: response };
 }
 
 /**
@@ -577,7 +581,7 @@ export type ImageUploadResponse = {
 
 // Response type for v3.3 image operations
 export type ImageOperationResponse = {
-	status: 'success' | 'failure';
+	status: 'success' | 'success_with_warnings' | 'success_with_errors' | 'failure';
 	result?: {
 		id: string;
 		name: string;
@@ -586,7 +590,7 @@ export type ImageOperationResponse = {
 		code: string;
 		images?: Record<string, SelectedImage | RawImage>;
 	};
-	errors?: string[];
+	errors?: { message?: { id?: string; lc_name?: string } }[];
 	warnings?: string[];
 };
 

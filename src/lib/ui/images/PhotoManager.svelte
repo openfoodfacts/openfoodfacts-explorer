@@ -335,7 +335,8 @@
 				params
 			);
 
-			await selectAndCropImagesV3(fetch, product.code, imageSelectionData);
+			const { error } = await selectAndCropImagesV3(fetch, product.code, imageSelectionData);
+			if (error) throw new Error(error);
 		} catch (error) {
 			console.error('Error processing image with selectAndCrop API:', error);
 			throw error;
@@ -404,7 +405,8 @@
 				image.imgid
 			);
 
-			await selectAndCropImagesV3(fetch, product.code, selectionData);
+			const { error } = await selectAndCropImagesV3(fetch, product.code, selectionData);
+			if (error) throw new Error(error);
 			await refreshAll();
 			toast.success($_('product.edit.images.toast.select_success'));
 		} catch (error) {
