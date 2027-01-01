@@ -91,4 +91,23 @@ test.describe('edit product', () => {
 		await expect(page).toHaveURL(new RegExp(`${EDIT_URL}$`));
 		await expect(quantity).toHaveValue('500 g');
 	});
+
+	test('shows an error when only the packaging is refused', async ({ page }) => {
+		await loginAs(page);
+		await blockExternalHosts(page);
+		await page.route(SAVE_ENDPOINT, (route) =>
+			route.fulfill({ json: { status: 1, status_verbose: 'fields saved' } })
+		);
+		await page.route(`**/api/v3/product/${BARCODE}`, (route) =>
+			route.fulfill({ status: 403, json: { status: 'failure' } })
+		);
+
+		await page.goto(EDIT_URL);
+		await page.getByRole('button', { name: /save/i }).click();
+
+		await expect(
+			page.getByRole('alert').filter({ hasText: 'Failed to save product' })
+		).toBeVisible();
+		await expect(page).toHaveURL(new RegExp(`${EDIT_URL}$`));
+	});
 });

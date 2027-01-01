@@ -2,8 +2,9 @@
 // Every PUBLIC_*_URL variable points here, so tests never touch the network.
 //
 // It only serves what the *server-rendered* pages fetch (SvelteKit `load` runs in the Node
-// process, which Playwright can't intercept). Calls made from the browser are stubbed per test
-// with `page.route()` instead, which keeps tests isolated when they run in parallel.
+// process, which Playwright can't intercept), and the Keycloak token endpoint. Other calls made from
+// the browser are stubbed per test with `page.route()` instead, which keeps tests isolated when they
+// run in parallel.
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 
@@ -12,8 +13,33 @@ const PORT = Number(process.env.MOCK_PORT ?? 4010);
 const fixture = (name) =>
 	JSON.parse(readFileSync(new URL(`./fixtures/${name}.json`, import.meta.url), 'utf8'));
 
-// Route table: first match wins. Barcodes select the fixture.
+const TOKEN_PATH = '/realms/e2e/protocol/openid-connect/token';
+
+/** Unsigned JWT: the app only decodes the claims, it never verifies the signature. */
+const fakeJwt = (claims) =>
+	['{"alg":"none"}', JSON.stringify(claims), 'signature']
+		.map((part) => Buffer.from(part).toString('base64url'))
+		.join('.');
+
+// Route table: first match wins. Barcodes select the fixture, refresh tokens the Keycloak answer.
 const routes = [
+	{
+		match: (url, body) =>
+			url.pathname === TOKEN_PATH && body.includes('refresh_token=e2e-rejected-refresh-token'),
+		status: 400,
+		body: () => ({ error: 'invalid_grant', error_description: 'Invalid refresh token' })
+	},
+	{
+		match: (url) => url.pathname === TOKEN_PATH,
+		body: () => ({
+			access_token: fakeJwt({ exp: Math.floor(Date.now() / 1000) + 3600 }),
+			refresh_token: 'e2e-renewed-refresh-token',
+			id_token: fakeJwt({ preferred_username: 'e2e-tester', email: 'e2e-tester@example.com' }),
+			expires_in: 3600,
+			refresh_expires_in: 3600,
+			token_type: 'Bearer'
+		})
+	},
 	{
 		match: (url) => url.pathname === '/api/v3/product/3017620422003',
 		body: () => fixture('product-rich')
@@ -56,7 +82,7 @@ const routes = [
 	}
 ];
 
-const server = createServer((req, res) => {
+const server = createServer(async (req, res) => {
 	const url = new URL(req.url ?? '/', `http://localhost:${PORT}`);
 
 	// Allow the browser to call the mock directly (cross-origin from the app).
@@ -68,7 +94,8 @@ const server = createServer((req, res) => {
 		return;
 	}
 
-	const route = routes.find((r) => r.match(url));
+	const body = Buffer.concat(await req.toArray()).toString();
+	const route = routes.find((r) => r.match(url, body));
 	if (!route) {
 		// Strip line breaks so a crafted request cannot forge log entries
 		const unhandled = `${req.method} ${url.pathname}${url.search}`.replace(/[\r\n]/g, '');

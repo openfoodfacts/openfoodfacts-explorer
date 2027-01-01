@@ -7,6 +7,18 @@ export type KeycloakTokens = {
 	token_type: string;
 };
 
+/** An unusable answer from the token endpoint. `code` is the OAuth error, such as `invalid_grant`. */
+export class TokenRequestError extends Error {
+	constructor(
+		message: string,
+		readonly status: number,
+		readonly code?: string
+	) {
+		super(message);
+		this.name = 'TokenRequestError';
+	}
+}
+
 export class KeycloakApi {
 	private fetch: typeof window.fetch;
 	private keycloakUrl: string;
@@ -36,12 +48,19 @@ export class KeycloakApi {
 
 		if (!response.ok) {
 			const errorData = await response.json().catch(() => null);
-			throw new Error(
-				`Token request failed: ${errorData?.error_description || response.statusText}`
+			throw new TokenRequestError(
+				`Token request failed: ${errorData?.error_description || response.statusText}`,
+				response.status,
+				errorData?.error
 			);
 		}
 
-		return response.json();
+		const tokens = await response.json().catch(() => null);
+		// Callers store the result, so a malformed answer must not replace a working session
+		if (!tokens?.access_token || !tokens.refresh_token) {
+			throw new TokenRequestError('Token request failed: no tokens in response', response.status);
+		}
+		return tokens;
 	}
 
 	/**

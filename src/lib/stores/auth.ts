@@ -1,7 +1,7 @@
 import { persisted } from 'svelte-local-storage-store';
 import { get } from 'svelte/store';
 import { decodeJwt } from 'jose';
-import type { KeycloakTokens } from '#lib/api/keycloak.js';
+import { TokenRequestError, type KeycloakTokens } from '#lib/api/keycloak.js';
 import { createKeycloakApi } from '#lib/api.js';
 
 // Module-level variable to track ongoing refresh operations
@@ -9,6 +9,14 @@ import { createKeycloakApi } from '#lib/api.js';
 let refreshPromise: Promise<KeycloakTokens> | null = null;
 
 export const userAuthTokens = persisted<KeycloakTokens | null>('userAuthTokens', null);
+
+/** Thrown instead of sending a write when there is no session, or Keycloak has ended it. */
+export class LoginRequiredError extends Error {
+	constructor() {
+		super('Login required');
+		this.name = 'LoginRequiredError';
+	}
+}
 
 /**
  * Refreshes the access token using the stored refresh token.
@@ -37,11 +45,25 @@ function initiateTokenRefresh(url: URL): Promise<KeycloakTokens> {
 		return refreshPromise;
 	}
 
+	const usedRefreshToken = get(userAuthTokens)?.refresh_token;
+
 	// Start a new refresh operation with deduplication
 	refreshPromise = renewAccessToken(url)
 		.then((newTokens) => {
 			saveAuthTokens(newTokens);
 			return newTokens;
+		})
+		.catch((error) => {
+			// Only `invalid_grant` means the session is over: other failures can be temporary.
+			// Keep the tokens if a new login or another tab replaced them in the meantime.
+			if (
+				error instanceof TokenRequestError &&
+				error.code === 'invalid_grant' &&
+				get(userAuthTokens)?.refresh_token === usedRefreshToken
+			) {
+				clearAuthTokens();
+			}
+			throw error;
 		})
 		.finally(() => {
 			// Clear the promise once the refresh is complete (success or failure)
@@ -128,40 +150,50 @@ export function wrapFetchWithAuth(fetch: typeof window.fetch): typeof window.fet
 		// Add the application identification header
 		headers.set('X-User-Agent', appHeaderValue);
 
-		const tokens = get(userAuthTokens);
-		if (!tokens) {
+		const method = init?.method ?? (input instanceof Request ? input.method : 'GET');
+		const isRead = ['GET', 'HEAD'].includes(method.toUpperCase());
+
+		// Reads also work without a login. Writes need one: the server answers 200 to an anonymous
+		// product edit and ignores it, so sending it would look like a successful save.
+		const fetchWithoutLogin = (reason?: unknown) => {
+			if (!isRead) throw get(userAuthTokens) ? reason : new LoginRequiredError();
+			headers.delete('Authorization');
 			return fetch(input, { ...init, headers });
+		};
+
+		if (!get(userAuthTokens)) {
+			return fetchWithoutLogin();
 		}
 
 		// Proactively ensure token is valid before making the request
 		// This prevents unnecessary 401 errors and reduces failed requests
+		const url = new URL(window.location.href);
+		let tokens: KeycloakTokens;
 		try {
-			const url = new URL(window.location.href);
-			const validTokens = await ensureValidToken(url);
-
-			// Add the valid access token to the Authorization header
-			headers.set('Authorization', 'Bearer ' + validTokens.access_token);
-
-			// Clone request input to allow retry if body exists
-			const requestInit = { ...init, headers };
-			const response = await fetch(input, requestInit);
-
-			// If still getting 401 (e.g., token was revoked), try one more refresh
-			if (response.status === 401) {
-				// Use the deduplication logic to prevent refresh storms
-				// when multiple parallel requests all get 401 responses
-				const newTokens = await initiateTokenRefresh(url);
-
-				headers.set('Authorization', 'Bearer ' + newTokens.access_token);
-				return fetch(input, { ...init, headers });
-			}
-			return response;
+			tokens = await ensureValidToken(url);
 		} catch (error) {
-			// If token validation/refresh fails, clear tokens and propagate error
-			if (error instanceof Error && error.message.includes('No authentication tokens')) {
-				clearAuthTokens();
-			}
-			throw error;
+			return fetchWithoutLogin(error);
 		}
+
+		// Add the valid access token to the Authorization header
+		headers.set('Authorization', 'Bearer ' + tokens.access_token);
+		// Sending a Request uses up its body, so keep a copy for the retry
+		const retryInput = input instanceof Request ? input.clone() : input;
+		const response = await fetch(input, { ...init, headers });
+		if (response.status !== 401) {
+			return response;
+		}
+
+		// If still getting 401 (e.g., token was revoked), try one more refresh
+		// Use the deduplication logic to prevent refresh storms
+		// when multiple parallel requests all get 401 responses
+		try {
+			tokens = await initiateTokenRefresh(url);
+		} catch (error) {
+			return fetchWithoutLogin(error);
+		}
+
+		headers.set('Authorization', 'Bearer ' + tokens.access_token);
+		return fetch(retryInput, { ...init, headers });
 	};
 }

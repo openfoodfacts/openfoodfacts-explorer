@@ -25,6 +25,7 @@
 	import EditProductForm from '#lib/ui/EditProductForm.svelte';
 	import AddProductForm from '#lib/ui/AddProductForm.svelte';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
+	import { LoginRequiredError } from '#lib/stores/auth.js';
 	import { userInfo } from '#lib/stores/user.js';
 
 	import type { PageData } from './$types';
@@ -354,6 +355,7 @@
 				if (packResult.error) {
 					trackOffEvent('contribution', 'edit_failed');
 					console.error('Packaging update failed:', packResult.error);
+					toastCtx.error($_('product.edit.toast.save_error'));
 					console.groupEnd();
 					return;
 				} else {
@@ -400,7 +402,13 @@
 		} catch (err) {
 			trackOffEvent('contribution', 'edit_failed');
 			console.error('Error saving product:', err);
-			toastCtx.error($_('product.edit.toast.save_error'));
+			toastCtx.error(
+				err instanceof LoginRequiredError
+					? $_('product.edit.toast.login_required', {
+							default: 'You are no longer logged in. Log in again in another tab, then save.'
+						})
+					: $_('product.edit.toast.save_error')
+			);
 		} finally {
 			isSubmitting = false;
 		}
