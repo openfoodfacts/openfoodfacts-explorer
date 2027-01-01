@@ -1,6 +1,7 @@
 import { persisted } from 'svelte-local-storage-store';
 import { get } from 'svelte/store';
 import { decodeJwt } from 'jose';
+import { browser } from '$app/env';
 import { TokenRequestError, type KeycloakTokens } from '#lib/api/keycloak.js';
 import { createKeycloakApi } from '#lib/api.js';
 
@@ -8,7 +9,15 @@ import { createKeycloakApi } from '#lib/api.js';
 // This prevents multiple concurrent refresh attempts (race conditions)
 let refreshPromise: Promise<KeycloakTokens> | null = null;
 
-export const userAuthTokens = persisted<KeycloakTokens | null>('userAuthTokens', null);
+const STORAGE_KEY = 'userAuthTokens';
+
+export const userAuthTokens = persisted<KeycloakTokens | null>(STORAGE_KEY, null);
+
+/** Reads localStorage itself: the store learns about another tab's login only after an event. */
+function persistedRefreshToken(): string | undefined {
+	if (!browser) return get(userAuthTokens)?.refresh_token;
+	return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')?.refresh_token;
+}
 
 /** Thrown instead of sending a write when there is no session, or Keycloak has ended it. */
 export class LoginRequiredError extends Error {
@@ -59,7 +68,7 @@ function initiateTokenRefresh(url: URL): Promise<KeycloakTokens> {
 			if (
 				error instanceof TokenRequestError &&
 				error.code === 'invalid_grant' &&
-				get(userAuthTokens)?.refresh_token === usedRefreshToken
+				persistedRefreshToken() === usedRefreshToken
 			) {
 				clearAuthTokens();
 			}

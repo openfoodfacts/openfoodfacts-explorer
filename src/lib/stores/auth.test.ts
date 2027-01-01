@@ -1,4 +1,24 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+
+// Run like in a browser, so the store uses localStorage. It never receives a `storage` event.
+const { browserWindow } = vi.hoisted(() => {
+	const items = new Map<string, string>();
+	const browserWindow = {
+		location: { href: 'https://explorer.example.org/' },
+		addEventListener: () => {},
+		removeEventListener: () => {}
+	};
+	Object.assign(globalThis, { window: browserWindow, document: {} });
+	Object.defineProperty(globalThis, 'localStorage', {
+		value: {
+			getItem: (key: string) => items.get(key) ?? null,
+			setItem: (key: string, value: string) => items.set(key, value)
+		}
+	});
+	return { browserWindow };
+});
+
+vi.mock('$app/env', () => ({ browser: true }));
 
 vi.mock('#lib/api.js', async () => {
 	const { KeycloakApi } = await import('#lib/api/keycloak.js');
@@ -17,6 +37,7 @@ import {
 	getAuthTokens,
 	LoginRequiredError,
 	saveAuthTokens,
+	userAuthTokens,
 	wrapFetchWithAuth
 } from './auth';
 
@@ -54,7 +75,7 @@ beforeEach(() => {
 	keycloak.mockReset().mockImplementation(() => rejectRefresh());
 	api.mockReset().mockImplementation(async () => json(200, {}));
 	vi.stubGlobal('fetch', keycloak);
-	vi.stubGlobal('window', { location: { href: 'https://explorer.example.org/' } });
+	vi.stubGlobal('window', browserWindow);
 	clearAuthTokens();
 });
 
@@ -204,6 +225,22 @@ describe('wrapFetchWithAuth when Keycloak rejects the refresh token', () => {
 		await send('GET');
 
 		expect(getAuthTokens()).toEqual(RENEWED);
+	});
+
+	it('keeps a newer login from another tab that the store has not seen yet', async () => {
+		saveAuthTokens(EXPIRED);
+		// The layout stays subscribed, so the store keeps its value until a `storage` event arrives
+		onTestFinished(userAuthTokens.subscribe(() => {}));
+		keycloak.mockImplementation(() => {
+			localStorage.setItem('userAuthTokens', JSON.stringify(RENEWED));
+			return rejectRefresh();
+		});
+
+		await send('GET');
+
+		expect(keycloak).toHaveBeenCalledOnce();
+		expect(getAuthTokens()).toEqual(EXPIRED);
+		expect(JSON.parse(localStorage.getItem('userAuthTokens')!)).toEqual(RENEWED);
 	});
 
 	it('handles a rejection after the API answered 401', async () => {
