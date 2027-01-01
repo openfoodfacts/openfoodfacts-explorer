@@ -178,7 +178,8 @@
 							{#each autocompleteList as item, i (item.id)}
 								<li>
 									<button
-										onmousedown={() => handleSelect(item)}
+										type="button"
+										onclick={() => handleSelect(item)}
 										class={{ 'bg-base-300': highlightedIndex === i }}
 									>
 										<div class="flex flex-col gap-1">
