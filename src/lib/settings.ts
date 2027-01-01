@@ -2,7 +2,8 @@ import { persisted } from 'svelte-local-storage-store';
 import { get } from 'svelte/store';
 
 const DEFAULT_PREFERENCES = {
-	version: 9,
+	version: 10,
+	theme: 'system' as 'system' | 'light' | 'dark',
 	locale: undefined as string | undefined,
 	country: 'world',
 	currency: 'USD',
@@ -163,6 +164,16 @@ const MIGRATIONS: {
 					expandAllSections: true,
 					monospaceIngredients: false
 				};
+			}
+			return preferences;
+		}
+	},
+	{
+		version: 10,
+		upgrade: (preferences) => {
+			if (!('theme' in preferences)) {
+				// @ts-expect-error - adding new field
+				preferences.theme = 'system';
 			}
 			return preferences;
 		}

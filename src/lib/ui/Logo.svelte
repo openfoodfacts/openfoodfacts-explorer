@@ -6,6 +6,8 @@
 
 	let websiteCtx = getWebsiteCtx();
 
+	let logoSuffix = $derived(WEBSITE_FLAVOR_METADATA[$websiteCtx.flavor]?.reportFlavor ?? 'off');
+
 	let {
 		class: className = '',
 		mono = false,
@@ -16,18 +18,22 @@
 		class?: ClassValue;
 	} = $props();
 
-	let logoSuffix = $derived(WEBSITE_FLAVOR_METADATA[$websiteCtx.flavor]?.reportFlavor ?? 'off');
 	let logoBaseUrl = $derived(`${STATIC_HOST}/images/logos/${logoSuffix}-logo-horizontal`);
 	let darkLogoUrl = $derived(`${logoBaseUrl}-${mono ? 'mono-white' : 'dark'}.svg`);
 	let lightLogoUrl = $derived(`${logoBaseUrl}-${mono ? 'mono-black' : 'light'}.svg`);
 </script>
 
-<picture class={className}>
-	<source srcset={darkLogoUrl} media="(prefers-color-scheme: dark)" />
+<div class={className}>
 	<img
 		src={lightLogoUrl}
 		{fetchpriority}
-		alt="OpenFoodFacts Explorer"
-		class="h-full w-full object-contain"
+		alt="Open Food Facts Explorer"
+		class="h-full w-full object-contain dark:hidden"
 	/>
-</picture>
+	<img
+		src={darkLogoUrl}
+		{fetchpriority}
+		alt="Open Food Facts Explorer"
+		class="hidden h-full w-full object-contain dark:block"
+	/>
+</div>

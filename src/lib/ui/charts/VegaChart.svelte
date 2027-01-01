@@ -5,6 +5,7 @@
 	import type { TopLevelSpec } from 'vega-lite';
 
 	import * as compat from '#lib/compat.js';
+	import { preferences } from '#lib/settings.js';
 	import { patchMarksForDarkMode, withReadableBandLabels } from './vega-spec.js';
 	import { findBandAxis, keepLabelsReadable } from './label-fitting.js';
 
@@ -13,7 +14,13 @@
 	let chartContainer: HTMLDivElement | undefined = $state();
 	let isLoading = $state(true);
 	let error = $state<string | null>(null);
-	let darkMode = $state<boolean | undefined>(undefined);
+
+	let isSystemDark = $state(false);
+
+	let darkMode = $derived(
+		$preferences.theme === 'dark' || ($preferences.theme === 'system' && isSystemDark)
+	);
+
 	let previousView: View | undefined;
 	let renderToken = 0;
 
@@ -37,7 +44,7 @@
 		};
 	}
 
-	async function updateSpec(spec: Spec | TopLevelSpec) {
+	async function updateSpec(spec: Spec | TopLevelSpec, isDark: boolean) {
 		// Only run in the browser with a valid chart container and spec
 		if (!browser || !chartContainer || !spec) return;
 
@@ -80,7 +87,7 @@
 			);
 			compiledSpec = withReadableBandLabels(compiledSpec, bandScales);
 
-			if (darkMode) {
+			if (isDark) {
 				const style = getComputedStyle(document.documentElement);
 				const primaryColor = style.getPropertyValue('--color-primary').trim();
 
@@ -132,9 +139,15 @@
 
 	onMount(() => {
 		const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-		darkMode = mediaQuery.matches;
-		const handler = (e: MediaQueryListEvent) => (darkMode = e.matches);
+
+		isSystemDark = mediaQuery.matches;
+
+		const handler = (e: MediaQueryListEvent) => {
+			isSystemDark = e.matches;
+		};
+
 		compat.addMediaQueryListener(mediaQuery, handler);
+
 		return () => {
 			compat.removeMediaQueryListener(mediaQuery, handler);
 			renderToken++;
@@ -143,8 +156,8 @@
 	});
 
 	$effect(() => {
-		if (darkMode !== undefined) {
-			updateSpec(spec);
+		if (browser) {
+			updateSpec(spec, darkMode);
 		}
 	});
 </script>
