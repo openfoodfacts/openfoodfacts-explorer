@@ -13,7 +13,7 @@
 
 {#if data.content}
 	<article
-		class="mx-auto prose max-w-4xl px-4 py-4 sm:py-8 dark:prose-invert prose-table:block prose-table:overflow-x-auto"
+		class="mx-auto prose max-w-4xl px-4 py-4 wrap-break-word sm:py-8 dark:prose-invert prose-table:block prose-table:overflow-x-auto"
 	>
 		{#if page.params.id === 'faq'}
 			<FaqContent html={data.content} />
