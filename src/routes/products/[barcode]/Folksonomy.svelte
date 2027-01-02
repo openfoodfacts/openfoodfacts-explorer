@@ -6,7 +6,7 @@
 	import { userInfo } from '#lib/stores/user.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
 	import { _ } from '#lib/i18n/index.js';
-	import { removeFolksonomyTag } from './folksonomyActions.js';
+	import { removeFolksonomyTag, updateFolksonomyTag } from './folksonomyActions.js';
 
 	const toastCtx = getToastCtx();
 
@@ -63,18 +63,26 @@
 			v: newValue
 		};
 
-		const folksonomyApi = createFolksonomyApi(fetch);
+		try {
+			const result = await updateFolksonomyTag(newTag, createFolksonomyApi(fetch));
+			if (!result.updated) {
+				console.error('Failed to update tag', oldTag, 'to', newTag, result.error);
+				toastCtx.error(
+					$_('product.folksonomy.update_tag_error', { default: 'Failed to update tag' })
+				);
+				return;
+			}
 
-		const ok = await folksonomyApi.putTag(newTag);
-		if (!ok) {
-			console.error('Failed to update tag', oldTag, 'to', newTag);
+			console.debug('Updated tag', oldTag, 'to', newTag);
+			await refreshTags();
+		} catch (error) {
+			console.error('Failed to update tag', oldTag, 'to', newTag, error);
+			toastCtx.error(
+				$_('product.folksonomy.update_tag_error', { default: 'Failed to update tag' })
+			);
+		} finally {
 			isLoading = false;
-			return;
 		}
-
-		console.debug('Updated tag', oldTag, 'to', newTag);
-		await refreshTags();
-		isLoading = false;
 	}
 
 	async function removeTag(tag: FolksonomyTag) {

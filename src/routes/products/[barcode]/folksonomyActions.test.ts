@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { FolksonomyTag } from '@openfoodfacts/openfoodfacts-nodejs';
-import { removeFolksonomyTag } from './folksonomyActions.js';
+import { removeFolksonomyTag, updateFolksonomyTag } from './folksonomyActions.js';
 
 const baseTag: FolksonomyTag = {
 	product: '3017620422003',
@@ -39,6 +39,29 @@ describe('removeFolksonomyTag', () => {
 	it('propagates rejection when API removeTag rejects', async () => {
 		const removeTag = vi.fn().mockRejectedValue(new Error('Auth token is required'));
 		await expect(removeFolksonomyTag(baseTag, { removeTag })).rejects.toThrow(
+			'Auth token is required'
+		);
+	});
+});
+
+describe('updateFolksonomyTag', () => {
+	it('returns updated: true when API succeeds (undefined error)', async () => {
+		const putTag = vi.fn().mockResolvedValue(undefined);
+		const result = await updateFolksonomyTag(baseTag, { putTag });
+		expect(result).toEqual({ updated: true });
+		expect(putTag).toHaveBeenCalledWith(baseTag);
+	});
+
+	it('returns updated: false with error when API returns an error object', async () => {
+		const apiError = { detail: [{ loc: ['body'], msg: 'Invalid version', type: 'value_error' }] };
+		const putTag = vi.fn().mockResolvedValue(apiError);
+		const result = await updateFolksonomyTag(baseTag, { putTag });
+		expect(result).toEqual({ updated: false, error: apiError });
+	});
+
+	it('propagates rejection when API putTag rejects', async () => {
+		const putTag = vi.fn().mockRejectedValue(new Error('Auth token is required'));
+		await expect(updateFolksonomyTag(baseTag, { putTag })).rejects.toThrow(
 			'Auth token is required'
 		);
 	});
