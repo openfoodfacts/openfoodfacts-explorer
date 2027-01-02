@@ -151,6 +151,10 @@
 
 	const permissions = getPermissionsCtx();
 
+	// Kept here, because the moderator tools disappear while the user has no moderator rights
+	let newBarcode = $state('');
+	let deletionReason = $state('');
+
 	$effect(() => {
 		const hash = page.url.hash;
 		if (!hash) return;
@@ -426,12 +430,17 @@
 					<p class="mb-4 text-sm text-base-content/70">
 						{$_('product.edit.info.moderator_tools')}
 					</p>
-					<BarcodeCorrectionCard currentCode={product.code} onCorrect={onCorrectBarcode} />
+					<BarcodeCorrectionCard
+						bind:newCode={newBarcode}
+						currentCode={product.code}
+						onCorrect={onCorrectBarcode}
+					/>
 					<div class="divider"></div>
 					<ObsoleteProductCard bind:product />
 					{#if onDeleteProduct}
 						<div class="divider"></div>
 						<DeleteProductCard
+							bind:comment={deletionReason}
 							barcode={product.code}
 							productName={product.product_name || product.product_name_en || ''}
 							onDelete={onDeleteProduct}

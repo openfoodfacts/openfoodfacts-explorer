@@ -240,13 +240,22 @@
 	let isSubmitting = $state(false);
 	let productNotFound = $derived(data.state.status === 'empty');
 
+	const loginRequiredMessage = () =>
+		$_('product.edit.toast.login_required', {
+			default: 'You are no longer logged in. Log in again in another tab, then try again.'
+		});
+
 	async function handleBarcodeCorrection(newCode: string) {
 		try {
 			const { data, error } = await updateBarcode(fetch, product.code, newCode);
 			if (error) {
 				console.error(error);
 				toastCtx.error(
-					$_('product.moderator.barcode_correction_error', { default: 'Failed to update barcode' })
+					$userInfo
+						? $_('product.moderator.barcode_correction_error', {
+								default: 'Failed to update barcode'
+							})
+						: loginRequiredMessage()
 				);
 			} else if (data) {
 				toastCtx.success(
@@ -289,9 +298,11 @@
 				console.error(error);
 			}
 			toastCtx.error(
-				$_('product.moderator.delete_product_error', {
-					default: 'Failed to delete product. Please try again.'
-				})
+				$userInfo
+					? $_('product.moderator.delete_product_error', {
+							default: 'Failed to delete product. Please try again.'
+						})
+					: loginRequiredMessage()
 			);
 		}
 	}
@@ -404,9 +415,7 @@
 			console.error('Error saving product:', err);
 			toastCtx.error(
 				err instanceof LoginRequiredError
-					? $_('product.edit.toast.login_required', {
-							default: 'You are no longer logged in. Log in again in another tab, then save.'
-						})
+					? loginRequiredMessage()
 					: $_('product.edit.toast.save_error')
 			);
 		} finally {

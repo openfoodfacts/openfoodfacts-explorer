@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { navigating } from '$app/state';
 	import { userInfo } from '#lib/stores/user.js';
 	import { getEditorDataQualityErrors, getFacetValue } from '#lib/api/facets.js';
 	import { QueryApi } from '@openfoodfacts/openfoodfacts-nodejs';
@@ -91,7 +91,11 @@
 	let barcode = $state('');
 	let barcodeInvalid = $state(false);
 
-	const username = $derived($userInfo?.preferred_username);
+	// Kept when the login ends, until the redirect below, so that a link does not vanish while pressed.
+	let username = $state<string>();
+	$effect.pre(() => {
+		if ($userInfo) username = $userInfo.preferred_username;
+	});
 
 	// A playful greeting that follows the visitor's local time of day.
 	const now = new Date();
@@ -166,11 +170,26 @@
 		}
 	}
 
-	// Anonymous visitors are sent to the login page and come back here afterwards.
-	onMount(() => {
-		if (!$userInfo) {
+	// A link loads its page from the moment it is pressed, which can find the login expired before the
+	// navigation starts. So wait for the release, then give the navigation time to start.
+	const NAVIGATION_START_MS = 500;
+	let pressed = $state(false);
+	let redirectDelay = 0;
+	function onpress() {
+		pressed = true;
+		redirectDelay = NAVIGATION_START_MS;
+	}
+	const onrelease = () => (pressed = false);
+
+	// Anonymous visitors are sent to the login page and come back here afterwards. An effect, because
+	// the login can also end while the page is open: a request finds it expired, or another tab logs out.
+	$effect(() => {
+		if ($userInfo || navigating.to || pressed) return;
+		const timer = setTimeout(() => {
+			username = undefined;
 			window.location.href = `${resolve('oauth/login')}?redirect=${encodeURIComponent(resolve('/dashboard'))}`;
-		}
+		}, redirectDelay);
+		return () => clearTimeout(timer);
 	});
 
 	// Adding a product starts from its barcode, same rule as the search page.
@@ -333,8 +352,14 @@
 />
 
 <svelte:window
+	onpointerdown={onpress}
+	onpointerup={onrelease}
+	onpointercancel={onrelease}
+	ondragend={onrelease}
 	onkeydown={(event) => event.key === 'Escape' && closeLadder()}
 	onclick={(event) => {
+		// Enter on a link clicks it without a press
+		redirectDelay = NAVIGATION_START_MS;
 		if (ladder?.open && !ladder.contains(event.target as Node)) closeLadder();
 	}}
 />

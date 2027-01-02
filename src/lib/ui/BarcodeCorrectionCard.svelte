@@ -5,12 +5,12 @@
 
 	type Props = {
 		currentCode: string;
+		newCode: string;
 		onCorrect: (newCode: string) => Promise<void>;
 	};
 
-	let { currentCode, onCorrect }: Props = $props();
+	let { currentCode, newCode = $bindable(), onCorrect }: Props = $props();
 
-	let newCode = $state('');
 	let isSubmitting = $state(false);
 
 	async function handleSubmit() {

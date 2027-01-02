@@ -5,7 +5,7 @@ import { redirect } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 
 import { createKeycloakApi } from '#lib/api.js';
-import { getSafeRedirectUrl } from '#lib/utils.js';
+import { getSafeRedirectUrl, pendingLoginKey } from '#lib/utils.js';
 
 /**
  * Encodes a Uint8Array to a base64 URL-safe string.
@@ -35,14 +35,15 @@ export const load: PageLoad = async ({ url }) => {
 	// 2. Generate a random state parameter
 	const state = base64URLEncode(crypto.getRandomValues(new Uint8Array(16)));
 
-	// 3. Store the verifier and state in local storage for later verification
-	localStorage.setItem('verifier', verifier);
-	localStorage.setItem('authState', state);
-
 	// Only store if it's a safe, same-origin relative path
 	const redirectUrl = url.searchParams.get('redirect');
 	const safeRedirect = getSafeRedirectUrl(redirectUrl, url.origin);
-	localStorage.setItem('authRedirect', safeRedirect);
+
+	// 3. Store this login for later verification, apart from the logins started in other tabs
+	localStorage.setItem(
+		pendingLoginKey(state),
+		JSON.stringify({ verifier, redirect: safeRedirect })
+	);
 
 	// 4. Create and redirect to the Keycloak login URL
 	const api = createKeycloakApi(fetch, url);

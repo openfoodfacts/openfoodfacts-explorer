@@ -104,11 +104,35 @@ export async function getBulkProductAttributes(
 	return attributesByCode;
 }
 
+/** What `product_jqm2.pl` (save, change of barcode) answers when it has saved the edit */
+const PRODUCT_SAVED = 1;
+/** What `product_image_move.pl` (move, delete) answers when it has moved the images */
+const IMAGES_MOVED = 'ok';
+
+/**
+ * Product Opener answers 200 to an edit it refuses, and says so only in the body. The SDK looks at
+ * the HTTP status, so give any answer without the expected `status` in its body an error status.
+ */
+function requireStatus(
+	fetch: typeof window.fetch,
+	expected: typeof PRODUCT_SAVED | typeof IMAGES_MOVED
+): typeof window.fetch {
+	return async (input, init) => {
+		const response = await fetch(input, init);
+		if (!response.ok) return response;
+		const body = await response
+			.clone()
+			.json()
+			.catch(() => null);
+		return body?.status === expected ? response : Response.json(body, { status: 422 });
+	};
+}
+
 export async function addOrEditProductV2(
 	fetch: typeof window.fetch,
 	product: Product & { comment?: string }
 ) {
-	const off = createProductsApi(fetch);
+	const off = createProductsApi(requireStatus(fetch, PRODUCT_SAVED));
 	// @ts-expect-error - we should use v3
 	return off.addOrEditProductV2(product);
 }
@@ -126,7 +150,7 @@ export async function updateBarcode(
 	currentCode: string,
 	newCode: string
 ): Promise<{ data?: unknown; error?: string }> {
-	const off = createProductsApi(fetch);
+	const off = createProductsApi(requireStatus(fetch, PRODUCT_SAVED));
 
 	try {
 		const success = await off.apiv2.changeBarcode(currentCode, newCode);
@@ -152,8 +176,9 @@ export async function moveImages(
 	moveToBarcode: string,
 	copyData: boolean = false
 ): Promise<{ data?: boolean; error?: string }> {
+	const off = createProductsApi(requireStatus(fetch, IMAGES_MOVED));
 	try {
-		const result = await createProductsApi(fetch).moveImages(code, imgids, moveToBarcode, copyData);
+		const result = await off.moveImages(code, imgids, moveToBarcode, copyData);
 		if ('error' in result) {
 			return { error: result.error.message };
 		}
@@ -175,8 +200,9 @@ export async function deleteImages(
 	code: string,
 	imgids: string
 ): Promise<{ data?: boolean; error?: string }> {
+	const off = createProductsApi(requireStatus(fetch, IMAGES_MOVED));
 	try {
-		const result = await createProductsApi(fetch).deleteImages(code, imgids);
+		const result = await off.deleteImages(code, imgids);
 		if ('error' in result) {
 			return { error: result.error.message };
 		}

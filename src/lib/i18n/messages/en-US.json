@@ -685,7 +685,7 @@
 			"toast": {
 				"save_success": "Product saved successfully!",
 				"save_error": "Failed to save product. Please try again.",
-				"login_required": "You are no longer logged in. Log in again in another tab, then save."
+				"login_required": "You are no longer logged in. Log in again in another tab, then try again."
 			},
 			"add_nutrient": "Add Nutrient",
 			"remove_nutrient": "Remove nutrient",

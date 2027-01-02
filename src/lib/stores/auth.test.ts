@@ -114,16 +114,42 @@ describe('wrapFetchWithAuth with a usable session', () => {
 		expect(api).toHaveBeenCalledTimes(3);
 	});
 
-	it('refreshes once and resends when the API answers 401', async () => {
+	it.each(['GET', 'POST', 'PATCH'])(
+		'resends a %s only once when the API answers 401',
+		async (method) => {
+			saveAuthTokens(VALID);
+			keycloak.mockResolvedValue(json(200, RENEWED));
+			api.mockResolvedValue(json(401, {}));
+
+			const response = await send(method);
+
+			expect(response.status).toBe(401);
+			expect(api).toHaveBeenCalledTimes(2);
+			expect(authorization(1)).toBe(`Bearer ${RENEWED.access_token}`);
+		}
+	);
+
+	it('shares one refresh between parallel writes the API refused, and resends each once', async () => {
 		saveAuthTokens(VALID);
-		keycloak.mockResolvedValue(json(200, RENEWED));
-		api.mockResolvedValue(json(401, {}));
+		keycloak.mockImplementation(async () => json(200, RENEWED));
+		const sent: string[] = [];
+		api.mockImplementation(async (_, init) => {
+			const renewed =
+				new Headers(init?.headers).get('Authorization') === `Bearer ${RENEWED.access_token}`;
+			sent.push(`${init?.method} ${renewed ? 'renewed' : 'refused'}`);
+			return json(renewed ? 200 : 401, {});
+		});
 
-		const response = await send('GET');
+		const responses = await Promise.all([send('POST'), send('PATCH')]);
 
-		expect(response.status).toBe(401);
-		expect(api).toHaveBeenCalledTimes(2);
-		expect(authorization(1)).toBe(`Bearer ${RENEWED.access_token}`);
+		expect(responses.map((response) => response.status)).toEqual([200, 200]);
+		expect(keycloak).toHaveBeenCalledOnce();
+		expect(sent.toSorted()).toEqual([
+			'PATCH refused',
+			'PATCH renewed',
+			'POST refused',
+			'POST renewed'
+		]);
 	});
 
 	it('resends a Request with its body when the API answers 401', async () => {
@@ -155,6 +181,18 @@ describe('wrapFetchWithAuth with a usable session', () => {
 			{ ...patch, token: `Bearer ${VALID.access_token}` },
 			{ ...patch, token: `Bearer ${RENEWED.access_token}` }
 		]);
+	});
+
+	it.each(['GET', 'POST'])('passes on a 403 to a %s without a refresh or retry', async (method) => {
+		saveAuthTokens(VALID);
+		api.mockResolvedValue(json(403, {}));
+
+		const response = await send(method);
+
+		expect(response.status).toBe(403);
+		expect(api).toHaveBeenCalledOnce();
+		expect(keycloak).not.toHaveBeenCalled();
+		expect(getAuthTokens()).toEqual(VALID);
 	});
 });
 
@@ -241,6 +279,40 @@ describe('wrapFetchWithAuth when Keycloak rejects the refresh token', () => {
 		expect(keycloak).toHaveBeenCalledOnce();
 		expect(getAuthTokens()).toEqual(EXPIRED);
 		expect(JSON.parse(localStorage.getItem('userAuthTokens')!)).toEqual(RENEWED);
+
+		// A write is not sent, but there is a login, so the error must not ask for one
+		const error = await send('POST').catch((reason) => reason);
+		expect(error).toMatchObject({ code: 'invalid_grant' });
+		expect(error).not.toBeInstanceOf(LoginRequiredError);
+		expect(api).toHaveBeenCalledOnce();
+	});
+
+	it.each([
+		['is not valid JSON', () => '{"refresh_token":"stor'],
+		['has no refresh token', () => '{}'],
+		[
+			'cannot be read',
+			() => {
+				throw new DOMException('Access is denied', 'SecurityError');
+			}
+		]
+	])('leaves the stored login alone when it %s', async (_, getItem) => {
+		saveAuthTokens(EXPIRED);
+		onTestFinished(userAuthTokens.subscribe(() => {}));
+		const read = vi.spyOn(localStorage, 'getItem').mockImplementation(getItem);
+		const write = vi.spyOn(localStorage, 'setItem');
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		onTestFinished(() => void vi.restoreAllMocks());
+
+		const response = await send('GET');
+
+		expect(response.status).toBe(200);
+		expect(authorization(0)).toBeNull();
+		// The error is still the one from Keycloak, and the write is still refused
+		await expect(send('POST')).rejects.toMatchObject({ code: 'invalid_grant' });
+		expect(api).toHaveBeenCalledOnce();
+		expect(read).toHaveBeenCalledTimes(2);
+		expect(write).not.toHaveBeenCalled();
 	});
 
 	it('handles a rejection after the API answered 401', async () => {

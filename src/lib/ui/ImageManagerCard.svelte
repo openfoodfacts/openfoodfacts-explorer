@@ -3,6 +3,7 @@
 	import type { Product, RawImage } from '#lib/api.js';
 	import { getProductImageUrl, moveImages, deleteImages } from '#lib/api/product.js';
 	import { getToastCtx } from '#lib/stores/toasts.js';
+	import { userInfo } from '#lib/stores/user.js';
 	import IconMdiImageMove from '@iconify-svelte/mdi/image-move';
 	import IconMdiImageRemove from '@iconify-svelte/mdi/image-remove';
 	import IconMdiImageMultiple from '@iconify-svelte/mdi/image-multiple';
@@ -115,6 +116,12 @@
 		});
 	}
 
+	// An expired login is removed when a write is refused
+	const loginRequiredMessage = () =>
+		$_('product.edit.toast.login_required', {
+			default: 'You are no longer logged in. Log in again in another tab, then try again.'
+		});
+
 	async function handleMove() {
 		const barcode = targetBarcode.trim();
 		if (!barcode) return;
@@ -134,10 +141,12 @@
 			const { data, error } = await moveImages(fetch, product.code, imgidsStr, barcode, copyData);
 			if (error) {
 				toast.error(
-					$_('product.moderator.image_manager_move_error', {
-						default: 'Failed to move images: {error}',
-						values: { error }
-					})
+					$userInfo
+						? $_('product.moderator.image_manager_move_error', {
+								default: 'Failed to move images: {error}',
+								values: { error }
+							})
+						: loginRequiredMessage()
 				);
 			} else if (data) {
 				toast.success(
@@ -176,10 +185,12 @@
 
 			if (error) {
 				toast.error(
-					$_('product.moderator.image_manager_delete_error', {
-						default: 'Failed to delete images: {error}',
-						values: { error }
-					})
+					$userInfo
+						? $_('product.moderator.image_manager_delete_error', {
+								default: 'Failed to delete images: {error}',
+								values: { error }
+							})
+						: loginRequiredMessage()
 				);
 			} else if (data) {
 				toast.success(

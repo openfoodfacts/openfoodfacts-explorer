@@ -13,10 +13,18 @@ const STORAGE_KEY = 'userAuthTokens';
 
 export const userAuthTokens = persisted<KeycloakTokens | null>(STORAGE_KEY, null);
 
-/** Reads localStorage itself: the store learns about another tab's login only after an event. */
+/**
+ * Reads localStorage itself: the store learns about another tab's login only after an event.
+ * Returns undefined when it cannot be read, so that the caller does not delete what it cannot see.
+ */
 function persistedRefreshToken(): string | undefined {
 	if (!browser) return get(userAuthTokens)?.refresh_token;
-	return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')?.refresh_token;
+	try {
+		return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')?.refresh_token;
+	} catch (error) {
+		console.error('Could not read the stored login:', error);
+		return undefined;
+	}
 }
 
 /** Thrown instead of sending a write when there is no session, or Keycloak has ended it. */

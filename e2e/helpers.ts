@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 
@@ -26,7 +27,8 @@ export function parseMultipart(body: string, contentType: string): Record<string
 }
 
 const fakeTokens = (username: string, expiresIn: number, refreshToken: string) => ({
-	access_token: fakeJwt({ exp: Math.floor(Date.now() / 1000) + expiresIn }),
+	// The unique `jti` makes each login a new value, which other tabs are only then told about
+	access_token: fakeJwt({ exp: Math.floor(Date.now() / 1000) + expiresIn, jti: randomUUID() }),
 	refresh_token: refreshToken,
 	id_token: fakeJwt({ preferred_username: username, email: `${username}@example.com` }),
 	expires_in: 3600,
@@ -38,7 +40,7 @@ const fakeTokens = (username: string, expiresIn: number, refreshToken: string) =
 export async function loginAs(page: Page, username = 'e2e-tester') {
 	await page.addInitScript(
 		(value) => localStorage.setItem('userAuthTokens', JSON.stringify(value)),
-		fakeTokens(username, 3600, 'e2e-refresh-token')
+		fakeTokens(username, 3600, 'e2e-accepted-refresh-token')
 	);
 }
 
