@@ -117,9 +117,9 @@
 	},
 	"auth": {
 		"username": "Username",
-		"password": "암호",
+		"password": "비밀번호",
 		"authenticated": "인증됨",
-		"signin": "가입하기",
+		"signin": "로그인",
 		"signout": "로그아웃",
 		"authenticating": "인증 중...",
 		"success": "성공",
@@ -281,7 +281,7 @@
 			"description": "Products tagged with the {key} Folksonomy property.",
 			"heading": "Folksonomy tag:",
 			"table": {
-				"product": "생성물",
+				"product": "제품",
 				"barcode": "바코드",
 				"value": "값"
 			}
@@ -334,12 +334,12 @@
 			"personalize": "Personalize",
 			"edit_preferences": "환경설정을 수정하세요",
 			"match_status": {
-				"very_good_match": "아주 좋은 일치",
-				"good_match": "적합",
-				"poor_match": "호환성 낮음",
+				"very_good_match": "일치도가 아주 높음",
+				"good_match": "일치도가 높음",
+				"poor_match": "일치도 낮음",
 				"may_not_match": "부적합함",
 				"does_not_match": "일치하지 않음",
-				"unknown_match": "호환성 알 수 없음"
+				"unknown_match": "일치도를 알 수 없음"
 			}
 		},
 		"shortcuts": {
@@ -416,11 +416,11 @@
 			"brands": "브랜드",
 			"categories": "카테고리",
 			"labels": "라벨",
-			"origins": "근원",
+			"origins": "원산지",
 			"traceability_codes": "Traceability Codes",
 			"traceability_codes_learn_more": "더보기",
 			"producer_link": "Producer link",
-			"stores": "상점",
+			"stores": "매장",
 			"countries": "국가"
 		},
 		"folksonomy": {
@@ -469,7 +469,7 @@
 			"hide": "Hide Sidebar"
 		},
 		"sections": {
-			"product": "생성물",
+			"product": "제품",
 			"barcode_info": "Barcode information",
 			"health": "Health & Nutrition",
 			"environment": "Environment & Sustainability",
@@ -606,9 +606,9 @@
 			"categories": "카테고리",
 			"labels": "라벨",
 			"brands": "브랜드",
-			"stores": "상점",
+			"stores": "매장",
 			"origins": "제품 및/또는 성분의 원산지",
-			"countries": "판매의 나라",
+			"countries": "판매 국가",
 			"product_type": "제품 유형",
 			"product_types": {
 				"food": "음식",
@@ -651,7 +651,7 @@
 			"no_nutrition_specified": "영양 정보가 지정되지 않았습니다",
 			"remove_all_nutrient_values": "모든 영양소 값 제거",
 			"nutritional_values": "영양가",
-			"energy": "에너지",
+			"energy": "열량",
 			"macronutrients": "거대 영양소",
 			"micronutrients": "미량 영양소",
 			"nutrient": {
@@ -670,7 +670,7 @@
 				"alcohol": "알코올",
 				"iron": "철",
 				"potassium": "칼륨",
-				"trans-fat": "트랜스 지방",
+				"trans-fat": "트랜스지방",
 				"vitamin-d": "비타민 D"
 			},
 			"additional_nutrients": "추가 영양소",
@@ -983,7 +983,7 @@
 		"labels_tags": "라벨 및 인증",
 		"allergens": "알레르기 정보",
 		"additives": "식품 첨가물",
-		"stores": "상점",
+		"stores": "매장",
 		"origins": "Origins of Ingredients",
 		"countries": "국가",
 		"countries_tags": "국가",
@@ -1024,7 +1024,7 @@
 			"ingredients_analysis": "e.g. en:palm-oil-free, en:vegan...",
 			"traces": "e.g. nuts, milk...",
 			"vitamins": "e.g. vitamin-c...",
-			"minerals": "e.g. calcium, iron...",
+			"minerals": "예: 칼슘, 철분...",
 			"nucleotides": "e.g. inosine...",
 			"amino_acids": "e.g. taurine, leucine...",
 			"other_nutritional_substances": "e.g. polyphenols...",
@@ -1116,7 +1116,7 @@
 		"scan_product": "제품을 스캔하세요",
 		"add_product": "제품 추가하기",
 		"add_product_description": "Enter its barcode to start a new entry",
-		"add_product_action": "추가하기",
+		"add_product_action": "추가",
 		"barcode_placeholder": "e.g. 3017620422003",
 		"your_impact": "Your impact",
 		"your_profile": "Your profile",

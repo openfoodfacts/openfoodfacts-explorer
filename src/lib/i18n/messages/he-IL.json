@@ -400,7 +400,7 @@
 			"not_found": "לא נמצא",
 			"check_error": "שגיאה",
 			"not_checked": "Not checked",
-			"loading": "Checking…"
+			"loading": "בבדיקה…"
 		},
 		"reverse_search": {
 			"title": "חיפוש תמונות הפוך",
@@ -428,7 +428,7 @@
 			"error": "Properties could not be loaded.",
 			"use_wc_editor": "Use the Web Component Editor",
 			"title_beta": "Personalized properties (beta)",
-			"intro_before": "These properties are created and filled by users for any kind of usages. Feel free to add your own. The properties and values you create ",
+			"intro_before": "מאפיינים אלה נוצרים ומועמלים על ידי משתמשים לכל סוג של שימוש. מרגיש חופשי להוסיף משלך. המאפיינים והערכים שיצרת ",
 			"intro_emphasis": "must be factual",
 			"intro_after": ". You can dive into ",
 			"link_properties": "the list of properties already used by the community",
@@ -486,8 +486,8 @@
 			"prefix_title": "GS1 prefix",
 			"prefix_label": "Registered through:",
 			"prefix_note": "The location shown here refers to the GS1 registration, not the product’s origin.",
-			"verified_title": "More information",
-			"verified_description": "Verified by GS1 may provide more information about the company and product linked to this barcode.",
+			"verified_title": "מידע נוסף",
+			"verified_description": "אימות על ידי GS1 עשוי לספק פרטים נוספים על החברה והמוצר שמקושר לברקוד הזה.",
 			"verified_link": "View this barcode on GS1",
 			"source_label": "Source:",
 			"source_link": "GS1"
@@ -923,7 +923,7 @@
 		"of": "שֶׁל",
 		"cancel": "ביטול",
 		"close": "סגירה",
-		"more_information": "More information",
+		"more_information": "מידע נוסף",
 		"scroll_to_top": "Scroll to top"
 	},
 	"menu": {
