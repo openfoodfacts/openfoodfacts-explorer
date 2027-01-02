@@ -143,8 +143,8 @@
 									class="text-warning"
 									aria-label="partial total"
 								>
-									*</span
-								>{/if}
+									*
+								</span>{/if}
 						</div>
 					{/each}
 				</div>
