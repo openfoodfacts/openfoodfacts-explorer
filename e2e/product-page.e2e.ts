@@ -75,7 +75,22 @@ test.describe('product page', () => {
 
 			expect(errors).toEqual([]);
 		});
+
+		test(`redirects a ${barcode.length} digit barcode to the normalized one`, async ({
+			request
+		}) => {
+			const response = await request.get(`/fr-fr/products/${barcode}?rev=2`, { maxRedirects: 0 });
+
+			expect(response.status()).toBe(308);
+			expect(response.headers().location).toBe(`/fr-fr/products/${normalized}?rev=2`);
+		});
 	}
+
+	test('does not redirect to the barcode an old revision was saved with', async ({ request }) => {
+		const response = await request.get('/fr-fr/products/0049000006346?rev=1', { maxRedirects: 0 });
+
+		expect(response.status()).toBe(200);
+	});
 
 	test('shows a 404 page for an unknown barcode', async ({ page }) => {
 		const response = await page.goto(`/products/${UNKNOWN}`);

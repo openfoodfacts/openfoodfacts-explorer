@@ -1,4 +1,4 @@
-import { error } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 
 import { createProductsApi } from '#lib/api.js';
@@ -6,6 +6,7 @@ import { createProductsApi } from '#lib/api.js';
 import { getLanguageCode } from '#lib/settings.js';
 import { getLocale } from '#lib/i18n/index.js';
 import { productSeo } from '#lib/canonical/product.js';
+import { resolveForUrl } from '#lib/paths.js';
 import { parseUrlLocation } from '#lib/url-location.js';
 import {
 	ERR_INVALID_BARCODE,
@@ -74,6 +75,13 @@ export const load: PageLoad = async ({ params, fetch, url }) => {
 
 	if (state.status === 'failure') {
 		error(404, 'Failure to load product', { errors: state.errors });
+	}
+
+	// The API normalizes barcodes, for example 049000028904 to 0049000028904
+	// (missing from the SDK type; product.code can differ on old revisions)
+	const { code } = state as typeof state & { code?: string };
+	if (code && code !== params.barcode) {
+		redirect(308, resolveForUrl(url, '/products/[barcode]', { barcode: code }) + url.search);
 	}
 
 	const latestRev = rev
