@@ -23,6 +23,16 @@ const routes = [
 		body: () => fixture('product-sparse')
 	},
 	{
+		match: (url) => url.pathname === '/api/v3/product/0049000006346',
+		body: (url) => {
+			const code = '0049000006346';
+			// Old revisions keep the barcode they were saved with
+			const savedCode = url.searchParams.get('rev') === '1' ? '049000006346' : code;
+			const sparse = fixture('product-sparse');
+			return { ...sparse, code, product: { ...sparse.product, code: savedCode, _id: savedCode } };
+		}
+	},
+	{
 		// The real API normalizes 12 and 14 digit barcodes to 13 digits, and says so in a warning
 		match: (url) => /^\/api\/v3\/product\/(049000006346|02000000000008)$/.test(url.pathname),
 		body: (url) => {
