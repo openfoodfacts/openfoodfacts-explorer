@@ -3,12 +3,38 @@ import { persisted } from 'svelte-local-storage-store';
 import type { Nutriments } from '#lib/api/nutriments.js';
 
 export type NutritionData = {
-	calories: number;
-	proteins: number;
-	carbohydrates: number;
-	fat: number;
-	sugars: number;
-	salt: number;
+	calories: number | null;
+	proteins: number | null;
+	carbohydrates: number | null;
+	fat: number | null;
+	sugars: number | null;
+	salt: number | null;
+};
+
+export const NUTRIENT_KEYS = [
+	'calories',
+	'proteins',
+	'carbohydrates',
+	'fat',
+	'sugars',
+	'salt'
+] as const satisfies readonly (keyof NutritionData)[];
+
+export type NutrientKey = (typeof NUTRIENT_KEYS)[number];
+
+export const NUTRIENT_LABELS: Record<NutrientKey, string> = {
+	calories: 'Calories',
+	proteins: 'Protein',
+	carbohydrates: 'Carbs',
+	fat: 'Fat',
+	sugars: 'Sugars',
+	salt: 'Salt'
+};
+
+export type NutritionTotals = {
+	values: NutritionData;
+	knownCounts: Record<NutrientKey, number>;
+	missingCounts: Record<NutrientKey, number>;
 };
 
 export type CalculatorItem = {
@@ -24,6 +50,10 @@ const DEFAULT_QUANTITY_INCREMENT = 100;
 export const calculatorItems = persisted<CalculatorItem[]>('nutritionCalculatorItems', []);
 
 export const isCalculatorOpen = writable<boolean>(false);
+
+export function missingNutrientKeys(nutriments: NutritionData): NutrientKey[] {
+	return NUTRIENT_KEYS.filter((key) => nutriments[key] == null);
+}
 
 export function addItemToCalculator(item: CalculatorItem) {
 	calculatorItems.update((items) => {
@@ -68,19 +98,28 @@ export function toggleCalculator() {
 	isCalculatorOpen.update((value) => !value);
 }
 
-export function extractNutriments(nutriments: Nutriments): NutritionData {
+function numberOrNull(value: unknown): number | null {
+	return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+/**
+ * Extracts calculator nutrients from a product, preserving `null` for missing
+ * values so they are never mistaken for a real 0.
+ */
+export function extractNutriments(nutriments?: Partial<Nutriments> | null): NutritionData {
+	const source = nutriments ?? {};
 	return {
-		calories: nutriments['energy-kcal_100g'] || 0,
-		proteins: nutriments.proteins_100g || 0,
-		carbohydrates: nutriments.carbohydrates_100g || 0,
-		fat: nutriments.fat_100g || 0,
-		sugars: nutriments.sugars_100g,
-		salt: nutriments.salt_100g
+		calories: numberOrNull(source['energy-kcal_100g']),
+		proteins: numberOrNull(source.proteins_100g),
+		carbohydrates: numberOrNull(source.carbohydrates_100g),
+		fat: numberOrNull(source.fat_100g),
+		sugars: numberOrNull(source.sugars_100g),
+		salt: numberOrNull(source.salt_100g)
 	};
 }
 
-function calculateTotals(items: CalculatorItem[]): NutritionData {
-	const totals: NutritionData = {
+function calculateTotals(items: CalculatorItem[]): NutritionTotals {
+	const values: NutritionData = {
 		calories: 0,
 		proteins: 0,
 		carbohydrates: 0,
@@ -88,23 +127,33 @@ function calculateTotals(items: CalculatorItem[]): NutritionData {
 		sugars: 0,
 		salt: 0
 	};
+	const knownCounts = Object.fromEntries(NUTRIENT_KEYS.map((key) => [key, 0])) as Record<
+		NutrientKey,
+		number
+	>;
 
 	for (const item of items) {
 		const factor = item.quantity / 100;
-		totals.calories += item.nutriments.calories * factor;
-		totals.proteins += item.nutriments.proteins * factor;
-		totals.carbohydrates += item.nutriments.carbohydrates * factor;
-		totals.fat += item.nutriments.fat * factor;
-
-		if (item.nutriments.sugars) {
-			totals.sugars += item.nutriments.sugars * factor;
-		}
-		if (item.nutriments.salt) {
-			totals.salt += item.nutriments.salt * factor;
+		for (const key of NUTRIENT_KEYS) {
+			const value = item.nutriments[key];
+			if (value != null) {
+				values[key] = (values[key] ?? 0) + value * factor;
+				knownCounts[key] += 1;
+			}
 		}
 	}
 
-	return totals;
+	const missingCounts = Object.fromEntries(
+		NUTRIENT_KEYS.map((key) => [key, items.length - knownCounts[key]])
+	) as Record<NutrientKey, number>;
+
+	for (const key of NUTRIENT_KEYS) {
+		if (knownCounts[key] === 0) {
+			values[key] = null;
+		}
+	}
+
+	return { values, knownCounts, missingCounts };
 }
 
 export const totalNutrition = derived(calculatorItems, (items) => calculateTotals(items));

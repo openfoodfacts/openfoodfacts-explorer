@@ -6,7 +6,12 @@
 		removeItem,
 		clearCalculator,
 		toggleCalculator,
-		totalNutrition
+		totalNutrition,
+		missingNutrientKeys,
+		NUTRIENT_KEYS,
+		NUTRIENT_LABELS,
+		type CalculatorItem,
+		type NutrientKey
 	} from '#lib/stores/calculatorStore.js';
 	import { onMount } from 'svelte';
 	import { _ } from '#lib/i18n/index.js';
@@ -16,9 +21,46 @@
 	import IconMdiPlus from '@iconify-svelte/mdi/plus';
 	import IconMdiDelete from '@iconify-svelte/mdi/delete';
 
+	const NUTRIENT_UNITS: Record<NutrientKey, string> = {
+		calories: 'kcal',
+		proteins: 'g',
+		carbohydrates: 'g',
+		fat: 'g',
+		sugars: 'g',
+		salt: 'g'
+	};
+
 	onMount(() => {
 		calculatorItems.update((items) => [...items]);
 	});
+
+	let partialNutrients = $derived(
+		NUTRIENT_KEYS.filter((key) => $totalNutrition.missingCounts[key] > 0)
+	);
+
+	function formatTotal(key: NutrientKey): string {
+		const value = $totalNutrition.values[key];
+		if (value == null) return $_('calculator.no_data', { default: 'N/A' });
+		return `${value.toFixed(1)} ${NUTRIENT_UNITS[key]}`;
+	}
+
+	function totalHint(key: NutrientKey): string {
+		const known = $totalNutrition.knownCounts[key];
+		return $_('calculator.total_hint', {
+			values: { known, total: $calculatorItems.length, nutrient: NUTRIENT_LABELS[key] },
+			default: `${known} of ${$calculatorItems.length} products have ${NUTRIENT_LABELS[key]} data`
+		});
+	}
+
+	function itemMissingLabel(item: CalculatorItem): string {
+		const missing = missingNutrientKeys(item.nutriments);
+		if (missing.length === NUTRIENT_KEYS.length) {
+			return $_('calculator.item_no_nutrition', { default: 'No nutrition facts' });
+		}
+		return `${$_('calculator.item_missing_nutrition', { default: 'Missing' })}: ${missing
+			.map((key) => NUTRIENT_LABELS[key])
+			.join(', ')}`;
+	}
 </script>
 
 {#if $isCalculatorOpen}
@@ -56,6 +98,9 @@
 							<div>
 								<p class="font-medium">{item.name}</p>
 								<p class="text-xs">{item.quantity}g</p>
+								{#if missingNutrientKeys(item.nutriments).length > 0}
+									<p class="text-xs text-warning">{itemMissingLabel(item)}</p>
+								{/if}
 							</div>
 						</div>
 						<div class="flex items-center">
@@ -86,19 +131,31 @@
 			</div>
 
 			<div class="mt-4 rounded bg-base-200 p-2">
-				<h4 class="mb-2 font-bold">Total Nutrition:</h4>
+				<h4 class="mb-2 font-bold">
+					{$_('calculator.total_nutrition', { default: 'Total Nutrition:' })}
+				</h4>
 				<div class="grid grid-cols-2 gap-2 text-sm">
-					<div>Calories: {$totalNutrition.calories.toFixed(1)} kcal</div>
-					<div>Protein: {$totalNutrition.proteins.toFixed(1)}g</div>
-					<div>Carbs: {$totalNutrition.carbohydrates.toFixed(1)}g</div>
-					<div>Fat: {$totalNutrition.fat.toFixed(1)}g</div>
-					{#if $totalNutrition.sugars > 0}
-						<div>Sugars: {$totalNutrition.sugars.toFixed(1)}g</div>
-					{/if}
-					{#if $totalNutrition.salt > 0}
-						<div>Salt: {$totalNutrition.salt.toFixed(1)}g</div>
-					{/if}
+					{#each NUTRIENT_KEYS as key (key)}
+						<div title={totalHint(key)}>
+							{NUTRIENT_LABELS[key]}: {formatTotal(
+								key
+							)}{#if $totalNutrition.missingCounts[key] > 0 && $totalNutrition.values[key] != null}<span
+									class="text-warning"
+									aria-label="partial total"
+								>
+									*
+								</span>{/if}
+						</div>
+					{/each}
 				</div>
+				{#if partialNutrients.length > 0}
+					<p class="mt-2 text-xs text-warning">
+						{$_('calculator.partial_total_note', {
+							default:
+								'* Partial total: some products are missing these values, so the total is too low.'
+						})}
+					</p>
+				{/if}
 			</div>
 
 			<div class="mt-4 flex justify-end">

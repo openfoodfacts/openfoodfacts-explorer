@@ -1,6 +1,7 @@
 /** @type {import('prettier').Config & import('prettier-plugin-tailwindcss').PluginOptions} */
 export default {
 	useTabs: true,
+	endOfLine: 'auto',
 	singleQuote: true,
 	trailingComma: 'none',
 	printWidth: 100,
