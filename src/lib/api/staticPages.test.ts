@@ -130,6 +130,105 @@ describe('extractStaticPageContent', () => {
 	});
 });
 
+describe('extractStaticPageContent on the FAQ', () => {
+	const card = (id: string, category: string) => `
+		<article class="faq-card" id="${id}" data-category="${category}"><details>
+			<summary>
+				<span class="faq-category-badge"><span class="faq-badge-icon">👤</span> Topic ${category}</span>
+				<h3>Question ${id}</h3>
+				<div class="faq-summary-actions"><button>Copy link</button></div>
+			</summary>
+			<div class="faq-answer"><p>Answer ${id}</p>
+				<div class="faq-feedback"><button>Yes</button></div>
+			</div>
+		</details></article>`;
+	const faq = createContentElement(
+		extractStaticPageContent(
+			`<div id="main_column"><div class="faq-wrapper">
+				<div class="faq-search-box"><input type="search"></div>
+				<div class="faq-toolbar"><a class="faq-tool-btn" href="/suggest">Suggest a question</a><button>Expand all</button></div>
+				<main>${card('a1', 'account')}${card('a2', 'account')}${card('b1', 'app')}</main>
+			</div></div>`
+		) ?? ''
+	);
+
+	it('groups the questions under one title per topic, in page order', () => {
+		const sections = [...faq.querySelectorAll('section')].map((section) => [
+			section.querySelector('h2')?.textContent,
+			...[...section.querySelectorAll('.faq-card')].map((question) => question.id)
+		]);
+		expect(sections).toEqual([
+			['👤 Topic account', 'a1', 'a2'],
+			['👤 Topic app', 'b1']
+		]);
+	});
+
+	it('keeps the answers and drops the controls that need the main site scripts', () => {
+		expect(faq.querySelector('#a2 summary')?.textContent?.trim()).toBe('Question a2');
+		expect(faq.querySelector('#a2 details')?.textContent).toContain('Answer a2');
+		expect(faq.querySelector('.faq-toolbar a')?.textContent).toBe('Suggest a question');
+		expect(faq.querySelector('button, input')).toBeNull();
+	});
+});
+
+describe('extractStaticPageContent on the Data page', () => {
+	const formUrl = 'https://a5b38e1c.sibforms.com/v2/serve/abc';
+	const html =
+		extractStaticPageContent(
+			`<div id="main_column">
+				<ul><li>Read the API documentation</li><li> </li></ul>
+				<div class="off-api-donation-card"><div class="off-api-donation-actions">
+					<a class="off-api-donation-btn" href="https://donate.openfoodfacts.org/">Donate</a>
+				</div></div>
+				<div class="off-newsletter-promo">
+					<div class="off-newsletter-promo-tag"> 📬 API Updates </div>
+					<h3>Stay updated</h3>
+					<iframe src="${formUrl}"></iframe>
+				</div>
+				<iframe src="https://example.org/"></iframe>
+				<div class="grid-x"><label for="sdkFilter">Filter</label><input id="sdkFilter"></div>
+				<table id="sdkTable">
+					<thead><tr><th>Icon</th><th>Language</th><th>Resources</th></tr></thead>
+					<tbody><tr><td><i class="devicon-go-plain"></i></td><td>Go</td><td><a href="/go">GitHub</a></td></tr></tbody>
+				</table>
+			</div>`
+		) ?? '';
+	const data = createContentElement(html);
+
+	it('replaces the newsletter form with a link to it and drops other iframes', () => {
+		const link = data.querySelector(`.off-newsletter-promo a[href="${formUrl}"]`);
+		expect(link?.textContent).toBe('Newsletter');
+		expect(link?.classList.contains('btn')).toBe(true);
+		expect(html).not.toContain('<iframe');
+		expect(data.querySelector('.off-newsletter-promo-tag')?.textContent).toContain('API Updates');
+	});
+
+	it('keeps every SDK row, without the empty icon column and the filter', () => {
+		const rows = [...data.querySelectorAll('#sdkTable tr')].map((row) =>
+			[...row.children].map((cell) => cell.textContent)
+		);
+		expect(rows).toEqual([
+			['Language', 'Resources'],
+			['Go', 'GitHub']
+		]);
+		expect(data.querySelector('input, label')).toBeNull();
+	});
+
+	it('keeps the first SDK column when it holds no icons', () => {
+		const withoutIcons = extractStaticPageContent(
+			`<div id="main_column"><table id="sdkTable"><tbody>
+				<tr><td>Go</td><td><a href="/go">GitHub</a></td></tr>
+			</tbody></table></div>`
+		);
+		expect(createContentElement(withoutIcons ?? '').querySelector('td')?.textContent).toBe('Go');
+	});
+
+	it('styles the donation links as buttons and drops empty list items', () => {
+		expect(data.querySelector('.off-api-donation-btn')?.classList.contains('btn')).toBe(true);
+		expect(data.querySelectorAll('li')).toHaveLength(1);
+	});
+});
+
 describe('getStaticPageContent', () => {
 	it('returns null when the main site fails or cannot be reached', async () => {
 		const failing = vi.fn().mockResolvedValue(new Response(staticPageHtml, { status: 503 }));

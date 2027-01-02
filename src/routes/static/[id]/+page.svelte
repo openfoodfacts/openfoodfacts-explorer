@@ -1,5 +1,6 @@
 <script lang="ts">
 	import StaticPageIframe from '#lib/ui/StaticPageIframe.svelte';
+	import FaqContent from '#lib/ui/FaqContent.svelte';
 	import HtmlPurify from '#lib/ui/HtmlPurify.svelte';
 	import { getStaticPageUrl } from '#lib/api/staticPages.js';
 	import { page } from '$app/state';
@@ -12,9 +13,13 @@
 
 {#if data.content}
 	<article
-		class="mx-auto prose max-w-4xl px-4 py-4 sm:py-8 dark:prose-invert prose-table:block prose-table:overflow-x-auto"
+		class="mx-auto prose max-w-4xl px-4 py-4 wrap-break-word sm:py-8 dark:prose-invert prose-table:block prose-table:overflow-x-auto"
 	>
-		<HtmlPurify dirty={data.content} />
+		{#if page.params.id === 'faq'}
+			<FaqContent html={data.content} />
+		{:else}
+			<HtmlPurify dirty={data.content} />
+		{/if}
 	</article>
 {:else}
 	{#key iframeUrl}

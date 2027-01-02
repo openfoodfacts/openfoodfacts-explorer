@@ -1,5 +1,7 @@
 import { sanitize } from 'isomorphic-dompurify';
+import { get } from 'svelte/store';
 import { STATIC_PAGES_BASE_URL } from '#lib/const.js';
+import { _ } from '#lib/i18n/index.js';
 
 export function getStaticPageUrl(id: string, language: string, contentOnly = false): URL {
 	const url = new URL(`/${id}`, STATIC_PAGES_BASE_URL);
@@ -61,6 +63,95 @@ export function makeSiteRelativeUrlsAbsolute(content: Element, base: string): vo
 	}
 }
 
+// Controls that only work with the main site's scripts
+const FAQ_CONTROLS =
+	'.faq-search-box, .faq-pills-container, .faq-counter-text, .faq-toolbar button, .faq-summary-actions, .faq-feedback, .faq-empty-state';
+
+/** Group the FAQ questions into one titled section per topic, each question a collapsible card */
+function groupFaqByTopic(content: Element): void {
+	const faq = content.querySelector('.faq-wrapper');
+	if (!faq) return;
+	content.replaceChildren(...faq.childNodes);
+	for (const control of content.querySelectorAll(FAQ_CONTROLS)) control.remove();
+
+	let section: Element | undefined;
+	let topic: string | null = null;
+	for (const card of content.querySelectorAll('.faq-card')) {
+		const badge = card.querySelector('.faq-category-badge');
+		if (!section || card.getAttribute('data-category') !== topic) {
+			topic = card.getAttribute('data-category');
+			section = content.ownerDocument.createElement('section');
+			const title = content.ownerDocument.createElement('h2');
+			title.textContent = badge?.textContent?.trim() ?? '';
+			section.append(title);
+			card.before(section);
+		}
+		badge?.remove();
+		section.append(card);
+
+		card.classList.add('mb-2', 'scroll-mt-20');
+		card.querySelector('details')?.classList.add('collapse', 'collapse-arrow', 'bg-base-200');
+		card.querySelector('summary')?.classList.add('collapse-title', 'not-prose', 'font-semibold');
+		card.querySelector('.faq-answer')?.classList.add('collapse-content');
+	}
+
+	content.querySelector('.faq-tool-btn')?.classList.add('text-sm');
+	for (const link of content.querySelectorAll('.faq-footer-btn')) {
+		link.classList.add('btn', 'btn-sm', 'btn-outline', 'not-prose', 'me-2', 'mb-2');
+	}
+}
+
+const CARD_BUTTON = 'button rounded-lg max-sm:w-full max-sm:py-3 max-sm:text-sm';
+
+/** Replace the embedded newsletter form with a button to it */
+function linkToNewsletterForm(content: Element): void {
+	const form = content.querySelector('.off-newsletter-promo iframe[src]');
+	if (!form) return;
+	const link = content.ownerDocument.createElement('a');
+	link.href = form.getAttribute('src')!;
+	link.className = `${CARD_BUTTON} mt-5`;
+	link.textContent = get(_)('footer.links.newsletter', { default: 'Newsletter' });
+	form.replaceWith(link);
+}
+
+const CARD = 'my-8 rounded-2xl border bg-linear-to-br p-5 shadow-md sm:p-8';
+const PILL = 'inline-block rounded-full border px-3 py-1 text-xs font-bold uppercase';
+const CARD_FOOTER = 'mt-5 flex flex-wrap gap-x-4 gap-y-1 border-t pt-4 text-sm';
+const PINK_LINE = 'border-pink-200 dark:border-pink-900';
+const ORANGE_LINE = 'border-orange-200 dark:border-orange-900';
+
+/** The main site's card look, whose own <style> blocks are dropped */
+const DATA_PAGE_CLASSES = {
+	'.off-api-donation-card': `${CARD} ${PINK_LINE} from-pink-50 to-pink-100 dark:from-base-200 dark:to-pink-950`,
+	'.off-api-donation-badge': `${PILL} ${PINK_LINE} bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-200`,
+	'.off-api-donation-title': 'mt-3 text-pink-900 dark:text-pink-200',
+	'.off-api-donation-btn': `${CARD_BUTTON} mb-2 border-pink-600 sm:me-2`,
+	'.off-api-donation-btn-primary': 'bg-pink-600 text-white',
+	'.off-api-donation-btn-secondary':
+		'bg-white text-pink-700 dark:bg-transparent dark:text-pink-200',
+	'.off-api-donation-footer': `${CARD_FOOTER} ${PINK_LINE}`,
+	'.off-newsletter-promo': `${CARD} ${ORANGE_LINE} from-orange-100/60 to-orange-200/60 dark:from-base-200 dark:to-orange-950`,
+	'.off-newsletter-promo-tag': `${PILL} ${ORANGE_LINE} bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200`,
+	'.off-newsletter-promo-title': 'mt-3',
+	'.off-newsletter-promo-title .highlight': 'text-orange-800 dark:text-orange-300',
+	'.off-newsletter-promo-features': 'marker:text-orange-600',
+	'.off-newsletter-promo-trust': `${CARD_FOOTER} ${ORANGE_LINE}`
+};
+
+function adaptDataPage(content: Element): void {
+	linkToNewsletterForm(content);
+	// The filter needs the main site's scripts, and the icon column is empty there too
+	content.querySelector('.grid-x:has(#sdkFilter)')?.remove();
+	const iconColumn = '#sdkTable:has(td:first-child > i) tr > :first-child';
+	for (const icon of content.querySelectorAll(iconColumn)) icon.remove();
+
+	for (const [selector, classes] of Object.entries(DATA_PAGE_CLASSES)) {
+		for (const element of content.querySelectorAll(selector)) {
+			element.classList.add(...classes.split(' '));
+		}
+	}
+}
+
 export function extractStaticPageContent(
 	page: string,
 	base: string = STATIC_PAGES_BASE_URL
@@ -68,6 +159,7 @@ export function extractStaticPageContent(
 	// A <style> block would restyle the whole Explorer page, not just this content
 	const body = sanitize(page, {
 		USE_PROFILES: { html: true },
+		ADD_TAGS: ['iframe'],
 		FORBID_TAGS: ['style'],
 		RETURN_DOM: true
 	}) as HTMLElement;
@@ -78,13 +170,17 @@ export function extractStaticPageContent(
 	}
 
 	makeSiteRelativeUrlsAbsolute(content, base);
+	adaptDataPage(content);
+	for (const iframe of content.querySelectorAll('iframe')) iframe.remove();
 	// Add btn classes to buttons so they look like the rest of the site
 	for (const button of content.querySelectorAll('a.button')) {
 		button.classList.add('btn', 'btn-sm', 'btn-primary', 'not-prose', 'h-auto', 'py-2');
 	}
 
-	// Spacer paragraphs and empty titles the main site hides with its own CSS
-	for (const block of content.querySelectorAll('p, h1, h2, h3, h4, h5, h6')) {
+	groupFaqByTopic(content);
+
+	// Spacer paragraphs, empty titles and empty list items
+	for (const block of content.querySelectorAll('p, li, h1, h2, h3, h4, h5, h6')) {
 		if (!block.textContent?.trim() && !block.querySelector('img')) {
 			block.remove();
 		}
