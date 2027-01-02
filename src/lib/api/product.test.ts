@@ -1,10 +1,15 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
 	addHistoryPanel,
+	addOrEditProductV2,
+	deleteImages,
 	getBulkProductAttributes,
 	getBulkProductCards,
-	getProductHistoryPanels
+	getProductHistoryPanels,
+	moveImages,
+	updateBarcode
 } from './product';
+import { clearAuthTokens, saveAuthTokens } from '#lib/stores/auth.js';
 import type { KnowledgePanels } from './knowledgepanels';
 
 const respond = (panels: object) =>
@@ -71,6 +76,85 @@ describe('bulk product requests', () => {
 			expect(url.searchParams.get('page_size')).toBe('46');
 		}
 		expect(fetch).toHaveBeenCalledTimes(2);
+	});
+});
+
+describe('an edit that the API answers with 200', () => {
+	beforeEach(() => {
+		const claims = { exp: Math.floor(Date.now() / 1000) + 3600 };
+		const access_token = `e30.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.signature`;
+		vi.stubGlobal('window', { location: { href: 'https://explorer.example.org/' } });
+		saveAuthTokens({
+			access_token,
+			refresh_token: 'refresh',
+			expires_in: 3600,
+			refresh_expires_in: 3600,
+			token_type: 'Bearer'
+		});
+	});
+	afterEach(() => {
+		clearAuthTokens();
+		vi.unstubAllGlobals();
+	});
+
+	type Send = (fetch: typeof window.fetch) => Promise<unknown>;
+	const PRODUCT_WRITES: [string, Send][] = [
+		['addOrEditProductV2', (fetch) => addOrEditProductV2(fetch, { code: '1' } as never)],
+		['updateBarcode', async (fetch) => (await updateBarcode(fetch, '1', '2')).data]
+	];
+	const IMAGE_WRITES: [string, Send][] = [
+		['moveImages', async (fetch) => (await moveImages(fetch, '1', '3', '2')).data],
+		['deleteImages', async (fetch) => (await deleteImages(fetch, '1', '3')).data]
+	];
+	const PRODUCT_SAVED = { status: 1, status_verbose: 'fields saved' };
+	const IMAGES_MOVED = { status: 'ok', images: [] };
+
+	// The first answer of each list is the success of the other endpoint
+	const REFUSED_PRODUCT = [
+		IMAGES_MOVED,
+		{ status: 0, status_verbose: 'error_new_code_already_exists' },
+		{ status: 2 },
+		{ status: '1' },
+		{ status: true }
+	];
+	const REFUSED_IMAGES = [
+		PRODUCT_SAVED,
+		{ status: 'status not ok', error: 'error - product does not exist: 1' },
+		{ status: 'unknown' },
+		{ status: true },
+		{ status: ['ok'] }
+	];
+	const UNUSABLE = ['{}', 'null', '[]', '{"status":null}', '{"status":', '<html></html>', ''];
+
+	const answer = (body: string) => vi.fn<typeof window.fetch>(async () => new Response(body));
+
+	it.each([
+		...PRODUCT_WRITES.map(([name, send]) => [name, send, PRODUCT_SAVED] as const),
+		...IMAGE_WRITES.map(([name, send]) => [name, send, IMAGES_MOVED] as const)
+	])('%s succeeds when its endpoint says so', async (_, send, accepted) => {
+		const fetch = answer(JSON.stringify(accepted));
+
+		expect(await send(fetch)).toBe(true);
+		expect(fetch).toHaveBeenCalledOnce();
+	});
+
+	const refusals = (writes: [string, Send][], refused: object[]) =>
+		writes.flatMap(([name, send]) =>
+			[...refused.map((body) => JSON.stringify(body)), ...UNUSABLE].map(
+				(body) => [name, body, send] as const
+			)
+		);
+
+	it.each([
+		...refusals(PRODUCT_WRITES, REFUSED_PRODUCT),
+		...refusals(IMAGE_WRITES, REFUSED_IMAGES)
+	])('%s fails when the body is %j', async (_, body, send) => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		onTestFinished(() => void vi.restoreAllMocks());
+		const fetch = answer(body);
+
+		expect(await send(fetch)).toBeFalsy();
+		expect(fetch).toHaveBeenCalledOnce();
 	});
 });
 

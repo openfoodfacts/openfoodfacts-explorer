@@ -6,12 +6,12 @@
 	type Props = {
 		barcode: string;
 		productName: string;
+		comment: string;
 		onDelete: (comment: string) => Promise<void>;
 	};
 
-	let { barcode, productName, onDelete }: Props = $props();
+	let { barcode, productName, comment = $bindable(), onDelete }: Props = $props();
 
-	let comment = $state('');
 	let typedBarcode = $state('');
 	let isConfirmed = $state(false);
 	let isSubmitting = $state(false);

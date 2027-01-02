@@ -6,7 +6,7 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '#lib/paths.js';
 	import { createKeycloakApi } from '#lib/api.js';
-	import { getSafeRedirectUrl } from '#lib/utils.js';
+	import { getSafeRedirectUrl, pendingLoginKey } from '#lib/utils.js';
 	import { trackOffEvent } from '#lib/analytics.js';
 	import { _ } from '#lib/i18n/index.js';
 
@@ -14,16 +14,17 @@
 		const url = new URL(page.url.href);
 
 		const returnedState = url.searchParams.get('state');
-		const storedState = localStorage.getItem('authState');
+		const key = pendingLoginKey(returnedState ?? '');
+		const pendingLogin = JSON.parse(localStorage.getItem(key) ?? 'null');
 
-		if (!returnedState || returnedState !== storedState) {
+		if (!returnedState || !pendingLogin) {
 			console.error('State validation failed');
 			throw new Error('Authentication failed: Invalid state parameter');
 		}
 
-		localStorage.removeItem('authState');
+		localStorage.removeItem(key);
 
-		const verifier = localStorage.getItem('verifier');
+		const { verifier, redirect } = pendingLogin;
 		const code = url.searchParams.get('code');
 
 		if (!verifier) {
@@ -40,15 +41,11 @@
 				code,
 				verifier
 			});
-			localStorage.removeItem('verifier');
 			saveAuthTokens(jwt);
 			trackOffEvent('account', 'login_succeeded');
 
-			const redirectUrl = localStorage.getItem('authRedirect');
-			localStorage.removeItem('authRedirect');
-
 			// Verify the destination is same-origin
-			const targetPath = getSafeRedirectUrl(redirectUrl, url.origin);
+			const targetPath = getSafeRedirectUrl(redirect, url.origin);
 
 			await goto(targetPath, { replace: true });
 		} catch (error) {

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 
@@ -25,20 +26,43 @@ export function parseMultipart(body: string, contentType: string): Record<string
 	return fields;
 }
 
+const fakeTokens = (username: string, expiresIn: number, refreshToken: string) => ({
+	// The unique `jti` makes each login a new value, which other tabs are only then told about
+	access_token: fakeJwt({ exp: Math.floor(Date.now() / 1000) + expiresIn, jti: randomUUID() }),
+	refresh_token: refreshToken,
+	id_token: fakeJwt({ preferred_username: username, email: `${username}@example.com` }),
+	expires_in: 3600,
+	refresh_expires_in: 3600,
+	token_type: 'Bearer'
+});
+
 /** Seeds the same localStorage entry the app writes after a real Keycloak login. */
 export async function loginAs(page: Page, username = 'e2e-tester') {
-	const tokens = {
-		access_token: fakeJwt({ exp: Math.floor(Date.now() / 1000) + 3600 }),
-		refresh_token: 'e2e-refresh-token',
-		id_token: fakeJwt({ preferred_username: username, email: `${username}@example.com` }),
-		expires_in: 3600,
-		refresh_expires_in: 3600,
-		token_type: 'Bearer'
-	};
 	await page.addInitScript(
 		(value) => localStorage.setItem('userAuthTokens', JSON.stringify(value)),
-		tokens
+		fakeTokens(username, 3600, 'e2e-accepted-refresh-token')
 	);
+}
+
+/**
+ * Seeds a login whose access token has expired. The mock server's token endpoint accepts the
+ * refresh token, or refuses it with `invalid_grant` when `refresh` is 'rejected'.
+ * Seeds once per tab, so a reload keeps whatever the app stored in the meantime.
+ */
+export async function loginWithExpiredToken(page: Page, refresh: 'accepted' | 'rejected') {
+	await page.addInitScript(
+		(value) => {
+			if (sessionStorage.getItem('e2eSeeded')) return;
+			sessionStorage.setItem('e2eSeeded', 'true');
+			localStorage.setItem('userAuthTokens', JSON.stringify(value));
+		},
+		fakeTokens('e2e-tester', -3600, `e2e-${refresh}-refresh-token`)
+	);
+}
+
+/** Reads the tokens the app has stored, or null when it is logged out. */
+export function storedTokens(page: Page) {
+	return page.evaluate(() => JSON.parse(localStorage.getItem('userAuthTokens') ?? 'null'));
 }
 
 /**

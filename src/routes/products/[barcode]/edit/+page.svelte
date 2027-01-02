@@ -25,6 +25,7 @@
 	import EditProductForm from '#lib/ui/EditProductForm.svelte';
 	import AddProductForm from '#lib/ui/AddProductForm.svelte';
 	import { getShortcutCtx } from '#lib/stores/shortcuts.js';
+	import { LoginRequiredError } from '#lib/stores/auth.js';
 	import { userInfo } from '#lib/stores/user.js';
 
 	import type { PageData } from './$types';
@@ -239,13 +240,22 @@
 	let isSubmitting = $state(false);
 	let productNotFound = $derived(data.state.status === 'empty');
 
+	const loginRequiredMessage = () =>
+		$_('product.edit.toast.login_required', {
+			default: 'You are no longer logged in. Log in again in another tab, then try again.'
+		});
+
 	async function handleBarcodeCorrection(newCode: string) {
 		try {
 			const { data, error } = await updateBarcode(fetch, product.code, newCode);
 			if (error) {
 				console.error(error);
 				toastCtx.error(
-					$_('product.moderator.barcode_correction_error', { default: 'Failed to update barcode' })
+					$userInfo
+						? $_('product.moderator.barcode_correction_error', {
+								default: 'Failed to update barcode'
+							})
+						: loginRequiredMessage()
 				);
 			} else if (data) {
 				toastCtx.success(
@@ -288,9 +298,11 @@
 				console.error(error);
 			}
 			toastCtx.error(
-				$_('product.moderator.delete_product_error', {
-					default: 'Failed to delete product. Please try again.'
-				})
+				$userInfo
+					? $_('product.moderator.delete_product_error', {
+							default: 'Failed to delete product. Please try again.'
+						})
+					: loginRequiredMessage()
 			);
 		}
 	}
@@ -354,6 +366,7 @@
 				if (packResult.error) {
 					trackOffEvent('contribution', 'edit_failed');
 					console.error('Packaging update failed:', packResult.error);
+					toastCtx.error($_('product.edit.toast.save_error'));
 					console.groupEnd();
 					return;
 				} else {
@@ -400,7 +413,11 @@
 		} catch (err) {
 			trackOffEvent('contribution', 'edit_failed');
 			console.error('Error saving product:', err);
-			toastCtx.error($_('product.edit.toast.save_error'));
+			toastCtx.error(
+				err instanceof LoginRequiredError
+					? loginRequiredMessage()
+					: $_('product.edit.toast.save_error')
+			);
 		} finally {
 			isSubmitting = false;
 		}

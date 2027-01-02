@@ -684,7 +684,8 @@
 			"photo_licence": "Creative Commons Attribution - ShareAlike 3.0",
 			"toast": {
 				"save_success": "Product saved successfully!",
-				"save_error": "Failed to save product. Please try again."
+				"save_error": "Failed to save product. Please try again.",
+				"login_required": "You are no longer logged in. Log in again in another tab, then try again."
 			},
 			"add_nutrient": "Add Nutrient",
 			"remove_nutrient": "Remove nutrient",

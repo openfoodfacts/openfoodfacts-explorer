@@ -98,6 +98,16 @@ export function getSafeRedirectUrl(redirectUrl: string | null | undefined, origi
 }
 
 /**
+ * Where a login waits for the user to come back from Keycloak. Each login has its own entry, found
+ * by its OAuth state, because several tabs can be logging in at the same time.
+ * @param state - The OAuth state of the login
+ * @returns The localStorage key
+ */
+export function pendingLoginKey(state: string): string {
+	return `login:${state}`;
+}
+
+/**
  * @returns Whether the URL is an absolute http or https link, safe to use as a link target
  */
 export function isHttpUrl(url: string | undefined): url is string {
