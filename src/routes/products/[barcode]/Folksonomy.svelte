@@ -300,11 +300,11 @@
 								</ul>
 							{/if}
 						</div>
-					</div></td
-				>
+					</div>
+				</td>
 				<td>
 					<button
-						class="btn btn-primary"
+						class={['btn btn-primary', { loading: isLoading }]}
 						onclick={createNewTag}
 						disabled={isLoading || !loggedIn}
 						title={!loggedIn
@@ -312,7 +312,6 @@
 							: isLoading
 								? 'Creating...'
 								: undefined}
-						class:loading={isLoading}
 					>
 						Create
 					</button>

@@ -52,7 +52,7 @@
 				src={icon}
 				alt=""
 				aria-hidden="true"
-				class={['icon-bounce-img h-14 w-14 sm:h-18 sm:w-18', i > 2 && 'hidden md:block']}
+				class={['icon-bounce-img h-14 w-14 sm:h-18 sm:w-18', { 'hidden md:block': i > 2 }]}
 				style="animation-delay: {i * 0.15}s;"
 			/>
 		{/each}

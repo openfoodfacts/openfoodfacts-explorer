@@ -21,6 +21,7 @@ describe('canonical strategy dispatch', () => {
 		expect(productSeo({ code: '123', product_type: 'food' }, url, '123').canonicalUrl).toBe(
 			'https://world-en.openfoodfacts.net/product/123'
 		);
+		expect(facetSeo({ facet: 'categories' }, url).alternates).toBeUndefined();
 	});
 
 	it.each([undefined, 'http://example.org'])(

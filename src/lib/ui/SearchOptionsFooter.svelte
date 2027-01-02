@@ -71,8 +71,10 @@
 			</div>
 			{#each SORT_OPTIONS as option (option.value)}
 				<button
-					class="flex w-full items-center justify-between px-4 py-2.5 text-sm hover:bg-base-200"
-					class:bg-base-200={sortBy === option.value}
+					class={[
+						'flex w-full items-center justify-between px-4 py-2.5 text-sm hover:bg-base-200',
+						{ 'bg-base-200': sortBy === option.value }
+					]}
 					onclick={() => {
 						onSortOptionSelect(option.value);
 						sortDropdownOpen = false;

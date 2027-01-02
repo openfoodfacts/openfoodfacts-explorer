@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { ClassValue } from 'svelte/elements';
 	import { getWebsiteCtx } from '#lib/stores/website.js';
 	import { WEBSITE_FLAVOR_METADATA } from '#lib/flavor.js';
 	import { STATIC_HOST } from '#lib/const.js';
@@ -12,7 +13,7 @@
 	}: {
 		mono?: boolean;
 		fetchpriority?: 'high' | 'low' | 'auto';
-		class?: string;
+		class?: ClassValue;
 	} = $props();
 
 	let logoSuffix = $derived(WEBSITE_FLAVOR_METADATA[$websiteCtx.flavor]?.reportFlavor ?? 'off');

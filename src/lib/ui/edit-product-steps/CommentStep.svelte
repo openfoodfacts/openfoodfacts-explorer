@@ -39,9 +39,9 @@
 				<IconMdiClose class="h-5 w-5 text-primary" />
 			</button>
 			<IconMdiInformation class="mt-0.5 h-6 w-6 flex-shrink-0 text-primary" />
-			<span class="p-6 text-sm text-base-content/80 sm:text-base"
-				>{$_('product.edit.info.comment')}</span
-			>
+			<span class="p-6 text-sm text-base-content/80 sm:text-base">
+				{$_('product.edit.info.comment')}
+			</span>
 		</div>
 	{/if}
 {/if}

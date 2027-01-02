@@ -263,7 +263,7 @@
 			</li>
 
 			{#if freeTextInput.trim()}
-				{@const currentInput = freeTextInput.trim()}
+				{const currentInput = $derived(freeTextInput.trim())}
 				<li class="my-0.5">
 					<div class="flex items-center justify-between gap-2 rounded-md p-1 hover:bg-base-200">
 						<button
@@ -309,18 +309,18 @@
 			{/if}
 
 			{#if selectedInclude.length > 0 || selectedExclude.length > 0}
-				{@const allValues = Array.from(new Set([...selectedInclude, ...selectedExclude]))}
+				{const allValues = $derived(Array.from(new Set([...selectedInclude, ...selectedExclude])))}
 				{#each allValues as val (val)}
-					{@const isIncluded = selectedInclude.includes(val)}
-					{@const isExcluded = selectedExclude.includes(val)}
+					{const isIncluded = $derived(selectedInclude.includes(val))}
+					{const isExcluded = $derived(selectedExclude.includes(val))}
 					<li class="my-0.5">
 						<div class="flex items-center justify-between gap-2 rounded-md p-1 hover:bg-base-200">
 							<button
 								type="button"
-								class="btn h-6 min-h-6 w-6 shrink-0 rounded-md border border-base-300 p-0 transition-colors btn-xs"
-								class:btn-error={isExcluded}
-								class:bg-base-200={!isExcluded}
-								class:text-base-content={!isExcluded}
+								class={[
+									'btn h-6 min-h-6 w-6 shrink-0 rounded-md border border-base-300 p-0 transition-colors btn-xs',
+									{ 'btn-error': isExcluded, 'bg-base-200 text-base-content': !isExcluded }
+								]}
 								onclick={() => {
 									if (isExcluded) {
 										onRemoveExclude(val);
@@ -354,10 +354,10 @@
 
 							<button
 								type="button"
-								class="btn h-6 min-h-6 w-6 shrink-0 rounded-md border border-base-300 p-0 transition-colors btn-xs"
-								class:btn-success={isIncluded}
-								class:bg-base-200={!isIncluded}
-								class:text-base-content={!isIncluded}
+								class={[
+									'btn h-6 min-h-6 w-6 shrink-0 rounded-md border border-base-300 p-0 transition-colors btn-xs',
+									{ 'btn-success': isIncluded, 'bg-base-200 text-base-content': !isIncluded }
+								]}
 								onclick={() => {
 									if (isIncluded) {
 										onRemoveInclude(val);
@@ -395,17 +395,17 @@
 				/>
 			</li>
 			{#each visibleValues as item (item.key)}
-				{@const isIncluded = selectedInclude.includes(item.key)}
-				{@const isExcluded = selectedExclude.includes(item.key)}
+				{const isIncluded = $derived(selectedInclude.includes(item.key))}
+				{const isExcluded = $derived(selectedExclude.includes(item.key))}
 				<li class="my-0.5">
 					<div class="flex items-center justify-between gap-2 rounded-md p-1 hover:bg-base-200">
 						<!-- Exclude (-) button on left -->
 						<button
 							type="button"
-							class="btn h-6 min-h-6 w-6 shrink-0 rounded-md border border-base-300 p-0 transition-colors btn-xs"
-							class:btn-error={isExcluded}
-							class:bg-base-200={!isExcluded}
-							class:text-base-content={!isExcluded}
+							class={[
+								'btn h-6 min-h-6 w-6 shrink-0 rounded-md border border-base-300 p-0 transition-colors btn-xs',
+								{ 'btn-error': isExcluded, 'bg-base-200 text-base-content': !isExcluded }
+							]}
 							onclick={() => onToggleExclude(item)}
 							aria-label={isExcluded
 								? $_('search.remove_exclude', { default: 'Remove exclude filter' })
@@ -434,10 +434,10 @@
 						<!-- Include (+) button on right -->
 						<button
 							type="button"
-							class="btn h-6 min-h-6 w-6 shrink-0 rounded-md border border-base-300 p-0 transition-colors btn-xs"
-							class:btn-success={isIncluded}
-							class:bg-base-200={!isIncluded}
-							class:text-base-content={!isIncluded}
+							class={[
+								'btn h-6 min-h-6 w-6 shrink-0 rounded-md border border-base-300 p-0 transition-colors btn-xs',
+								{ 'btn-success': isIncluded, 'bg-base-200 text-base-content': !isIncluded }
+							]}
 							onclick={() => onToggleInclude(item)}
 							aria-label={isIncluded
 								? $_('search.remove_include', { default: 'Remove include filter' })

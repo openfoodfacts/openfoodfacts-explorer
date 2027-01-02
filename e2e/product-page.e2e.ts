@@ -59,6 +59,24 @@ test.describe('product page', () => {
 		expect(errors).toEqual([]);
 	});
 
+	// The API normalizes these barcodes to 13 digits and returns the product with a warning
+	for (const [barcode, normalized] of [
+		['049000006346', '0049000006346'],
+		['02000000000008', '2000000000008']
+	]) {
+		test(`renders a product from a ${barcode.length} digit barcode`, async ({ page }) => {
+			const errors: string[] = [];
+			page.on('pageerror', (err) => errors.push(err.message));
+
+			const response = await page.goto(`/products/${barcode}`);
+			expect(response?.status()).toBe(200);
+
+			await expect(page.getByRole('heading', { name: normalized, exact: true })).toBeVisible();
+
+			expect(errors).toEqual([]);
+		});
+	}
+
 	test('shows a 404 page for an unknown barcode', async ({ page }) => {
 		const response = await page.goto(`/products/${UNKNOWN}`);
 
