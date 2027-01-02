@@ -179,6 +179,7 @@
 		pressed = true;
 		redirectDelay = NAVIGATION_START_MS;
 	}
+	// Also called for a context menu: where it opens on the press, the release may never be reported
 	const onrelease = () => (pressed = false);
 
 	// Anonymous visitors are sent to the login page and come back here afterwards. An effect, because
@@ -355,6 +356,7 @@
 	onpointerdown={onpress}
 	onpointerup={onrelease}
 	onpointercancel={onrelease}
+	oncontextmenu={onrelease}
 	ondragend={onrelease}
 	onkeydown={(event) => event.key === 'Escape' && closeLadder()}
 	onclick={(event) => {

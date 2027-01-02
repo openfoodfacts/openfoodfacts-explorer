@@ -355,6 +355,7 @@ test.describe('expired session', () => {
 
 		test('opens a link with Enter when the login ends at that moment', async ({ page }) => {
 			const redirects = countRequests(page, 'GET', '/oauth/login');
+			await page.clock.install();
 			await loginAs(page);
 			await page.route('**/api/v1/**', (route) => route.abort());
 			await page.route(DASHBOARD_API, (route) =>
@@ -385,8 +386,13 @@ test.describe('expired session', () => {
 			await page.keyboard.press('Enter');
 			await profile;
 			expect(await storedTokens(page)).toBeNull();
-			// A redirect without the guard has no delay: it is due before this timer
+			// Guards the delay that the click sets: without it, the redirect is due before this timer
 			await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
+			expect(redirects.count).toBe(0);
+			// Guards the check for a started navigation (`navigating.to`): without it, the redirect is due
+			// after 500 ms, while the profile still loads
+			await page.clock.runFor(2000);
+			expect(redirects.count).toBe(0);
 			showProfile();
 
 			await expect(page).toHaveURL(/\/users\/e2e-tester$/);
@@ -407,10 +413,19 @@ test.describe('expired session', () => {
 			await expect(page).toHaveURL(/\/openid-connect\/auth\?/);
 		});
 
-		for (const [name, clicks] of [
-			['when another tab logs out', false],
-			['when another tab logs out after a click on the page', true]
-		] as const) {
+		for (const [name, act] of [
+			['when another tab logs out', async () => {}],
+			['when another tab logs out after a click on the page', (greeting) => greeting.click()],
+			[
+				'when another tab logs out after a context menu opened',
+				async (greeting) => {
+					await greeting.hover();
+					// On macOS, for example, the menu opens on the press, and the page gets no `pointerup`
+					await greeting.page().mouse.down({ button: 'right' });
+					await greeting.dispatchEvent('contextmenu');
+				}
+			]
+		] as [string, (greeting: Locator) => Promise<void>][]) {
 			test(`goes to the login page ${name}`, async ({ page }) => {
 				await loginAs(page);
 				await page.route('**/api/v1/**', (route) => route.abort());
@@ -420,7 +435,7 @@ test.describe('expired session', () => {
 				await page.goto('/dashboard');
 				const greeting = page.getByRole('heading', { level: 1 });
 				await expect(greeting).toContainText('e2e-tester');
-				if (clicks) await greeting.click();
+				await act(greeting);
 
 				const otherTab = await page.context().newPage();
 				await blockExternalHosts(otherTab);
