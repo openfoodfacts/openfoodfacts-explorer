@@ -4,6 +4,11 @@
 	import { createFolksonomyApi, getFolksonomyValues } from '#lib/api/folksonomy.js';
 	import { slide } from 'svelte/transition';
 	import { userInfo } from '#lib/stores/user.js';
+	import { getToastCtx } from '#lib/stores/toasts.js';
+	import { _ } from '#lib/i18n/index.js';
+	import { removeFolksonomyTag, updateFolksonomyTag } from './folksonomyActions.js';
+
+	const toastCtx = getToastCtx();
 
 	interface Props {
 		tags: FolksonomyTag[];
@@ -58,41 +63,64 @@
 			v: newValue
 		};
 
-		const folksonomyApi = createFolksonomyApi(fetch);
+		try {
+			const result = await updateFolksonomyTag(newTag, createFolksonomyApi(fetch));
+			if (!result.updated) {
+				console.error('Failed to update tag', oldTag, 'to', newTag, result.error);
+				toastCtx.error(
+					$_('product.folksonomy.update_tag_error', { default: 'Failed to update tag' })
+				);
+				return;
+			}
 
-		const ok = await folksonomyApi.putTag(newTag);
-		if (!ok) {
-			console.error('Failed to update tag', oldTag, 'to', newTag);
+			console.debug('Updated tag', oldTag, 'to', newTag);
+			await refreshTags();
+		} catch (error) {
+			console.error('Failed to update tag', oldTag, 'to', newTag, error);
+			toastCtx.error(
+				$_('product.folksonomy.update_tag_error', { default: 'Failed to update tag' })
+			);
+		} finally {
 			isLoading = false;
-			return;
 		}
-
-		console.debug('Updated tag', oldTag, 'to', newTag);
-		await refreshTags();
-		isLoading = false;
 	}
 
 	async function removeTag(tag: FolksonomyTag) {
+		if (tag.version == null) {
+			toastCtx.error(
+				$_('product.folksonomy.remove_tag_missing_version', {
+					default: 'Failed to remove tag: missing tag version'
+				})
+			);
+			throw new Error('Tag version is null');
+		}
 		isLoading = true;
-		console.debug('Removing tag', tag);
+		try {
+			console.debug('Removing tag', tag);
+			let result;
+			try {
+				result = await removeFolksonomyTag(tag, createFolksonomyApi(fetch));
+			} catch (error) {
+				console.error('Failed to remove tag', { tag, error });
+				toastCtx.error(
+					$_('product.folksonomy.remove_tag_error', { default: 'Failed to remove tag' })
+				);
+				return;
+			}
+			if (!result.removed) {
+				console.error('Failed to remove tag', { tag, ok: result.error });
+				toastCtx.error(
+					$_('product.folksonomy.remove_tag_error', { default: 'Failed to remove tag' })
+				);
+				return;
+			}
 
-		tags = tags.filter((t) => t.k !== tag.k);
-		const version = tag.version;
-		if (version == null) {
-			throw new Error('Tag value is null');
-		}
-		// otherwise ts complains about version possibly being null
-		const folksonomyApi = createFolksonomyApi(fetch);
-		const ok = await folksonomyApi.removeTag({ ...tag, version });
-		if (ok != null) {
-			console.error('Failed to remove tag', { tag, ok });
+			tags = tags.filter((t) => t.k !== tag.k);
+			console.debug('Removed tag', tag);
+			await refreshTags();
+		} finally {
 			isLoading = false;
-			return;
 		}
-
-		console.debug('Removed tag', tag);
-		await refreshTags();
-		isLoading = false;
 	}
 
 	let newKey = $state('');
@@ -150,19 +178,23 @@
 
 		const folksonomyApi = createFolksonomyApi(fetch);
 
-		const created = await folksonomyApi.addTag(newTag);
-		if (created) {
+		try {
+			const error = await folksonomyApi.addTag(newTag);
+			if (error) {
+				console.error('Failed to add tag', { newTag, error });
+				toastCtx.error($_('product.folksonomy.add_tag_error', { default: 'Failed to add tag' }));
+				return;
+			}
 			tags = [...tags, newTag];
 			newKey = '';
 			newValue = '';
+			await refreshTags();
+		} catch (error) {
+			console.error('Failed to add tag', { newTag, error });
+			toastCtx.error($_('product.folksonomy.add_tag_error', { default: 'Failed to add tag' }));
+		} finally {
+			isLoading = false;
 		}
-
-		await refreshTags();
-
-		newKey = '';
-		newValue = '';
-
-		isLoading = false;
 	}
 
 	let filteredKeys = $derived(
